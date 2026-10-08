@@ -1,0 +1,11 @@
+# File temporanei di Python
+__pycache__/
+*.pyc
+
+# Editor e sistema operativo
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Impostazioni personali di Claude Code (non condivise)
+.claude/settings.local.json
