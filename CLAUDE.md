@@ -19,8 +19,8 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Un libro ha: titolo, autore/i, editore, anno di pubblicazione, categoria
   informatica (programmazione, database…), livello di istruzione (in che scuola
   si può usare), donatore (chi lo ha donato alla biblioteca).
-- Ruoli: **visualizzatore** (solo lettura), **modificatore** (aggiunge e modifica
-  libri), **amministratore** (tutto, compresa la gestione degli utenti).
+- - Ruoli: **visualizzatore** (consulta), **modificatore** (aggiunge, modifica ed
+  elimina libri, crea tag), **amministratore** (tutto, compresi utenti e tag).
 - Funzioni: aggiunta e modifica dei libri, ordinamento, esportazione in Excel e PDF.
 - Controlli: niente numeri negativi, niente anni futuri o troppo vecchi,
   niente libri duplicati.
