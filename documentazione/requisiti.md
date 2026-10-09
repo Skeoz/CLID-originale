@@ -1,6 +1,7 @@
 # Requisiti
 
-Stato: **versione 2** — aggiornata con le risposte della professoressa (9 ottobre 2026).
+Stato: **versione 8** — aggiornata con le decisioni prese durante la progettazione
+del modello dei dati (9 ottobre 2026).
 Fonti: appunti del primo colloquio (ottobre 2026), risposte della professoressa
 su Teams (9 ottobre 2026), decisioni prese da me (vedi sezione 8).
 
@@ -15,9 +16,9 @@ consultare il catalogo.
 
 | Ruolo | Cosa può fare |
 |-------|---------------|
-| Visualizzatore | Consultare, cercare, filtrare, ordinare ed esportare il catalogo |
+| Visualizzatore | Consultare, cercare, filtrare, ordinare ed esportare il catalogo; cambiare la propria password |
 | Modificatore | Tutto ciò che fa il visualizzatore, più aggiungere, modificare ed eliminare libri e aggiungere nuovi tag |
-| Amministratore | Tutto ciò che fa il modificatore, più gestire gli utenti e i ruoli, rinominare ed eliminare i tag |
+| Amministratore | Tutto ciò che fa il modificatore, più gestire gli utenti e i ruoli, reimpostare le password degli altri utenti, rinominare, spostare ed eliminare i tag, gestire gli elenchi di autori, editori e donatori |
 
 ## 3. Dati di un libro
 
@@ -33,9 +34,13 @@ corrisponde a un oggetto fisico.
 | ISBN | no | 10 o 13 cifre; i libri anteriori al 1970 circa non ce l'hanno. Vedi CD-06 |
 | Editore | no | |
 | Livelli di istruzione | no | Zero, uno o più — tag della gerarchia dei livelli (sezione 4) |
-| Lingua | no | Es. italiano, inglese |
+| Lingua | no | Una tra: italiano, inglese, francese, tedesco, spagnolo, altro |
 | Donatore | no | Solo il nome, per eventuali ringraziamenti. Vuoto se il libro non è stato donato |
 | Note | no | Testo libero |
+
+Oltre a questi campi, l'applicazione registra in automatico per ogni libro la
+data di inserimento, la data dell'ultima modifica e gli utenti che le hanno
+fatte (RF-14).
 
 ## 4. Tag: categorie e livelli di istruzione
 
@@ -55,9 +60,11 @@ o IeFP. La scuola dell'infanzia non è prevista.
 | ID | Requisito |
 |----|-----------|
 | RT-01 | Modificatori e amministratori possono aggiungere un nuovo tag, come tag principale o come sotto-tag di uno esistente. |
-| RT-02 | Solo gli amministratori possono rinominare o eliminare un tag. |
+| RT-02 | Solo gli amministratori possono rinominare, spostare o eliminare un tag. |
 | RT-03 | Un tag assegnato ad almeno un libro non può essere eliminato *(proposta)*: prima va tolto dai libri. |
 | RT-04 | Filtrando per un tag si vedono anche i libri dei suoi sotto-tag *(proposta)*: es. filtrando "Programmazione" compaiono anche i libri di "Programmazione → Python". |
+| RT-05 | Gli amministratori possono spostare un tag sotto un altro tag dello stesso tipo, oppure renderlo tag principale *(proposta)*; il tag si sposta con tutti i suoi sotto-tag. Lo spostamento è rifiutato se crea un ciclo, cioè se il nuovo padre è il tag stesso o uno dei suoi sotto-tag. |
+| RT-06 | Un tag che ha dei sotto-tag non può essere eliminato: prima vanno spostati o eliminati i sotto-tag. |
 
 ## 5. Requisiti funzionali
 
@@ -74,6 +81,15 @@ o IeFP. La scuola dell'infanzia non è prevista.
 | RF-09 | Gli utenti possono esportare in Excel l'elenco così come lo vedono (con ricerca, filtri e ordinamento applicati) *(proposta)*. |
 | RF-10 | Gli utenti possono esportare in PDF l'elenco così come lo vedono *(proposta)*. |
 | RF-11 | Gli amministratori possono creare utenti e assegnare loro un ruolo. |
+| RF-12 | Gli amministratori possono gestire gli elenchi di autori, editori e donatori: rinominare una voce e unire due voci doppie (es. "Prentice Hall" e "Prentice-Hall"). *Bassa priorità.* |
+| RF-13 | Gli amministratori possono disattivare un utente (e riattivarlo): un utente disattivato non può più accedere, ma resta registrato. |
+| RF-14 | Per ogni libro l'applicazione registra data e ora di inserimento, data e ora dell'ultima modifica e gli utenti che hanno fatto le due operazioni. La pagina di dettaglio del libro le mostra in fondo: chi ha inserito il libro e quando, chi lo ha modificato per ultimo e quando. |
+| RF-15 | Deve esserci sempre almeno un amministratore attivo: l'ultimo amministratore attivo non può essere eliminato, disattivato né cambiato di ruolo. |
+| RF-16 | Quando un autore, un editore o un donatore resta senza libri (perché un libro è stato eliminato o modificato), viene eliminato automaticamente. |
+| RF-17 | Gli amministratori possono eliminare un utente solo se non risulta come autore dell'inserimento o dell'ultima modifica di nessun libro presente nel catalogo (RF-14). Gli altri utenti si possono solo disattivare (RF-13). Valgono sempre RF-15 e RF-18. Nota: non c'è uno storico delle modifiche, quindi conta solo chi ha fatto l'*ultima* modifica di un libro (vedi `modello-dati.md`, §1.8). |
+| RF-18 | Un amministratore non può eliminare, disattivare né cambiare il ruolo del proprio account: deve farlo un altro amministratore. |
+| RF-19 | Ogni utente, qualunque sia il suo ruolo, può cambiare la propria password. |
+| RF-20 | Gli amministratori possono reimpostare la password di un altro utente (per esempio se l'ha dimenticata). Dopo la reimpostazione l'utente non è obbligato a cambiarla. |
 
 ## 6. Controlli sui dati
 
@@ -82,9 +98,10 @@ o IeFP. La scuola dell'infanzia non è prevista.
 | CD-01 | I campi numerici devono contenere numeri interi non negativi. |
 | CD-02 | L'anno di pubblicazione non può essere nel futuro. |
 | CD-03 | L'anno di pubblicazione non può essere precedente al **1940** (prima dei primi computer elettronici). |
-| CD-04 | Un libro non può essere inserito due volte. È un duplicato se: **ha lo stesso ISBN** di un libro già presente, oppure, quando l'ISBN manca, ha **stesso titolo, stessi autori e stesso anno** (senza distinguere maiuscole e minuscole). |
+| CD-04 | Un libro non può essere inserito due volte. Se ha lo **stesso ISBN** di un libro già presente è un duplicato certo: il salvataggio viene **bloccato**. Se ha **stesso titolo, stessi autori e stesso anno** di un libro già presente, e almeno uno dei due libri non ha l'ISBN, è un possibile duplicato: l'applicazione mostra un **avviso** e l'utente decide se salvare comunque. I titoli si confrontano ignorando maiuscole e minuscole, accenti e punteggiatura; l'ordine degli autori non conta. |
 | CD-05 | I campi obbligatori (sezione 3) non possono essere vuoti. |
-| CD-06 | Se inserito, l'ISBN deve essere valido: 10 o 13 cifre (trattini e spazi ammessi) e cifra di controllo corretta. |
+| CD-06 | Se inserito, l'ISBN deve essere valido: 10 o 13 caratteri (trattini e spazi ammessi; nell'ISBN-10 l'ultimo carattere può essere una X) e cifra di controllo corretta. L'ISBN viene salvato sempre nella forma ISBN-13. |
+| CD-07 | Ogni nuova password (creazione dell'utente, cambio della propria password, reimpostazione da parte dell'amministratore) deve avere almeno 8 caratteri e contenere almeno una lettera maiuscola, una lettera minuscola, un numero e un carattere speciale. |
 
 ## 7. Requisiti non funzionali
 
@@ -97,6 +114,10 @@ o IeFP. La scuola dell'infanzia non è prevista.
 
 | Data | Decisione | Chi |
 |------|-----------|-----|
+| 08/10/2026 | Autori: nome e cognome in due campi separati | Andrea |
+| 08/10/2026 | Editore e donatore: elenchi separati (entità), non testo libero nel libro | Andrea |
+| 08/10/2026 | Categorie e livelli: un'unica entità Tag, con un campo "tipo" (categoria / livello) e un riferimento al tag padre per la gerarchia | Andrea |
+| 08/10/2026 | Lingua: elenco fisso (italiano, inglese, francese, tedesco, spagnolo, altro) | Andrea |
 | 09/10/2026 | Aggiungere l'ISBN tra i dati del libro | Professoressa |
 | 09/10/2026 | Più autori per libro; più categorie e più livelli per libro | Professoressa |
 | 09/10/2026 | Una sola copia per libro | Professoressa |
@@ -111,6 +132,26 @@ o IeFP. La scuola dell'infanzia non è prevista.
 | 09/10/2026 | Aggiunte ricerca per testo e filtri | Andrea |
 | 09/10/2026 | Obbligatori: titolo, autori, anno, almeno una categoria | Andrea |
 | 09/10/2026 | Campi aggiuntivi: lingua e note | Andrea |
+| 09/10/2026 | Duplicati (modifica della decisione precedente): stesso ISBN → salvataggio bloccato; stesso titolo + autori + anno, con almeno uno dei due libri senza ISBN → avviso e l'utente decide. Titoli confrontati ignorando maiuscole, accenti e punteggiatura; l'ordine degli autori non conta | Andrea |
+| 09/10/2026 | ISBN: ammessa la X finale nell'ISBN-10; salvato sempre come ISBN-13 | Andrea |
+| 09/10/2026 | Autori: gli enti (es. Microsoft) si scrivono nel campo cognome; stesso nome e cognome = stessa persona (lo stesso vale per editori e donatori) | Andrea |
+| 09/10/2026 | Elenchi di autori, editori e donatori: gestione (rinomina, unione delle voci doppie) solo per l'amministratore, a bassa priorità; le voci senza libri si tengono | Andrea |
+| 09/10/2026 | Tag: l'amministratore può spostare un tag sotto un altro padre, senza creare cicli | Andrea |
+| 09/10/2026 | Tag: un tag con sotto-tag non può essere eliminato | Andrea |
+| 09/10/2026 | Tag: a un libro si possono assegnare insieme un tag e un suo sotto-tag | Andrea |
+| 09/10/2026 | Nessun campo numerico aggiuntivo (es. edizione, numero di pagine) | Andrea |
+| 09/10/2026 | Utenti: campo "attivo" per disattivarli senza eliminarli | Andrea |
+| 09/10/2026 | Libri: registrare data di inserimento, data di ultima modifica e gli utenti che le hanno fatte | Andrea |
+| 09/10/2026 | Nomi di tabelle e campi del database in inglese | Andrea |
+| 09/10/2026 | Elenchi (modifica della decisione precedente): un autore, editore o donatore rimasto senza libri viene eliminato automaticamente | Andrea |
+| 09/10/2026 | Utenti: l'ultimo amministratore attivo non può essere eliminato, disattivato né cambiato di ruolo | Andrea |
+| 09/10/2026 | Dettaglio del libro: in fondo si mostrano chi l'ha inserito e quando, chi l'ha modificato per ultimo e quando | Andrea |
+| 09/10/2026 | Utenti: l'amministratore può eliminare un utente solo se non compare in nessun libro (né come chi l'ha inserito né come ultimo a modificarlo); gli altri si possono solo disattivare | Andrea |
+| 09/10/2026 | Nessuno storico delle modifiche dei libri: si conserva solo l'ultima. Di conseguenza un utente si può eliminare se non risulta come autore dell'inserimento o dell'ultima modifica di nessun libro presente nel catalogo | Andrea |
+| 09/10/2026 | Utenti: un amministratore non può eliminare, disattivare né cambiare il ruolo del proprio account; deve farlo un altro amministratore | Andrea |
+| 09/10/2026 | Password: ogni utente può cambiare la propria; l'amministratore può reimpostare quella di un altro utente | Andrea |
+| 09/10/2026 | Password: almeno 8 caratteri, con almeno una maiuscola, una minuscola, un numero e un carattere speciale | Andrea |
+| 09/10/2026 | Password: dopo una reimpostazione l'utente non è obbligato a cambiarla | Andrea |
 
 Le voci segnate *(proposta)* nel documento sono scelte ragionevoli non ancora
 confermate: si possono cambiare senza problemi.
