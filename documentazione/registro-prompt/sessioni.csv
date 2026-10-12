@@ -1,2 +1,4 @@
-﻿file_sessione;titolo_sessione;id_sessione;inizio;fine;durata_min;prompt;input;cache_write;cache_read;output;totale
-2026-10-09_1137_85f9aa77.md;Modello logico dei dati;85f9aa77-138e-4d8d-b17a-98302c3628bb;2026-10-09 11:37:56;2026-10-09 12:36:15;58.3;8;94;148726;5790632;100062;6039514
+﻿file_sessione;titolo_sessione;id_sessione;inizio;fine;durata_min;prompt;modelli;input;cache_write;cache_read;output;totale
+2026-10-09_1137_85f9aa77.md;Modello logico dei dati;85f9aa77-138e-4d8d-b17a-98302c3628bb;2026-10-09 11:37:56;2026-10-09 12:36:15;58.3;8;claude-opus-5-5;94;148726;5790632;100062;6039514
+2026-10-12_1059_9571ae01.md;Gestione ruoli e accesso al catalogo;9571ae01-2740-4480-a4d3-76ae8ba78914;2026-10-12 10:59:49;2026-10-12 11:11:36;11.8;3;claude-opus-5-5;24;66568;858744;17880;943216
+2026-10-12_1150_78e358d7.md;Mockup interfaccia documentazione;78e358d7-4c37-4bbc-932d-dbfe737fd899;2026-10-12 11:50:26;2026-10-12 12:22:23;31.9;4;claude-opus-5-5;66;138383;3838211;73857;4050517

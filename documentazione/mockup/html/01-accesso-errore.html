@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 Accesso — credenziali errate · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>01 Accesso</strong> — variante: <strong>credenziali errate</strong>
+    <div class="varianti">Varianti: <a href="01-accesso.html">vuota</a> · <span class="attuale">credenziali errate</span> · <a href="01-accesso-disattivato.html">account disattivato</a></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-visitatore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="02-catalogo-visitatore.html">← Torna al catalogo</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="accesso">
+      <h1>Accedi</h1>
+      <p class="nota">Riservato a modificatori e amministratori.
+        Per consultare il catalogo non serve accedere.</p>
+      <div class="messaggio errore">Username o password non corretti.</div>
+
+      <form class="riquadro" action="02-catalogo-modificatore.html">
+        <div class="campo">
+          <label for="username">Username</label>
+          <input type="text" id="username" value="giulia" autocomplete="username">
+        </div>
+        <div class="campo">
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="current-password">
+        </div>
+        <div class="pulsanti">
+          <a class="pulsante principale" href="02-catalogo-modificatore.html">Accedi</a>
+        </div>
+      </form>
+
+      <p class="nota">Hai dimenticato la password? Chiedi a un amministratore di reimpostarla.</p>
+    </div>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Il messaggio non dice se è sbagliato lo username o la password, per sicurezza (RF-01).</li>
+      <li>Lo username resta scritto, la password va riscritta.</li>
+      <li>Se un campo è vuoto il messaggio è: «Inserisci username e password.»</li>
+    </ul>
+  </div>
+</body>
+</html>

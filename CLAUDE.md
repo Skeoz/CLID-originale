@@ -19,7 +19,9 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Un libro ha: titolo, autore/i, editore, anno di pubblicazione, categoria
   informatica (programmazione, database…), livello di istruzione (in che scuola
   si può usare), donatore (chi lo ha donato alla biblioteca).
-- - Ruoli: **visualizzatore** (consulta), **modificatore** (aggiunge, modifica ed
+- Il catalogo si consulta **senza login**: il **visitatore** (non ha un account)
+  consulta, cerca, filtra, ordina, esporta e vede il dettaglio dei libri.
+- Ruoli degli utenti (servono il login): **modificatore** (aggiunge, modifica ed
   elimina libri, crea tag), **amministratore** (tutto, compresi utenti e tag).
 - Funzioni: aggiunta e modifica dei libri, ordinamento, esportazione in Excel e PDF.
 - Controlli: niente numeri negativi, niente anni futuri o troppo vecchi,
@@ -28,7 +30,9 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 ## Dove si trovano le cose
 - `documentazione/requisiti.md` — i requisiti (il riferimento principale)
 - `documentazione/modello-dati.md` — la struttura dati
-- `documentazione/mockup/definitivi/` — i mockup delle schermate (PNG): le schermate vanno realizzate seguendo questi
+- `documentazione/mockup/LEGGIMI.md` — l'elenco delle schermate e cosa contiene ognuna
+- `documentazione/mockup/html/` — i mockup delle schermate (pagine HTML statiche, si aprono con `index.html`): le schermate vanno realizzate seguendo questi
+- `documentazione/mockup/screenshot/` — le immagini PNG dei mockup
 - `documentazione/diario.md` — il mio diario delle sessioni (non modificarlo se non te lo chiedo)
 - `documentazione/registro-prompt/` — generato in automatico: **non modificarlo e non cancellarlo mai**
 - `.claude/hooks/registratore.py` — il registratore dei prompt: non modificarlo se non te lo chiedo

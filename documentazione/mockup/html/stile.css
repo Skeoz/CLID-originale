@@ -1,0 +1,289 @@
+/* Shared wireframe style for all mockups. Grays only: what matters is
+   what is on the page and where, not the colors. */
+
+:root {
+  --testo: #222;
+  --testo-secondario: #555;
+  --bordo: #888;
+  --bordo-chiaro: #ccc;
+  --sfondo-pagina: #f0f0f0;
+  --sfondo-riquadro: #fff;
+  --sfondo-intestazione-tabella: #ddd;
+  --barra: #444;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--testo);
+  background: var(--sfondo-pagina);
+}
+
+a { color: var(--testo); }
+
+/* ---- Mockup annotations (not part of the application) ---- */
+
+.mockup-barra,
+.mockup-note {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  color: var(--testo-secondario);
+  background: #fafafa;
+}
+
+.mockup-barra {
+  padding: 6px 16px;
+  border-bottom: 2px dashed var(--bordo);
+}
+
+.mockup-barra a { color: var(--testo-secondario); }
+.mockup-barra strong { color: var(--testo); }
+.mockup-barra .varianti { margin-top: 2px; }
+.mockup-barra .attuale { font-weight: bold; color: var(--testo); }
+
+.mockup-note {
+  max-width: 1200px;
+  margin: 32px auto 24px;
+  padding: 10px 16px;
+  border: 2px dashed var(--bordo);
+}
+
+.mockup-note h2 { font-size: 13px; margin: 0 0 6px; text-transform: uppercase; }
+.mockup-note ul { margin: 0; padding-left: 20px; }
+
+/* ---- Application header ---- */
+
+.intestazione {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 10px 16px;
+  background: var(--barra);
+  color: #fff;
+}
+
+.intestazione a { color: #fff; }
+
+.logo {
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.menu .utente {
+  padding-left: 16px;
+  border-left: 1px solid var(--bordo);
+}
+
+/* ---- Page layout ---- */
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 { font-size: 22px; margin: 8px 0 16px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+
+.riquadro {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--sfondo-riquadro);
+  border: 1px solid var(--bordo-chiaro);
+}
+
+.nota {
+  font-size: 13px;
+  color: var(--testo-secondario);
+}
+
+/* ---- Messages: told apart by symbol and border, not by color ---- */
+
+.messaggio {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: var(--sfondo-riquadro);
+  border: 2px solid var(--bordo);
+}
+
+.messaggio::before { font-weight: bold; margin-right: 6px; }
+.messaggio.successo::before { content: "\2714"; }   /* check mark */
+.messaggio.info::before { content: "i"; font-style: italic; }
+.messaggio.avviso::before { content: "\26A0"; }     /* warning sign */
+.messaggio.errore { border: 3px solid var(--testo); }
+.messaggio.errore::before { content: "\2716"; }     /* heavy X */
+
+.errore-campo {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.errore-campo::before { content: "\2716  "; }
+
+input.non-valido,
+select.non-valido { border: 3px solid var(--testo); }
+
+/* ---- Forms ---- */
+
+label { font-size: 13px; font-weight: bold; }
+
+input[type="text"],
+input[type="password"],
+input[type="search"],
+select,
+textarea {
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--testo);
+  background: #fff;
+  border: 1px solid var(--bordo);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.riga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.riga .campo { margin-bottom: 0; }
+
+.campo-anno input { width: 80px; }
+
+/* ---- Buttons (links styled as buttons, so the mockup can be navigated) ---- */
+
+.pulsante {
+  display: inline-block;
+  padding: 6px 14px;
+  font: inherit;
+  color: var(--testo);
+  text-decoration: none;
+  background: #e4e4e4;
+  border: 1px solid var(--testo-secondario);
+  cursor: pointer;
+}
+
+.pulsante.principale {
+  color: #fff;
+  background: var(--testo-secondario);
+}
+
+.pulsante.disattivato {
+  color: var(--bordo);
+  border-color: var(--bordo-chiaro);
+  cursor: not-allowed;
+}
+
+.pulsanti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Catalog ---- */
+
+.ricerca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ricerca input { flex: 1 1 260px; }
+
+.barra-elenco {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.esportazione { max-width: 460px; }
+.esportazione .nota { margin-top: 4px; }
+
+.contenitore-tabella { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--sfondo-riquadro);
+}
+
+th, td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--bordo-chiaro);
+}
+
+th {
+  white-space: nowrap;
+  background: var(--sfondo-intestazione-tabella);
+  border-bottom: 2px solid var(--bordo);
+}
+
+th a { text-decoration: none; }
+th a:hover { text-decoration: underline; }
+th .ordine { font-size: 12px; }
+td.anno { white-space: nowrap; }
+
+.paginazione {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.paginazione .attuale { font-weight: bold; text-decoration: none; }
+.paginazione .disattivato { color: var(--bordo); }
+
+.vuoto {
+  padding: 32px 16px;
+  text-align: center;
+  background: var(--sfondo-riquadro);
+  border: 1px dashed var(--bordo);
+}
+
+/* ---- Login ---- */
+
+.accesso {
+  max-width: 400px;
+  margin: 40px auto;
+}
+
+.accesso .campo input { width: 100%; }
+
+/* ---- Mockup index ---- */
+
+.indice td:first-child { white-space: nowrap; font-weight: bold; }
+.indice .da-fare { color: var(--bordo); }
+
+@media (max-width: 600px) {
+  main { padding: 12px 16px; }
+  .menu .utente { padding-left: 0; border-left: none; }
+}

@@ -1,8 +1,8 @@
 # Modello logico dei dati
 
-Stato: **versione 8** (9 ottobre 2026), aggiornata con le decisioni di Andrea
-sui punti aperti delle versioni precedenti e con la revisione dei vincoli di
-unicità. Basata su `requisiti.md` versione 8.
+Stato: **versione 9** (12 ottobre 2026), aggiornata con la nuova gestione dei
+ruoli: eliminato il ruolo visualizzatore, i ruoli sono solo modificatore e
+amministratore. Basata su `requisiti.md` versione 9.
 
 Questo è il modello **logico**: descrive entità, campi, relazioni e vincoli in
 modo valido per un qualsiasi database relazionale. Il database concreto e i tipi
@@ -69,6 +69,8 @@ In fondo alla pagina di dettaglio del libro (RF-02) l'applicazione mostra chi
 ha inserito il libro e quando, e chi lo ha modificato per ultimo e quando
 (es. "Inserito da giulia il 12/10/2026 alle 10:15 — Ultima modifica di andrea
 il 14/10/2026 alle 16:40"). L'utente è indicato con il suo `username`.
+Per ora queste informazioni sono visibili anche ai visitatori senza login: è
+uno dei punti da rivedere (`requisiti.md`, sezione 9, PR-01).
 
 **Valori ammessi per la lingua** — i codici sono quelli dello standard ISO 639-1:
 
@@ -188,17 +190,20 @@ Non serve un campo per distinguere categorie e livelli: lo dice il `type` del ta
 
 ### 1.8 Utente (`users`)
 
-Le persone che accedono all'applicazione (RF-01, RF-11, RF-13, RF-15, RF-17, RF-18, RF-19, RF-20).
+Le persone che accedono all'applicazione con il login: modificatori e
+amministratori (RF-01, RF-11, RF-13, RF-15, RF-17, RF-18, RF-19, RF-20).
+I visitatori consultano il catalogo senza login: non hanno un account e non
+sono registrati nel database.
 
 | Campo | Nome inglese | Tipo | Obbligatorio | Descrizione |
 |-------|--------------|------|:------------:|-------------|
 | Id | `id` | intero | sì | Identificativo generato automaticamente |
 | Username | `username` | testo (max 50) | sì | Nome con cui l'utente accede. Unico, senza distinguere maiuscole e minuscole |
 | Password | `password_hash` | testo | sì | Impronta (hash) della password. La password **non** viene mai salvata in chiaro |
-| Ruolo | `role` | valore da elenco | sì | `viewer` (visualizzatore), `editor` (modificatore) oppure `admin` (amministratore) |
+| Ruolo | `role` | valore da elenco | sì | `editor` (modificatore) oppure `admin` (amministratore) |
 | Attivo | `is_active` | sì/no (booleano) | sì | Se è "no", l'utente non può più accedere ma resta registrato. Alla creazione vale "sì" |
 
-Ogni utente ha un solo ruolo. Poiché i ruoli sono tre e fissi, il ruolo è un
+Ogni utente ha un solo ruolo. Poiché i ruoli sono due e fissi, il ruolo è un
 valore da elenco e non un'entità separata.
 
 Un utente disattivato resta nel database, così i libri che ha inserito o
@@ -346,7 +351,7 @@ rete di sicurezza. Tutti i controlli sui libri valgono sia quando si
 | RT-03 Tag in uso non eliminabile | Chiave esterna senza cascata | Avviso con il numero di libri che lo usano |
 | RT-05 Spostamento senza cicli | Stesso tipo del padre (chiave esterna composta) | Controllo dei cicli |
 | RT-06 Tag con sotto-tag non eliminabile | Chiave esterna `parent_id` senza cascata | Avviso con il numero di sotto-tag |
-| RF-13 Utente disattivato | — | Rifiuta l'accesso se `is_active` è "no" |
+| RF-13 Utente disattivato | — | Rifiuta il login se `is_active` è "no"; chiude la sessione se l'utente è già collegato |
 | RF-15 Ultimo amministratore | — (coinvolge più righe) | Rifiuta eliminazione, disattivazione e cambio di ruolo dell'ultimo amministratore attivo |
 | RF-16 Voci senza libri | Chiavi esterne senza cascata (protezione) | Elimina le voci rimaste senza libri |
 | RF-17 Eliminazione di un utente | Chiavi esterne `created_by`, `updated_by` senza cascata | Controlla prima i riferimenti; propone la disattivazione |
@@ -533,7 +538,10 @@ e il carattere speciale).
 
 - **Applicazione**: al login, se `is_active` è "no" l'accesso viene rifiutato
   anche con la password giusta. Se l'utente viene disattivato mentre è
-  collegato, l'applicazione lo blocca alla richiesta successiva.
+  collegato, alla richiesta successiva l'applicazione chiude la sua sessione e
+  mostra un messaggio (es. "Il tuo account è stato disattivato"). Da quel
+  momento è un visitatore: può ancora consultare il catalogo, ma non
+  modificarlo.
 - **Database**: `is_active` è obbligatorio, con valore iniziale "sì".
 
 ### RF-15 — Ultimo amministratore attivo
@@ -709,7 +717,7 @@ distinguere maiuscole e minuscole, **anche quando `first_name` è vuoto**.
 |---------|------|
 | `language` è uno dei 6 valori ammessi | Database: CHECK con l'elenco dei valori |
 | `type` del tag è `category` o `level` | Database: CHECK |
-| `role` dell'utente è `viewer`, `editor` o `admin` | Database: CHECK |
+| `role` dell'utente è `editor` o `admin` | Database: CHECK |
 | `created_at`, `created_by` non cambiano dopo l'inserimento | Applicazione: non li modifica mai negli aggiornamenti |
 | `updated_at`, `updated_by` aggiornati a ogni modifica | Applicazione: li imposta a ogni salvataggio dalla schermata di modifica |
 | Posizione unica degli autori in un libro: (`book_id`, `position`) | Database: UNIQUE su (`book_id`, `position`) in `book_authors`. Applicazione: assegna le posizioni 1, 2, 3… nell'ordine scelto nel modulo |
@@ -783,7 +791,7 @@ erDiagram
         int id PK
         string username UK
         string password_hash
-        string role "viewer, editor, admin"
+        string role "editor, admin"
         boolean is_active
     }
 
@@ -797,6 +805,7 @@ erDiagram
     users ||--o{ books : "ha inserito"
     users ||--o{ books : "ha modificato per ultimo"
 ```
+![Diagramma ER](diagramma-er.png)
 
 Nota sul diagramma: Mermaid sa segnare solo chiavi primarie (PK), chiavi
 esterne (FK) e campi unici (UK) **singoli**. I vincoli su più colonne — la

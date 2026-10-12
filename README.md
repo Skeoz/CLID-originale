@@ -16,6 +16,9 @@ CollezioneLibri-Tirocinio/
 │   ├── modello-dati.md     struttura dei dati
 │   ├── diario.md           diario delle sessioni
 │   ├── mockup/             mockup dell'interfaccia
+│   │   ├── LEGGIMI.md      elenco delle schermate e loro contenuto
+│   │   ├── html/           mockup in HTML statico (aprire index.html)
+│   │   └── screenshot/     immagini PNG dei mockup
 │   └── registro-prompt/    registro automatico di ogni prompt (non modificare)
 └── src/                    codice dell'applicazione
 ```

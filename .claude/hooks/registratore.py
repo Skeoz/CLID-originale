@@ -17,8 +17,17 @@ A ogni esecuzione i file della sessione corrente vengono ricostruiti da zero
 partendo dalla conversazione completa: niente va perso e niente viene contato
 due volte. Per eliminare una sessione basta cancellare il suo file .md: le sue
 righe nei .csv spariscono all'esecuzione successiva.
+
+Per aggiornare i file delle sessioni già registrate (per esempio dopo una
+modifica a questo script), dalla cartella del progetto:
+
+  python .claude/hooks/registratore.py --ricostruisci
+
+Rigenera solo le sessioni che hanno ancora il loro file .md, purché la
+conversazione sia ancora salvata da Claude Code (di norma per 30 giorni).
 """
 import csv
+import glob
 import json
 import os
 import re
@@ -33,7 +42,7 @@ CAMPI_PROMPT = ["file_sessione", "titolo_sessione", "n", "inizio", "fine",
                 "output", "totale", "righe_aggiunte", "righe_tolte",
                 "file_modificati", "anteprima_prompt"]
 CAMPI_SESSIONE = ["file_sessione", "titolo_sessione", "id_sessione", "inizio",
-                  "fine", "durata_min", "prompt", "input", "cache_write",
+                  "fine", "durata_min", "prompt", "modelli", "input", "cache_write",
                   "cache_read", "output", "totale"]
 TIPI_TOKEN = ["input", "cache_write", "cache_read", "output"]
 STRUMENTI_MODIFICA = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
@@ -180,11 +189,7 @@ def numero(n):
     return f"{n:,}".replace(",", ".")
 
 
-def main():
-    dati = json.load(sys.stdin)
-    conversazione = dati.get("transcript_path")
-    id_sessione = dati.get("session_id", "sconosciuto")
-    progetto = os.environ.get("CLAUDE_PROJECT_DIR") or dati.get("cwd") or os.getcwd()
+def elabora(conversazione, id_sessione, progetto):
     if not conversazione or not os.path.exists(conversazione):
         return
     turni, titolo = ricostruisci_turni(conversazione, progetto)
@@ -198,25 +203,30 @@ def main():
     file_sessione = f"{inizio:%Y-%m-%d_%H%M}_{id_sessione[:8]}.md"
     totali = {k: sum(t[k] for t in turni) for k in TIPI_TOKEN}
     totale = sum(totali.values())
+    modelli = sorted(set().union(*(t["modelli"] for t in turni)))
 
     # --- un file Markdown per sessione ------------------------------------
     md = [f"# Sessione {inizio:%d/%m/%Y %H:%M}" + (f" — {titolo}" if titolo else ""), "",
           f"- **ID sessione:** `{id_sessione}`",
           f"- **Durata:** {inizio:%H:%M} → {fine:%H:%M} ({(fine - inizio).seconds // 60} min)",
           f"- **Prompt:** {len(turni)}",
+          f"- **Modello:** {', '.join(modelli) or 'non indicato'}",
           f"- **Token totali:** {numero(totale)} (input {numero(totali['input'])}, "
           f"cache write {numero(totali['cache_write'])}, cache read {numero(totali['cache_read'])}, "
           f"output {numero(totali['output'])})", "",
-          "| # | Ora | Durata | Input | Cache write | Cache read | Output | Totale |",
-          "|---|-----|--------|------:|------------:|-----------:|-------:|-------:|"]
+          "| # | Ora | Durata | Modello | Input | Cache write | Cache read | Output | Totale |",
+          "|---|-----|--------|---------|------:|------------:|-----------:|-------:|-------:|"]
     for i, t in enumerate(turni, 1):
         tot = sum(t[k] for k in TIPI_TOKEN)
         md.append(f"| {i} | {t['inizio']:%H:%M:%S} | {(t['fine'] - t['inizio']).seconds}s | "
+                  f"{', '.join(sorted(t['modelli'])) or '-'} | "
                   f"{numero(t['input'])} | {numero(t['cache_write'])} | {numero(t['cache_read'])} | "
                   f"{numero(t['output'])} | {numero(tot)} |")
     md.append("")
     for i, t in enumerate(turni, 1):
-        md += [f"## Prompt {i} — {t['inizio']:%H:%M:%S}", "", "```text", t["prompt"], "```", ""]
+        md += [f"## Prompt {i} — {t['inizio']:%H:%M:%S}"
+               + (f" · {', '.join(sorted(t['modelli']))}" if t["modelli"] else ""),
+               "", "```text", t["prompt"], "```", ""]
         if t["file"]:
             md.append("**File modificati da Claude:**")
             md += [f"- `{f}` (+{a} / -{r} righe)" for f, (a, r) in sorted(t["file"].items())]
@@ -245,7 +255,38 @@ def main():
         "file_sessione": file_sessione, "titolo_sessione": titolo, "id_sessione": id_sessione,
         "inizio": f"{inizio:%Y-%m-%d %H:%M:%S}", "fine": f"{fine:%Y-%m-%d %H:%M:%S}",
         "durata_min": round((fine - inizio).total_seconds() / 60, 1), "prompt": len(turni),
+        "modelli": " ".join(modelli),
         **totali, "totale": totale}])
+
+
+def ricostruisci(progetto):
+    """Rigenera i file di tutte le sessioni che hanno ancora il loro .md."""
+    cartella = os.path.join(progetto, CARTELLA_REGISTRO, CARTELLA_SESSIONI)
+    radice = os.path.join(os.path.expanduser("~"), ".claude", "projects")
+    for md in sorted(glob.glob(os.path.join(cartella, "*.md"))):
+        with open(md, encoding="utf-8") as f:
+            trovato = re.search(r"\*\*ID sessione:\*\* `([^`]+)`", f.read())
+        if not trovato:
+            print(f"  saltato (ID non trovato): {os.path.basename(md)}")
+            continue
+        id_sessione = trovato.group(1)
+        candidati = glob.glob(os.path.join(radice, "*", id_sessione + ".jsonl"))
+        if not candidati:
+            print(f"  saltato (conversazione non più disponibile): {os.path.basename(md)}")
+            continue
+        elabora(candidati[0], id_sessione, progetto)
+        print(f"  aggiornato: {os.path.basename(md)}")
+
+
+def main():
+    if "--ricostruisci" in sys.argv:
+        progetto = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+        print(f"Ricostruisco le sessioni in {progetto}")
+        ricostruisci(progetto)
+        return
+    dati = json.load(sys.stdin)
+    progetto = os.environ.get("CLAUDE_PROJECT_DIR") or dati.get("cwd") or os.getcwd()
+    elabora(dati.get("transcript_path"), dati.get("session_id", "sconosciuto"), progetto)
 
 
 if __name__ == "__main__":

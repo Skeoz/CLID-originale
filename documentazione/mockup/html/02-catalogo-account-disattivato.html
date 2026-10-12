@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 Catalogo — account disattivato · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>02 Catalogo</strong> — variante: <strong>account disattivato</strong>
+    <div class="varianti">Varianti: <a href="02-catalogo-visitatore.html">visitatore</a> · <a href="02-catalogo-modificatore.html">modificatore</a> · <a href="02-catalogo-amministratore.html">amministratore</a> · <a href="02-catalogo-nessun-risultato.html">nessun risultato</a> · <a href="02-catalogo-errore-anno.html">errore: anno non valido</a> · <a href="02-catalogo-errore-intervallo.html">errore: intervallo di anni</a> · <span class="attuale">account disattivato</span></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-visitatore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="01-accesso.html">Accedi</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Catalogo dei libri</h1>
+    <div class="messaggio errore">Il tuo account è stato disattivato: la sessione è stata chiusa. Puoi continuare a consultare il catalogo.</div>
+
+    <section class="riquadro" aria-label="Ricerca e filtri">
+      <form class="ricerca" action="02-catalogo-account-disattivato.html">
+        <input type="search" id="cerca" aria-label="Cerca" value="" placeholder="Cerca per titolo, autore o ISBN">
+        <a class="pulsante principale" href="02-catalogo-account-disattivato.html">Cerca</a>
+      </form>
+
+      <div class="riga">
+        <div class="campo">
+          <label for="categoria">Categoria</label>
+          <select id="categoria">
+            <option>Tutte le categorie</option>
+            <option>Architettura degli elaboratori</option>
+            <option>Basi di dati</option>
+            <option>&nbsp;&nbsp;&nbsp;└ SQL</option>
+            <option>Programmazione</option>
+            <option>&nbsp;&nbsp;&nbsp;└ Algoritmi e strutture dati</option>
+            <option>&nbsp;&nbsp;&nbsp;└ Ingegneria del software</option>
+            <option>&nbsp;&nbsp;&nbsp;└ Java</option>
+            <option>&nbsp;&nbsp;&nbsp;└ Linguaggio C</option>
+            <option>&nbsp;&nbsp;&nbsp;└ Python</option>
+            <option>Reti</option>
+            <option>Sistemi operativi</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="livello">Livello di istruzione</label>
+          <select id="livello">
+            <option>Tutti i livelli</option>
+            <option>Scuola primaria</option>
+            <option>Scuola secondaria di primo grado</option>
+            <option>Scuola secondaria di secondo grado</option>
+            <option>&nbsp;&nbsp;&nbsp;└ Istituto professionale</option>
+            <option>&nbsp;&nbsp;&nbsp;└ Istituto tecnico</option>
+            <option>&nbsp;&nbsp;&nbsp;└ Liceo</option>
+            <option>Università</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="donatore">Donatore</label>
+          <select id="donatore">
+            <option>Tutti i donatori</option>
+            <option>Anna Esposito</option>
+            <option>Giuseppe Ferrari</option>
+            <option>Laura Bianchi</option>
+            <option>Mario Rossi</option>
+          </select>
+        </div>
+        <div class="campo campo-anno">
+          <label for="anno-dal">Anno dal</label>
+          <input type="text" inputmode="numeric" id="anno-dal" value="">
+        </div>
+        <div class="campo campo-anno">
+          <label for="anno-al">al</label>
+          <input type="text" inputmode="numeric" id="anno-al" value="">
+        </div>
+        <div class="pulsanti">
+          <a class="pulsante" href="02-catalogo-account-disattivato.html">Applica filtri</a>
+          <a class="pulsante" href="02-catalogo-visitatore.html">Azzera filtri</a>
+        </div>
+      </div>
+      <p class="nota">Scegliendo una categoria o un livello compaiono anche i libri delle sue sottovoci
+        (es. «Programmazione» comprende «Linguaggio C»).</p>
+    </section>
+
+    <section aria-label="Elenco dei libri">
+      <div class="barra-elenco">
+        <div>
+          <p><strong>58 libri trovati</strong> — mostrati 1–25</p>
+        </div>
+        <div class="esportazione">
+          <div class="pulsanti">
+          <a class="pulsante" href="02-catalogo-account-disattivato.html">Esporta in Excel</a>
+          <a class="pulsante" href="02-catalogo-account-disattivato.html">Esporta in PDF</a>
+          </div>
+          <p class="nota">Esporta tutti i 58 libri trovati (non solo questa pagina), con ricerca, filtri e ordinamento attivi e con tutti i campi, compresi ISBN, lingua e note.</p>
+        </div>
+      </div>
+
+      <div class="contenitore-tabella">
+        <table>
+          <thead>
+            <tr>
+              <th><a href="02-catalogo-account-disattivato.html">Titolo <span class="ordine">▲</span></a></th>
+              <th><a href="02-catalogo-account-disattivato.html">Autori</a></th>
+              <th><a href="02-catalogo-account-disattivato.html">Anno</a></th>
+              <th><a href="02-catalogo-account-disattivato.html">Editore</a></th>
+              <th><a href="02-catalogo-account-disattivato.html">Categorie</a></th>
+              <th><a href="02-catalogo-account-disattivato.html">Livelli</a></th>
+              <th><a href="02-catalogo-account-disattivato.html">Donatore</a></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Algorithms</a></td>
+              <td>R. Sedgewick, K. Wayne</td>
+              <td class="anno">2011</td>
+              <td>Addison-Wesley</td>
+              <td>Algoritmi e strutture dati, Java</td>
+              <td>Università</td>
+              <td>Laura Bianchi</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Algoritmi e strutture dati</a></td>
+              <td>C. Demetrescu, I. Finocchi, G. F. Italiano</td>
+              <td class="anno">2008</td>
+              <td>McGraw-Hill</td>
+              <td>Algoritmi e strutture dati</td>
+              <td>Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Architettura dei calcolatori. Un approccio strutturale</a></td>
+              <td>A. S. Tanenbaum, T. Austin</td>
+              <td class="anno">2013</td>
+              <td>Pearson</td>
+              <td>Architettura degli elaboratori</td>
+              <td>Istituto tecnico, Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Basi di dati</a></td>
+              <td>P. Atzeni, S. Ceri, P. Fraternali, S. Paraboschi, R. Torlone</td>
+              <td class="anno">2018</td>
+              <td>McGraw-Hill</td>
+              <td>Basi di dati, SQL</td>
+              <td>Università</td>
+              <td>Giuseppe Ferrari</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Clean Code</a></td>
+              <td>R. C. Martin</td>
+              <td class="anno">2008</td>
+              <td>Prentice Hall</td>
+              <td>Ingegneria del software</td>
+              <td>Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Code: The Hidden Language of Computer Hardware and Software</a></td>
+              <td>C. Petzold</td>
+              <td class="anno">1999</td>
+              <td>Microsoft Press</td>
+              <td>Architettura degli elaboratori</td>
+              <td>Liceo, Università</td>
+              <td>Anna Esposito</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Computer Networking: A Top-Down Approach</a></td>
+              <td>J. F. Kurose, K. W. Ross</td>
+              <td class="anno">2017</td>
+              <td>Pearson</td>
+              <td>Reti</td>
+              <td>Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Computer Organization and Design</a></td>
+              <td>D. A. Patterson, J. L. Hennessy</td>
+              <td class="anno">2013</td>
+              <td>Morgan Kaufmann</td>
+              <td>Architettura degli elaboratori</td>
+              <td>Università</td>
+              <td>Mario Rossi</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Database System Concepts</a></td>
+              <td>A. Silberschatz, H. F. Korth, S. Sudarshan</td>
+              <td class="anno">2019</td>
+              <td>McGraw-Hill</td>
+              <td>Basi di dati</td>
+              <td>Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Design Patterns</a></td>
+              <td>E. Gamma, R. Helm, R. Johnson, J. Vlissides</td>
+              <td class="anno">1994</td>
+              <td>Addison-Wesley</td>
+              <td>Ingegneria del software</td>
+              <td>Università</td>
+              <td>Mario Rossi</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Effective Java</a></td>
+              <td>J. Bloch</td>
+              <td class="anno">2018</td>
+              <td>Addison-Wesley</td>
+              <td>Java</td>
+              <td>Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Head First Java</a></td>
+              <td>K. Sierra, B. Bates</td>
+              <td class="anno">2005</td>
+              <td>O&#x27;Reilly</td>
+              <td>Java</td>
+              <td>Istituto tecnico, Università</td>
+              <td>Laura Bianchi</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Hello World! Computer Programming for Kids and Other Beginners</a></td>
+              <td>W. Sande, C. Sande</td>
+              <td class="anno">2009</td>
+              <td>Manning</td>
+              <td>Python</td>
+              <td>Scuola secondaria di primo grado</td>
+              <td>Anna Esposito</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Il linguaggio C. Principi di programmazione e manuale di riferimento</a></td>
+              <td>B. W. Kernighan, D. M. Ritchie</td>
+              <td class="anno">2004</td>
+              <td>Pearson</td>
+              <td>Linguaggio C</td>
+              <td>Istituto tecnico, Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Introduction to Algorithms</a></td>
+              <td>T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein</td>
+              <td class="anno">2009</td>
+              <td>MIT Press</td>
+              <td>Algoritmi e strutture dati</td>
+              <td>Università</td>
+              <td>Giuseppe Ferrari</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Learning Python</a></td>
+              <td>M. Lutz</td>
+              <td class="anno">2013</td>
+              <td>O&#x27;Reilly</td>
+              <td>Python</td>
+              <td>Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Learning SQL</a></td>
+              <td>A. Beaulieu</td>
+              <td class="anno">2009</td>
+              <td>O&#x27;Reilly</td>
+              <td>SQL</td>
+              <td>Istituto tecnico</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Modern Operating Systems</a></td>
+              <td>A. S. Tanenbaum, H. Bos</td>
+              <td class="anno">2014</td>
+              <td>Pearson</td>
+              <td>Sistemi operativi</td>
+              <td>Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Operating System Concepts</a></td>
+              <td>A. Silberschatz, P. B. Galvin, G. Gagne</td>
+              <td class="anno">2018</td>
+              <td>Wiley</td>
+              <td>Sistemi operativi</td>
+              <td>Università</td>
+              <td>Laura Bianchi</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Programming Pearls</a></td>
+              <td>J. Bentley</td>
+              <td class="anno">1986</td>
+              <td>Addison-Wesley</td>
+              <td>Algoritmi e strutture dati</td>
+              <td>Università</td>
+              <td>Mario Rossi</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Python for Kids</a></td>
+              <td>J. R. Briggs</td>
+              <td class="anno">2012</td>
+              <td>No Starch Press</td>
+              <td>Python</td>
+              <td>Scuola secondaria di primo grado</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Reti di calcolatori</a></td>
+              <td>A. S. Tanenbaum, D. J. Wetherall</td>
+              <td class="anno">2011</td>
+              <td>Pearson</td>
+              <td>Reti</td>
+              <td>Istituto tecnico, Università</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">Structure and Interpretation of Computer Programs</a></td>
+              <td>H. Abelson, G. J. Sussman, J. Sussman</td>
+              <td class="anno">1985</td>
+              <td>MIT Press</td>
+              <td>Programmazione</td>
+              <td>Università</td>
+              <td>Mario Rossi</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">The Art of Computer Programming. Volume 1: Fundamental Algorithms</a></td>
+              <td>D. E. Knuth</td>
+              <td class="anno">1968</td>
+              <td>Addison-Wesley</td>
+              <td>Algoritmi e strutture dati</td>
+              <td>Università</td>
+              <td>Mario Rossi</td>
+            </tr>
+            <tr>
+              <td><a href="03-dettaglio-visitatore.html">The C Programming Language</a></td>
+              <td>B. W. Kernighan, D. M. Ritchie</td>
+              <td class="anno">1988</td>
+              <td>Prentice Hall</td>
+              <td>Linguaggio C, Sistemi operativi</td>
+              <td>Università</td>
+              <td>Mario Rossi</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="paginazione" aria-label="Pagine">
+        <span class="disattivato">‹ Precedente</span>
+        <a class="attuale" href="02-catalogo-account-disattivato.html">1</a>
+        <a href="02-catalogo-account-disattivato.html">2</a>
+        <a href="02-catalogo-account-disattivato.html">3</a>
+        <a href="02-catalogo-account-disattivato.html">Successiva ›</a>
+        <span class="nota">Pagina 1 di 3 · 25 libri per pagina</span>
+      </nav>
+    </section>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Un amministratore ha disattivato l'utente mentre era collegato: alla richiesta successiva la sessione viene chiusa e l'utente torna visitatore (RF-13).</li>
+      <li>L'intestazione è quella del visitatore.</li>
+    </ul>
+  </div>
+</body>
+</html>
