@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08 Nuovo utente — vuota · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>08 Nuovo utente</strong> — variante: <strong>vuota</strong>
+    <div class="varianti">Varianti: <span class="attuale">vuota</span> · <a href="08-nuovo-utente-errori.html">errori</a></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-amministratore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="06-tag-amministratore.html">Tag</a>
+      <a href="07-utenti.html">Utenti</a>
+      <a href="10-elenchi-autori.html">Elenchi</a>
+      <span class="utente"><strong>andrea</strong> · amministratore</span>
+      <a href="05-account.html">Gestisci account</a>
+      <a href="02-catalogo-uscito.html">Esci</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="pagina-stretta">
+      <a class="torna" href="07-utenti.html">← Torna agli utenti</a>
+      <h1>Nuovo utente</h1>
+
+      <form class="riquadro" action="07-utenti-creato.html">
+        <div class="campo">
+          <label for="username">Username</label>
+          <input type="text" id="username" autocomplete="off" value="">
+          <div class="nota">Lo username deve:
+            <ul class="regole">
+              <li>avere da 3 a 50 caratteri;</li>
+              <li>contenere solo lettere senza accenti, numeri, punto (.), trattino (-) e trattino basso (_), senza spazi.</li>
+            </ul>
+            Viene salvato in minuscolo: «Giulia» diventa «giulia».
+          </div>
+        </div>
+        <div class="campo">
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="new-password">
+          <div class="nota">La password deve:
+            <ul class="regole">
+              <li>avere almeno 8 caratteri;</li>
+              <li>contenere almeno una lettera maiuscola e una minuscola;</li>
+              <li>contenere almeno un numero;</li>
+              <li>contenere almeno un carattere speciale, cioè né lettera né numero (es. ! ? @ # $ % &amp; * - _ .).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="password-ripeti">Ripeti la password</label>
+          <input type="password" id="password-ripeti" autocomplete="new-password">
+        </div>
+        <fieldset class="scelte">
+          <legend>Ruolo</legend>
+          <label><input type="radio" name="ruolo" id="ruolo-modificatore"> Modificatore
+            <span class="nota">Aggiunge, modifica ed elimina libri; aggiunge tag.</span></label>
+          <label><input type="radio" name="ruolo" id="ruolo-amministratore"> Amministratore
+            <span class="nota">In più gestisce utenti, tag ed elenchi di autori, editori e donatori.</span></label>
+        </fieldset>
+        <p class="nota">Comunica di persona username e password a chi userà il nuovo account: potrà cambiare la password da «Gestisci account».</p>
+        <div class="pulsanti">
+          <a class="pulsante principale" href="07-utenti-creato.html">Crea utente</a>
+          <a class="pulsante" href="07-utenti.html">Annulla</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Si arriva qui da «+ Nuovo utente» nella gestione utenti, solo come amministratore (RF-11).</li>
+      <li>Regole dello username sotto il campo (CD-09): da 3 a 50 caratteri, solo lettere senza accenti, numeri, punto, trattino e trattino basso. Viene salvato in minuscolo, quindi è unico senza distinguere maiuscole e minuscole (MD §1.8).</li>
+      <li>La password si scrive due volte (D-05) e deve rispettare CD-07; le regole sono le stesse di «Gestisci account», tranne «diversa da quella attuale» (CD-08), che qui non ha senso.</li>
+      <li>Ruolo da scegliere con i pulsanti di scelta: nessuno è già selezionato, così va scelto in modo esplicito (RF-11). Sotto ogni ruolo una breve descrizione <em>(proposta)</em>.</li>
+      <li>Il nuovo utente è attivo (MD §1.8). La nota sulla password da comunicare di persona è una <em>(proposta)</em>, come per la reimpostazione (RF-20).</li>
+      <li>«Crea utente» crea l'utente e torna all'elenco con «Utente «marco» creato.» (<a href="07-utenti-creato.html">07-utenti-creato</a>); «Annulla» torna all'elenco senza creare nulla.</li>
+    </ul>
+  </div>
+</body>
+</html>

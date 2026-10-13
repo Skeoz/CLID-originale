@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 Modulo libro — errori · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>04 Modulo libro</strong> — variante: <strong>errori</strong>
+    <div class="varianti">Varianti: <a href="04-libro-aggiungi.html">aggiungi</a> · <a href="04-libro-modifica.html">modifica</a> · <span class="attuale">errori</span> · <a href="04-libro-duplicato-isbn.html">duplicato certo</a> · <a href="04-libro-possibile-duplicato.html">possibile duplicato</a> · <a href="04-libro-nuovo-tag.html">nuovo tag</a> · <a href="04-libro-tag-creato.html">tag creato</a></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-modificatore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="06-tag-modificatore.html">Tag</a>
+      <span class="utente"><strong>giulia</strong> · modificatore</span>
+      <a href="05-account.html">Gestisci account</a>
+      <a href="02-catalogo-uscito.html">Esci</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Aggiungi libro</h1>
+    <div class="messaggio errore">Il libro non è stato salvato: correggi i campi evidenziati.</div>
+
+    <form class="riquadro modulo-libro" id="modulo" action="03-dettaglio-salvato.html">
+      <p class="nota">* campo obbligatorio</p>
+
+      <div class="campo">
+        <label for="titolo">Titolo *</label>
+        <input type="text" id="titolo" value="Think Python">
+      </div>
+
+      <fieldset>
+        <legend>Autori *</legend>
+        <div class="autore">
+          <span class="numero">1.</span>
+          <div class="campo">
+            <label for="autore-1-nome">Nome</label>
+            <input type="text" id="autore-1-nome" value="Allen B.">
+          </div>
+          <div class="campo">
+            <label for="autore-1-cognome">Cognome</label>
+            <input type="text" id="autore-1-cognome" list="elenco-autori" value="Downey">
+          </div>
+          <div class="pulsanti">
+            <span class="pulsante piccolo disattivato" title="Sposta su">↑</span>
+            <a class="pulsante piccolo" href="04-libro-errori.html" title="Sposta giù">↓</a>
+            <a class="pulsante piccolo" href="04-libro-errori.html">Rimuovi</a>
+          </div>
+        </div>
+        <div class="autore">
+          <span class="numero">2.</span>
+          <div class="campo">
+            <label for="autore-2-nome">Nome</label>
+            <input type="text" id="autore-2-nome" value="Allen">
+          </div>
+          <div class="campo">
+            <label for="autore-2-cognome">Cognome</label>
+            <input type="text" id="autore-2-cognome" list="elenco-autori" value="" class="non-valido">
+          </div>
+          <div class="pulsanti">
+            <a class="pulsante piccolo" href="04-libro-errori.html" title="Sposta su">↑</a>
+            <span class="pulsante piccolo disattivato" title="Sposta giù">↓</span>
+            <a class="pulsante piccolo" href="04-libro-errori.html">Rimuovi</a>
+          </div>
+        </div>
+        <p class="errore-campo">Ogni autore deve avere il cognome.</p>
+        <a class="pulsante piccolo" href="04-libro-errori.html">+ Aggiungi autore</a>
+        <p class="nota">Scrivendo il cognome compaiono gli autori già presenti nel catalogo.
+          Per un ente (es. Microsoft) scrivi il nome nel campo Cognome e lascia vuoto il Nome.</p>
+      </fieldset>
+
+      <div class="campo campo-anno">
+        <label for="anno">Anno di pubblicazione *</label>
+        <input type="text" inputmode="numeric" id="anno" value="2027" class="non-valido">
+        <span class="nota">Solo cifre, dal 1940 al 2026.</span>
+        <p class="errore-campo">L'anno di pubblicazione non può essere nel futuro (al massimo 2026).</p>
+      </div>
+
+      <div class="campo campo-isbn">
+        <label for="isbn">ISBN</label>
+        <input type="text" id="isbn" value="978-1-4919-3936-8" class="non-valido">
+        <span class="nota">10 o 13 caratteri; trattini e spazi ammessi. Facoltativo per i libri senza ISBN.</span>
+        <p class="errore-campo">L'ISBN non è valido: la cifra di controllo non è corretta. Controlla di averlo copiato bene.</p>
+      </div>
+
+      <div class="campo">
+        <label for="editore">Editore</label>
+        <input type="text" id="editore" list="elenco-editori" value="O'Reilly">
+      </div>
+
+      <fieldset class="non-valido">
+        <legend>Categorie *</legend>
+        <ul class="albero">
+          <li><label><input type="checkbox" id="categoria-1"> Architettura degli elaboratori</label></li>
+          <li><label><input type="checkbox" id="categoria-2"> Basi di dati</label>
+            <ul>
+              <li><label><input type="checkbox" id="categoria-3"> SQL</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="categoria-4"> Programmazione</label>
+            <ul>
+              <li><label><input type="checkbox" id="categoria-5"> Algoritmi e strutture dati</label></li>
+              <li><label><input type="checkbox" id="categoria-6"> Ingegneria del software</label></li>
+              <li><label><input type="checkbox" id="categoria-7"> Java</label></li>
+              <li><label><input type="checkbox" id="categoria-8"> Linguaggio C</label></li>
+              <li><label><input type="checkbox" id="categoria-9"> Python</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="categoria-10"> Reti</label></li>
+          <li><label><input type="checkbox" id="categoria-11"> Sistemi operativi</label></li>
+        </ul>
+        <p class="errore-campo">Scegli almeno una categoria.</p>
+        <p class="nota">Puoi spuntare anche un tag e un suo sotto-tag insieme.</p>
+        <a href="04-libro-nuovo-tag.html">+ Nuovo tag</a>
+      </fieldset>
+
+      <fieldset>
+        <legend>Livelli di istruzione</legend>
+        <ul class="albero">
+          <li><label><input type="checkbox" id="livello-1"> Scuola primaria</label></li>
+          <li><label><input type="checkbox" id="livello-2"> Scuola secondaria di primo grado</label></li>
+          <li><label><input type="checkbox" id="livello-3"> Scuola secondaria di secondo grado</label>
+            <ul>
+              <li><label><input type="checkbox" id="livello-4"> Istituto professionale</label></li>
+              <li><label><input type="checkbox" id="livello-5"> Istituto tecnico</label></li>
+              <li><label><input type="checkbox" id="livello-6" checked> Liceo</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="livello-7" checked> Università</label></li>
+        </ul>
+        <a href="04-libro-nuovo-tag.html">+ Nuovo tag</a>
+      </fieldset>
+
+      <div class="campo">
+        <label for="lingua">Lingua</label>
+        <select id="lingua">
+          <option>— nessuna —</option>
+          <option>italiano</option>
+          <option selected>inglese</option>
+          <option>francese</option>
+          <option>tedesco</option>
+          <option>spagnolo</option>
+          <option>altro</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="donatore">Donatore</label>
+        <input type="text" id="donatore" list="elenco-donatori" value="">
+        <span class="nota">Lascia vuoto se il libro non è stato donato.</span>
+      </div>
+
+      <div class="campo">
+        <label for="note">Note</label>
+        <textarea id="note" rows="3"></textarea>
+      </div>
+
+      <div class="pulsanti">
+        <a class="pulsante principale" href="03-dettaglio-salvato.html">Salva</a>
+        <a class="pulsante" href="02-catalogo-modificatore.html">Annulla</a>
+      </div>
+
+      <datalist id="elenco-autori">
+        <option value="Atzeni">Paolo Atzeni</option>
+        <option value="Bloch">Joshua Bloch</option>
+        <option value="Ceri">Stefano Ceri</option>
+        <option value="Cormen">Thomas H. Cormen</option>
+        <option value="Kernighan">Brian W. Kernighan</option>
+        <option value="Knuth">Donald E. Knuth</option>
+        <option value="Kurose">James F. Kurose</option>
+        <option value="Lutz">Mark Lutz</option>
+        <option value="Martin">Robert C. Martin</option>
+        <option value="Ritchie">Dennis M. Ritchie</option>
+        <option value="Sedgewick">Robert Sedgewick</option>
+        <option value="Silberschatz">Abraham Silberschatz</option>
+        <option value="Tanenbaum">Andrew S. Tanenbaum</option>
+      </datalist>
+      <datalist id="elenco-editori">
+        <option value="Addison-Wesley">
+        <option value="Manning">
+        <option value="McGraw-Hill">
+        <option value="Microsoft Press">
+        <option value="MIT Press">
+        <option value="Morgan Kaufmann">
+        <option value="No Starch Press">
+        <option value="O'Reilly">
+        <option value="Pearson">
+        <option value="Prentice Hall">
+        <option value="Wiley">
+      </datalist>
+      <datalist id="elenco-donatori">
+        <option value="Anna Esposito">
+        <option value="Giuseppe Ferrari">
+        <option value="Laura Bianchi">
+        <option value="Mario Rossi">
+      </datalist>
+    </form>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Il server ha rifiutato il salvataggio: riepilogo in cima <em>(proposta)</em> e messaggio accanto a ogni campo sbagliato. I dati già scritti restano nel modulo.</li>
+      <li>Errori mostrati: autore senza cognome (CD-05, MD §1.2), anno nel futuro (CD-02), cifra di controllo dell'ISBN sbagliata (CD-06), nessuna categoria (CD-05).</li>
+      <li>Altri messaggi possibili: «Il titolo è obbligatorio.», «L'autore «Downey» è inserito due volte.» (MD §1.3), «L'anno di pubblicazione è obbligatorio.», «L'anno deve essere un numero intero, senza segni né decimali.» (CD-01), «L'anno di pubblicazione non può essere precedente al 1940.» (CD-03), «L'ISBN deve avere 10 o 13 caratteri (trattini e spazi esclusi).» (CD-06).</li>
+      <li>Errori del riquadro «Nuovo tag»: «Il nome del tag è obbligatorio.» (CD-05) ed «Esiste già un tag «Python» sotto «Programmazione».» (MD §1.6).</li>
+      <li>«Salva» (dopo aver corretto) porta al dettaglio con «Libro salvato.»: è proprio questo libro.</li>
+    </ul>
+  </div>
+</body>
+</html>

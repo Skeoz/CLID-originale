@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 Gestione tag — modificatore · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>06 Gestione tag</strong> — variante: <strong>modificatore</strong>
+    <div class="varianti">Varianti: <span class="attuale">modificatore</span> · <a href="06-tag-aggiunto.html">tag aggiunto</a> · <a href="06-tag-amministratore.html">amministratore</a> · <a href="06-tag-rinomina.html">rinomina</a> · <a href="06-tag-rinominato.html">tag rinominato</a> · <a href="06-tag-sposta.html">sposta</a> · <a href="06-tag-spostato.html">tag spostato</a> · <a href="06-tag-errori.html">errori</a> · <a href="06-tag-conferma-eliminazione.html">conferma eliminazione</a> · <a href="06-tag-eliminato.html">tag eliminato</a></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-modificatore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="06-tag-modificatore.html">Tag</a>
+      <span class="utente"><strong>giulia</strong> · modificatore</span>
+      <a href="05-account.html">Gestisci account</a>
+      <a href="02-catalogo-uscito.html">Esci</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Tag</h1>
+    <p class="nota">Categorie e livelli di istruzione sono due elenchi di tag, ognuno con i suoi sotto-tag.
+      Accanto a ogni tag c'è il numero dei libri a cui è assegnato direttamente. Puoi aggiungere nuovi tag. Solo chi ha il ruolo di amministratore può rinominarli, spostarli o eliminarli.</p>
+
+    <div class="due-colonne">
+      <section class="riquadro" aria-label="Categorie">
+        <h2>Categorie</h2>
+        <ul class="albero-tag">
+          <li>
+            <div class="voce-tag">
+              <span>Architettura degli elaboratori</span>
+              <span class="conteggio">6 libri</span>
+            </div>
+          </li>
+          <li>
+            <div class="voce-tag">
+              <span>Basi di dati</span>
+              <span class="conteggio">5 libri</span>
+            </div>
+          <ul>
+            <li>
+              <div class="voce-tag">
+                <span>SQL</span>
+                <span class="conteggio">3 libri</span>
+              </div>
+            </li>
+          </ul>
+          </li>
+          <li>
+            <div class="voce-tag">
+              <span>Programmazione</span>
+              <span class="conteggio">2 libri</span>
+            </div>
+          <ul>
+            <li>
+              <div class="voce-tag">
+                <span>Algoritmi e strutture dati</span>
+                <span class="conteggio">9 libri</span>
+              </div>
+            </li>
+            <li>
+              <div class="voce-tag">
+                <span>Ingegneria del software</span>
+                <span class="conteggio">6 libri</span>
+              </div>
+            </li>
+            <li>
+              <div class="voce-tag">
+                <span>Java</span>
+                <span class="conteggio">5 libri</span>
+              </div>
+            </li>
+            <li>
+              <div class="voce-tag">
+                <span>Linguaggio C</span>
+                <span class="conteggio">12 libri</span>
+              </div>
+            </li>
+            <li>
+              <div class="voce-tag">
+                <span>Python</span>
+                <span class="conteggio">8 libri</span>
+              </div>
+            </li>
+          </ul>
+          </li>
+          <li>
+            <div class="voce-tag">
+              <span>Reti</span>
+              <span class="conteggio">5 libri</span>
+            </div>
+          </li>
+          <li>
+            <div class="voce-tag">
+              <span>Sistemi operativi</span>
+              <span class="conteggio">6 libri</span>
+            </div>
+          </li>
+        </ul>
+        <form class="aggiungi-tag" action="06-tag-aggiunto.html">
+          <h3>Aggiungi una categoria</h3>
+          <div class="riga">
+            <div class="campo">
+              <label for="categoria-nome">Nome</label>
+              <input type="text" id="categoria-nome" value="">
+            </div>
+            <div class="campo">
+              <label for="categoria-posizione">Posizione</label>
+              <select id="categoria-posizione">
+                <option>— tag principale —</option>
+                <option>Architettura degli elaboratori</option>
+                <option>Basi di dati</option>
+                <option>&nbsp;&nbsp;&nbsp;└ SQL</option>
+                <option>Programmazione</option>
+                <option>&nbsp;&nbsp;&nbsp;└ Algoritmi e strutture dati</option>
+                <option>&nbsp;&nbsp;&nbsp;└ Ingegneria del software</option>
+                <option>&nbsp;&nbsp;&nbsp;└ Java</option>
+                <option>&nbsp;&nbsp;&nbsp;└ Linguaggio C</option>
+                <option>&nbsp;&nbsp;&nbsp;└ Python</option>
+                <option>Reti</option>
+                <option>Sistemi operativi</option>
+              </select>
+            </div>
+            <div class="pulsanti">
+              <a class="pulsante principale" href="06-tag-aggiunto.html">Aggiungi</a>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="riquadro" aria-label="Livelli di istruzione">
+        <h2>Livelli di istruzione</h2>
+        <ul class="albero-tag">
+          <li>
+            <div class="voce-tag">
+              <span>Scuola primaria</span>
+              <span class="conteggio">2 libri</span>
+            </div>
+          </li>
+          <li>
+            <div class="voce-tag">
+              <span>Scuola secondaria di primo grado</span>
+              <span class="conteggio">4 libri</span>
+            </div>
+          </li>
+          <li>
+            <div class="voce-tag">
+              <span>Scuola secondaria di secondo grado</span>
+              <span class="conteggio">1 libro</span>
+            </div>
+          <ul>
+            <li>
+              <div class="voce-tag">
+                <span>Istituto professionale</span>
+                <span class="conteggio">nessun libro</span>
+              </div>
+            </li>
+            <li>
+              <div class="voce-tag">
+                <span>Istituto tecnico</span>
+                <span class="conteggio">9 libri</span>
+              </div>
+            </li>
+            <li>
+              <div class="voce-tag">
+                <span>Liceo</span>
+                <span class="conteggio">3 libri</span>
+              </div>
+            </li>
+          </ul>
+          </li>
+          <li>
+            <div class="voce-tag">
+              <span>Università</span>
+              <span class="conteggio">47 libri</span>
+            </div>
+          </li>
+        </ul>
+        <form class="aggiungi-tag" action="06-tag-aggiunto.html">
+          <h3>Aggiungi un livello di istruzione</h3>
+          <div class="riga">
+            <div class="campo">
+              <label for="livello-nome">Nome</label>
+              <input type="text" id="livello-nome" value="">
+            </div>
+            <div class="campo">
+              <label for="livello-posizione">Posizione</label>
+              <select id="livello-posizione">
+                <option>— tag principale —</option>
+                <option>Scuola primaria</option>
+                <option>Scuola secondaria di primo grado</option>
+                <option>Scuola secondaria di secondo grado</option>
+                <option>&nbsp;&nbsp;&nbsp;└ Istituto professionale</option>
+                <option>&nbsp;&nbsp;&nbsp;└ Istituto tecnico</option>
+                <option>&nbsp;&nbsp;&nbsp;└ Liceo</option>
+                <option>Università</option>
+              </select>
+            </div>
+            <div class="pulsanti">
+              <a class="pulsante principale" href="06-tag-aggiunto.html">Aggiungi</a>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Si arriva qui dal link «Tag» nell'intestazione. Utente «giulia», modificatore: può solo aggiungere tag (RT-01).</li>
+      <li>Due sezioni, «Categorie» e «Livelli di istruzione», con l'albero rientrato dei tag (§4, MD §1.6).</li>
+      <li>Accanto a ogni tag il numero dei libri a cui è assegnato direttamente, senza contare i sotto-tag: è il numero che conta per RT-03.</li>
+      <li>In fondo a ogni sezione un modulo «Aggiungi» con nome e posizione (RT-01, D-03): il tipo del nuovo tag è quello della sezione, e il menu «Posizione» elenca solo i tag della stessa sezione (MD §1.6).</li>
+      <li>Dopo «Aggiungi» si resta qui con il messaggio «Tag aggiunto.»: vedi <a href="06-tag-aggiunto.html">06-tag-aggiunto</a>.</li>
+      <li>Errori del modulo, sotto il campo Nome: «Il nome del tag è obbligatorio.» (CD-05), «Esiste già un tag «Python» sotto «Programmazione».» (per i tag principali: «Esiste già un tag «Reti» tra i tag principali.») (MD §1.6).</li>
+    </ul>
+  </div>
+</body>
+</html>

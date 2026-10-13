@@ -1,8 +1,12 @@
 # Modello logico dei dati
 
-Stato: **versione 9** (12 ottobre 2026), aggiornata con la nuova gestione dei
-ruoli: eliminato il ruolo visualizzatore, i ruoli sono solo modificatore e
-amministratore. Basata su `requisiti.md` versione 9.
+Stato: **versione 11** (13 ottobre 2026), aggiunto il controllo CD-09 sulle
+regole dello username (lunghezza, caratteri ammessi, salvato in minuscolo).
+Basata su `requisiti.md` versione 12. Nessuna entità né campo nuovo.
+Versione 10 (13 ottobre 2026): aggiunto il controllo CD-08, nel cambio della
+propria password la nuova deve essere diversa da quella attuale.
+Versione 9 (12 ottobre 2026): nuova gestione dei ruoli, eliminato il ruolo
+visualizzatore; i ruoli sono solo modificatore e amministratore.
 
 Questo è il modello **logico**: descrive entità, campi, relazioni e vincoli in
 modo valido per un qualsiasi database relazionale. Il database concreto e i tipi
@@ -198,7 +202,7 @@ sono registrati nel database.
 | Campo | Nome inglese | Tipo | Obbligatorio | Descrizione |
 |-------|--------------|------|:------------:|-------------|
 | Id | `id` | intero | sì | Identificativo generato automaticamente |
-| Username | `username` | testo (max 50) | sì | Nome con cui l'utente accede. Unico, senza distinguere maiuscole e minuscole |
+| Username | `username` | testo (da 3 a 50 caratteri) | sì | Nome con cui l'utente accede. Solo lettere senza accenti, numeri, punto, trattino e trattino basso; salvato sempre in minuscolo, quindi unico senza distinguere maiuscole e minuscole (CD-09) |
 | Password | `password_hash` | testo | sì | Impronta (hash) della password. La password **non** viene mai salvata in chiaro |
 | Ruolo | `role` | valore da elenco | sì | `editor` (modificatore) oppure `admin` (amministratore) |
 | Attivo | `is_active` | sì/no (booleano) | sì | Se è "no", l'utente non può più accedere ma resta registrato. Alla creazione vale "sì" |
@@ -250,7 +254,8 @@ sostituiscono il valore di `password_hash` con l'hash della nuova password.
   un campo per segnalarlo.
 
 In tutti i casi (creazione dell'utente, cambio, reimpostazione) la nuova
-password deve rispettare le regole di CD-07 (vedi §3).
+password deve rispettare le regole di CD-07 (vedi §3). Nel cambio della
+propria password (RF-19) deve anche essere diversa da quella attuale (CD-08).
 
 ### 1.9 Elenchi di autori, editori e donatori (RF-12, RF-16)
 
@@ -348,6 +353,8 @@ rete di sicurezza. Tutti i controlli sui libri valgono sia quando si
 | CD-05 Campi obbligatori | NOT NULL + CHECK "non vuoto" | Almeno un autore e almeno una categoria |
 | CD-06 ISBN valido | CHECK sulla lunghezza (13) | Formato, cifra di controllo, normalizzazione |
 | CD-07 Password robusta | — (il database vede solo l'hash) | Lunghezza minima 8; maiuscola, minuscola, numero, carattere speciale |
+| CD-08 Nuova password diversa dall'attuale | — (il database vede solo l'hash) | Nel cambio della propria password, rifiuta una nuova password uguale a quella attuale |
+| CD-09 Username valido | CHECK sulla lunghezza (3–50) e CHECK `username = LOWER(username)` | Caratteri ammessi e lunghezza, con messaggio; trasforma lo username in minuscolo prima di salvarlo e al login |
 | RT-03 Tag in uso non eliminabile | Chiave esterna senza cascata | Avviso con il numero di libri che lo usano |
 | RT-05 Spostamento senza cicli | Stesso tipo del padre (chiave esterna composta) | Controllo dei cicli |
 | RT-06 Tag con sotto-tag non eliminabile | Chiave esterna `parent_id` senza cascata | Avviso con il numero di sotto-tag |
@@ -503,6 +510,57 @@ e il carattere speciale).
 - Le regole valgono solo per le **nuove** password: non si possono verificare
   su quelle già salvate, di cui si conosce solo l'hash.
 
+### CD-08 — Nuova password diversa da quella attuale
+
+Vale solo quando un utente cambia la **propria** password (RF-19), non quando
+un amministratore crea un utente (RF-11) o reimposta la password di un altro
+utente (RF-20).
+
+- **Database**: **non** può fare questo controllo, perché conosce solo l'hash
+  della password attuale.
+- **Applicazione**: dopo aver verificato la password attuale, controlla la
+  nuova password con la stessa funzione usata al login, confrontandola con
+  l'hash salvato. Se corrisponde, rifiuta il cambio con il messaggio "La nuova
+  password deve essere diversa da quella attuale." Non si può invece calcolare
+  l'hash della nuova password e confrontarlo con quello salvato: gli algoritmi
+  per le password aggiungono un valore casuale (il *salt*), quindi la stessa
+  password dà ogni volta un hash diverso.
+
+### CD-09 — Username valido
+
+Uno username deve:
+
+- avere da **3 a 50 caratteri**;
+- contenere solo **lettere senza accenti** (a–z), **numeri** (0–9), **punto**
+  (`.`), **trattino** (`-`) e **trattino basso** (`_`): niente spazi né
+  lettere accentate.
+
+Lo username viene salvato **sempre in minuscolo**. Esempi: `giulia`,
+`mario.rossi`, `m_bianchi` sono validi; `Giulia` viene salvato come `giulia`;
+`gi` (troppo corto), `mario rossi` (spazio) e `niccolò` (lettera accentata) no.
+
+- **Database**:
+  - CHECK sulla lunghezza: almeno 3 e al massimo 50 caratteri (la funzione
+    per la lunghezza ha nomi diversi nei vari database, ma il controllo si
+    scrive in tutti);
+  - CHECK `username = LOWER(username)`: garantisce che nel database ci siano
+    solo username in minuscolo.
+
+  Il controllo dei caratteri ammessi richiederebbe un'espressione regolare,
+  che non si scrive allo stesso modo in tutti i database: resta
+  all'applicazione.
+- **Applicazione**:
+  - toglie gli spazi all'inizio e alla fine e trasforma lo username in
+    minuscolo;
+  - controlla lunghezza e caratteri ammessi, con un messaggio per ogni regola
+    non rispettata: "Lo username deve avere da 3 a 50 caratteri.", "Lo username
+    può contenere solo lettere senza accenti, numeri, punto, trattino e
+    trattino basso.";
+  - controlla che lo username non sia già usato ("Lo username «giulia» è già
+    usato.");
+  - **al login** trasforma in minuscolo lo username scritto prima di cercarlo,
+    così "Giulia" e "giulia" accedono allo stesso account.
+
 ### RT-03 e RT-06 — Tag non eliminabili
 
 - **Database**: la chiave esterna `book_tags.tag_id → tags.id` è dichiarata
@@ -551,7 +609,7 @@ e il carattere speciale).
 - **Applicazione**: prima di eliminare un utente, disattivarlo o cambiargli il
   ruolo, se l'utente è un amministratore attivo conta gli **altri**
   amministratori attivi. Se sono zero, l'operazione viene rifiutata (es. "Non
-  puoi disattivare l'ultimo amministratore attivo").
+  puoi disattivare l'ultimo account amministratore attivo").
 - Controllo e modifica vanno fatti in un'unica transazione.
 - **Rapporto con RF-18.** Poiché un amministratore non può agire sul proprio
   account (RF-18), chi fa l'operazione è sempre un *altro* amministratore
@@ -567,7 +625,7 @@ e il carattere speciale).
   può esprimere questo vincolo.
 - **Applicazione**: se l'utente su cui si vuole agire è l'utente collegato,
   l'applicazione rifiuta eliminazione, disattivazione e cambio di ruolo (es.
-  "Non puoi disattivare il tuo account: chiedilo a un altro amministratore").
+  "Non puoi disattivare il tuo account: chiedilo a un'altra persona con il ruolo di amministratore").
   Nell'interfaccia i relativi comandi non vengono mostrati sul proprio account.
 - Resta permesso il cambio della propria password (RF-19).
 
@@ -581,6 +639,7 @@ e il carattere speciale).
     la password in chiaro non viene mai salvata né scritta nei log;
   - **RF-19**: prima di accettare la nuova password chiede anche quella
     attuale, così chi trova una sessione lasciata aperta non può cambiarla;
+    controlla poi che la nuova sia diversa da quella attuale (CD-08);
   - **RF-20**: solo gli amministratori possono reimpostare la password, e solo
     su un account diverso dal proprio. Non serve conoscere la password
     precedente dell'utente, e l'utente non è obbligato a cambiarla al
@@ -723,7 +782,8 @@ distinguere maiuscole e minuscole, **anche quando `first_name` è vuoto**.
 | Posizione unica degli autori in un libro: (`book_id`, `position`) | Database: UNIQUE su (`book_id`, `position`) in `book_authors`. Applicazione: assegna le posizioni 1, 2, 3… nell'ordine scelto nel modulo |
 | Nome unico tra i tag fratelli; sotto-tag dello stesso tipo del padre | Vedi "Tag: nome unico tra i fratelli e stesso tipo del padre" |
 | Autori: stesso nome e cognome = stessa persona | Vedi "Autori: stesso nome e cognome" |
-| Nomi unici di editori, donatori e username | Applicazione (confronto senza maiuscole/minuscole, dopo la pulizia degli spazi). Database: indice unico su `LOWER(name)` (o `LOWER(username)`); qui non ci sono valori NULL, perché i campi sono obbligatori |
+| Nomi unici di editori e donatori | Applicazione (confronto senza maiuscole/minuscole, dopo la pulizia degli spazi). Database: indice unico su `LOWER(name)`; qui non ci sono valori NULL, perché i campi sono obbligatori |
+| Username unico | Applicazione: controllo dopo la trasformazione in minuscolo (CD-09). Database: un normale UNIQUE su `username` basta, perché lo username è sempre salvato in minuscolo |
 
 ### Nota sul filtro per tag (RT-04)
 

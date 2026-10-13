@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 Modulo libro — aggiungi · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>04 Modulo libro</strong> — variante: <strong>aggiungi</strong>
+    <div class="varianti">Varianti: <span class="attuale">aggiungi</span> · <a href="04-libro-modifica.html">modifica</a> · <a href="04-libro-errori.html">errori</a> · <a href="04-libro-duplicato-isbn.html">duplicato certo</a> · <a href="04-libro-possibile-duplicato.html">possibile duplicato</a> · <a href="04-libro-nuovo-tag.html">nuovo tag</a> · <a href="04-libro-tag-creato.html">tag creato</a></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-modificatore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="06-tag-modificatore.html">Tag</a>
+      <span class="utente"><strong>giulia</strong> · modificatore</span>
+      <a href="05-account.html">Gestisci account</a>
+      <a href="02-catalogo-uscito.html">Esci</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Aggiungi libro</h1>
+    <form class="riquadro modulo-libro" id="modulo" action="03-dettaglio-salvato.html">
+      <p class="nota">* campo obbligatorio</p>
+
+      <div class="campo">
+        <label for="titolo">Titolo *</label>
+        <input type="text" id="titolo" value="">
+      </div>
+
+      <fieldset>
+        <legend>Autori *</legend>
+        <div class="autore">
+          <span class="numero">1.</span>
+          <div class="campo">
+            <label for="autore-1-nome">Nome</label>
+            <input type="text" id="autore-1-nome" value="">
+          </div>
+          <div class="campo">
+            <label for="autore-1-cognome">Cognome</label>
+            <input type="text" id="autore-1-cognome" list="elenco-autori" value="">
+          </div>
+          <div class="pulsanti">
+            <span class="pulsante piccolo disattivato" title="Sposta su">↑</span>
+            <span class="pulsante piccolo disattivato" title="Sposta giù">↓</span>
+            <span class="pulsante piccolo disattivato" title="Serve almeno un autore">Rimuovi</span>
+          </div>
+        </div>
+        <a class="pulsante piccolo" href="04-libro-aggiungi.html">+ Aggiungi autore</a>
+        <p class="nota">Scrivendo il cognome compaiono gli autori già presenti nel catalogo.
+          Per un ente (es. Microsoft) scrivi il nome nel campo Cognome e lascia vuoto il Nome.</p>
+      </fieldset>
+
+      <div class="campo campo-anno">
+        <label for="anno">Anno di pubblicazione *</label>
+        <input type="text" inputmode="numeric" id="anno" value="">
+        <span class="nota">Solo cifre, dal 1940 al 2026.</span>
+      </div>
+
+      <div class="campo campo-isbn">
+        <label for="isbn">ISBN</label>
+        <input type="text" id="isbn" value="">
+        <span class="nota">10 o 13 caratteri; trattini e spazi ammessi. Facoltativo per i libri senza ISBN.</span>
+      </div>
+
+      <div class="campo">
+        <label for="editore">Editore</label>
+        <input type="text" id="editore" list="elenco-editori" value="">
+      </div>
+
+      <fieldset>
+        <legend>Categorie *</legend>
+        <ul class="albero">
+          <li><label><input type="checkbox" id="categoria-1"> Architettura degli elaboratori</label></li>
+          <li><label><input type="checkbox" id="categoria-2"> Basi di dati</label>
+            <ul>
+              <li><label><input type="checkbox" id="categoria-3"> SQL</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="categoria-4"> Programmazione</label>
+            <ul>
+              <li><label><input type="checkbox" id="categoria-5"> Algoritmi e strutture dati</label></li>
+              <li><label><input type="checkbox" id="categoria-6"> Ingegneria del software</label></li>
+              <li><label><input type="checkbox" id="categoria-7"> Java</label></li>
+              <li><label><input type="checkbox" id="categoria-8"> Linguaggio C</label></li>
+              <li><label><input type="checkbox" id="categoria-9"> Python</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="categoria-10"> Reti</label></li>
+          <li><label><input type="checkbox" id="categoria-11"> Sistemi operativi</label></li>
+        </ul>
+        <p class="nota">Puoi spuntare anche un tag e un suo sotto-tag insieme.</p>
+        <a href="04-libro-nuovo-tag.html">+ Nuovo tag</a>
+      </fieldset>
+
+      <fieldset>
+        <legend>Livelli di istruzione</legend>
+        <ul class="albero">
+          <li><label><input type="checkbox" id="livello-1"> Scuola primaria</label></li>
+          <li><label><input type="checkbox" id="livello-2"> Scuola secondaria di primo grado</label></li>
+          <li><label><input type="checkbox" id="livello-3"> Scuola secondaria di secondo grado</label>
+            <ul>
+              <li><label><input type="checkbox" id="livello-4"> Istituto professionale</label></li>
+              <li><label><input type="checkbox" id="livello-5"> Istituto tecnico</label></li>
+              <li><label><input type="checkbox" id="livello-6"> Liceo</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="livello-7"> Università</label></li>
+        </ul>
+        <a href="04-libro-nuovo-tag.html">+ Nuovo tag</a>
+      </fieldset>
+
+      <div class="campo">
+        <label for="lingua">Lingua</label>
+        <select id="lingua">
+          <option>— nessuna —</option>
+          <option>italiano</option>
+          <option>inglese</option>
+          <option>francese</option>
+          <option>tedesco</option>
+          <option>spagnolo</option>
+          <option>altro</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="donatore">Donatore</label>
+        <input type="text" id="donatore" list="elenco-donatori" value="">
+        <span class="nota">Lascia vuoto se il libro non è stato donato.</span>
+      </div>
+
+      <div class="campo">
+        <label for="note">Note</label>
+        <textarea id="note" rows="3"></textarea>
+      </div>
+
+      <div class="pulsanti">
+        <a class="pulsante principale" href="03-dettaglio-salvato.html">Salva</a>
+        <a class="pulsante" href="02-catalogo-modificatore.html">Annulla</a>
+      </div>
+
+      <datalist id="elenco-autori">
+        <option value="Atzeni">Paolo Atzeni</option>
+        <option value="Bloch">Joshua Bloch</option>
+        <option value="Ceri">Stefano Ceri</option>
+        <option value="Cormen">Thomas H. Cormen</option>
+        <option value="Kernighan">Brian W. Kernighan</option>
+        <option value="Knuth">Donald E. Knuth</option>
+        <option value="Kurose">James F. Kurose</option>
+        <option value="Lutz">Mark Lutz</option>
+        <option value="Martin">Robert C. Martin</option>
+        <option value="Ritchie">Dennis M. Ritchie</option>
+        <option value="Sedgewick">Robert Sedgewick</option>
+        <option value="Silberschatz">Abraham Silberschatz</option>
+        <option value="Tanenbaum">Andrew S. Tanenbaum</option>
+      </datalist>
+      <datalist id="elenco-editori">
+        <option value="Addison-Wesley">
+        <option value="Manning">
+        <option value="McGraw-Hill">
+        <option value="Microsoft Press">
+        <option value="MIT Press">
+        <option value="Morgan Kaufmann">
+        <option value="No Starch Press">
+        <option value="O'Reilly">
+        <option value="Pearson">
+        <option value="Prentice Hall">
+        <option value="Wiley">
+      </datalist>
+      <datalist id="elenco-donatori">
+        <option value="Anna Esposito">
+        <option value="Giuseppe Ferrari">
+        <option value="Laura Bianchi">
+        <option value="Mario Rossi">
+      </datalist>
+    </form>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Si arriva qui da «+ Aggiungi libro» nel catalogo (RF-06). Il modulo è uguale per modificatore e amministratore.</li>
+      <li>Campi e obbligatori come in §3: titolo, almeno un autore, anno e almeno una categoria (CD-05).</li>
+      <li>Autori: una riga per autore con Nome e Cognome (MD §1.2); «↑» «↓» cambiano l'ordine della copertina (MD §1.3). Con un solo autore «Rimuovi» è disattivato <em>(proposta)</em>.</li>
+      <li>Cognome, editore e donatore suggeriscono le voci già presenti con l'elenco a discesa del browser (MD §1.2, §1.4, §1.5): prova a scrivere «K» nel cognome.</li>
+      <li>Categorie e livelli: alberi di tag con caselle di spunta (§4, MD §1.6). «+ Nuovo tag» apre un riquadro per creare un tag senza lasciare il modulo (RT-01, D-03): vedi <a href="04-libro-nuovo-tag.html">04-libro-nuovo-tag</a>.</li>
+      <li>La nota sotto l'anno («Solo cifre, dal 1940 al 2026.») anticipa i controlli CD-01, CD-02 e CD-03; quella sotto le categorie ricorda che si possono spuntare un tag e un suo sotto-tag (MD §1.6).</li>
+      <li>«Salva» porta al dettaglio con «Libro salvato.» (D-06); «Annulla» torna al catalogo senza salvare.</li>
+    </ul>
+  </div>
+</body>
+</html>

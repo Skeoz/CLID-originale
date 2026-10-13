@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07 Gestione utenti — errore ultimo amministratore · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>07 Gestione utenti</strong> — variante: <strong>errore ultimo amministratore</strong>
+    <div class="varianti">Varianti: <a href="07-utenti.html">elenco</a> · <a href="07-utenti-creato.html">utente creato</a> · <a href="07-utenti-ruolo-cambiato.html">ruolo cambiato</a> · <a href="07-utenti-conferma-disattivazione.html">conferma disattivazione</a> · <a href="07-utenti-disattivato.html">utente disattivato</a> · <a href="07-utenti-riattivato.html">utente riattivato</a> · <a href="07-utenti-conferma-eliminazione.html">conferma eliminazione</a> · <a href="07-utenti-eliminato.html">utente eliminato</a> · <a href="07-utenti-password-reimpostata.html">password reimpostata</a> · <a href="07-utenti-errore-eliminazione.html">errore eliminazione</a> · <span class="attuale">errore ultimo amministratore</span></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-amministratore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="06-tag-amministratore.html">Tag</a>
+      <a href="07-utenti.html">Utenti</a>
+      <a href="10-elenchi-autori.html">Elenchi</a>
+      <span class="utente"><strong>andrea</strong> · amministratore</span>
+      <a href="05-account.html">Gestisci account</a>
+      <a href="02-catalogo-uscito.html">Esci</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="titolo-pagina">
+      <h1>Utenti</h1>
+      <div class="pulsanti">
+        <a class="pulsante principale" href="08-nuovo-utente.html">+ Nuovo utente</a>
+      </div>
+    </div>
+    <div class="messaggio errore">Non puoi disattivare l'ultimo amministratore attivo.</div>
+
+    <div class="contenitore-tabella">
+      <table class="tabella-utenti">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Ruolo</th>
+            <th>Stato</th>
+            <th>Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+            <tr class="proprio">
+              <td><strong>andrea</strong> <span class="tu">(tu)</span></td>
+              <td>amministratore</td>
+              <td>attivo</td>
+              <td><a href="05-account.html">Gestisci account</a></td>
+            </tr>
+            <tr>
+              <td>giulia</td>
+              <td>modificatore</td>
+              <td>attivo</td>
+              <td>
+                <span class="pulsanti">
+                  <a class="pulsante piccolo" href="07-utenti-ruolo-cambiato.html">Rendi amministratore</a>
+                  <a class="pulsante piccolo" href="07-utenti-conferma-disattivazione.html">Disattiva</a>
+                  <a class="pulsante piccolo" href="09-reimposta-password.html">Reimposta password</a>
+                  <a class="pulsante piccolo" href="07-utenti-errore-eliminazione.html">Elimina</a>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td>marco</td>
+              <td>modificatore</td>
+              <td>attivo</td>
+              <td>
+                <span class="pulsanti">
+                  <a class="pulsante piccolo" href="07-utenti-ruolo-cambiato.html">Rendi amministratore</a>
+                  <a class="pulsante piccolo" href="07-utenti-conferma-disattivazione.html">Disattiva</a>
+                  <a class="pulsante piccolo" href="09-reimposta-password.html">Reimposta password</a>
+                  <a class="pulsante piccolo" href="07-utenti-conferma-eliminazione.html">Elimina</a>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td>paola</td>
+              <td>amministratore</td>
+              <td>attivo</td>
+              <td>
+                <span class="pulsanti">
+                  <a class="pulsante piccolo" href="07-utenti-ruolo-cambiato.html">Rendi modificatore</a>
+                  <a class="pulsante piccolo" href="07-utenti-conferma-disattivazione.html">Disattiva</a>
+                  <a class="pulsante piccolo" href="09-reimposta-password.html">Reimposta password</a>
+                  <a class="pulsante piccolo" href="07-utenti-errore-eliminazione.html">Elimina</a>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td>sara</td>
+              <td>modificatore</td>
+              <td>disattivato</td>
+              <td>
+                <span class="pulsanti">
+                  <a class="pulsante piccolo" href="07-utenti-ruolo-cambiato.html">Rendi amministratore</a>
+                  <a class="pulsante piccolo" href="07-utenti-riattivato.html">Riattiva</a>
+                  <a class="pulsante piccolo" href="09-reimposta-password.html">Reimposta password</a>
+                  <a class="pulsante piccolo" href="07-utenti-errore-eliminazione.html">Elimina</a>
+                </span>
+              </td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Il tuo account non ha azioni: ruolo e stato li può cambiare solo un'altra persona con il ruolo di amministratore.
+      Gli account disattivati non possono accedere, ma restano registrati.</p>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Deve esserci sempre almeno un account amministratore attivo (RF-15). Varianti del messaggio: «Non puoi eliminare l'ultimo account amministratore attivo.», «Non puoi cambiare il ruolo dell'ultimo account amministratore attivo.»</li>
+      <li>Dall'interfaccia succede solo in un caso limite (MD §3, RF-15): andrea e paola, gli unici due account con il ruolo di amministratore, si disattivano a vicenda nello stesso istante. La prima operazione (paola disattiva andrea) riesce; la seconda, quella di andrea, viene rifiutata con questo messaggio. Alla richiesta successiva la sessione di andrea viene chiusa, perché il suo account ora è disattivato (RF-13).</li>
+      <li>In condizioni normali non succede: con il ruolo di amministratore non si può agire sul proprio account (RF-18), quindi l'operazione arriva sempre da un altro account amministratore attivo, che resta.</li>
+    </ul>
+  </div>
+</body>
+</html>

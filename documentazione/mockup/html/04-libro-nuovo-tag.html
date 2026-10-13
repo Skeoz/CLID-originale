@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 Modulo libro — nuovo tag · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>04 Modulo libro</strong> — variante: <strong>nuovo tag</strong>
+    <div class="varianti">Varianti: <a href="04-libro-aggiungi.html">aggiungi</a> · <a href="04-libro-modifica.html">modifica</a> · <a href="04-libro-errori.html">errori</a> · <a href="04-libro-duplicato-isbn.html">duplicato certo</a> · <a href="04-libro-possibile-duplicato.html">possibile duplicato</a> · <span class="attuale">nuovo tag</span> · <a href="04-libro-tag-creato.html">tag creato</a></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-modificatore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="06-tag-modificatore.html">Tag</a>
+      <span class="utente"><strong>giulia</strong> · modificatore</span>
+      <a href="05-account.html">Gestisci account</a>
+      <a href="02-catalogo-uscito.html">Esci</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Aggiungi libro</h1>
+    <form class="riquadro modulo-libro" id="modulo" action="03-dettaglio-salvato.html">
+      <p class="nota">* campo obbligatorio</p>
+
+      <div class="campo">
+        <label for="titolo">Titolo *</label>
+        <input type="text" id="titolo" value="Eloquent JavaScript">
+      </div>
+
+      <fieldset>
+        <legend>Autori *</legend>
+        <div class="autore">
+          <span class="numero">1.</span>
+          <div class="campo">
+            <label for="autore-1-nome">Nome</label>
+            <input type="text" id="autore-1-nome" value="Marijn">
+          </div>
+          <div class="campo">
+            <label for="autore-1-cognome">Cognome</label>
+            <input type="text" id="autore-1-cognome" list="elenco-autori" value="Haverbeke">
+          </div>
+          <div class="pulsanti">
+            <span class="pulsante piccolo disattivato" title="Sposta su">↑</span>
+            <span class="pulsante piccolo disattivato" title="Sposta giù">↓</span>
+            <span class="pulsante piccolo disattivato" title="Serve almeno un autore">Rimuovi</span>
+          </div>
+        </div>
+        <a class="pulsante piccolo" href="04-libro-nuovo-tag.html">+ Aggiungi autore</a>
+        <p class="nota">Scrivendo il cognome compaiono gli autori già presenti nel catalogo.
+          Per un ente (es. Microsoft) scrivi il nome nel campo Cognome e lascia vuoto il Nome.</p>
+      </fieldset>
+
+      <div class="campo campo-anno">
+        <label for="anno">Anno di pubblicazione *</label>
+        <input type="text" inputmode="numeric" id="anno" value="2018">
+        <span class="nota">Solo cifre, dal 1940 al 2026.</span>
+      </div>
+
+      <div class="campo campo-isbn">
+        <label for="isbn">ISBN</label>
+        <input type="text" id="isbn" value="978-1-59327-950-9">
+        <span class="nota">10 o 13 caratteri; trattini e spazi ammessi. Facoltativo per i libri senza ISBN.</span>
+      </div>
+
+      <div class="campo">
+        <label for="editore">Editore</label>
+        <input type="text" id="editore" list="elenco-editori" value="No Starch Press">
+      </div>
+
+      <fieldset>
+        <legend>Categorie *</legend>
+        <ul class="albero">
+          <li><label><input type="checkbox" id="categoria-1"> Architettura degli elaboratori</label></li>
+          <li><label><input type="checkbox" id="categoria-2"> Basi di dati</label>
+            <ul>
+              <li><label><input type="checkbox" id="categoria-3"> SQL</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="categoria-4"> Programmazione</label>
+            <ul>
+              <li><label><input type="checkbox" id="categoria-5"> Algoritmi e strutture dati</label></li>
+              <li><label><input type="checkbox" id="categoria-6"> Ingegneria del software</label></li>
+              <li><label><input type="checkbox" id="categoria-7"> Java</label></li>
+              <li><label><input type="checkbox" id="categoria-8"> Linguaggio C</label></li>
+              <li><label><input type="checkbox" id="categoria-9"> Python</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="categoria-10"> Reti</label></li>
+          <li><label><input type="checkbox" id="categoria-11"> Sistemi operativi</label></li>
+        </ul>
+        <p class="nota">Puoi spuntare anche un tag e un suo sotto-tag insieme.</p>
+        <a href="04-libro-nuovo-tag.html">+ Nuovo tag</a>
+        <div class="nuovo-tag">
+          <h3>Nuovo tag tra le categorie</h3>
+          <div class="campo">
+            <label for="nuovo-tag-nome">Nome del tag</label>
+            <input type="text" id="nuovo-tag-nome" value="JavaScript">
+          </div>
+          <div class="campo">
+            <label for="nuovo-tag-posizione">Posizione</label>
+            <select id="nuovo-tag-posizione">
+              <option>— tag principale —</option>
+              <option>Architettura degli elaboratori</option>
+              <option>Basi di dati</option>
+              <option>&nbsp;&nbsp;&nbsp;└ SQL</option>
+              <option selected>Programmazione</option>
+              <option>&nbsp;&nbsp;&nbsp;└ Algoritmi e strutture dati</option>
+              <option>&nbsp;&nbsp;&nbsp;└ Ingegneria del software</option>
+              <option>&nbsp;&nbsp;&nbsp;└ Java</option>
+              <option>&nbsp;&nbsp;&nbsp;└ Linguaggio C</option>
+              <option>&nbsp;&nbsp;&nbsp;└ Python</option>
+              <option>Reti</option>
+              <option>Sistemi operativi</option>
+            </select>
+          </div>
+          <div class="pulsanti">
+            <a class="pulsante principale" href="04-libro-tag-creato.html">Crea tag</a>
+            <a class="pulsante" href="04-libro-aggiungi.html">Annulla</a>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Livelli di istruzione</legend>
+        <ul class="albero">
+          <li><label><input type="checkbox" id="livello-1"> Scuola primaria</label></li>
+          <li><label><input type="checkbox" id="livello-2"> Scuola secondaria di primo grado</label></li>
+          <li><label><input type="checkbox" id="livello-3"> Scuola secondaria di secondo grado</label>
+            <ul>
+              <li><label><input type="checkbox" id="livello-4"> Istituto professionale</label></li>
+              <li><label><input type="checkbox" id="livello-5"> Istituto tecnico</label></li>
+              <li><label><input type="checkbox" id="livello-6"> Liceo</label></li>
+            </ul>
+          </li>
+          <li><label><input type="checkbox" id="livello-7"> Università</label></li>
+        </ul>
+        <a href="04-libro-nuovo-tag.html">+ Nuovo tag</a>
+      </fieldset>
+
+      <div class="campo">
+        <label for="lingua">Lingua</label>
+        <select id="lingua">
+          <option>— nessuna —</option>
+          <option>italiano</option>
+          <option selected>inglese</option>
+          <option>francese</option>
+          <option>tedesco</option>
+          <option>spagnolo</option>
+          <option>altro</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="donatore">Donatore</label>
+        <input type="text" id="donatore" list="elenco-donatori" value="">
+        <span class="nota">Lascia vuoto se il libro non è stato donato.</span>
+      </div>
+
+      <div class="campo">
+        <label for="note">Note</label>
+        <textarea id="note" rows="3"></textarea>
+      </div>
+
+      <div class="pulsanti">
+        <a class="pulsante principale" href="03-dettaglio-salvato.html">Salva</a>
+        <a class="pulsante" href="02-catalogo-modificatore.html">Annulla</a>
+      </div>
+
+      <datalist id="elenco-autori">
+        <option value="Atzeni">Paolo Atzeni</option>
+        <option value="Bloch">Joshua Bloch</option>
+        <option value="Ceri">Stefano Ceri</option>
+        <option value="Cormen">Thomas H. Cormen</option>
+        <option value="Kernighan">Brian W. Kernighan</option>
+        <option value="Knuth">Donald E. Knuth</option>
+        <option value="Kurose">James F. Kurose</option>
+        <option value="Lutz">Mark Lutz</option>
+        <option value="Martin">Robert C. Martin</option>
+        <option value="Ritchie">Dennis M. Ritchie</option>
+        <option value="Sedgewick">Robert Sedgewick</option>
+        <option value="Silberschatz">Abraham Silberschatz</option>
+        <option value="Tanenbaum">Andrew S. Tanenbaum</option>
+      </datalist>
+      <datalist id="elenco-editori">
+        <option value="Addison-Wesley">
+        <option value="Manning">
+        <option value="McGraw-Hill">
+        <option value="Microsoft Press">
+        <option value="MIT Press">
+        <option value="Morgan Kaufmann">
+        <option value="No Starch Press">
+        <option value="O'Reilly">
+        <option value="Pearson">
+        <option value="Prentice Hall">
+        <option value="Wiley">
+      </datalist>
+      <datalist id="elenco-donatori">
+        <option value="Anna Esposito">
+        <option value="Giuseppe Ferrari">
+        <option value="Laura Bianchi">
+        <option value="Mario Rossi">
+      </datalist>
+    </form>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Cliccando «+ Nuovo tag» si apre questo riquadro sotto l'albero (RT-01, D-03): chi ha il ruolo di modificatore crea un tag senza lasciare il modulo.</li>
+      <li>«Posizione»: «— tag principale —» oppure uno dei tag dello stesso tipo, rientrati (MD §1.6). Qui si crea «JavaScript» sotto «Programmazione».</li>
+      <li>«Crea tag» aggiunge il tag all'albero, già spuntato, e i dati del libro restano nel modulo: vedi <a href="04-libro-tag-creato.html">04-libro-tag-creato</a>.</li>
+      <li>Dal «+ Nuovo tag» dei livelli si apre lo stesso riquadro sotto l'albero dei livelli, con i livelli nel menu «Posizione».</li>
+      <li>Errori possibili: «Il nome del tag è obbligatorio.» (CD-05), «Esiste già un tag «Python» sotto «Programmazione».» (MD §1.6).</li>
+    </ul>
+  </div>
+</body>
+</html>

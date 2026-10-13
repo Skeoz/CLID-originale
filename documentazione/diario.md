@@ -87,3 +87,32 @@ all'elenco.
     i colori dopo, per non distrarre la revisione.
   - Lavoro a tappe dentro la stessa sessione (elenco → 2 schermate → resto),
     per correggere presto ed evitare di rifare molte pagine.
+
+## 2026-10-13 — Mockup dell'interfaccia (parte 2, completamento)
+- **File del registro:** registro-prompt/sessioni/2026-10-13_HHMM_xxxxxxxx.md
+- **Obiettivo:** completare i mockup di tutte le schermate.
+- **Com'è andata:** ✅ completate le schermate 03–11 (dettaglio libro, modulo
+  libro, account, tag, utenti, nuovo utente, reimposta password, elenchi,
+  pagine di errore), più il mockup del PDF esportato: 49 pagine HTML con
+  indice e screenshot. Controllo finale di coerenza su link, dati di esempio
+  e copertura dei requisiti.
+- **Cosa ho dovuto sistemare io:**
+  - risposto ai dubbi di Claude Code su ogni coppia di schermate (circa 40
+    punti tra scelte confermate e corrette);
+  - nuove regole emerse dai mockup: nuova password diversa dall'attuale,
+    regole dello username (3–50 caratteri, niente spazi e accenti, salvato in
+    minuscolo), ritorno alla pagina richiesta dopo il login, pagina "non trovata";
+  - aggiunto il pulsante "Annulla" accanto a "Disattiva" nel messaggio di errore
+    sull'eliminazione degli utenti;
+  - richiesto che ogni operazione riuscita mostri un messaggio di conferma
+    (prima alcuni messaggi erano solo nelle note).
+  - risolta una contraddizione tra RF-09 e il registro delle decisioni sui dati di inserimento e modifica nelle esportazioni”.
+  - testi dell’interfaccia resi neutri rispetto al genere e messaggi sugli utenti con il nome dell’utente
+- **Note per la tesi:**
+  - Lavorare due schermate alla volta, con revisione dopo ogni coppia, ha
+    permesso di correggere presto: le correzioni si sono ridotte man mano.
+  - Realizzare i mockup ha fatto emergere requisiti mancanti (regole dello
+    username, messaggi di conferma, comportamento dopo il login).
+  - La regola "niente JavaScript" valeva solo per i mockup: è stato necessario
+    precisarlo per evitare che i limiti dei mockup finissero nei requisiti.
+  - Claude Code ha eseguito da solo il controllo finale di coerenza su 49 pagine.

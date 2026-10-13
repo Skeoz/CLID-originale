@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08 Nuovo utente — errori · Mockup</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <div class="mockup-barra">
+    <a href="index.html">← Indice dei mockup</a> ·
+    MOCKUP <strong>08 Nuovo utente</strong> — variante: <strong>errori</strong>
+    <div class="varianti">Varianti: <a href="08-nuovo-utente.html">vuota</a> · <span class="attuale">errori</span></div>
+  </div>
+
+  <header class="intestazione">
+    <a class="logo" href="02-catalogo-amministratore.html">Catalogo Libri</a>
+    <nav class="menu">
+      <a href="06-tag-amministratore.html">Tag</a>
+      <a href="07-utenti.html">Utenti</a>
+      <a href="10-elenchi-autori.html">Elenchi</a>
+      <span class="utente"><strong>andrea</strong> · amministratore</span>
+      <a href="05-account.html">Gestisci account</a>
+      <a href="02-catalogo-uscito.html">Esci</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="pagina-stretta">
+      <a class="torna" href="07-utenti.html">← Torna agli utenti</a>
+      <h1>Nuovo utente</h1>
+      <div class="messaggio errore">L'utente non è stato creato: correggi i campi evidenziati.</div>
+
+      <form class="riquadro" action="07-utenti-creato.html">
+        <div class="campo">
+          <label for="username">Username</label>
+          <input type="text" id="username" autocomplete="off" value="Niccolò" class="non-valido">
+          <div class="nota">Lo username deve:
+            <ul class="regole">
+              <li>avere da 3 a 50 caratteri;</li>
+              <li>contenere solo lettere senza accenti, numeri, punto (.), trattino (-) e trattino basso (_), senza spazi.</li>
+            </ul>
+            Viene salvato in minuscolo: «Giulia» diventa «giulia».
+          </div>
+          <p class="errore-campo">Lo username può contenere solo lettere senza accenti, numeri, punto, trattino e trattino basso.</p>
+        </div>
+        <div class="campo">
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="new-password" class="non-valido">
+          <div class="nota">La password deve:
+            <ul class="regole">
+              <li>avere almeno 8 caratteri;</li>
+              <li>contenere almeno una lettera maiuscola e una minuscola;</li>
+              <li>contenere almeno un numero;</li>
+              <li>contenere almeno un carattere speciale, cioè né lettera né numero (es. ! ? @ # $ % &amp; * - _ .).</li>
+            </ul>
+          </div>
+          <p class="errore-campo">La password deve contenere almeno una lettera maiuscola.</p>
+        </div>
+        <div class="campo">
+          <label for="password-ripeti">Ripeti la password</label>
+          <input type="password" id="password-ripeti" autocomplete="new-password" class="non-valido">
+          <p class="errore-campo">Le due password non coincidono.</p>
+        </div>
+        <fieldset class="scelte non-valido">
+          <legend>Ruolo</legend>
+          <label><input type="radio" name="ruolo" id="ruolo-modificatore"> Modificatore
+            <span class="nota">Aggiunge, modifica ed elimina libri; aggiunge tag.</span></label>
+          <label><input type="radio" name="ruolo" id="ruolo-amministratore"> Amministratore
+            <span class="nota">In più gestisce utenti, tag ed elenchi di autori, editori e donatori.</span></label>
+          <p class="errore-campo">Scegli il ruolo.</p>
+        </fieldset>
+        <p class="nota">Comunica di persona username e password a chi userà il nuovo account: potrà cambiare la password da «Gestisci account».</p>
+        <div class="pulsanti">
+          <a class="pulsante principale" href="07-utenti-creato.html">Crea utente</a>
+          <a class="pulsante" href="07-utenti.html">Annulla</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div class="mockup-note">
+    <h2>Note sul mockup</h2>
+    <ul>
+      <li>Riepilogo in cima e messaggio sotto ogni campo sbagliato, come nelle altre schermate. Lo username resta scritto; i campi password si svuotano e vanno riscritti, come in «Gestisci account».</li>
+      <li>Errori mostrati: username con una lettera accentata (CD-09); password senza maiuscola (CD-07); le due password diverse (D-05); ruolo non scelto (RF-11).</li>
+      <li>Altri messaggi per lo username: «Lo username è obbligatorio.» (CD-05), «Lo username deve avere da 3 a 50 caratteri.» (CD-09), «Lo username «giulia» è già usato.» (MD §1.8): chi scrive «Giulia» ottiene lo stesso messaggio, perché lo username viene trasformato in minuscolo prima del controllo.</li>
+      <li>Per la password c'è un messaggio per ogni regola mancante di CD-07.</li>
+    </ul>
+  </div>
+</body>
+</html>
