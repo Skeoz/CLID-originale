@@ -29,7 +29,11 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 
 ## Dove si trovano le cose
 - `documentazione/requisiti.md` — i requisiti (il riferimento principale)
-- `documentazione/modello-dati.md` — la struttura dati
+- `documentazione/decisioni.md` — il registro delle decisioni, in ordine di data
+- `documentazione/class-diagram-concettuale.md` — i concetti del dominio e i loro legami (class diagram UML)
+- `documentazione/archivio/` — documenti non più di riferimento (tra cui il
+  vecchio modello tecnico dei dati `modello-dati.md`): non usarli come base per
+  il lavoro
 - `documentazione/mockup/LEGGIMI.md` — l'elenco delle schermate e cosa contiene ognuna
 - `documentazione/mockup/html/` — i mockup delle schermate (pagine HTML statiche, si aprono con `index.html`): le schermate vanno realizzate seguendo questi
 - `documentazione/mockup/screenshot/` — le immagini PNG dei mockup
@@ -45,3 +49,5 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Lavora a piccoli passi: una funzionalità alla volta, e dimmi come provarla.
 - Non fare `git commit` né `git push` se non te lo chiedo: i commit li faccio io.
 - Se un requisito non è chiaro o manca, chiedimelo invece di indovinare.
+- Ogni nuova decisione va scritta in fondo a `documentazione/decisioni.md`
+  (data, decisione, chi l'ha presa), non in `requisiti.md`.

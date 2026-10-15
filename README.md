@@ -13,8 +13,10 @@ CollezioneLibri-Tirocinio/
 ├── .claude/                impostazioni di Claude Code + registratore dei prompt
 ├── documentazione/
 │   ├── requisiti.md        requisiti
-│   ├── modello-dati.md     struttura dei dati
+│   ├── decisioni.md        registro delle decisioni
+│   ├── class-diagram-concettuale.md   concetti del dominio (class diagram UML)
 │   ├── diario.md           diario delle sessioni
+│   ├── archivio/           documenti non più di riferimento (modello dei dati…)
 │   ├── mockup/             mockup dell'interfaccia
 │   │   ├── LEGGIMI.md      elenco delle schermate e loro contenuto
 │   │   ├── html/           mockup in HTML statico (aprire index.html)

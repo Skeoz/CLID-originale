@@ -48,11 +48,12 @@ schermata e dove si trova. Il codice dell'applicazione è in `src/`.
 - **Chi**: **V** = visitatore (senza login), **M** = modificatore, **A** = amministratore.
   "Tutti" = V, M e A.
 - **Requisito**: RF-xx, RT-xx, CD-xx, RNF-xx sono in `requisiti.md`; "§3" è la
-  sezione 3 di `requisiti.md`; "MD §x" è una sezione di `modello-dati.md`.
+  sezione 3 di `requisiti.md`; "MD §x" è una sezione di `archivio/modello-dati.md`
+  (in archivio dal 15/10/2026: non è più un documento di riferimento).
 - *(proposta)*: elemento che non deriva direttamente da un requisito, ma che
   propongo io. Da confermare.
 - "D-xx": una delle decisioni sull'interfaccia elencate in fondo, già
-  riportate nel registro delle decisioni di `requisiti.md`.
+  riportate nel registro delle decisioni (`decisioni.md`).
 
 ## Elenco delle schermate
 
@@ -567,7 +568,8 @@ Il visitatore è chi usa l'applicazione senza login: non è un ruolo degli utent
 ## Decisioni sull'interfaccia
 
 Scelte che i requisiti non fissavano, decise da Andrea il 12/10/2026 e
-riportate nel registro delle decisioni di `requisiti.md` (versione 10).
+riportate nel registro delle decisioni (allora in `requisiti.md` versione 10,
+ora in `decisioni.md`).
 
 | # | Domanda | Decisione |
 |---|---------|-----------|

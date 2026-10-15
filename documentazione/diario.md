@@ -116,3 +116,28 @@ all'elenco.
   - La regola "niente JavaScript" valeva solo per i mockup: è stato necessario
     precisarlo per evitare che i limiti dei mockup finissero nei requisiti.
   - Claude Code ha eseguito da solo il controllo finale di coerenza su 49 pagine.
+
+## 2026-10-15 — Riordino documenti e class diagram concettuale
+- **File del registro:** registro-prompt/sessioni/2026-10-15_HHMM_xxxxxxxx.md
+- **Obiettivo:** applicare le indicazioni della professoressa: niente database
+  né diagramma ER, sì a un class diagram concettuale; documenti in PDF.
+- **Com'è andata:** ✅ requisiti.md riscritto in modo più chiaro e conciso,
+  senza cambiarne il contenuto (verificato con la tabella di
+  verifica-riordino.md); registro delle decisioni spostato in decisioni.md;
+  modello dei dati tecnico e diagramma ER spostati in archivio/; creato il
+  class diagram concettuale con la spiegazione di classi e associazioni.
+- **Cosa ho dovuto sistemare io:**
+  - imposto che il riordino non cambiasse il contenuto né i codici dei requisiti,
+    chiedendo una tabella di verifica voce per voce;
+  - controllato il class diagram (molteplicità e scelte di modellazione)
+    prima di mandarlo alla professoressa.
+- **Note per la tesi:**
+  - Cambio di approccio richiesto dalla professoressa: chi usa l'IA deve
+    comportarsi come un utente senza conoscenze informatiche. Descrive il
+    dominio (class diagram concettuale), mentre le scelte tecniche (database,
+    tabelle) spettano all'IA. Il modello tecnico è stato archiviato, non cancellato.
+  - Claude Code ha fatto scelte di modellazione corrette e motivate (ruolo come
+    attributo, gerarchia dei tag separata per categorie e livelli, esclusione di
+    concetti che sono solo funzioni dell'applicazione).
+  - I documenti vengono tenuti in Markdown nel progetto e convertiti in PDF
+    per la docente.
