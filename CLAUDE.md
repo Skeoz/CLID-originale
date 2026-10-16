@@ -15,39 +15,34 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Lavoro su **Windows**, in VS Code con l'estensione Claude Code.
 - Se mi dai comandi da terminale, dammeli per Windows (PowerShell).
 
-## Il dominio (riassunto — i dettagli sono in `documentazione/requisiti.md`)
-- Un libro ha: titolo, autore/i, editore, anno di pubblicazione, categoria
-  informatica (programmazione, database…), livello di istruzione (in che scuola
-  si può usare), donatore (chi lo ha donato alla biblioteca).
+## Il dominio (riassunto — i dettagli sono in `documentazione/Input/requisiti.md`)
+- Un libro ha: titolo, autore/i, edizione, anno di pubblicazione, editore, tag
+  (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
+  che scuola si può usare), locazione (dove si trova), traduzione di (un altro
+  libro), anni accademici di utilizzo, donatore (chi lo ha donato alla biblioteca).
 - Il catalogo si consulta **senza login**: il **visitatore** (non ha un account)
   consulta, cerca, filtra, ordina, esporta e vede il dettaglio dei libri.
-- Ruoli degli utenti (servono il login): **modificatore** (aggiunge, modifica ed
-  elimina libri, crea tag), **amministratore** (tutto, compresi utenti e tag).
+- Ruoli degli utenti (servono il login): **contributore** (inserisce, modifica ed
+  elimina libri, autori, editori, donatori e locazioni; aggiunge tag),
+  **amministratore** (uno solo: gestisce i contributori; rinomina, sposta ed
+  elimina i tag; non gestisce i libri).
 - Funzioni: aggiunta e modifica dei libri, ordinamento, esportazione in Excel e PDF.
 - Controlli: niente numeri negativi, niente anni futuri o troppo vecchi,
   niente libri duplicati.
 
 ## Dove si trovano le cose
-- `documentazione/requisiti.md` — i requisiti (il riferimento principale)
-- `documentazione/decisioni.md` — il registro delle decisioni, in ordine di data
-- `documentazione/class-diagram-concettuale.md` — i concetti del dominio e i loro legami (class diagram UML)
-- `documentazione/archivio/` — documenti non più di riferimento (tra cui il
-  vecchio modello tecnico dei dati `modello-dati.md`): non usarli come base per
-  il lavoro
-- `documentazione/mockup/LEGGIMI.md` — l'elenco delle schermate e cosa contiene ognuna
-- `documentazione/mockup/html/` — i mockup delle schermate (pagine HTML statiche, si aprono con `index.html`): le schermate vanno realizzate seguendo questi
-- `documentazione/mockup/screenshot/` — le immagini PNG dei mockup
-- `documentazione/diario.md` — il mio diario delle sessioni (non modificarlo se non te lo chiedo)
-- `documentazione/registro-prompt/` — generato in automatico: **non modificarlo e non cancellarlo mai**
-- `.claude/hooks/registratore.py` — il registratore dei prompt: non modificarlo se non te lo chiedo
-- `src/` — il codice dell'applicazione
+- `documentazione/Input/requisiti.md` — i requisiti (il riferimento principale)
+- `documentazione/Input/class-diagram-concettuale.md` (immagine `.png` e vincoli; codice Mermaid in `.mmd`) — i concetti del dominio e i loro legami (class diagram UML)
+- `documentazione/Input/mockup/LEGGIMI.md` — l'elenco delle schermate e cosa contiene ognuna
+- `documentazione/Input/mockup/html/` — i mockup delle schermate (pagine HTML statiche, si aprono con `index.html`): le schermate vanno realizzate seguendo questi
+- `documentazione/Input/mockup/screenshot/` — le immagini PNG dei mockup
+- `.claude/registratore/registratore.py` — il registratore dei prompt, sospeso: non modificarlo se non te lo chiedo
+- `codice/` — il codice dell'applicazione
 
 ## Come lavorare
-- Prima di realizzare una funzionalità, leggi `documentazione/requisiti.md`.
+- Prima di realizzare una funzionalità, leggi `documentazione/Input/requisiti.md`.
 - Prima di modifiche importanti (nuove librerie, nuove cartelle, cambi alla
   struttura dati) spiegami cosa vuoi fare e aspetta il mio OK.
 - Lavora a piccoli passi: una funzionalità alla volta, e dimmi come provarla.
 - Non fare `git commit` né `git push` se non te lo chiedo: i commit li faccio io.
 - Se un requisito non è chiaro o manca, chiedimelo invece di indovinare.
-- Ogni nuova decisione va scritta in fondo a `documentazione/decisioni.md`
-  (data, decisione, chi l'ha presa), non in `requisiti.md`.

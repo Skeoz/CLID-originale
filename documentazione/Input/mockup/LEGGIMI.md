@@ -1,7 +1,7 @@
 # Mockup
 
 Stato: **versione 9** (13 ottobre 2026) — elenco delle schermate ricavato da
-`requisiti.md` versione 16 e `modello-dati.md` versione 11. I punti da decidere
+`requisiti.md`. I punti da decidere
 D-01…D-08 sono stati decisi (vedi in fondo). Rispetto alla versione 3: dopo la
 revisione dei mockup 03 e 04, nuova variante `02-catalogo-libro-eliminato`,
 riga "Ultima modifica" del dettaglio solo dopo una modifica, due note nel
@@ -32,7 +32,7 @@ dell'utente.
 - `screenshot/` — immagini PNG dei mockup (per la tesi e per i confronti).
 
 I mockup **non** sono l'applicazione: servono solo a decidere cosa c'è in ogni
-schermata e dove si trova. Il codice dell'applicazione è in `src/`.
+schermata e dove si trova. Il codice dell'applicazione è in `codice/`.
 
 ## Nomi dei file
 
@@ -48,12 +48,10 @@ schermata e dove si trova. Il codice dell'applicazione è in `src/`.
 - **Chi**: **V** = visitatore (senza login), **M** = modificatore, **A** = amministratore.
   "Tutti" = V, M e A.
 - **Requisito**: RF-xx, RT-xx, CD-xx, RNF-xx sono in `requisiti.md`; "§3" è la
-  sezione 3 di `requisiti.md`; "MD §x" è una sezione di `archivio/modello-dati.md`
-  (in archivio dal 15/10/2026: non è più un documento di riferimento).
+  sezione 3 di `requisiti.md`.
 - *(proposta)*: elemento che non deriva direttamente da un requisito, ma che
   propongo io. Da confermare.
-- "D-xx": una delle decisioni sull'interfaccia elencate in fondo, già
-  riportate nel registro delle decisioni (`decisioni.md`).
+- "D-xx": una delle decisioni sull'interfaccia elencate in fondo.
 
 ## Elenco delle schermate
 
@@ -127,8 +125,8 @@ alla pagina che si voleva aprire (RF-01).
 | Elemento | Chi | Requisito |
 |----------|-----|-----------|
 | Intestazione ridotta: nome dell'applicazione + link "← Torna al catalogo" | V | RF-01 |
-| Campo "Username" (maiuscole e minuscole non contano: viene trasformato in minuscolo) | V | RF-01, MD §1.8, CD-09 |
-| Campo "Password" (caratteri nascosti) | V | RF-01, MD §1.8 |
+| Campo "Username" (maiuscole e minuscole non contano: viene trasformato in minuscolo) | V | RF-01, CD-09 |
+| Campo "Password" (caratteri nascosti) | V | RF-01 |
 | Pulsante "Accedi" | V | RF-01 |
 | Nota "Hai dimenticato la password? Chiedi di reimpostarla a chi ha il ruolo di amministratore." | V | RF-20 *(proposta)* |
 
@@ -168,7 +166,7 @@ l'elenco, la ricerca, i filtri e l'esportazione sono uguali per tutti.
 | Il titolo è un link al dettaglio (03) | Tutti | RF-02 |
 | Intestazioni di colonna cliccabili per ordinare; la colonna attiva mostra ▲ (crescente) o ▼ (decrescente) | Tutti | RF-03 |
 | Ordinamento iniziale: per titolo, dalla A alla Z | Tutti | *(proposta)* |
-| Autori mostrati nell'ordine della copertina (es. "B. W. Kernighan, D. M. Ritchie") | Tutti | MD §1.3 |
+| Autori mostrati nell'ordine della copertina (es. "B. W. Kernighan, D. M. Ritchie") | Tutti | — |
 | Paginazione da 25 libri per pagina: "‹ Precedente · Pagina 1 di 3 · Successiva ›" | Tutti | RF-02, D-02 |
 | Pulsante "+ Aggiungi libro" → 04 | M, A | RF-06 |
 
@@ -205,7 +203,7 @@ Il dettaglio dell'amministratore è uguale a quello del modificatore.
 |----------|-----|-----------|
 | Link "← Torna al catalogo" (mantiene ricerca, filtri e ordinamento) | Tutti | RF-02 *(proposta: mantenere i filtri)* |
 | Titolo | Tutti | RF-02, §3 |
-| Autori, nell'ordine della copertina | Tutti | §3, MD §1.3 |
+| Autori, nell'ordine della copertina | Tutti | §3 |
 | Anno di pubblicazione | Tutti | §3 |
 | ISBN, nella forma ISBN-13 salvata | Tutti | §3, CD-06 |
 | Editore | Tutti | §3 |
@@ -245,19 +243,19 @@ Il dettaglio dell'amministratore è uguale a quello del modificatore.
 |----------|-----|-----------|
 | Legenda "* campo obbligatorio" | M, A | CD-05 |
 | Titolo * | M, A | §3, CD-05 |
-| Autori *: una riga per autore con i campi "Nome" e "Cognome"; pulsanti "↑" "↓" per cambiare l'ordine, "Rimuovi", e "+ Aggiungi autore" | M, A | §3, MD §1.2, MD §1.3 |
-| Suggerimenti sugli autori già presenti mentre si scrive (elenco a discesa del browser) | M, A | MD §1.2 |
-| Nota sotto gli autori: "Per un ente (es. Microsoft) scrivi il nome nel campo Cognome e lascia vuoto il Nome." | M, A | MD §1.2 |
+| Autori *: una riga per autore con i campi "Nome" e "Cognome"; pulsanti "↑" "↓" per cambiare l'ordine, "Rimuovi", e "+ Aggiungi autore" | M, A | §3 |
+| Suggerimenti sugli autori già presenti mentre si scrive (elenco a discesa del browser) | M, A | — |
+| Nota sotto gli autori: "Per un ente (es. Microsoft) scrivi il nome nel campo Cognome e lascia vuoto il Nome." | M, A | — |
 | Anno di pubblicazione * (solo cifre), con la nota "Solo cifre, dal 1940 al 2026." (l'anno finale è quello in corso) | M, A | §3, CD-01, CD-02, CD-03 |
 | ISBN, con la nota "10 o 13 caratteri; trattini e spazi ammessi. Facoltativo per i libri senza ISBN." | M, A | §3, CD-06 |
-| Editore, con suggerimenti sugli editori già presenti | M, A | §3, MD §1.4 |
-| Categorie *: albero dei tag di tipo categoria con caselle di spunta (si possono spuntare un tag e un suo sotto-tag) | M, A | §3, §4, MD §1.6 |
-| Nota sotto le categorie: "Puoi spuntare anche un tag e un suo sotto-tag insieme." | M, A | MD §1.6 |
+| Editore, con suggerimenti sugli editori già presenti | M, A | §3 |
+| Categorie *: albero dei tag di tipo categoria con caselle di spunta (si possono spuntare un tag e un suo sotto-tag) | M, A | §3, §4 |
+| Nota sotto le categorie: "Puoi spuntare anche un tag e un suo sotto-tag insieme." | M, A | — |
 | Link "+ Nuovo tag" sotto le categorie | M, A | RT-01, D-03 |
 | Livelli di istruzione: albero dei livelli con caselle di spunta | M, A | §3, §4 |
 | Link "+ Nuovo tag" sotto i livelli | M, A | RT-01, D-03 |
-| Lingua: menu a tendina (nessuna, italiano, inglese, francese, tedesco, spagnolo, altro) | M, A | §3, MD §1.1 |
-| Donatore, con suggerimenti e la nota "Lascia vuoto se il libro non è stato donato." | M, A | §3, MD §1.5 |
+| Lingua: menu a tendina (nessuna, italiano, inglese, francese, tedesco, spagnolo, altro) | M, A | §3 |
+| Donatore, con suggerimenti e la nota "Lascia vuoto se il libro non è stato donato." | M, A | §3 |
 | Note (testo su più righe) | M, A | §3 |
 | Solo in modifica, in fondo e non modificabili: chi ha inserito il libro e quando, chi l'ha modificato per ultimo e quando | M, A | RF-14 *(proposta)* |
 | Pulsanti "Salva" e "Annulla" (torna alla pagina di provenienza senza salvare) | M, A | RF-06, RF-07 |
@@ -267,8 +265,8 @@ si apre un piccolo riquadro sotto l'albero.
 
 | Elemento | Requisito |
 |----------|-----------|
-| Campo "Nome del tag" | RT-01, MD §1.6 |
-| Menu "Posizione": "— tag principale —" oppure uno dei tag dello stesso tipo (rientrati) | RT-01, MD §1.6 |
+| Campo "Nome del tag" | RT-01 |
+| Menu "Posizione": "— tag principale —" oppure uno dei tag dello stesso tipo (rientrati) | RT-01 |
 | Pulsanti "Crea tag" e "Annulla"; il nuovo tag compare già spuntato nell'albero, con il messaggio "Tag «JavaScript» aggiunto e spuntato. Il libro non è ancora stato salvato." (variante `04-libro-tag-creato`) | RT-01, RNF-04 |
 
 **Messaggi di errore** (variante `04-libro-errori`): accanto al campo
@@ -278,8 +276,8 @@ campi evidenziati." *(proposta)*. I dati già scritti restano nel modulo.
 | Controllo | Testo | Requisito |
 |-----------|-------|-----------|
 | Titolo vuoto | "Il titolo è obbligatorio." | CD-05 |
-| Autore senza cognome (anche quando l'unica riga degli autori è vuota) | "Ogni autore deve avere il cognome." | CD-05, MD §1.2 |
-| Stesso autore inserito due volte | "L'autore «Ritchie» è inserito due volte." | MD §1.3 |
+| Autore senza cognome (anche quando l'unica riga degli autori è vuota) | "Ogni autore deve avere il cognome." | CD-05 |
+| Stesso autore inserito due volte | "L'autore «Ritchie» è inserito due volte." | — |
 | Anno vuoto | "L'anno di pubblicazione è obbligatorio." | CD-05 |
 | Anno con lettere, decimali o segno meno | "L'anno deve essere un numero intero, senza segni né decimali." | CD-01 |
 | Anno nel futuro | "L'anno di pubblicazione non può essere nel futuro (al massimo 2026)." | CD-02 |
@@ -288,7 +286,7 @@ campi evidenziati." *(proposta)*. I dati già scritti restano nel modulo.
 | ISBN con cifra di controllo sbagliata | "L'ISBN non è valido: la cifra di controllo non è corretta. Controlla di averlo copiato bene." | CD-06 |
 | Nessuna categoria spuntata | "Scegli almeno una categoria." | CD-05 |
 | Nuovo tag con nome vuoto | "Il nome del tag è obbligatorio." | CD-05 |
-| Nuovo tag con un nome già usato nella stessa posizione | "Esiste già un tag «Python» sotto «Programmazione»." (per i tag principali: "Esiste già un tag «Reti» tra i tag principali.") | MD §1.6 |
+| Nuovo tag con un nome già usato nella stessa posizione | "Esiste già un tag «Python» sotto «Programmazione»." (per i tag principali: "Esiste già un tag «Reti» tra i tag principali.") | — |
 
 **Duplicato certo — salvataggio bloccato** (variante `04-libro-duplicato-isbn`)
 
@@ -318,9 +316,9 @@ cambia un amministratore, RF-11, RF-18).
 
 | Elemento | Chi | Requisito |
 |----------|-----|-----------|
-| Riquadro "Il tuo account": username e ruolo, in sola lettura | M, A | MD §1.8 *(proposta)* |
+| Riquadro "Il tuo account": username e ruolo, in sola lettura | M, A | *(proposta)* |
 | Sezione "Cambia password" con i campi qui sotto | M, A | RF-19 |
-| Campo "Password attuale" | M, A | RF-19, MD §3 (RF-19 e RF-20) |
+| Campo "Password attuale" | M, A | RF-19 |
 | Campo "Nuova password" | M, A | RF-19 |
 | Campo "Ripeti la nuova password" | M, A | D-05 |
 | Regole della password elencate sotto il campo: almeno 8 caratteri, una maiuscola, una minuscola, un numero, un carattere speciale; diversa da quella attuale | M, A | CD-07, CD-08 |
@@ -346,9 +344,9 @@ spostare ed eliminare, RT-02).
 
 | Elemento | Chi | Requisito |
 |----------|-----|-----------|
-| Due sezioni: "Categorie" e "Livelli di istruzione" | M, A | §4, MD §1.6 |
+| Due sezioni: "Categorie" e "Livelli di istruzione" | M, A | §4 |
 | In ogni sezione, l'albero dei tag rientrato, con accanto a ogni tag il numero dei libri a cui è assegnato direttamente, senza contare i sotto-tag (es. "Linguaggio C — 12 libri", "Istituto professionale — nessun libro") | M, A | §4, RT-03 |
-| In fondo a ogni sezione, un modulo "Aggiungi una categoria" / "Aggiungi un livello di istruzione": Nome, Posizione ("— tag principale —" o un tag della stessa sezione), pulsante "Aggiungi". Il tipo del nuovo tag è quello della sezione | M, A | RT-01, MD §1.6, D-03 |
+| In fondo a ogni sezione, un modulo "Aggiungi una categoria" / "Aggiungi un livello di istruzione": Nome, Posizione ("— tag principale —" o un tag della stessa sezione), pulsante "Aggiungi". Il tipo del nuovo tag è quello della sezione | M, A | RT-01, D-03 |
 | Per ogni tag: "Rinomina" → il nome diventa un campo modificabile, con "Salva" e "Annulla" (variante `06-tag-rinomina`) | A | RT-02 |
 | Per ogni tag: "Sposta" → menu "Nuova posizione" con "— tag principale —" e i tag dello stesso tipo, esclusi il tag stesso e i suoi sotto-tag; la posizione attuale è indicata; pulsante "Sposta" (variante `06-tag-sposta`) | A | RT-02, RT-05 |
 | Per ogni tag: "Elimina" (sempre attivo) → richiesta di conferma; se il tag ha libri o sotto-tag, al posto della conferma compare il messaggio di rifiuto | A | RT-02, RT-03, RT-06 |
@@ -361,7 +359,7 @@ spostare ed eliminare, RT-02).
 | Quando | Testo | Requisito |
 |--------|-------|-----------|
 | Nome vuoto | "Il nome del tag è obbligatorio." | CD-05 |
-| Nome già usato nella stessa posizione (aggiunta o rinomina) | "Esiste già un tag «Python» sotto «Programmazione»." (per i tag principali: "Esiste già un tag «Reti» tra i tag principali."), come nel modulo libro | MD §1.6 |
+| Nome già usato nella stessa posizione (aggiunta o rinomina) | "Esiste già un tag «Python» sotto «Programmazione»." (per i tag principali: "Esiste già un tag «Reti» tra i tag principali."), come nel modulo libro | — |
 | Eliminazione di un tag assegnato a dei libri | "Il tag «Linguaggio C» è assegnato a 12 libri: toglilo prima dai libri." | RT-03 |
 | Eliminazione di un tag con sotto-tag | "Il tag «Programmazione» ha 5 sotto-tag: spostali o eliminali prima." | RT-06 |
 | Spostamento sotto sé stesso o un suo sotto-tag | "Non puoi spostare «Programmazione» sotto un suo sotto-tag." | RT-05 |
@@ -377,7 +375,7 @@ spostare ed eliminare, RT-02).
 | Elemento | Requisito |
 |----------|-----------|
 | Pulsante "+ Nuovo utente" → 08 | RF-11 |
-| Tabella degli utenti: Username, Ruolo (modificatore / amministratore), Stato (attivo / disattivato), Azioni | RF-11, RF-13, MD §1.8 |
+| Tabella degli utenti: Username, Ruolo (modificatore / amministratore), Stato (attivo / disattivato), Azioni | RF-11, RF-13 |
 | Azione "Rendi amministratore" / "Rendi modificatore" (senza richiesta di conferma, D-08) | RF-11, RF-15 |
 | Azione "Disattiva" (utente attivo) oppure "Riattiva" (utente disattivato) | RF-13 |
 | Azione "Reimposta password" → 09 | RF-20 |
@@ -414,7 +412,7 @@ spostare ed eliminare, RT-02).
 
 | Elemento | Requisito |
 |----------|-----------|
-| Campo "Username" con le regole elencate sotto: da 3 a 50 caratteri; solo lettere senza accenti, numeri, punto, trattino e trattino basso, senza spazi; viene salvato in minuscolo ("Giulia" diventa "giulia") | RF-11, MD §1.8, CD-09 |
+| Campo "Username" con le regole elencate sotto: da 3 a 50 caratteri; solo lettere senza accenti, numeri, punto, trattino e trattino basso, senza spazi; viene salvato in minuscolo ("Giulia" diventa "giulia") | RF-11, CD-09 |
 | Campo "Password" con le regole elencate sotto | RF-11, CD-07 |
 | Campo "Ripeti la password" | D-05 |
 | Scelta del ruolo: "Modificatore" / "Amministratore" (pulsanti di scelta) | RF-11 |
@@ -424,10 +422,10 @@ spostare ed eliminare, RT-02).
 
 | Quando | Testo | Requisito |
 |--------|-------|-----------|
-| Username vuoto | "Lo username è obbligatorio." | MD §1.8 |
+| Username vuoto | "Lo username è obbligatorio." | — |
 | Username troppo corto o troppo lungo | "Lo username deve avere da 3 a 50 caratteri." | CD-09 |
 | Username con spazi, lettere accentate o altri caratteri non ammessi | "Lo username può contenere solo lettere senza accenti, numeri, punto, trattino e trattino basso." | CD-09 |
-| Username già usato (il confronto avviene dopo la trasformazione in minuscolo) | "Lo username «giulia» è già usato." | MD §1.8, MD §3 (Altri vincoli) |
+| Username già usato (il confronto avviene dopo la trasformazione in minuscolo) | "Lo username «giulia» è già usato." | — |
 | Password che non rispetta una regola | es. "La password deve contenere almeno una lettera maiuscola." | CD-07 |
 | Le due password sono diverse | "Le due password non coincidono." | D-05 |
 | Ruolo non scelto | "Scegli il ruolo." | RF-11 |
@@ -462,24 +460,24 @@ CD-07 e "Le due password non coincidono." Se va a buon fine si torna a 07 con
 | Elemento | Requisito |
 |----------|-----------|
 | Tre schede: "Autori", "Editori", "Donatori" (una variante per scheda) | RF-12 |
-| Tabella delle voci: nome (per gli autori: Nome e Cognome), numero di libri collegati | RF-12, MD §1.9 |
+| Tabella delle voci: nome (per gli autori: Nome e Cognome), numero di libri collegati | RF-12 |
 | Nota: "Le voci che restano senza libri vengono eliminate automaticamente." | RF-16 |
 | Autori divisi in pagine da 25 voci, in ordine di cognome | RF-12 |
-| Per ogni voce: "Rinomina" (campo modificabile + "Salva" e "Annulla"; per gli autori i campi Nome e Cognome) | RF-12, MD §1.9 |
-| Per ogni voce: "Unisci con…" → riquadro sotto la riga con il campo "Voce da tenere" (con il numero di libri di ogni voce) e i pulsanti "Unisci" e "Annulla"; poi la richiesta di conferma. Nell'applicazione "Voce da tenere" è un campo con suggerimenti mentre si scrive | RF-12, MD §1.9 |
+| Per ogni voce: "Rinomina" (campo modificabile + "Salva" e "Annulla"; per gli autori i campi Nome e Cognome) | RF-12 |
+| Per ogni voce: "Unisci con…" → riquadro sotto la riga con il campo "Voce da tenere" (con il numero di libri di ogni voce) e i pulsanti "Unisci" e "Annulla"; poi la richiesta di conferma. Nell'applicazione "Voce da tenere" è un campo con suggerimenti mentre si scrive | RF-12 |
 
 **Richiesta di conferma dell'unione** (variante `10-elenchi-unione`)
 
 | Elemento | Requisito |
 |----------|-----------|
-| "Vuoi unire «Prentice-Hall» (3 libri) a «Prentice Hall» (12 libri)? I 3 libri passeranno a «Prentice Hall» e «Prentice-Hall» sarà eliminato." | RF-12, MD §1.9 |
+| "Vuoi unire «Prentice-Hall» (3 libri) a «Prentice Hall» (12 libri)? I 3 libri passeranno a «Prentice Hall» e «Prentice-Hall» sarà eliminato." | RF-12 |
 | Pulsanti "Annulla" e "Unisci" | RF-12 |
 
 **Messaggi**
 
 | Quando | Testo | Requisito | Variante |
 |--------|-------|-----------|----------|
-| Rinomina con un nome già esistente | "Esiste già l'editore «Prentice Hall». Vuoi unire le due voci?" — "Annulla" / "Unisci". "Unisci" porta alla richiesta di conferma dell'unione: le conferme sono due perché l'unione non si può annullare | MD §1.9, MD §3 (Autori) | `10-elenchi-nome-esistente` |
+| Rinomina con un nome già esistente | "Esiste già l'editore «Prentice Hall». Vuoi unire le due voci?" — "Annulla" / "Unisci". "Unisci" porta alla richiesta di conferma dell'unione: le conferme sono due perché l'unione non si può annullare | — | `10-elenchi-nome-esistente` |
 | Nome vuoto (per gli autori: cognome vuoto) | "Il nome è obbligatorio." / "Il cognome è obbligatorio." | CD-05 | — |
 | Voce rinominata | "Voce rinominata." | RF-12, RNF-04 | `10-elenchi-rinominata` |
 | Voci unite | "Voci unite." | RF-12, RNF-04 | `10-elenchi-unite` |
@@ -540,7 +538,7 @@ Colonne, in quest'ordine:
 | 10 | Note | |
 | 11 | Inserito da | Username di chi ha inserito il libro (RF-14) |
 | 12 | Inserito il | Data e ora dell'inserimento (es. 12/10/2026 10:15) |
-| 13 | Ultima modifica di | Username di chi ha fatto l'ultima modifica; all'inserimento è chi ha inserito il libro (MD §1.1) |
+| 13 | Ultima modifica di | Username di chi ha fatto l'ultima modifica; all'inserimento è chi ha inserito il libro |
 | 14 | Ultima modifica il | Data e ora dell'ultima modifica |
 
 ---
@@ -567,9 +565,7 @@ Il visitatore è chi usa l'applicazione senza login: non è un ruolo degli utent
 
 ## Decisioni sull'interfaccia
 
-Scelte che i requisiti non fissavano, decise da Andrea il 12/10/2026 e
-riportate nel registro delle decisioni (allora in `requisiti.md` versione 10,
-ora in `decisioni.md`).
+Scelte che i requisiti non fissavano, decise da Andrea il 12/10/2026.
 
 | # | Domanda | Decisione |
 |---|---------|-----------|

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/registratore.py\"",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/registratore/registratore.py\"",
             "timeout": 30
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/registratore.py\"",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/registratore/registratore.py\"",
             "timeout": 30
           }
         ]

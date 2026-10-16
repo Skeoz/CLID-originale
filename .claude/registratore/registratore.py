@@ -21,7 +21,7 @@ righe nei .csv spariscono all'esecuzione successiva.
 Per aggiornare i file delle sessioni già registrate (per esempio dopo una
 modifica a questo script), dalla cartella del progetto:
 
-  python .claude/hooks/registratore.py --ricostruisci
+  python .claude/registratore/registratore.py --ricostruisci
 
 Rigenera solo le sessioni che hanno ancora il loro file .md, purché la
 conversazione sia ancora salvata da Claude Code (di norma per 30 giorni).

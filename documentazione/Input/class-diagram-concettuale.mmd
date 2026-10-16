@@ -1,0 +1,79 @@
+---
+config:
+  class:
+    hideEmptyMembersBox: true
+  themeCSS: ".edgeTerminals foreignObject { overflow: visible; }"
+---
+classDiagram
+    direction TB
+
+    class Lingua {
+        <<enumeration>>
+        italiano
+        inglese
+        francese
+        tedesco
+        spagnolo
+    }
+    class Periodo {
+        <<dataType>>
+        dal : Anno accademico
+        al : Anno accademico
+    }
+    class AnnoAccademico["Anno accademico"] {
+        <<dataType>>
+        primo anno : Anno
+    }
+    class Anno {
+        <<dataType>>
+        valore : Integer
+    }
+    class Libro {
+        titolo : String
+        edizione : Integer
+        anno di pubblicazione : Anno
+        ISBN : String [0..1]
+        lingua : Lingua
+        anni accademici di utilizzo : Periodo [*]
+        note : String [0..1]
+    }
+    class Utente {
+        username : String
+        ruolo : Ruolo
+        attivo : Boolean
+    }
+    class Ruolo {
+        <<enumeration>>
+        contributore
+        amministratore
+    }
+    class Autore {
+        nome : String [0..1]
+        cognome : String
+    }
+    class Editore {
+        nome : String
+    }
+    class Donatore {
+        nome : String
+    }
+    class Locazione {
+        nome : String
+    }
+    class Tag["*Tag* {abstract}"] {
+        nome : String
+    }
+    class Argomento
+    class TipoDiIstruzione["Tipo di istruzione"]
+
+    Tag <|-- Argomento
+    Tag <|-- TipoDiIstruzione
+
+    Libro "libri *" -- "autori 1..* {ordinati}" Autore
+    Libro "libri *" -- "editore 1" Editore
+    Libro "libri *" -- "donatore 0..1" Donatore
+    Libro "libri *" -- "locazione 1" Locazione
+    Libro "libri *" -- "tag 1..*" Tag
+    Libro "traduzioni *" -- "traduzione di 0..1" Libro
+    Argomento "sotto-tag *" -- "super-tag *" Argomento
+    TipoDiIstruzione "sotto-tag *" -- "super-tag *" TipoDiIstruzione
