@@ -34,11 +34,13 @@ classDiagram
         anno di pubblicazione : Anno
         ISBN : String [0..1]
         lingua : Lingua
+        formato : Formato
         anni accademici di utilizzo : Periodo [*]
         note : String [0..1]
     }
     class Utente {
         username : String
+        email : String [0..1]
         ruolo : Ruolo
         attivo : Boolean
     }
@@ -59,12 +61,18 @@ classDiagram
     }
     class Locazione {
         nome : String
+        non presente al momento : Locazione$
     }
     class Tag["*Tag* {abstract}"] {
         nome : String
     }
     class Argomento
     class TipoDiIstruzione["Tipo di istruzione"]
+    class Formato {
+        <<enumeration>>
+        stampa
+        digitale
+    }
 
     Tag <|-- Argomento
     Tag <|-- TipoDiIstruzione

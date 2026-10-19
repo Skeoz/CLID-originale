@@ -4,7 +4,7 @@
 
 **Anni**
 
-- Un Anno ha un valore da 1 in su.
+- Un Anno ha un valore da 1942 in su.
 - L'Anno accademico con primo anno X si scrive X/X+1 (es. 2023/24) e va dal
   1° settembre dell'anno X al 31 agosto dell'anno X+1. L'anno accademico in
   corso è quello che contiene la data di oggi.
@@ -12,7 +12,7 @@
 **Libro**
 
 - L'edizione è un numero intero da 1 in su.
-- L'anno di pubblicazione va dal 1940 all'anno in corso.
+- L'anno di pubblicazione va dal 1942 all'anno in corso.
 - L'ISBN, se presente, è valido (10 o 13 caratteri, cifra di controllo
   corretta) ed è salvato nella forma ISBN-13. Due libri non hanno lo stesso
   ISBN.
@@ -42,3 +42,4 @@
 - Tutti gli utenti hanno username diversi, senza distinguere maiuscole e
   minuscole.
 - Esattamente un utente ha il ruolo di amministratore, ed è sempre attivo.
+- Ogni contributore ha un'email.

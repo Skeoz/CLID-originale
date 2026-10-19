@@ -39,6 +39,19 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - `.claude/registratore/registratore.py` — il registratore dei prompt, sospeso: non modificarlo se non te lo chiedo
 - `codice/` — il codice dell'applicazione
 
+## Regole per requisiti.md
+Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/requisiti.md`:
+1. Solo una lista di requisiti: niente che interessi soltanto a un lettore
+   umano (spiegazioni, motivazioni, esempi, introduzioni, note).
+2. Nessun rimando ad altri requisiti o sezioni: meglio ripetere.
+3. Nessuna descrizione dell'interfaccia (pulsanti, comandi, schermate,
+   colonne, messaggi, moduli, impaginazione): se ne occupano i mockup. I
+   requisiti dicono cosa si può fare, non come appare. Fa eccezione la
+   richiesta di conferma prima di ogni operazione, che deve restare in ogni
+   requisito.
+4. Principio KISS seguito fedelmente: ogni requisito il più semplice e breve
+   possibile.
+
 ## Come lavorare
 - Prima di realizzare una funzionalità, leggi `documentazione/Input/requisiti.md`.
 - Prima di modifiche importanti (nuove librerie, nuove cartelle, cambi alla
