@@ -15,7 +15,7 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Lavoro su **Windows**, in VS Code con l'estensione Claude Code.
 - Se mi dai comandi da terminale, dammeli per Windows (PowerShell).
 
-## Il dominio (riassunto — i dettagli sono in `documentazione/Input/requisiti.md`)
+## Il dominio (riassunto — i dettagli sono in `documentazione/Input/Requisiti/requisiti.md`)
 - Un libro ha: titolo, autore/i, edizione, anno di pubblicazione, editore, tag
   (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
   che scuola si può usare), locazione (dove si trova), traduzione di (un altro
@@ -31,8 +31,8 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
   niente libri duplicati.
 
 ## Dove si trovano le cose
-- `documentazione/Input/requisiti.md` — i requisiti (il riferimento principale)
-- `documentazione/Input/class-diagram-concettuale.md` (immagine `.png` e vincoli; codice Mermaid in `.mmd`) — i concetti del dominio e i loro legami (class diagram UML)
+- `documentazione/Input/Requisiti/requisiti.md` — i requisiti (il riferimento principale); nella stessa cartella il PDF
+- `documentazione/Input/ClassDiagram/class-diagram-concettuale.md` (immagine `.png` e vincoli; codice Mermaid in `.mmd`; PDF in `.pdf`) — i concetti del dominio e i loro legami (class diagram UML)
 - `documentazione/Input/mockup/LEGGIMI.md` — l'elenco delle schermate e cosa contiene ognuna
 - `documentazione/Input/mockup/html/` — i mockup delle schermate (pagine HTML statiche, si aprono con `index.html`): le schermate vanno realizzate seguendo questi
 - `documentazione/Input/mockup/screenshot/` — le immagini PNG dei mockup
@@ -40,7 +40,7 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - `codice/` — il codice dell'applicazione
 
 ## Regole per requisiti.md
-Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/requisiti.md`:
+Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/Requisiti/requisiti.md`:
 1. Solo una lista di requisiti: niente che interessi soltanto a un lettore
    umano (spiegazioni, motivazioni, esempi, introduzioni, note).
 2. Nessun rimando ad altri requisiti o sezioni: meglio ripetere.
@@ -51,9 +51,10 @@ Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/
    requisito.
 4. Principio KISS seguito fedelmente: ogni requisito il più semplice e breve
    possibile.
+5. Il documento è solo testo: niente tabelle.
 
 ## Come lavorare
-- Prima di realizzare una funzionalità, leggi `documentazione/Input/requisiti.md`.
+- Prima di realizzare una funzionalità, leggi `documentazione/Input/Requisiti/requisiti.md`.
 - Prima di modifiche importanti (nuove librerie, nuove cartelle, cambi alla
   struttura dati) spiegami cosa vuoi fare e aspetta il mio OK.
 - Lavora a piccoli passi: una funzionalità alla volta, e dimmi come provarla.

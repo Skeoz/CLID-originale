@@ -6,7 +6,7 @@
 
 - Un Anno ha un valore da 1942 in su.
 - L'Anno accademico con primo anno X si scrive X/X+1 (es. 2023/24) e va dal
-  1° settembre dell'anno X al 31 agosto dell'anno X+1. L'anno accademico in
+  1° novembre dell'anno X al 31 ottobre dell'anno X+1. L'anno accademico in
   corso è quello che contiene la data di oggi.
 
 **Libro**
@@ -22,8 +22,8 @@
 - Periodi di utilizzo di un libro:
   - in ogni periodo, "dal" non è successivo ad "al" (un singolo anno
     accademico ha "dal" uguale ad "al");
-  - nessun periodo comincia con un anno accademico che finisce prima
-    dell'anno di pubblicazione;
+  - il primo anno accademico di ogni periodo finisce nell'anno di
+    pubblicazione o dopo;
   - nessun periodo finisce dopo l'anno accademico in corso;
   - i periodi dello stesso libro non hanno anni accademici in comune.
 
@@ -35,6 +35,8 @@
 
 **Altri dati**
 
+- Due autori con lo stesso nome e lo stesso cognome hanno entrambi la data di
+  nascita, e le due date sono diverse.
 - Tutti i donatori hanno nomi diversi.
 - Tutte le locazioni hanno nomi diversi.
 - Tra le locazioni c'è sempre la locazione speciale "non presente al

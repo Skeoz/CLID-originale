@@ -15,12 +15,14 @@ CollezioneLibri-Tirocinio/
 │       └── registratore.py registratore dei prompt (sospeso)
 ├── documentazione/
 │   └── Input/
-│       ├── requisiti.md    requisiti
-│       ├── requisiti.pdf   requisiti in PDF (A4 verticale)
-│       ├── class-diagram-concettuale.md   concetti del dominio (class diagram UML) e vincoli
-│       ├── class-diagram-concettuale.mmd  codice Mermaid del class diagram
-│       ├── class-diagram-concettuale.png  immagine del class diagram
-│       ├── class-diagram-concettuale.pdf  class diagram in PDF (A4 orizzontale)
+│       ├── Requisiti/
+│       │   ├── requisiti.md    requisiti
+│       │   └── requisiti.pdf   requisiti in PDF (A4 verticale)
+│       ├── ClassDiagram/
+│       │   ├── class-diagram-concettuale.md   concetti del dominio (class diagram UML) e vincoli
+│       │   ├── class-diagram-concettuale.mmd  codice Mermaid del class diagram
+│       │   ├── class-diagram-concettuale.png  immagine del class diagram
+│       │   └── class-diagram-concettuale.pdf  class diagram in PDF (A4 orizzontale)
 │       └── mockup/         mockup dell'interfaccia
 │           ├── LEGGIMI.md  elenco delle schermate e loro contenuto
 │           ├── html/       mockup in HTML statico (aprire index.html)

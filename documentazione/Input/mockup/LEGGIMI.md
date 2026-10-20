@@ -1,7 +1,7 @@
 # Mockup
 
 Stato: **versione 9** (13 ottobre 2026) — elenco delle schermate ricavato da
-`requisiti.md`. I punti da decidere
+`../Requisiti/requisiti.md`. I punti da decidere
 D-01…D-08 sono stati decisi (vedi in fondo). Rispetto alla versione 3: dopo la
 revisione dei mockup 03 e 04, nuova variante `02-catalogo-libro-eliminato`,
 riga "Ultima modifica" del dettaglio solo dopo una modifica, due note nel
@@ -47,8 +47,8 @@ schermata e dove si trova. Il codice dell'applicazione è in `codice/`.
 
 - **Chi**: **V** = visitatore (senza login), **M** = modificatore, **A** = amministratore.
   "Tutti" = V, M e A.
-- **Requisito**: RF-xx, RT-xx, CD-xx, RNF-xx sono in `requisiti.md`; "§3" è la
-  sezione 3 di `requisiti.md`.
+- **Requisito**: RF-xx, RT-xx, CD-xx, RNF-xx sono in `../Requisiti/requisiti.md`; "§3" è la
+  sezione 3 di `../Requisiti/requisiti.md`.
 - *(proposta)*: elemento che non deriva direttamente da un requisito, ma che
   propongo io. Da confermare.
 - "D-xx": una delle decisioni sull'interfaccia elencate in fondo.

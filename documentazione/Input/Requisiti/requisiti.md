@@ -1,0 +1,304 @@
+# Requisiti
+
+## 1. Obiettivo
+
+Una web application per gestire una collezione di libri utilizzati per
+l'insegnamento dell'informatica.
+
+## 2. Definizioni
+
+I dati sono descritti nel class diagram; ogni operazione li lascia conformi
+al class diagram.
+
+### 2.1 Utenti
+
+**Utente**  
+Chi ha un account, con il ruolo di contributore o di amministratore.
+
+**Amministratore**  
+C'è un unico amministratore. Il suo account viene creato all'installazione dell'applicazione e non si può eliminare né disattivare. La sua password dimenticata non è gestita dall'applicazione. Non inserisce, modifica né elimina singoli libri.
+
+**Username corretto**  
+Uno username è **corretto** se ha da 3 a 50 caratteri, contiene solo lettere senza accenti, numeri, punto, trattino e trattino basso, ed è diverso da quello di tutti gli altri utenti, senza distinguere maiuscole e minuscole.
+
+**Email corretta**  
+Un indirizzo email è **corretto** se ha la forma nome@dominio, con almeno un punto nel dominio.
+
+**Password ben formata**  
+Una password è **ben formata** se ha almeno 8 caratteri e contiene almeno una lettera maiuscola, una minuscola, un numero e un carattere speciale.
+
+### 2.2 Libri
+
+**Anno accademico**  
+Un **anno accademico** va dal 1° novembre di un anno al 31 ottobre dell'anno successivo. L'**anno accademico in corso** è quello che contiene la data di oggi.
+
+**Libro corretto**  
+Un libro è **corretto** se:
+
+- l'edizione è maggiore o uguale a 1;
+- l'anno di pubblicazione è maggiore o uguale a 1942 e non successivo all'anno in corso;
+- almeno uno dei suoi tag è di tipo argomento;
+- l'ISBN, se presente, ha 10 o 13 caratteri, esclusi trattini e spazi (nell'ISBN-10 l'ultimo carattere può essere una X), e la cifra di controllo corretta;
+- nessun altro libro ha lo stesso ISBN;
+- non è la traduzione di sé stesso, né di un libro che è, direttamente o attraverso altre traduzioni, una sua traduzione;
+- in ogni periodo di utilizzo il primo anno accademico non è successivo all'ultimo;
+- il primo anno accademico di ogni periodo di utilizzo finisce nell'anno di pubblicazione o dopo;
+- nessun periodo di utilizzo finisce dopo l'anno accademico in corso;
+- i periodi di utilizzo non si sovrappongono.
+
+**Possibile duplicato**  
+Un libro è un **possibile duplicato** di un altro libro se hanno lo stesso titolo, gli stessi autori, la stessa edizione e lo stesso anno di pubblicazione, e almeno uno dei due non ha l'ISBN. I titoli si confrontano ignorando maiuscole e minuscole, accenti e punteggiatura; l'ordine degli autori non conta.
+
+**Libri selezionati**  
+I **libri selezionati** sono i libri trovati dall'ultima ricerca, ordinati per titolo in ordine alfabetico o secondo l'ordinamento scelto.
+
+**Libro in evidenza**  
+Il **libro in evidenza** è il libro scelto dall'amministratore oppure, se non ne ha scelto nessuno, uno dei libri con l'anno di pubblicazione più vecchio.
+
+**Foglio Excel dei libri**  
+Un foglio Excel con una riga per libro e, nella prima riga, i nomi di queste colonne, in quest'ordine:
+
+- **Titolo**;
+- **Autori**: nell'ordine, separati da punto e virgola, ognuno nella forma "Cognome, Nome" oppure "Cognome", seguita, se l'autore ha la data di nascita, dalla data tra parentesi nella forma GG/MM/AAAA;
+- **Edizione**;
+- **Anno di pubblicazione**;
+- **Formato**;
+- **Lingua**;
+- **ISBN**;
+- **Editore**;
+- **Locazione**;
+- **Argomenti**: i tag di tipo argomento, separati da punto e virgola;
+- **Tipi di istruzione**: i tag di tipo tipo di istruzione, separati da punto e virgola;
+- **Traduzione di**: l'ISBN del libro di cui è la traduzione;
+- **Anni accademici di utilizzo**: i periodi, separati da punto e virgola, ognuno nella forma AAAA/AA oppure AAAA/AA-AAAA/AA;
+- **Donatore**;
+- **Note**.
+
+**Riga corretta**  
+Una riga di un foglio Excel dei libri è **corretta** se:
+
+- il libro è corretto;
+- il libro indicato in "Traduzione di", se c'è, è nel catalogo;
+- i tag già esistenti della colonna Argomenti sono di tipo argomento e quelli della colonna Tipi di istruzione sono di tipo tipo di istruzione;
+- gli autori, editori, donatori e locazioni da aggiungere sono corretti;
+- dopo l'aggiunta dei tag la gerarchia dei tag è ben formata.
+
+### 2.3 Autori, editori, donatori e locazioni
+
+**Autore corretto**  
+Un autore è **corretto** se, per ogni altro autore con lo stesso nome e lo stesso cognome, entrambi hanno la data di nascita e le due date sono diverse.
+
+**Editore corretto**  
+Un editore è **corretto** se nessun altro editore ha lo stesso nome.
+
+**Donatore corretto**  
+Un donatore è **corretto** se nessun altro donatore ha lo stesso nome.
+
+**Locazione corretta**  
+Una locazione è **corretta** se nessun'altra locazione ha lo stesso nome.
+
+**Nomi simili**  
+Due nomi sono **simili** se sono uguali ignorando maiuscole e minuscole, accenti, spazi e punteggiatura. Due autori sono simili se hanno cognomi simili e nomi simili, oppure cognomi simili ed entrambi nessun nome.
+
+### 2.4 Tag
+
+**Super-tag, sotto-tag**  
+I **super-tag** di un tag sono i tag che specializza. I **sotto-tag** di un tag sono i tag che lo specializzano.
+
+**Discendenti**  
+I **discendenti** di un tag sono i suoi sotto-tag, i sotto-tag dei suoi sotto-tag, e così via.
+
+**Rientrare in un tag**  
+Un libro **rientra** in un tag se ha quel tag o uno dei suoi discendenti.
+
+**Gerarchia dei tag ben formata**  
+La gerarchia dei tag è **ben formata** se:
+
+- nessun tag è discendente di sé stesso;
+- ogni tag è dello stesso tipo dei suoi super-tag;
+- tutti i tag hanno nomi diversi.
+
+**Tag iniziali**  
+Tag senza super-tag presenti all'installazione:
+
+- di tipo argomento: Programmazione, Basi di dati, Reti, Sistemi operativi, Architettura degli elaboratori;
+- di tipo tipo di istruzione: Scuola primaria, Scuola secondaria di primo grado, Scuola secondaria di secondo grado, Università.
+
+### 2.5 Richieste
+
+**Richiesta in attesa**  
+Ogni inserimento, modifica o eliminazione di libri, autori, editori, donatori, locazioni e tag chiesta da un contributore diventa una **richiesta in attesa**, e viene eseguita solo quando l'amministratore approva la richiesta.
+
+## 3. Requisiti funzionali
+
+### 3.1 Accesso
+
+**RF-01 Login**  
+Gli utenti accedono con username e password.
+
+### 3.2 Consultazione ed esportazione
+
+**RF-02 Pagina iniziale**  
+Chiunque vede all'inizio una pagina iniziale con il numero di libri (in totale, a stampa e digitali), il numero di autori, di editori e di donatori, e il libro in evidenza.
+
+**RF-03 Vedere i libri selezionati**  
+Chiunque può vedere i libri selezionati, con titolo, autori, anno di pubblicazione, editore e tag, divisi in pagine con il numero di libri che sceglie.
+
+**RF-04 Vedere il dettaglio di un libro**  
+Chiunque può vedere tutti i dati di un libro selezionato o del libro in evidenza.
+
+**RF-05 Ricerca per testo**  
+Chiunque può cercare un testo: i libri selezionati diventano tutti i libri che lo contengono, senza distinguere maiuscole e minuscole, nel titolo, nel nome o cognome di un autore, nell'edizione, nell'anno di pubblicazione, nella locazione, nell'editore, nell'ISBN, nel titolo del libro di cui sono la traduzione, nel donatore o nelle note.
+
+**RF-06 Ricerca per tag**  
+Chiunque può cercare indicando tag richiesti e tag vietati: i libri selezionati diventano tutti i libri che rientrano in tutti i tag richiesti e in nessun tag vietato.
+
+**RF-07 Ricerca per condizioni**  
+Chiunque può cercare indicando condizioni su uno o più dati del libro: i libri selezionati diventano tutti i libri che soddisfano tutte le condizioni. Le condizioni possibili sono:
+
+- titolo, ISBN, note: contengono un testo, senza distinguere maiuscole e minuscole;
+- autori: comprendono gli autori indicati;
+- editore, donatore, locazione, libro di cui è la traduzione: sono quelli indicati;
+- edizione, anno di pubblicazione: sono uguali a un valore, maggiori di un valore, minori di un valore oppure compresi in un intervallo, estremi compresi;
+- formato, lingua: sono uguali a un valore;
+- anni accademici di utilizzo: comprendono un anno accademico.
+
+**RF-08 Tornare alla pagina iniziale**  
+Chiunque, dopo una ricerca, può tornare alla pagina iniziale.
+
+**RF-09 Ordinare**  
+Chiunque può ordinare i libri selezionati, in ordine crescente o decrescente, per titolo, autori (cognome del primo autore), anno di pubblicazione o editore.
+
+**RF-10 Esportare in Excel**  
+Chiunque può esportare tutti i libri selezionati, nel loro ordine, in un foglio Excel dei libri.
+
+**RF-11 Esportare in PDF**  
+Chiunque può esportare tutti i libri selezionati, nel loro ordine e con tutti i loro dati, in un file PDF.
+
+### 3.3 Libri
+
+**RF-12 Inserire un libro**  
+Un contributore può chiedere di inserire un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro è un possibile duplicato di un libro presente, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+
+**RF-13 Modificare un libro**  
+Un contributore può chiedere di modificare tutti i dati di un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro modificato è un possibile duplicato di un altro libro, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+
+**RF-14 Eliminare un libro**  
+Un contributore può chiedere di eliminare un libro. Se nessun altro libro è la traduzione del libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
+
+### 3.4 Autori
+
+**RF-15 Inserire un autore**  
+Un contributore può chiedere di inserire un autore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un autore simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+
+**RF-16 Modificare un autore**  
+Un contributore può chiedere di modificare il nome, il cognome e la data di nascita di un autore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro autore simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+
+**RF-17 Eliminare un autore**  
+Un contributore può chiedere di eliminare un autore. Se l'autore non è autore di nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
+
+### 3.5 Editori
+
+**RF-18 Inserire un editore**  
+Un contributore può chiedere di inserire un editore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un editore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+
+**RF-19 Modificare un editore**  
+Un contributore può chiedere di modificare il nome di un editore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro editore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+
+**RF-20 Eliminare un editore**  
+Un contributore può chiedere di eliminare un editore. Se l'editore non è editore di nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
+
+### 3.6 Donatori
+
+**RF-21 Inserire un donatore**  
+Un contributore può chiedere di inserire un donatore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un donatore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+
+**RF-22 Modificare un donatore**  
+Un contributore può chiedere di modificare il nome di un donatore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro donatore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+
+**RF-23 Eliminare un donatore**  
+Un contributore può chiedere di eliminare un donatore. Se il donatore non ha donato nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
+
+### 3.7 Locazioni
+
+**RF-24 Inserire una locazione**  
+Un contributore può chiedere di inserire una locazione. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+**RF-25 Modificare una locazione**  
+Un contributore può chiedere di modificare il nome di una locazione. Se la locazione non è la locazione speciale "non presente al momento" e i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+**RF-26 Eliminare una locazione**  
+Un contributore può chiedere di eliminare una locazione. Se la locazione non è la locazione speciale "non presente al momento" e non vi si trova nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
+
+### 3.8 Tag
+
+**RT-01 Aggiungere un tag**  
+Un contributore può chiedere di aggiungere un tag, con nome, tipo e super-tag scelti tra i tag esistenti (anche nessuno). Se dopo l'aggiunta la gerarchia dei tag è ben formata, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+**RT-02 Rinominare un tag**  
+L'amministratore può rinominare un tag. Se dopo la modifica la gerarchia dei tag è ben formata, l'applicazione chiede conferma e rinomina il tag; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+**RT-03 Cambiare i super-tag di un tag**  
+L'amministratore può aggiungere o togliere super-tag a un tag. Se dopo la modifica la gerarchia dei tag è ben formata, l'applicazione chiede conferma e cambia i super-tag; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+**RT-04 Eliminare un tag**  
+L'amministratore può eliminare un tag. Se il tag non è assegnato a nessun libro e non ha sotto-tag, l'applicazione chiede conferma ed elimina il tag; altrimenti rifiuta l'operazione.
+
+### 3.9 Libro in evidenza
+
+**RF-27 Scegliere il libro in evidenza**  
+L'amministratore può scegliere il libro in evidenza. L'applicazione chiede conferma e salva la scelta.
+
+### 3.10 Richieste
+
+**RF-28 Vedere le proprie richieste**  
+Un contributore può vedere le proprie richieste in attesa.
+
+**RF-29 Ritirare una richiesta**  
+Un contributore può ritirare una propria richiesta in attesa. L'applicazione chiede conferma e scarta la richiesta.
+
+**RF-30 Vedere le richieste in attesa**  
+L'amministratore può vedere le richieste in attesa, con il contributore che le ha fatte, la data, l'operazione chiesta e i dati, prima e dopo la modifica nel caso di una modifica.
+
+**RF-31 Approvare una richiesta**  
+L'amministratore può approvare una richiesta in attesa. L'applicazione chiede conferma, esegue l'operazione e invia al contributore un'email con l'esito.
+
+**RF-32 Rifiutare una richiesta**  
+L'amministratore può rifiutare una richiesta in attesa, con un motivo facoltativo. L'applicazione chiede conferma, scarta la richiesta e invia al contributore un'email con l'esito e il motivo.
+
+### 3.11 Import da Excel
+
+**RF-33 Importare libri da Excel**  
+L'amministratore può importare libri da un foglio Excel dei libri. L'applicazione chiede conferma e importa le righe nell'ordine del foglio, senza richieste in attesa. Per ogni riga corretta, aggiunge il libro e gli autori, editori, donatori, locazioni e tag che non esistono ancora; un autore esiste già se c'è un autore con lo stesso nome, cognome e data di nascita; un tag aggiunto prende il tipo della sua colonna e non ha super-tag. Una riga non corretta non aggiunge niente. Alla fine l'applicazione mostra un resoconto con i libri importati, le righe non importate con il motivo e i libri importati che sono un possibile duplicato.
+
+### 3.12 Utenti e password
+
+**RF-34 Creare un contributore**  
+L'amministratore può creare un contributore, con username, email e password. Se lo username e l'email sono corretti e la password è ben formata, l'applicazione chiede conferma e crea il contributore; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+**RF-35 Cambiare l'email di un contributore**  
+L'amministratore può cambiare l'email di un contributore. Se la nuova email è corretta, l'applicazione chiede conferma e cambia l'email; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+**RF-36 Disattivare un contributore**  
+L'amministratore può disattivare un contributore, che non può più fare il login. L'applicazione chiede conferma e disattiva il contributore.
+
+**RF-37 Riattivare un contributore**  
+L'amministratore può riattivare un contributore disattivato, che può di nuovo fare il login. L'applicazione chiede conferma e riattiva il contributore.
+
+**RF-38 Eliminare un contributore**  
+L'amministratore può eliminare un contributore. L'applicazione chiede conferma ed elimina il contributore e le sue richieste in attesa.
+
+**RF-39 Cambiare la propria password**  
+Ogni utente può cambiare la propria password. Se la nuova password è ben formata e diversa da quella attuale, l'applicazione chiede conferma e cambia la password; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+**RF-40 Reimpostare la password di un contributore**  
+L'amministratore può reimpostare la password di un contributore, anche disattivato. Se la nuova password è ben formata, l'applicazione chiede conferma e reimposta la password; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+
+## 4. Requisiti non funzionali
+
+**RNF-01**  
+L'interfaccia è in italiano.
+
+**RNF-02**  
+Ogni operazione che va a buon fine mostra un messaggio di conferma.
+
