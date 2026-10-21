@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagina iniziale — Catalogo Libri</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-contributore.html">📚 Catalogo Libri</a>
+    <div class="utente">
+      <span class="nome-utente">giulia.bianchi</span>
+      <span class="ruolo">contributore</span>
+      <a href="#">Account</a>
+      <a class="esci" href="#">Esci</a>
+    </div>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="#">Ricerca per condizioni</a>
+      <a class="evidenziato" href="#">+ Inserisci libro</a>
+      <a href="#">Autori</a>
+      <a href="#">Editori</a>
+      <a href="#">Donatori</a>
+      <a href="#">Locazioni</a>
+      <a href="#">Tag</a>
+      <a href="#">Le mie richieste</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <!-- Text search -->
+  <section class="sezione">
+    <form class="ricerca-testo" action="#" method="get">
+      <label class="nascosto" for="testo">Testo da cercare</label>
+      <input id="testo" name="testo" type="search"
+             placeholder="Cerca nel titolo, negli autori, nell'editore, nell'ISBN, nelle note…">
+      <button class="pulsante" type="submit">Cerca</button>
+    </form>
+  </section>
+
+  <!-- Collection data -->
+  <section class="sezione">
+    <h2>La collezione</h2>
+    <div class="statistiche">
+      <div class="dato principale">
+        <span class="icona" aria-hidden="true">📚</span>
+        <span class="numero">248</span>
+        <span class="descrizione">libri in totale</span>
+      </div>
+      <div class="dato">
+        <span class="icona" aria-hidden="true">📖</span>
+        <span class="numero">231</span>
+        <span class="descrizione">a stampa</span>
+      </div>
+      <div class="dato">
+        <span class="icona" aria-hidden="true">💻</span>
+        <span class="numero">17</span>
+        <span class="descrizione">digitali</span>
+      </div>
+      <div class="dato persone">
+        <span class="icona" aria-hidden="true">✍️</span>
+        <span class="numero">312</span>
+        <span class="descrizione">autori</span>
+      </div>
+      <div class="dato persone">
+        <span class="icona" aria-hidden="true">🏢</span>
+        <span class="numero">64</span>
+        <span class="descrizione">editori</span>
+      </div>
+      <div class="dato persone">
+        <span class="icona" aria-hidden="true">🎁</span>
+        <span class="numero">21</span>
+        <span class="descrizione">donatori</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured book -->
+  <section class="sezione scheda in-evidenza">
+    <div class="simbolo" aria-hidden="true">★</div>
+    <div>
+      <span class="distintivo">Libro in evidenza</span>
+      <h2><a href="#">The Art of Computer Programming. Volume 1: Fundamental Algorithms</a></h2>
+      <p class="autori">Donald E. Knuth</p>
+      <dl class="dati-libro">
+        <div><dt>Edizione</dt><dd>1</dd></div>
+        <div><dt>Anno di pubblicazione</dt><dd>1968</dd></div>
+        <div><dt>Editore</dt><dd>Addison-Wesley</dd></div>
+        <div><dt>Lingua</dt><dd>inglese</dd></div>
+        <div><dt>Formato</dt><dd>stampa</dd></div>
+        <div><dt>Locazione</dt><dd>Sala lettura, scaffale A3</dd></div>
+      </dl>
+      <div class="elenco-tag">
+        <span class="tag argomento">Algoritmi e strutture dati</span>
+        <span class="tag istruzione">Università</span>
+      </div>
+      <div class="azioni">
+        <a class="pulsante" href="#">Vedi il dettaglio</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tag search on the forest -->
+  <section class="sezione scheda">
+    <h2>Cerca per tag</h2>
+    <p class="sottotitolo">Per ogni tag scegli se è richiesto o vietato, poi premi «Cerca». Un libro rientra in un tag se ha quel tag o uno dei tag che stanno sotto.</p>
+
+    <div class="legenda">
+      <span class="tag argomento">argomento</span>
+      <span class="tag istruzione">tipo di istruzione</span>
+      <span class="tag richiesto">richiesto</span>
+      <span class="tag vietato">vietato</span>
+    </div>
+
+    <form class="foresta" action="03-libri-selezionati-ricerca-tag.html" method="get">
+      <ul>
+
+        <!-- Programmazione -->
+        <li>
+          <input type="checkbox" class="espandi" id="e-programmazione" checked>
+          <div class="riga">
+            <label class="freccia" for="e-programmazione" title="Apri o chiudi"></label>
+            <span class="tag argomento">Programmazione</span>
+            <span class="scelta">
+              <label><input type="radio" name="programmazione" value="no"><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="programmazione" value="richiesto" checked><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="programmazione" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+          <ul>
+            <li>
+              <input type="checkbox" class="espandi" id="e-linguaggi" checked>
+              <div class="riga">
+                <label class="freccia" for="e-linguaggi" title="Apri o chiudi"></label>
+                <span class="tag argomento">Linguaggi di programmazione</span>
+                <span class="scelta">
+                  <label><input type="radio" name="linguaggi" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="linguaggi" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="linguaggi" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+              <ul>
+                <li>
+                  <div class="riga">
+                    <span class="freccia vuota"></span>
+                    <span class="tag argomento">C</span>
+                    <span class="scelta">
+                      <label><input type="radio" name="c" value="no" checked><span>—</span></label>
+                      <label class="richiesto"><input type="radio" name="c" value="richiesto"><span>Richiesto</span></label>
+                      <label class="vietato"><input type="radio" name="c" value="vietato"><span>Vietato</span></label>
+                    </span>
+                  </div>
+                </li>
+                <li>
+                  <div class="riga">
+                    <span class="freccia vuota"></span>
+                    <span class="tag argomento">Java</span>
+                    <span class="scelta">
+                      <label><input type="radio" name="java" value="no"><span>—</span></label>
+                      <label class="richiesto"><input type="radio" name="java" value="richiesto"><span>Richiesto</span></label>
+                      <label class="vietato"><input type="radio" name="java" value="vietato" checked><span>Vietato</span></label>
+                    </span>
+                  </div>
+                </li>
+                <li>
+                  <div class="riga">
+                    <span class="freccia vuota"></span>
+                    <span class="tag argomento">Python</span>
+                    <span class="scelta">
+                      <label><input type="radio" name="python" value="no" checked><span>—</span></label>
+                      <label class="richiesto"><input type="radio" name="python" value="richiesto"><span>Richiesto</span></label>
+                      <label class="vietato"><input type="radio" name="python" value="vietato"><span>Vietato</span></label>
+                    </span>
+                  </div>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <div class="riga">
+                <span class="freccia vuota"></span>
+                <span class="tag argomento">Algoritmi e strutture dati</span>
+                <span class="scelta">
+                  <label><input type="radio" name="algoritmi" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="algoritmi" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="algoritmi" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+            </li>
+            <li>
+              <input type="checkbox" class="espandi" id="e-web-1" checked>
+              <div class="riga">
+                <label class="freccia" for="e-web-1" title="Apri o chiudi"></label>
+                <span class="tag argomento">Programmazione web</span>
+                <span class="anche">anche sotto Reti</span>
+                <span class="scelta">
+                  <label><input type="radio" name="web-1" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="web-1" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="web-1" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+              <ul>
+                <li>
+                  <div class="riga">
+                    <span class="freccia vuota"></span>
+                    <span class="tag argomento">JavaScript</span>
+                    <span class="scelta">
+                      <label><input type="radio" name="javascript-1" value="no" checked><span>—</span></label>
+                      <label class="richiesto"><input type="radio" name="javascript-1" value="richiesto"><span>Richiesto</span></label>
+                      <label class="vietato"><input type="radio" name="javascript-1" value="vietato"><span>Vietato</span></label>
+                    </span>
+                  </div>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Basi di dati -->
+        <li>
+          <input type="checkbox" class="espandi" id="e-basi">
+          <div class="riga">
+            <label class="freccia" for="e-basi" title="Apri o chiudi"></label>
+            <span class="tag argomento">Basi di dati</span>
+            <span class="scelta">
+              <label><input type="radio" name="basi" value="no" checked><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="basi" value="richiesto"><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="basi" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+          <ul>
+            <li>
+              <div class="riga">
+                <span class="freccia vuota"></span>
+                <span class="tag argomento">SQL</span>
+                <span class="scelta">
+                  <label><input type="radio" name="sql" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="sql" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="sql" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Reti -->
+        <li>
+          <input type="checkbox" class="espandi" id="e-reti" checked>
+          <div class="riga">
+            <label class="freccia" for="e-reti" title="Apri o chiudi"></label>
+            <span class="tag argomento">Reti</span>
+            <span class="scelta">
+              <label><input type="radio" name="reti" value="no" checked><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="reti" value="richiesto"><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="reti" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+          <ul>
+            <li>
+              <input type="checkbox" class="espandi" id="e-web-2">
+              <div class="riga">
+                <label class="freccia" for="e-web-2" title="Apri o chiudi"></label>
+                <span class="tag argomento">Programmazione web</span>
+                <span class="anche">anche sotto Programmazione</span>
+                <span class="scelta">
+                  <label><input type="radio" name="web-2" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="web-2" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="web-2" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+              <ul>
+                <li>
+                  <div class="riga">
+                    <span class="freccia vuota"></span>
+                    <span class="tag argomento">JavaScript</span>
+                    <span class="scelta">
+                      <label><input type="radio" name="javascript-2" value="no" checked><span>—</span></label>
+                      <label class="richiesto"><input type="radio" name="javascript-2" value="richiesto"><span>Richiesto</span></label>
+                      <label class="vietato"><input type="radio" name="javascript-2" value="vietato"><span>Vietato</span></label>
+                    </span>
+                  </div>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <div class="riga">
+                <span class="freccia vuota"></span>
+                <span class="tag argomento">Sicurezza informatica</span>
+                <span class="scelta">
+                  <label><input type="radio" name="sicurezza" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="sicurezza" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="sicurezza" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Sistemi operativi -->
+        <li>
+          <input type="checkbox" class="espandi" id="e-sistemi">
+          <div class="riga">
+            <label class="freccia" for="e-sistemi" title="Apri o chiudi"></label>
+            <span class="tag argomento">Sistemi operativi</span>
+            <span class="scelta">
+              <label><input type="radio" name="sistemi" value="no" checked><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="sistemi" value="richiesto"><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="sistemi" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+          <ul>
+            <li>
+              <div class="riga">
+                <span class="freccia vuota"></span>
+                <span class="tag argomento">Unix e Linux</span>
+                <span class="scelta">
+                  <label><input type="radio" name="unix" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="unix" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="unix" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Architettura degli elaboratori -->
+        <li>
+          <div class="riga">
+            <span class="freccia vuota"></span>
+            <span class="tag argomento">Architettura degli elaboratori</span>
+            <span class="scelta">
+              <label><input type="radio" name="architettura" value="no" checked><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="architettura" value="richiesto"><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="architettura" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+        </li>
+
+        <!-- Scuola primaria -->
+        <li>
+          <div class="riga">
+            <span class="freccia vuota"></span>
+            <span class="tag istruzione">Scuola primaria</span>
+            <span class="scelta">
+              <label><input type="radio" name="primaria" value="no" checked><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="primaria" value="richiesto"><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="primaria" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+        </li>
+
+        <!-- Scuola secondaria di primo grado -->
+        <li>
+          <div class="riga">
+            <span class="freccia vuota"></span>
+            <span class="tag istruzione">Scuola secondaria di primo grado</span>
+            <span class="scelta">
+              <label><input type="radio" name="secondaria-1" value="no" checked><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="secondaria-1" value="richiesto"><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="secondaria-1" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+        </li>
+
+        <!-- Scuola secondaria di secondo grado -->
+        <li>
+          <input type="checkbox" class="espandi" id="e-secondaria-2">
+          <div class="riga">
+            <label class="freccia" for="e-secondaria-2" title="Apri o chiudi"></label>
+            <span class="tag istruzione">Scuola secondaria di secondo grado</span>
+            <span class="scelta">
+              <label><input type="radio" name="secondaria-2" value="no" checked><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="secondaria-2" value="richiesto"><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="secondaria-2" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+          <ul>
+            <li>
+              <div class="riga">
+                <span class="freccia vuota"></span>
+                <span class="tag istruzione">Liceo scientifico</span>
+                <span class="scelta">
+                  <label><input type="radio" name="liceo" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="liceo" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="liceo" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+            </li>
+            <li>
+              <div class="riga">
+                <span class="freccia vuota"></span>
+                <span class="tag istruzione">Istituto tecnico</span>
+                <span class="scelta">
+                  <label><input type="radio" name="tecnico" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="tecnico" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="tecnico" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Università -->
+        <li>
+          <input type="checkbox" class="espandi" id="e-universita" checked>
+          <div class="riga">
+            <label class="freccia" for="e-universita" title="Apri o chiudi"></label>
+            <span class="tag istruzione">Università</span>
+            <span class="scelta">
+              <label><input type="radio" name="universita" value="no"><span>—</span></label>
+              <label class="richiesto"><input type="radio" name="universita" value="richiesto" checked><span>Richiesto</span></label>
+              <label class="vietato"><input type="radio" name="universita" value="vietato"><span>Vietato</span></label>
+            </span>
+          </div>
+          <ul>
+            <li>
+              <div class="riga">
+                <span class="freccia vuota"></span>
+                <span class="tag istruzione">Laurea triennale</span>
+                <span class="scelta">
+                  <label><input type="radio" name="triennale" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="triennale" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="triennale" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+            </li>
+            <li>
+              <div class="riga">
+                <span class="freccia vuota"></span>
+                <span class="tag istruzione">Laurea magistrale</span>
+                <span class="scelta">
+                  <label><input type="radio" name="magistrale" value="no" checked><span>—</span></label>
+                  <label class="richiesto"><input type="radio" name="magistrale" value="richiesto"><span>Richiesto</span></label>
+                  <label class="vietato"><input type="radio" name="magistrale" value="vietato"><span>Vietato</span></label>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </li>
+
+      </ul>
+
+      <div class="azioni">
+        <button class="pulsante" type="submit">Cerca</button>
+      </div>
+    </form>
+  </section>
+
+</main>
+
+<footer class="note-mockup">
+  <h2>Mockup 01 · Pagina iniziale — variante contributore</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-02</span><span>RF-05</span><span>RF-06</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>Nel mockup funzionano l'apertura e la chiusura degli alberi, la scelta richiesto / vietato e il pulsante «Cerca» della foresta, che porta a 03. Gli altri link non hanno ancora una destinazione.</li>
+    <li>Ricerca di esempio: richiesti «Programmazione» e «Università», vietato «Java».</li>
+    <li>Un tag con più super-tag compare sotto ognuno: «Programmazione web» è sotto «Programmazione» e sotto «Reti». Nell'applicazione la scelta fatta in un punto vale anche negli altri; nel mockup no.</li>
+  </ul>
+</footer>
+
+</body>
+</html>

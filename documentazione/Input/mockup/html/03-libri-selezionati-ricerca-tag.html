@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libri selezionati — Catalogo Libri</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-contributore.html">📚 Catalogo Libri</a>
+    <div class="utente">
+      <span class="nome-utente">giulia.bianchi</span>
+      <span class="ruolo">contributore</span>
+      <a href="#">Account</a>
+      <a class="esci" href="#">Esci</a>
+    </div>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="#">Ricerca per condizioni</a>
+      <a class="evidenziato" href="#">+ Inserisci libro</a>
+      <a href="#">Autori</a>
+      <a href="#">Editori</a>
+      <a href="#">Donatori</a>
+      <a href="#">Locazioni</a>
+      <a href="#">Tag</a>
+      <a href="#">Le mie richieste</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <a class="torna" href="01-pagina-iniziale-contributore.html">← Pagina iniziale</a>
+
+  <div class="titolo-pagina">
+    <h1>Libri selezionati</h1>
+    <span class="conteggio">7 libri</span>
+  </div>
+
+  <div class="griglia-ricerca">
+    <!-- Search that produced these books -->
+    <section class="scheda riepilogo">
+      <h2>Ricerca per tag</h2>
+      <div class="condizione">
+        <strong>Richiesti:</strong>
+        <span class="tag richiesto">Programmazione</span>
+        <span class="tag richiesto">Università</span>
+      </div>
+      <div class="condizione">
+        <strong>Vietati:</strong>
+        <span class="tag vietato">Java</span>
+      </div>
+      <div class="collegamenti">
+        <a href="01-pagina-iniziale-contributore.html">Modifica la ricerca</a>
+      </div>
+    </section>
+
+    <!-- New text search -->
+    <section class="scheda">
+      <h2>Cerca per testo</h2>
+      <form class="ricerca-testo" action="#" method="get">
+        <label class="nascosto" for="testo">Testo da cercare</label>
+        <input id="testo" name="testo" type="search" placeholder="Testo da cercare…">
+        <button class="pulsante" type="submit">Cerca</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="barra-strumenti">
+    <div class="per-pagina">
+      <strong>Libri per pagina:</strong>
+      <span class="attivo">5</span>
+      <a href="#">10</a>
+      <a href="#">25</a>
+      <a href="#">50</a>
+    </div>
+    <div class="esporta">
+      <span class="nota">Tutti i 7 libri, in quest'ordine</span>
+      <a class="pulsante-secondario" href="#">⬇ Esporta in Excel</a>
+      <a class="pulsante-secondario" href="#">⬇ Esporta in PDF</a>
+    </div>
+  </div>
+
+  <div class="scorrimento">
+    <table class="tabella">
+      <thead>
+        <tr>
+          <th><a href="#">Titolo <span class="ordine attivo" title="Crescente">▲</span></a></th>
+          <th><a href="#">Autori <span class="ordine">⇅</span></a></th>
+          <th><a href="#">Anno <span class="ordine">⇅</span></a></th>
+          <th><a href="#">Editore <span class="ordine">⇅</span></a></th>
+          <th>Tag</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="titolo"><a href="#">Il linguaggio C</a></td>
+          <td>Brian W. Kernighan, Dennis M. Ritchie</td>
+          <td>2004</td>
+          <td>Pearson</td>
+          <td>
+            <div class="elenco-tag">
+              <span class="tag argomento">C</span>
+              <span class="tag istruzione">Istituto tecnico</span>
+              <span class="tag istruzione">Laurea triennale</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="titolo"><a href="#">Introduction to Algorithms</a></td>
+          <td>Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein</td>
+          <td>2009</td>
+          <td>MIT Press</td>
+          <td>
+            <div class="elenco-tag">
+              <span class="tag argomento">Algoritmi e strutture dati</span>
+              <span class="tag istruzione">Laurea triennale</span>
+              <span class="tag istruzione">Laurea magistrale</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="titolo"><a href="#">JavaScript: The Good Parts</a></td>
+          <td>Douglas Crockford</td>
+          <td>2008</td>
+          <td>O'Reilly Media</td>
+          <td>
+            <div class="elenco-tag">
+              <span class="tag argomento">JavaScript</span>
+              <span class="tag istruzione">Università</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="titolo"><a href="#">Structure and Interpretation of Computer Programs</a></td>
+          <td>Harold Abelson, Gerald Jay Sussman</td>
+          <td>1996</td>
+          <td>MIT Press</td>
+          <td>
+            <div class="elenco-tag">
+              <span class="tag argomento">Linguaggi di programmazione</span>
+              <span class="tag istruzione">Laurea triennale</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="titolo"><a href="#">The Art of Computer Programming. Volume 1: Fundamental Algorithms</a></td>
+          <td>Donald E. Knuth</td>
+          <td>1968</td>
+          <td>Addison-Wesley</td>
+          <td>
+            <div class="elenco-tag">
+              <span class="tag argomento">Algoritmi e strutture dati</span>
+              <span class="tag istruzione">Università</span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginazione" aria-label="Pagine">
+    <span class="disattivato">‹ Precedente</span>
+    <span class="attuale">1</span>
+    <a href="#">2</a>
+    <a href="#">Successiva ›</a>
+    <span class="intervallo">Libri 1–5 di 7</span>
+  </nav>
+
+</main>
+
+<footer class="note-mockup">
+  <h2>Mockup 03 · Libri selezionati — variante «ricerca per tag»</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-03</span><span>RF-05</span><span>RF-06</span><span>RF-08</span><span>RF-09</span><span>RF-10</span><span>RF-11</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>Risultato della ricerca fatta sulla foresta di 01: i libri che rientrano in «Programmazione» e in «Università» (direttamente o attraverso i tag che stanno sotto) e non rientrano in «Java».</li>
+    <li>Ordinamento: si sceglie cliccando l'intestazione di una colonna; un secondo clic inverte l'ordine. All'inizio i libri sono in ordine alfabetico di titolo.</li>
+    <li>Pagina 1 di 2, con 5 libri per pagina. Nella pagina 2: «The C Programming Language» e «Think Python».</li>
+    <li>«← Pagina iniziale», «Modifica la ricerca» e il nome dell'applicazione portano a 01; gli altri link non hanno ancora una destinazione.</li>
+  </ul>
+</footer>
+
+</body>
+</html>
