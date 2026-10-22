@@ -1,4 +1,4 @@
-# Requisiti
+# CLID — Requisiti
 
 ## 1. Obiettivo
 
@@ -139,7 +139,7 @@ Gli utenti accedono con username e password.
 ### 3.2 Consultazione ed esportazione
 
 **RF-02 Pagina iniziale**  
-Chiunque vede all'inizio una pagina iniziale con il numero di libri (in totale, a stampa e digitali), il numero di autori, di editori e di donatori, e il libro in evidenza.
+Chiunque vede all'inizio una pagina iniziale con il numero di libri (in totale, a stampa e digitali), il numero di argomenti e il numero di tipi di istruzione, e il libro in evidenza.
 
 **RF-03 Vedere i libri selezionati**  
 Chiunque può vedere i libri selezionati, con titolo, autori, anno di pubblicazione, editore e tag, divisi in pagine con il numero di libri che sceglie.

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indice dei mockup — CLID</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="index.html">
+      <span class="sigla">CLID</span>
+      <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
+    </a>
+  </div>
+</header>
+
+<main class="contenitore">
+
+  <h1>Indice dei mockup</h1>
+  <p class="sottotitolo">Tutte le schermate con le loro varianti. Le varianti in grigio non sono ancora state fatte.
+  V = visitatore, C = contributore, A = amministratore.</p>
+
+  <section class="sezione scheda percorsi">
+    <h2>Percorsi</h2>
+    <ul>
+      <li><a href="01-pagina-iniziale-contributore.html">Ricerca per tag e dettaglio</a>: 01 → scelta dei tag sulla foresta → «Cerca» → 03 → «Il linguaggio C» → 04 → «The C Programming Language» → «Elimina» → eliminazione rifiutata.</li>
+      <li><a href="01-pagina-iniziale-contributore.html">Ricerca per testo</a>: 01 → «Cerca» nella casella di testo → 03.</li>
+      <li><a href="02-ricerca-condizioni-contributore.html">Ricerca per condizioni</a>: 02 → «Cerca» → 03.</li>
+      <li><a href="04-dettaglio-contributore.html">Eliminazione di un libro</a>: 04 → «Elimina» → richiesta di conferma.</li>
+      <li><a href="04-dettaglio-amministratore.html">Libro in evidenza</a>: 04 dell'amministratore → «Metti in evidenza» → richiesta di conferma → «Conferma» → messaggio di conferma.</li>
+    </ul>
+  </section>
+
+  <div class="indice">
+      <section class="scheda">
+        <h2>01 · Pagina iniziale</h2>
+        <p class="info">V, C, A · RF-02, RF-05, RF-06</p>
+        <ul>
+          <li><a href="01-pagina-iniziale-visitatore.html">visitatore</a></li>
+          <li><a href="01-pagina-iniziale-contributore.html">contributore</a></li>
+          <li><a href="01-pagina-iniziale-amministratore.html">amministratore</a></li>
+          <li><a href="01-pagina-iniziale-accesso-effettuato.html">accesso effettuato</a> <span class="nota-variante">(messaggio dopo il login)</span></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>02 · Ricerca per condizioni</h2>
+        <p class="info">V, C, A · RF-07</p>
+        <ul>
+          <li><a href="02-ricerca-condizioni-contributore.html">contributore</a></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>03 · Libri selezionati</h2>
+        <p class="info">V, C, A · RF-03, RF-05, RF-06, RF-08, RF-09, RF-10, RF-11</p>
+        <ul>
+          <li><a href="03-libri-selezionati-ricerca-tag.html">ricerca tag</a></li>
+          <li><a href="03-libri-selezionati-ricerca-testo.html">ricerca testo</a></li>
+          <li><a href="03-libri-selezionati-ricerca-condizioni.html">ricerca condizioni</a> <span class="nota-variante">(risultato della 02)</span></li>
+          <li><a href="03-libri-selezionati-nessun-libro.html">nessun libro</a></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>04 · Dettaglio libro</h2>
+        <p class="info">V, C, A · RF-04, RF-13, RF-14, RF-27</p>
+        <ul>
+          <li><a href="04-dettaglio-visitatore.html">visitatore</a></li>
+          <li><a href="04-dettaglio-contributore.html">contributore</a></li>
+          <li><a href="04-dettaglio-conferma-eliminazione.html">conferma eliminazione</a> <span class="nota-variante">(richiesta di conferma)</span></li>
+          <li><a href="04-dettaglio-contributore-originale.html">contributore originale</a> <span class="nota-variante">(libro che ha una traduzione)</span></li>
+          <li><a href="04-dettaglio-eliminazione-rifiutata.html">eliminazione rifiutata</a> <span class="nota-variante">(il libro ha una traduzione)</span></li>
+          <li><a href="04-dettaglio-amministratore.html">amministratore</a></li>
+          <li><a href="04-dettaglio-conferma-evidenza.html">conferma evidenza</a> <span class="nota-variante">(richiesta di conferma)</span></li>
+          <li><a href="04-dettaglio-evidenza-salvata.html">evidenza salvata</a> <span class="nota-variante">(messaggio di conferma)</span></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>05 · File esportati</h2>
+        <p class="info">V, C, A · RF-10, RF-11</p>
+        <ul>
+          <li class="da-fare">excel <span class="nota-variante">(anteprima del foglio Excel dei libri)</span></li>
+          <li class="da-fare">pdf <span class="nota-variante">(anteprima del PDF)</span></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>06 · Login</h2>
+        <p class="info">V · RF-01</p>
+        <ul>
+          <li class="da-fare">pagina di partenza</li>
+          <li class="da-fare">errore <span class="nota-variante">(«Username o password sbagliati.»)</span></li>
+          <li class="da-fare">disattivato <span class="nota-variante">(«Il tuo account è disattivato. Contatta
+  l'amministratore.», solo se username e password sono corretti)</span></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>07 · Modulo libro</h2>
+        <p class="info">C · RF-12, RF-13</p>
+        <ul>
+          <li class="da-fare">inserimento</li>
+          <li class="da-fare">modifica</li>
+          <li class="da-fare">errori <span class="nota-variante">(libro non corretto)</span></li>
+          <li class="da-fare">possibile duplicato <span class="nota-variante">(segnalazione e domanda se proseguire)</span></li>
+          <li class="da-fare">conferma <span class="nota-variante">(richiesta di conferma)</span></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>08 · Autori, Editori, Donatori, Locazioni</h2>
+        <p class="info">C · RF-15 … RF-26</p>
+        <ul>
+          <li class="da-fare">autori</li>
+          <li class="da-fare">autori modifica</li>
+          <li class="da-fare">autori errore <span class="nota-variante">(autore non corretto)</span></li>
+          <li class="da-fare">autori simile <span class="nota-variante">(segnalazione e domanda se proseguire)</span></li>
+          <li class="da-fare">autori conferma eliminazione</li>
+          <li class="da-fare">autori eliminazione rifiutata</li>
+          <li class="da-fare">editori</li>
+          <li class="da-fare">editori simile</li>
+          <li class="da-fare">donatori</li>
+          <li class="da-fare">locazioni</li>
+          <li class="da-fare">locazioni eliminazione rifiutata</li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>09 · Tag</h2>
+        <p class="info">C, A · RT-01, RT-02, RT-03, RT-04</p>
+        <ul>
+          <li class="da-fare">contributore</li>
+          <li class="da-fare">aggiunta rifiutata <span class="nota-variante">(gerarchia non ben formata)</span></li>
+          <li class="da-fare">amministratore</li>
+          <li class="da-fare">rinomina</li>
+          <li class="da-fare">super tag</li>
+          <li class="da-fare">super tag rifiutato <span class="nota-variante">(ciclo)</span></li>
+          <li class="da-fare">conferma eliminazione</li>
+          <li class="da-fare">eliminazione rifiutata</li>
+          <li class="da-fare">eliminato</li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>10 · Le mie richieste</h2>
+        <p class="info">C · RF-28, RF-29</p>
+        <ul>
+          <li class="da-fare">pagina di partenza</li>
+          <li class="da-fare">registrata <span class="nota-variante">(messaggio dopo una richiesta)</span></li>
+          <li class="da-fare">conferma ritiro</li>
+          <li class="da-fare">ritirata</li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>11 · Richieste in attesa</h2>
+        <p class="info">A · RF-30, RF-31, RF-32</p>
+        <ul>
+          <li class="da-fare">in attesa</li>
+          <li class="da-fare">conferma approvazione</li>
+          <li class="da-fare">rifiuto <span class="nota-variante">(motivo e richiesta di conferma)</span></li>
+          <li class="da-fare">approvata</li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>12 · Importa da Excel</h2>
+        <p class="info">A · RF-33</p>
+        <ul>
+          <li class="da-fare">pagina di partenza</li>
+          <li class="da-fare">conferma</li>
+          <li class="da-fare">resoconto <span class="nota-variante">(libri importati, righe non importate con il motivo,
+  possibili duplicati)</span></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>13 · Contributori</h2>
+        <p class="info">A · RF-34 … RF-38, RF-40</p>
+        <ul>
+          <li class="da-fare">pagina di partenza</li>
+          <li class="da-fare">errori creazione</li>
+          <li class="da-fare">creato</li>
+          <li class="da-fare">cambia email</li>
+          <li class="da-fare">reimposta password</li>
+          <li class="da-fare">conferma disattivazione</li>
+          <li class="da-fare">conferma eliminazione <span class="nota-variante">(elimina anche le sue richieste)</span></li>
+        </ul>
+      </section>
+      <section class="scheda">
+        <h2>14 · Il mio account</h2>
+        <p class="info">C, A · RF-39</p>
+        <ul>
+          <li class="da-fare">pagina di partenza</li>
+          <li class="da-fare">errori</li>
+          <li class="da-fare">password cambiata</li>
+        </ul>
+      </section>
+  </div>
+
+</main>
+
+<footer class="note-mockup">
+  <h2>Mockup 00 · Indice dei mockup</h2>
+  <ul>
+    <li>Non fa parte dell'applicazione: serve solo per navigare i mockup. In fondo a ogni mockup il link «Indice dei mockup» riporta qui.</li>
+    <li>L'elenco delle schermate e delle varianti è lo stesso di LEGGIMI.md.</li>
+  </ul>
+</footer>
+
+</body>
+</html>

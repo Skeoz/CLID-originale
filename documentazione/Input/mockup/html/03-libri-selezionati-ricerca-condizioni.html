@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libri selezionati — CLID</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-contributore.html">
+      <span class="sigla">CLID</span>
+      <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
+    </a>
+    <div class="utente">
+      <span class="nome-utente">giulia.bianchi</span>
+      <span class="ruolo">contributore</span>
+      <a href="#">Account</a>
+      <a class="esci" href="#">Esci</a>
+    </div>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="02-ricerca-condizioni-contributore.html">Ricerca per condizioni</a>
+      <a class="evidenziato" href="#">+ Inserisci libro</a>
+      <a href="#">Autori</a>
+      <a href="#">Editori</a>
+      <a href="#">Donatori</a>
+      <a href="#">Locazioni</a>
+      <a href="#">Tag</a>
+      <a href="#">Le mie richieste</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <a class="torna" href="01-pagina-iniziale-contributore.html">← Pagina iniziale</a>
+
+  <div class="titolo-pagina">
+    <h1>Libri selezionati</h1>
+    <span class="conteggio">2 libri</span>
+  </div>
+
+  <div class="griglia-ricerca">
+    <!-- Search that produced these books -->
+    <section class="scheda riepilogo">
+      <h2>Ricerca per condizioni</h2>
+      <ul class="condizioni">
+        <li>Gli autori comprendono <strong>Kernighan, Brian W.</strong></li>
+        <li>L'anno di pubblicazione è <strong>compreso tra 1980 e 2010</strong></li>
+        <li>La lingua è <strong>inglese</strong></li>
+      </ul>
+      <div class="collegamenti">
+        <a href="02-ricerca-condizioni-contributore.html">Modifica la ricerca</a>
+      </div>
+    </section>
+
+    <!-- New text search -->
+    <section class="scheda">
+      <h2>Cerca per testo</h2>
+      <form class="ricerca-testo" action="03-libri-selezionati-ricerca-testo.html" method="get">
+        <label class="nascosto" for="testo">Testo da cercare</label>
+        <input id="testo" name="testo" type="search" placeholder="Testo da cercare…">
+        <button class="pulsante" type="submit">Cerca</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="barra-strumenti">
+    <div class="per-pagina">
+      <strong>Libri per pagina:</strong>
+      <span class="attivo">5</span>
+      <a href="#">10</a>
+      <a href="#">25</a>
+      <a href="#">50</a>
+    </div>
+    <div class="esporta">
+      <span class="nota">I 2 libri selezionati, in quest'ordine</span>
+      <a class="pulsante-secondario" href="#">Esporta in Excel</a>
+      <a class="pulsante-secondario" href="#">Esporta in PDF</a>
+    </div>
+  </div>
+
+  <div class="scorrimento">
+    <table class="tabella">
+      <thead>
+        <tr>
+          <th><a href="#">Titolo <span class="ordine attivo" title="Crescente">▲</span></a></th>
+          <th><a href="#">Autori <span class="ordine">⇅</span></a></th>
+          <th><a href="#">Anno <span class="ordine">⇅</span></a></th>
+          <th><a href="#">Editore <span class="ordine">⇅</span></a></th>
+          <th>Tag</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="titolo"><a href="04-dettaglio-contributore-originale.html">The C Programming Language</a></td>
+          <td>Brian W. Kernighan, Dennis M. Ritchie</td>
+          <td>1988</td>
+          <td>Prentice Hall</td>
+          <td>
+            <div class="elenco-tag">
+              <span class="tag argomento">C</span>
+              <span class="tag argomento">Unix e Linux</span>
+              <span class="tag istruzione">Laurea triennale</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="titolo"><a href="#">The UNIX Programming Environment</a></td>
+          <td>Brian W. Kernighan, Rob Pike</td>
+          <td>1984</td>
+          <td>Prentice Hall</td>
+          <td>
+            <div class="elenco-tag">
+              <span class="tag argomento">Unix e Linux</span>
+              <span class="tag istruzione">Laurea triennale</span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginazione" aria-label="Pagine">
+    <span class="disattivato">‹ Precedente</span>
+    <span class="attuale">1</span>
+    <span class="disattivato">Successiva ›</span>
+    <span class="intervallo">Libri 1–2 di 2</span>
+  </nav>
+
+</main>
+
+<footer class="note-mockup">
+  <a class="link-indice" href="index.html">Indice dei mockup</a>
+  <h2>Mockup 03 · Libri selezionati — variante «ricerca per condizioni»</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-03</span><span>RF-07</span><span>RF-08</span><span>RF-09</span><span>RF-10</span><span>RF-11</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>Risultato della ricerca fatta in 02: i libri che soddisfano tutte e tre le condizioni.</li>
+    <li>«Modifica la ricerca» torna a 02.</li>
+    <li>Ordinamento: si sceglie cliccando l'intestazione di una colonna; un secondo clic inverte l'ordine. All'inizio i libri sono in ordine alfabetico di titolo.</li>
+    <li>«← Pagina iniziale» e il nome dell'applicazione portano a 01; «Ricerca per condizioni» porta a 02; i titoli «Il linguaggio C» e «The C Programming Language» portano a 04. Gli altri link non hanno ancora una destinazione.</li>
+  </ul>
+</footer>
+
+</body>
+</html>

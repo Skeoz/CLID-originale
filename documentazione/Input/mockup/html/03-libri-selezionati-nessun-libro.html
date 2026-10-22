@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libri selezionati — CLID</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-contributore.html">
+      <span class="sigla">CLID</span>
+      <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
+    </a>
+    <div class="utente">
+      <span class="nome-utente">giulia.bianchi</span>
+      <span class="ruolo">contributore</span>
+      <a href="#">Account</a>
+      <a class="esci" href="#">Esci</a>
+    </div>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="02-ricerca-condizioni-contributore.html">Ricerca per condizioni</a>
+      <a class="evidenziato" href="#">+ Inserisci libro</a>
+      <a href="#">Autori</a>
+      <a href="#">Editori</a>
+      <a href="#">Donatori</a>
+      <a href="#">Locazioni</a>
+      <a href="#">Tag</a>
+      <a href="#">Le mie richieste</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <a class="torna" href="01-pagina-iniziale-contributore.html">← Pagina iniziale</a>
+
+  <div class="titolo-pagina">
+    <h1>Libri selezionati</h1>
+    <span class="conteggio">0 libri</span>
+  </div>
+
+  <div class="griglia-ricerca">
+    <!-- Search that produced these books -->
+    <section class="scheda riepilogo">
+      <h2>Ricerca per tag</h2>
+      <p class="selezione">
+        <span class="piu">+Basi di dati</span>
+        <span class="piu">+Scuola primaria</span>
+      </p>
+      <div class="collegamenti">
+        <a href="01-pagina-iniziale-contributore.html">Modifica la ricerca</a>
+      </div>
+    </section>
+
+    <!-- New text search -->
+    <section class="scheda">
+      <h2>Cerca per testo</h2>
+      <form class="ricerca-testo" action="03-libri-selezionati-ricerca-testo.html" method="get">
+        <label class="nascosto" for="testo">Testo da cercare</label>
+        <input id="testo" name="testo" type="search" placeholder="Testo da cercare…">
+        <button class="pulsante" type="submit">Cerca</button>
+      </form>
+    </section>
+  </div>
+
+  <p class="messaggio avviso">Nessun libro soddisfa la ricerca. Prova a togliere qualche tag richiesto o vietato.</p>
+
+</main>
+
+<footer class="note-mockup">
+  <a class="link-indice" href="index.html">Indice dei mockup</a>
+  <h2>Mockup 03 · Libri selezionati — nessun libro trovato</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-03</span><span>RF-06</span><span>RF-08</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>Ricerca per tag senza risultati: nessun libro rientra sia in «Basi di dati» sia in «Scuola primaria».</li>
+    <li>Senza libri non ci sono tabella, ordinamento ed esportazione.</li>
+    <li>«Modifica la ricerca», «← Pagina iniziale» e il nome dell'applicazione portano a 01.</li>
+  </ul>
+</footer>
+
+</body>
+</html>

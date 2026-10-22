@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ricerca per condizioni — CLID</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-contributore.html">
+      <span class="sigla">CLID</span>
+      <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
+    </a>
+    <div class="utente">
+      <span class="nome-utente">giulia.bianchi</span>
+      <span class="ruolo">contributore</span>
+      <a href="#">Account</a>
+      <a class="esci" href="#">Esci</a>
+    </div>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="02-ricerca-condizioni-contributore.html">Ricerca per condizioni</a>
+      <a class="evidenziato" href="#">+ Inserisci libro</a>
+      <a href="#">Autori</a>
+      <a href="#">Editori</a>
+      <a href="#">Donatori</a>
+      <a href="#">Locazioni</a>
+      <a href="#">Tag</a>
+      <a href="#">Le mie richieste</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <a class="torna" href="01-pagina-iniziale-contributore.html">← Pagina iniziale</a>
+
+  <h1>Ricerca per condizioni</h1>
+  <p class="sottotitolo">Trova i libri che soddisfano tutte le condizioni indicate. Le condizioni lasciate vuote non contano.</p>
+
+  <form class="modulo scheda" action="03-libri-selezionati-ricerca-condizioni.html" method="get">
+
+    <fieldset>
+      <legend>Testo</legend>
+      <div class="campi">
+        <div class="campo">
+          <label for="titolo">Il titolo contiene</label>
+          <input id="titolo" name="titolo" type="text">
+        </div>
+        <div class="campo">
+          <label for="isbn">L'ISBN contiene</label>
+          <input id="isbn" name="isbn" type="text">
+        </div>
+        <div class="campo">
+          <label for="note">Le note contengono</label>
+          <input id="note" name="note" type="text">
+        </div>
+      </div>
+      <p class="aiuto">Maiuscole e minuscole non contano.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Autori, editore, donatore, locazione, traduzione</legend>
+      <div class="campi">
+        <div class="campo">
+          <label for="autore">Gli autori comprendono</label>
+          <input id="autore" name="autore" type="text" list="elenco-autori" placeholder="Scrivi il cognome e scegli un autore">
+          <datalist id="elenco-autori">
+            <option value="Abelson, Harold">
+            <option value="Cormen, Thomas H.">
+            <option value="Crockford, Douglas">
+            <option value="Downey, Allen B.">
+            <option value="Kernighan, Brian W.">
+            <option value="Knuth, Donald E.">
+            <option value="Ritchie, Dennis M.">
+          </datalist>
+          <div class="scelti">
+            <span class="scelto">Kernighan, Brian W. <a href="#" title="Togli">×</a></span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="editore">L'editore è</label>
+          <select id="editore" name="editore">
+            <option selected>qualsiasi</option>
+            <option>Addison-Wesley</option>
+            <option>MIT Press</option>
+            <option>O'Reilly Media</option>
+            <option>Pearson</option>
+            <option>Prentice Hall</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="donatore">Il donatore è</label>
+          <select id="donatore" name="donatore">
+            <option selected>qualsiasi</option>
+            <option>Mario Rossi</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="locazione">La locazione è</label>
+          <select id="locazione" name="locazione">
+            <option selected>qualsiasi</option>
+            <option>non presente al momento</option>
+            <option>Sala lettura, scaffale A1</option>
+            <option>Sala lettura, scaffale A3</option>
+            <option>Sala lettura, scaffale B2</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="traduzione">È la traduzione di</label>
+          <input id="traduzione" name="traduzione" type="text" list="elenco-libri" placeholder="Scrivi il titolo e scegli un libro">
+          <datalist id="elenco-libri">
+            <option value="Introduction to Algorithms (2009)">
+            <option value="Structure and Interpretation of Computer Programs (1996)">
+            <option value="The C Programming Language (1988)">
+          </datalist>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Edizione e anno di pubblicazione</legend>
+      <div class="campi">
+        <div class="campo">
+          <label for="edizione-confronto">L'edizione è</label>
+          <div class="confronto">
+            <select id="edizione-confronto" name="edizione-confronto">
+              <option selected>qualsiasi</option>
+              <option>uguale a</option>
+              <option>maggiore di</option>
+              <option>minore di</option>
+              <option>compresa tra</option>
+            </select>
+            <input name="edizione-da" type="number" min="1" aria-label="Edizione">
+            <span>e</span>
+            <input name="edizione-a" type="number" min="1" aria-label="Edizione, secondo estremo">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="anno-confronto">L'anno di pubblicazione è</label>
+          <div class="confronto">
+            <select id="anno-confronto" name="anno-confronto">
+              <option>qualsiasi</option>
+              <option>uguale a</option>
+              <option>maggiore di</option>
+              <option>minore di</option>
+              <option selected>compreso tra</option>
+            </select>
+            <input name="anno-da" type="number" min="1942" max="2026" value="1980" aria-label="Anno">
+            <span>e</span>
+            <input name="anno-a" type="number" min="1942" max="2026" value="2010" aria-label="Anno, secondo estremo">
+          </div>
+        </div>
+      </div>
+      <p class="aiuto">Il secondo valore serve solo per «compresa tra» e «compreso tra»; gli estremi sono compresi.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Formato, lingua e anni accademici</legend>
+      <div class="campi">
+        <div class="campo">
+          <label for="formato">Il formato è</label>
+          <select id="formato" name="formato">
+            <option selected>qualsiasi</option>
+            <option>stampa</option>
+            <option>digitale</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="lingua">La lingua è</label>
+          <select id="lingua" name="lingua">
+            <option>qualsiasi</option>
+            <option>italiano</option>
+            <option selected>inglese</option>
+            <option>francese</option>
+            <option>tedesco</option>
+            <option>spagnolo</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="anno-accademico">Gli anni accademici di utilizzo comprendono</label>
+          <select id="anno-accademico" name="anno-accademico">
+            <option selected>qualsiasi</option>
+            <option>2025/26</option>
+            <option>2024/25</option>
+            <option>2023/24</option>
+            <option>2022/23</option>
+            <option>2021/22</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="azioni">
+      <button class="pulsante" type="submit">Cerca</button>
+    </div>
+  </form>
+
+</main>
+
+<footer class="note-mockup">
+  <a class="link-indice" href="index.html">Indice dei mockup</a>
+  <h2>Mockup 02 · Ricerca per condizioni — variante contributore</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-07</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>Ricerca di esempio: tra gli autori c'è «Kernighan, Brian W.», l'anno di pubblicazione è compreso tra 1980 e 2010, la lingua è inglese. Il risultato è in 03: «The C Programming Language» (1988) e «The UNIX Programming Environment» (1984).</li>
+    <li>«Cerca» porta a 03, variante «ricerca per condizioni».</li>
+    <li>Autori e libro di cui è la traduzione si scelgono scrivendo e scegliendo tra i suggerimenti; gli autori scelti compaiono sotto il campo e si tolgono con «×». Nell'applicazione gli elenchi contengono tutti gli autori, gli editori, i donatori, le locazioni, i libri e gli anni accademici; nel mockup solo alcuni.</li>
+  </ul>
+</footer>
+
+</body>
+</html>

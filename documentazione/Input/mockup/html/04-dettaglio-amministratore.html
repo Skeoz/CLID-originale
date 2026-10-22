@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Il linguaggio C — CLID</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-amministratore.html">
+      <span class="sigla">CLID</span>
+      <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
+    </a>
+    <div class="utente">
+      <span class="nome-utente">admin</span>
+      <span class="ruolo">amministratore</span>
+      <a href="#">Account</a>
+      <a class="esci" href="#">Esci</a>
+    </div>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="#">Ricerca per condizioni</a>
+      <a href="#">Tag</a>
+      <a href="#">Richieste in attesa</a>
+      <a href="#">Importa da Excel</a>
+      <a href="#">Contributori</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <a class="torna" href="#">← Libri selezionati</a>
+
+  <article class="scheda dettaglio">
+    <div class="testata-libro">
+      <div>
+        <h1>Il linguaggio C</h1>
+        <p class="autori">Brian W. Kernighan, Dennis M. Ritchie</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante" href="04-dettaglio-conferma-evidenza.html">Metti in evidenza</a>
+      </div>
+    </div>
+
+    <dl class="dati-libro">
+        <div><dt>Edizione</dt><dd>2</dd></div>
+        <div><dt>Anno di pubblicazione</dt><dd>2004</dd></div>
+        <div><dt>Editore</dt><dd>Pearson</dd></div>
+        <div><dt>ISBN</dt><dd>978-88-7192-200-3</dd></div>
+        <div><dt>Lingua</dt><dd>italiano</dd></div>
+        <div><dt>Formato</dt><dd>stampa</dd></div>
+        <div><dt>Locazione</dt><dd>Sala lettura, scaffale B2</dd></div>
+        <div><dt>Donatore</dt><dd>Mario Rossi</dd></div>
+        <div><dt>Traduzione di</dt><dd><a href="04-dettaglio-contributore-originale.html">The C Programming Language</a> (1988)</dd></div>
+        <div><dt>Traduzioni</dt><dd>—</dd></div>
+        <div><dt>Anni accademici di utilizzo</dt><dd>2019/20–2022/23, 2024/25</dd></div>
+        <div class="largo"><dt>Note</dt><dd>Copia con annotazioni a matita nei primi tre capitoli.</dd></div>
+    </dl>
+
+    <h2>Tag</h2>
+    <div class="elenco-tag">
+        <span class="tag argomento">C</span>
+        <span class="tag istruzione">Istituto tecnico</span>
+        <span class="tag istruzione">Laurea triennale</span>
+    </div>
+  </article>
+
+</main>
+
+<footer class="note-mockup">
+  <a class="link-indice" href="index.html">Indice dei mockup</a>
+  <h2>Mockup 04 · Dettaglio libro — variante amministratore</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-04</span><span>RF-27</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>L'amministratore non modifica né elimina i libri: al loro posto c'è «Metti in evidenza».</li>
+    <li>Il nome dell'applicazione porta alla pagina iniziale dell'amministratore (01); «← Libri selezionati» e gli altri link dell'intestazione non hanno ancora una destinazione.</li>
+  </ul>
+</footer>
+
+</body>
+</html>

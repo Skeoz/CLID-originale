@@ -1,4 +1,4 @@
-# Catalogo Libri — regole del progetto per Claude Code
+# CLID — regole del progetto per Claude Code
 
 ## Il progetto
 Web application per catalogare i libri di informatica di una biblioteca.
