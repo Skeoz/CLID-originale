@@ -17,8 +17,9 @@ schermata e dove si trova. I dati di esempio rispettano le definizioni di
   schermata; ogni pagina elenca in fondo i codici dei requisiti che copre.
 - **Navigabili**: le pagine sono collegate come nell'applicazione vera. Un
   link verso una pagina non ancora fatta ha `href="#"`.
-- **Tag come foresta**: i tag si vedono sempre come una foresta di alberi che
-  si aprono e si chiudono; un tag con più super-tag compare sotto ognuno.
+- **Tag come alberi**: i tag si vedono sempre come alberi che si aprono e si
+  chiudono, in due blocchi, «Argomenti» e «Tipi di istruzione»; un tag con
+  più super-tag compare sotto ognuno.
 - **Messaggi**: si mostrano i messaggi di conferma e di errore e le richieste
   di conferma più importanti, ognuno in una variante.
 - **Interfaccia in italiano, semplice (KISS)**, senza JavaScript e senza
@@ -27,19 +28,21 @@ schermata e dove si trova. I dati di esempio rispettano le definizioni di
 ## Aspetto
 
 Un solo foglio di stile, `html/stile.css`, comune a tutte le pagine. Tema
-sobrio color bordeaux: niente gradienti, ombre, emoji.
+sobrio in blu di Prussia: niente gradienti, ombre, emoji.
 
 | Uso | Colore |
 |-----|--------|
-| Colore principale (intestazione, pulsanti, link) | bordeaux `#6d2131` |
+| Colore principale (intestazione, pulsanti, link, titoli), pulsante + scelto | blu di Prussia `#003153` |
 | Colore secondario (filetto sotto l'intestazione, «Libro in evidenza») | oro antico `#9a7b4f` |
 | Sfondo della pagina / dei riquadri | `#faf7f2` / `#ffffff` |
-| Testo | `#2a2324` |
-| Conferma, tag richiesto | verde `#44704a` |
-| Errore, tag vietato, azioni pericolose (Elimina, Rifiuta, Disattiva) | mattone `#b4432f` |
+| Testo | `#222629` |
+| Conferma | verde `#44704a` |
+| Errore, pulsante − scelto, azioni pericolose (Elimina, Rifiuta, Disattiva) | mattone `#b4432f` |
 | Avviso, richiesta di conferma | ocra `#8a6a1f` |
-| Tag di tipo argomento | blu ardesia `#2e4a62` |
-| Tag di tipo tipo di istruzione | bruno oliva `#6b5a2e` |
+| Tag di tipo argomento | verdino `#e2f2dc`, testo `#234d2b` |
+| Tag di tipo tipo di istruzione | giallino `#fbf2c8`, testo `#4f420c` |
+
+Tutti i testi hanno un contrasto di almeno 4,5:1 con il loro sfondo.
 
 Font: Georgia per titoli e numeri grandi, Segoe UI per il testo.
 
@@ -58,11 +61,15 @@ iniziale. Cambia secondo chi usa l'applicazione:
 
 - **Visitatore**: Ricerca per condizioni (02); a destra «Accedi» (06).
 - **Contributore**: Ricerca per condizioni (02), + Inserisci libro (07),
-  Autori, Editori, Donatori, Locazioni (08), Tag (09), Le mie richieste (10);
-  a destra username, ruolo, Account (14), Esci.
+  Gestione Dati (08: Autori, Editori, Donatori, Locazioni, Tag), Le mie
+  richieste (10); a destra il menu dell'account.
 - **Amministratore**: Ricerca per condizioni (02), Tag (09), Richieste in
-  attesa (11), Importa da Excel (12), Contributori (13); a destra username,
-  ruolo, Account (14), Esci.
+  attesa (11), Importa da Excel (12), Contributori (13); a destra il menu
+  dell'account.
+
+Il menu dell'account è un menu a tendina che mostra «username · ruolo ▾»
+(per esempio «giulia.bianchi · contributore ▾»); aperto, ha le voci «Il mio
+account» (14) ed «Esci» (pagina iniziale del visitatore).
 
 I messaggi di conferma e di errore e le richieste di conferma compaiono in
 un riquadro colorato sotto l'intestazione.
@@ -78,11 +85,11 @@ V = visitatore, C = contributore, A = amministratore.
 | 02 | Ricerca per condizioni | V, C, A | RF-07 | 03 | fatta |
 | 03 | Libri selezionati | V, C, A | RF-03, RF-05, RF-06, RF-08, RF-09, RF-10, RF-11 | 04, 05, 01 | fatta |
 | 04 | Dettaglio libro | V, C, A | RF-04, RF-13, RF-14, RF-27 | 07, 03, 04 | fatta |
-| 05 | File esportati (non sono schermate) | V, C, A | RF-10, RF-11 | — | da fare |
-| 06 | Login | V | RF-01 | 01 | da fare |
+| 05 | File esportati (non sono schermate) | V, C, A | RF-10, RF-11 | 03 | fatta |
+| 06 | Login | V | RF-01 | 01 | fatta |
 | 07 | Modulo libro (inserimento e modifica) | C | RF-12, RF-13 | 10 | da fare |
-| 08 | Autori, Editori, Donatori, Locazioni | C | RF-15 … RF-26 | 10 | da fare |
-| 09 | Tag | C, A | RT-01, RT-02, RT-03, RT-04 | 10 (C), 09 (A) | da fare |
+| 08 | Gestione Dati (Autori, Editori, Donatori, Locazioni, Tag) | C | RF-15 … RF-26, RT-01 | 10 | da fare |
+| 09 | Tag | A | RT-02, RT-03, RT-04 | 09 | da fare |
 | 10 | Le mie richieste | C | RF-28, RF-29 | — | da fare |
 | 11 | Richieste in attesa | A | RF-30, RF-31, RF-32 | 04 | da fare |
 | 12 | Importa da Excel | A | RF-33 | — | da fare |
@@ -99,8 +106,9 @@ fondo a ogni mockup il link «Indice dei mockup» riporta qui.
 
 **01 · Pagina iniziale**: dati sulla collezione (libri in totale, a stampa e
 digitali, numero di argomenti e di tipi di istruzione), libro in evidenza,
-ricerca per testo, foresta dei tag per la ricerca per tag con la riga
-«Selezione: +tag −tag».
+ricerca per testo, ricerca per tag con la riga «Selezione: +tag −tag» e i
+due blocchi «Argomenti» e «Tipi di istruzione», con i pulsanti + e − accanto
+a ogni tag.
 - ✔ `01-pagina-iniziale-visitatore`
 - ✔ `01-pagina-iniziale-contributore`
 - ✔ `01-pagina-iniziale-amministratore`
@@ -130,28 +138,32 @@ Modifica ed Elimina, l'amministratore «Metti in evidenza».
 - ✔ `04-dettaglio-conferma-evidenza` (richiesta di conferma)
 - ✔ `04-dettaglio-evidenza-salvata` (messaggio di conferma)
 
-**05 · File esportati**
-- `05-esportazione-excel` (anteprima del foglio Excel dei libri)
-- `05-esportazione-pdf` (anteprima del PDF)
+**05 · File esportati**: anteprima dei file con i libri selezionati in 03,
+nel loro ordine.
+- ✔ `05-esportazione-excel` (anteprima del foglio Excel dei libri)
+- ✔ `05-esportazione-pdf` (anteprima del PDF)
 
-**06 · Login**
-- `06-login`
-- `06-login-errore` («Username o password sbagliati.»)
-- `06-login-disattivato` («Il tuo account è disattivato. Contatta
+**06 · Login**: username e password; dopo il login si va alla pagina
+iniziale.
+- ✔ `06-login`
+- ✔ `06-login-errore` («Username o password sbagliati.»)
+- ✔ `06-login-disattivato` («Il tuo account è disattivato. Contatta
   l'amministratore.», solo se username e password sono corretti)
 
 **07 · Modulo libro**: titolo, edizione, anno, ISBN, lingua, formato, note;
 autori ordinati, editore, donatore, locazione e libro di cui è la traduzione
-scelti tra quelli presenti; tag scelti sulla foresta; periodi di utilizzo.
+scelti tra quelli presenti; tag scelti sugli alberi; periodi di utilizzo.
 - `07-libro-inserimento`
 - `07-libro-modifica`
 - `07-libro-errori` (libro non corretto)
 - `07-libro-possibile-duplicato` (segnalazione e domanda se proseguire)
 - `07-libro-conferma` (richiesta di conferma)
 
-**08 · Autori, Editori, Donatori, Locazioni**: elenco, modulo «Inserisci»,
-Modifica ed Elimina su ogni riga. La locazione «non presente al momento» non
-ha Modifica né Elimina.
+**08 · Gestione Dati**: una pagina con cinque schede, una per ogni elenco:
+Autori, Editori, Donatori, Locazioni, Tag. Nelle prime quattro: elenco, modulo
+«Inserisci», Modifica ed Elimina su ogni riga; la locazione «non presente al
+momento» non ha Modifica né Elimina. Nella scheda Tag: gli alberi dei tag e
+il modulo «Aggiungi tag» (nome, tipo, super-tag scelti sugli alberi).
 - `08-autori`
 - `08-autori-modifica`
 - `08-autori-errore` (autore non corretto)
@@ -163,12 +175,11 @@ ha Modifica né Elimina.
 - `08-donatori`
 - `08-locazioni`
 - `08-locazioni-eliminazione-rifiutata`
+- `08-tag`
+- `08-tag-aggiunta-rifiutata` (gerarchia non ben formata)
 
-**09 · Tag**: la foresta dei tag; il contributore aggiunge un tag (nome,
-tipo, super-tag scelti sulla foresta); l'amministratore rinomina, cambia i
-super-tag ed elimina.
-- `09-tag-contributore`
-- `09-tag-aggiunta-rifiutata` (gerarchia non ben formata)
+**09 · Tag** (amministratore): gli alberi dei tag; su ogni tag Rinomina,
+Super-tag ed Elimina.
 - `09-tag-amministratore`
 - `09-tag-rinomina`
 - `09-tag-super-tag`
@@ -215,11 +226,19 @@ contributore».
 
 ## Percorsi
 
-- **Ricerca e dettaglio**: 01 → ricerca per tag sulla foresta → 03 → «Il
+- **Ricerca e dettaglio**: 01 → ricerca per tag con + e − → 03 → «Il
   linguaggio C» → 04 → «The C Programming Language» → «Elimina» →
   eliminazione rifiutata.
 - **Ricerca per testo**: 01 → «Cerca» nella casella di testo → 03.
 - **Ricerca per condizioni**: 01 → «Ricerca per condizioni» → 02 → 03.
+- **Esportazione**: 03 → «Esporta in Excel» o «Esporta in PDF» → 05.
+- **Gestione dei dati** (contributore): «Gestione Dati» → 08 → scheda
+  Autori, Editori, Donatori, Locazioni o Tag → inserimento, modifica o
+  eliminazione → conferma → 10.
+- **Account**: menu «giulia.bianchi · contributore ▾» → «Il mio account»
+  (14) oppure «Esci» → 01 del visitatore.
+- **Accesso**: 01 del visitatore → «Accedi» → 06 → «Accedi» → 01 con il
+  messaggio di accesso effettuato.
 - **Modifica di un libro**: 04 → «Modifica» → 07 → conferma → 10.
 - **Inserimento di un libro**: «+ Inserisci libro» → 07 → possibile
   duplicato → conferma → 10.
@@ -256,7 +275,7 @@ contributore».
 | RF-24 Inserire una locazione | 08 |
 | RF-25 Modificare una locazione | 08 |
 | RF-26 Eliminare una locazione | 08 |
-| RT-01 Aggiungere un tag | 09 |
+| RT-01 Aggiungere un tag | 08 |
 | RT-02 Rinominare un tag | 09 |
 | RT-03 Cambiare i super-tag di un tag | 09 |
 | RT-04 Eliminare un tag | 09 |
@@ -281,11 +300,15 @@ contributore».
 
 - **Nome**: l'applicazione si chiama CLID (Collezione Libri di Informatica
   per la Didattica).
-- **Foresta dei tag**: una sola foresta per i due tipi di tag, che si
-  distinguono dal colore. I tag dello stesso livello sono in ordine
-  alfabetico. Il triangolino accanto a un tag apre e chiude il suo
-  sottoalbero; i tag senza sotto-tag non hanno il triangolino.
-- **Selezione visibile**: sopra la foresta c'è sempre la riga con la
+- **Tag nella pagina iniziale**: due blocchi distinti, «Argomenti» e «Tipi
+  di istruzione», che si aprono e si chiudono ognuno per conto suo. Dentro
+  ogni blocco i tag dello stesso livello sono in ordine alfabetico. Il
+  triangolino accanto a un tag apre e chiude il suo sottoalbero; i tag senza
+  sotto-tag non hanno il triangolino.
+- **Richiesto e vietato**: accanto a ogni tag due piccoli pulsanti, + e −;
+  quello scelto è pieno (blu per +, rosso per −), con colori diversi da
+  quelli dei tag.
+- **Selezione visibile**: sopra i blocchi c'è sempre la riga con la
   selezione attuale nella forma «+tag1 +tag2 −tag3» (+ richiesto,
   − vietato); il riepilogo della ricerca in 03 usa la stessa forma.
 - **Dopo una richiesta del contributore** (inserimento, modifica,
@@ -296,15 +319,25 @@ contributore».
   password sono corretti; altrimenti «Username o password sbagliati.».
 - **Approvazione di una richiesta i cui dati non sono più corretti**: non è
   mostrata nei mockup (domanda aperta per la professoressa).
-- **«Esci»** è nell'intestazione, anche se nessun requisito lo chiede.
+- **Gestione Dati**: per il contributore autori, editori, donatori,
+  locazioni e tag stanno sotto un'unica voce del menu, «Gestione Dati», che
+  porta a una pagina con cinque schede. Per l'amministratore, che tra questi
+  elenchi gestisce solo i tag, «Tag» resta una voce a sé.
+- **Menu dell'account**: username, ruolo, «Il mio account» ed «Esci» stanno
+  in un unico menu a tendina in alto a destra. «Esci» c'è anche se nessun
+  requisito lo chiede.
+- **Login sbagliato**: il messaggio non dice se è sbagliato lo username o la
+  password; lo username resta scritto, la password va riscritta.
 
 ## Note sui mockup (non valgono per l'applicazione)
 
-- Gli alberi della foresta si aprono e si chiudono con `<details>` e
-  `<summary>`, senza JavaScript.
+- I blocchi e gli alberi dei tag e il menu dell'account si aprono e si
+  chiudono con `<details>` e `<summary>`, senza JavaScript.
+- Nell'applicazione + e − dello stesso tag si escludono; nel mockup si
+  possono scegliere entrambi.
 - Un tag con più super-tag compare sotto ognuno; nell'applicazione la scelta
   richiesto / vietato fatta in un punto vale anche negli altri, nel mockup no.
 - La riga «Selezione» e gli elenchi dei moduli sono fissi; nell'applicazione
   si aggiornano e contengono tutti i dati.
-- Data di riferimento dei dati di esempio: 22/10/2026, quindi l'anno
+- Data di riferimento dei dati di esempio: 23/10/2026, quindi l'anno
   accademico in corso è il 2025/26.

@@ -14,22 +14,19 @@
       <span class="sigla">CLID</span>
       <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
     </a>
-    <div class="utente">
-      <span class="nome-utente">giulia.bianchi</span>
-      <span class="ruolo">contributore</span>
-      <a href="#">Account</a>
-      <a class="esci" href="#">Esci</a>
-    </div>
+    <details class="menu-utente">
+      <summary>giulia.bianchi <span class="ruolo-utente">· contributore</span> ▾</summary>
+      <div class="tendina">
+        <a href="#">Il mio account</a>
+        <a href="01-pagina-iniziale-visitatore.html">Esci</a>
+      </div>
+    </details>
   </div>
   <nav class="menu">
     <div class="menu-interno">
       <a href="02-ricerca-condizioni-contributore.html">Ricerca per condizioni</a>
       <a class="evidenziato" href="#">+ Inserisci libro</a>
-      <a href="#">Autori</a>
-      <a href="#">Editori</a>
-      <a href="#">Donatori</a>
-      <a href="#">Locazioni</a>
-      <a href="#">Tag</a>
+      <a href="#">Gestione Dati</a>
       <a href="#">Le mie richieste</a>
     </div>
   </nav>
@@ -79,8 +76,8 @@
     </div>
     <div class="esporta">
       <span class="nota">I 7 libri selezionati, in quest'ordine</span>
-      <a class="pulsante-secondario" href="#">Esporta in Excel</a>
-      <a class="pulsante-secondario" href="#">Esporta in PDF</a>
+      <a class="pulsante-secondario" href="05-esportazione-excel.html">Esporta in Excel</a>
+      <a class="pulsante-secondario" href="05-esportazione-pdf.html">Esporta in PDF</a>
     </div>
   </div>
 
@@ -180,9 +177,10 @@
     <span>RF-03</span><span>RF-05</span><span>RF-06</span><span>RF-08</span><span>RF-09</span><span>RF-10</span><span>RF-11</span><span>RNF-01</span>
   </div>
   <ul>
-    <li>Risultato della ricerca fatta sulla foresta di 01: i libri che rientrano in «Programmazione» e in «Università» (direttamente o attraverso i tag che stanno sotto) e non rientrano in «Java».</li>
+    <li>Risultato della ricerca per tag fatta in 01: i libri che rientrano in «Programmazione» e in «Università» (direttamente o attraverso i tag che stanno sotto) e non rientrano in «Java».</li>
     <li>Ordinamento: si sceglie cliccando l'intestazione di una colonna; un secondo clic inverte l'ordine. All'inizio i libri sono in ordine alfabetico di titolo.</li>
     <li>Pagina 1 di 2, con 5 libri per pagina. Nella pagina 2: «The C Programming Language» e «Think Python».</li>
+    <li>«Esporta in Excel» ed «Esporta in PDF» portano all'anteprima dei file (05), con tutti i 7 libri.</li>
     <li>«← Pagina iniziale» e il nome dell'applicazione portano a 01; «Ricerca per condizioni» porta a 02; i titoli «Il linguaggio C» e «The C Programming Language» portano a 04. Gli altri link non hanno ancora una destinazione.</li>
   </ul>
 </footer>

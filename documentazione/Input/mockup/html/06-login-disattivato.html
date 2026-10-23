@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accedi — CLID</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-visitatore.html">
+      <span class="sigla">CLID</span>
+      <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
+    </a>
+    <div class="utente">
+      <a class="esci" href="06-login.html">Accedi</a>
+    </div>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="#">Ricerca per condizioni</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <section class="accesso scheda">
+    <h1>Accedi</h1>
+    <p class="sottotitolo">L'accesso serve a contributori e amministratore. Per consultare il catalogo non serve.</p>
+
+    <p class="messaggio errore">Il tuo account è disattivato. Contatta l'amministratore.</p>
+
+    <form action="01-pagina-iniziale-accesso-effettuato.html" method="get">
+      <div class="campo">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" value="marco.verdi">
+      </div>
+      <div class="campo">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password">
+      </div>
+      <div class="azioni">
+        <button class="pulsante" type="submit">Accedi</button>
+      </div>
+    </form>
+  </section>
+
+  <p class="centrato"><a class="torna" href="01-pagina-iniziale-visitatore.html">← Pagina iniziale</a></p>
+
+</main>
+
+<footer class="note-mockup">
+  <a class="link-indice" href="index.html">Indice dei mockup</a>
+  <h2>Mockup 06 · Login — contributore disattivato</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-01</span><span>RF-36</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>Il messaggio compare solo se username e password sono corretti ma il contributore è disattivato; altrimenti compare «Username o password sbagliati.».</li>
+    <li>«Accedi» porta alla pagina iniziale del contributore con il messaggio di accesso effettuato (01); «← Pagina iniziale» e il nome dell'applicazione portano alla pagina iniziale del visitatore.</li>
+  </ul>
+</footer>
+
+</body>
+</html>
