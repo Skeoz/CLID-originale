@@ -40,7 +40,8 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - `codice/` — il codice dell'applicazione
 
 ## Regole per requisiti.md
-Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/Requisiti/requisiti.md`:
+Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/Requisiti/requisiti.md`
+(il file si modifica solo quando lo chiedo io):
 1. Solo una lista di requisiti: niente che interessi soltanto a un lettore
    umano (spiegazioni, motivazioni, esempi, introduzioni, note).
 2. Nessun rimando ad altri requisiti o sezioni: meglio ripetere.
@@ -55,8 +56,40 @@ Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/
 
 ## Come lavorare
 - Prima di realizzare una funzionalità, leggi `documentazione/Input/Requisiti/requisiti.md`.
-- Prima di modifiche importanti (nuove librerie, nuove cartelle, cambi alla
-  struttura dati) spiegami cosa vuoi fare e aspetta il mio OK.
 - Lavora a piccoli passi: una funzionalità alla volta, e dimmi come provarla.
 - Non fare `git commit` né `git push` se non te lo chiedo: i commit li faccio io.
 - Se un requisito non è chiaro o manca, chiedimelo invece di indovinare.
+
+## Regole per lo sviluppo
+Nello sviluppo l'utente si comporta come una persona senza conoscenze
+informatiche: non guarda il codice e non sa correggerlo. Fornisce solo
+requisiti, class diagram e mockup e chiede di sviluppare l'applicazione un
+pezzo alla volta. Tutta la responsabilità tecnica è di Claude.
+
+1. **Fonti**: requisiti.md, il class diagram e i mockup in
+   `documentazione/Input/` descrivono l'applicazione e non si modificano. Se
+   sono ambigui o in contraddizione, fai una domanda in parole semplici, senza
+   termini tecnici, proponendo una risposta.
+2. **Decisioni tecniche**: scegli da solo stack, linguaggi, librerie, database
+   e struttura del codice. Preferisci soluzioni semplici, diffuse e facili da
+   installare su Windows. Non chiedere all'utente di scegliere tra opzioni
+   tecniche. Registra ogni decisione in `documentazione/decisioni-tecniche.md`,
+   con il motivo spiegato in poche righe comprensibili a chi non è informatico.
+3. **Codice**: tutto il codice va in `codice/`. Codice semplice e leggibile
+   (KISS), con test automatici. Esegui i test da solo: un pezzo non è finito
+   finché i test non passano.
+4. **Sicurezza**: l'utente non può accorgersi degli errori di sicurezza, quindi
+   prevenili sempre, senza che te lo chieda.
+5. **Sviluppo a pezzi**: prima di cominciare, proponi un piano diviso in passi,
+   ognuno dei quali produce qualcosa che l'utente può provare. Il piano e lo
+   stato di avanzamento stanno in `documentazione/piano-sviluppo.md`,
+   aggiornato a ogni passo.
+6. **Fine di ogni passo**: spiega in parole semplici
+   - cosa è stato fatto e quali requisiti copre;
+   - come provarlo, con istruzioni passo passo e comandi da copiare (Windows,
+     PowerShell);
+   - cosa manca o cosa non funziona ancora, senza nasconderlo.
+7. **Errori**: se l'utente incolla un messaggio di errore, risolvilo senza
+   chiedergli di guardare il codice.
+8. **Prudenza**: non cancellare dati o file importanti e non fare operazioni
+   difficili da annullare senza chiedere prima, spiegando cosa succede.

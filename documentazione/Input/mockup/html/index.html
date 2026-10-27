@@ -20,19 +20,20 @@
 <main class="contenitore">
 
   <h1>Indice dei mockup</h1>
-  <p class="sottotitolo">Tutte le schermate con le loro varianti. Le varianti in grigio non sono ancora state fatte.
+  <p class="sottotitolo">Tutte le schermate con le loro varianti.
   V = visitatore, C = contributore, A = amministratore.</p>
 
   <section class="sezione scheda percorsi">
     <h2>Percorsi</h2>
     <ul>
-      <li><a href="01-pagina-iniziale-contributore.html">Ricerca per tag e dettaglio</a>: 01 → + e − accanto ai tag → «Cerca» → 03 → «Il linguaggio C» → 04 → «The C Programming Language» → «Elimina» → eliminazione rifiutata.</li>
+      <li><a href="01-pagina-iniziale-contributore.html">Ricerca per tag</a>: 01 → + e − accanto ai tag → «Cerca» → 03.</li>
       <li><a href="01-pagina-iniziale-contributore.html">Ricerca per testo</a>: 01 → «Cerca» nella casella di testo → 03.</li>
-      <li><a href="02-ricerca-condizioni-contributore.html">Ricerca per condizioni</a>: 02 → «Cerca» → 03.</li>
-      <li><a href="03-libri-selezionati-ricerca-tag.html">Esportazione</a>: 03 → «Esporta in Excel» o «Esporta in PDF» → 05.</li>
-      <li><a href="01-pagina-iniziale-visitatore.html">Accesso</a>: 01 del visitatore → «Accedi» → 06 → «Accedi» → 01 con il messaggio di accesso effettuato.</li>
-      <li><a href="04-dettaglio-contributore.html">Eliminazione di un libro</a>: 04 → «Elimina» → richiesta di conferma.</li>
-      <li><a href="04-dettaglio-amministratore.html">Libro in evidenza</a>: 04 dell'amministratore → «Metti in evidenza» → richiesta di conferma → «Conferma» → messaggio di conferma.</li>
+      <li><a href="02-ricerca-condizioni-contributore.html">Ricerca per condizioni</a>: 02 → «Cerca» → 03 → «Modifica la ricerca» → 02.</li>
+      <li><a href="07-inserimento.html">Inserimento di un libro</a>: 07 → «Inserisci» → libro non corretto → «Inserisci» → possibile duplicato → «Prosegui» → richiesta di conferma → «Chiedi l'inserimento» → «Le mie richieste» con il messaggio di conferma.</li>
+      <li><a href="10-richieste-contributore-vista-contributore.html">Le mie richieste</a>: le richieste in attesa del contributore, con «Ritira».</li>
+      <li><a href="11-richieste-in-attesa.html">Approvazione</a>: 11 → «Approva» su «Python Crash Course» → richiesta di conferma → «Approva» → messaggio di conferma.</li>
+      <li><a href="11-richieste-in-attesa.html">Rifiuto</a>: 11 → «Rifiuta» su «Rust» → motivo e richiesta di conferma.</li>
+      <li><a href="11-richieste-in-attesa.html">Richieste di un contributore</a>: 11 → filtro «Contributore: Tutti ▾» → «giulia.bianchi» → 10 vista dall'amministratore → «← Tutte le richieste» → 11.</li>
     </ul>
   </section>
 
@@ -49,146 +50,51 @@
       </section>
       <section class="scheda">
         <h2>02 · Ricerca per condizioni</h2>
-        <p class="info">V, C, A · RF-07</p>
+        <p class="info">C · RF-07</p>
         <ul>
           <li><a href="02-ricerca-condizioni-contributore.html">contributore</a></li>
         </ul>
       </section>
       <section class="scheda">
         <h2>03 · Libri selezionati</h2>
-        <p class="info">V, C, A · RF-03, RF-05, RF-06, RF-08, RF-09, RF-10, RF-11</p>
+        <p class="info">V, C, A · RF-03, RF-05, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11</p>
         <ul>
           <li><a href="03-libri-selezionati-ricerca-tag.html">ricerca tag</a></li>
           <li><a href="03-libri-selezionati-ricerca-testo.html">ricerca testo</a></li>
-          <li><a href="03-libri-selezionati-ricerca-condizioni.html">ricerca condizioni</a> <span class="nota-variante">(risultato della 02)</span></li>
+          <li><a href="03-libri-selezionati-ricerca-condizioni.html">ricerca condizioni</a></li>
           <li><a href="03-libri-selezionati-nessun-libro.html">nessun libro</a></li>
         </ul>
       </section>
       <section class="scheda">
-        <h2>04 · Dettaglio libro</h2>
-        <p class="info">V, C, A · RF-04, RF-13, RF-14, RF-27</p>
+        <h2>07 · Inserimento di un libro</h2>
+        <p class="info">C · RF-12</p>
         <ul>
-          <li><a href="04-dettaglio-visitatore.html">visitatore</a></li>
-          <li><a href="04-dettaglio-contributore.html">contributore</a></li>
-          <li><a href="04-dettaglio-conferma-eliminazione.html">conferma eliminazione</a> <span class="nota-variante">(richiesta di conferma)</span></li>
-          <li><a href="04-dettaglio-contributore-originale.html">contributore originale</a> <span class="nota-variante">(libro che ha una traduzione)</span></li>
-          <li><a href="04-dettaglio-eliminazione-rifiutata.html">eliminazione rifiutata</a> <span class="nota-variante">(il libro ha una traduzione)</span></li>
-          <li><a href="04-dettaglio-amministratore.html">amministratore</a></li>
-          <li><a href="04-dettaglio-conferma-evidenza.html">conferma evidenza</a> <span class="nota-variante">(richiesta di conferma)</span></li>
-          <li><a href="04-dettaglio-evidenza-salvata.html">evidenza salvata</a> <span class="nota-variante">(messaggio di conferma)</span></li>
+          <li><a href="07-inserimento.html">pagina di partenza</a> <span class="nota-variante">(modulo vuoto)</span></li>
+          <li><a href="07-inserimento-errori.html">errori</a> <span class="nota-variante">(libro non corretto)</span></li>
+          <li><a href="07-inserimento-possibile-duplicato.html">possibile duplicato</a> <span class="nota-variante">(segnalazione e domanda se proseguire)</span></li>
+          <li><a href="07-inserimento-conferma.html">conferma</a> <span class="nota-variante">(richiesta di conferma)</span></li>
+          <li><a href="07-inserimento-richiesta-registrata.html">richiesta registrata</a> <span class="nota-variante">(messaggio in «Le mie richieste»)</span></li>
         </ul>
       </section>
       <section class="scheda">
-        <h2>05 · File esportati</h2>
-        <p class="info">V, C, A · RF-10, RF-11</p>
+        <h2>10 · Richieste in attesa di un contributore</h2>
+        <p class="info">C, A · RF-28, RF-29, RF-30, RF-31, RF-32</p>
         <ul>
-          <li><a href="05-esportazione-excel.html">excel</a> <span class="nota-variante">(anteprima del foglio Excel dei libri)</span></li>
-          <li><a href="05-esportazione-pdf.html">pdf</a> <span class="nota-variante">(anteprima del PDF)</span></li>
-        </ul>
-      </section>
-      <section class="scheda">
-        <h2>06 · Login</h2>
-        <p class="info">V · RF-01</p>
-        <ul>
-          <li><a href="06-login.html">pagina di partenza</a></li>
-          <li><a href="06-login-errore.html">errore</a> <span class="nota-variante">(«Username o password sbagliati.»)</span></li>
-          <li><a href="06-login-disattivato.html">disattivato</a> <span class="nota-variante">(«Il tuo account è disattivato. Contatta
-  l'amministratore.», solo se username e password sono corretti)</span></li>
-        </ul>
-      </section>
-      <section class="scheda">
-        <h2>07 · Modulo libro</h2>
-        <p class="info">C · RF-12, RF-13</p>
-        <ul>
-          <li class="da-fare">inserimento</li>
-          <li class="da-fare">modifica</li>
-          <li class="da-fare">errori <span class="nota-variante">(libro non corretto)</span></li>
-          <li class="da-fare">possibile duplicato <span class="nota-variante">(segnalazione e domanda se proseguire)</span></li>
-          <li class="da-fare">conferma <span class="nota-variante">(richiesta di conferma)</span></li>
-        </ul>
-      </section>
-      <section class="scheda">
-        <h2>08 · Gestione Dati</h2>
-        <p class="info">C · RF-15 … RF-26, RT-01</p>
-        <ul>
-          <li class="da-fare">autori</li>
-          <li class="da-fare">autori modifica</li>
-          <li class="da-fare">autori errore <span class="nota-variante">(autore non corretto)</span></li>
-          <li class="da-fare">autori simile <span class="nota-variante">(segnalazione e domanda se proseguire)</span></li>
-          <li class="da-fare">autori conferma eliminazione</li>
-          <li class="da-fare">autori eliminazione rifiutata</li>
-          <li class="da-fare">editori</li>
-          <li class="da-fare">editori simile</li>
-          <li class="da-fare">donatori</li>
-          <li class="da-fare">locazioni</li>
-          <li class="da-fare">locazioni eliminazione rifiutata</li>
-          <li class="da-fare">tag</li>
-          <li class="da-fare">tag aggiunta rifiutata <span class="nota-variante">(gerarchia non ben formata)</span></li>
-        </ul>
-      </section>
-      <section class="scheda">
-        <h2>09 · Tag</h2>
-        <p class="info">A · RT-02, RT-03, RT-04</p>
-        <ul>
-          <li class="da-fare">amministratore</li>
-          <li class="da-fare">rinomina</li>
-          <li class="da-fare">super tag</li>
-          <li class="da-fare">super tag rifiutato <span class="nota-variante">(ciclo)</span></li>
-          <li class="da-fare">conferma eliminazione</li>
-          <li class="da-fare">eliminazione rifiutata</li>
-          <li class="da-fare">eliminato</li>
-        </ul>
-      </section>
-      <section class="scheda">
-        <h2>10 · Le mie richieste</h2>
-        <p class="info">C · RF-28, RF-29</p>
-        <ul>
-          <li class="da-fare">pagina di partenza</li>
-          <li class="da-fare">registrata <span class="nota-variante">(messaggio dopo una richiesta)</span></li>
-          <li class="da-fare">conferma ritiro</li>
-          <li class="da-fare">ritirata</li>
+          <li><a href="10-richieste-contributore-vista-contributore.html">contributore</a> <span class="nota-variante">(«Le mie richieste», con
+  «Ritira» su ogni richiesta)</span></li>
+          <li><a href="10-richieste-contributore-vista-amministratore.html">amministratore</a> <span class="nota-variante">(«Richieste di
+  giulia.bianchi», con il link «← Tutte le richieste» e «Approva» e
+  «Rifiuta»)</span></li>
         </ul>
       </section>
       <section class="scheda">
         <h2>11 · Richieste in attesa</h2>
         <p class="info">A · RF-30, RF-31, RF-32</p>
         <ul>
-          <li class="da-fare">in attesa</li>
-          <li class="da-fare">conferma approvazione</li>
-          <li class="da-fare">rifiuto <span class="nota-variante">(motivo e richiesta di conferma)</span></li>
-          <li class="da-fare">approvata</li>
-        </ul>
-      </section>
-      <section class="scheda">
-        <h2>12 · Importa da Excel</h2>
-        <p class="info">A · RF-33</p>
-        <ul>
-          <li class="da-fare">pagina di partenza</li>
-          <li class="da-fare">conferma</li>
-          <li class="da-fare">resoconto <span class="nota-variante">(libri importati, righe non importate con il motivo,
-  possibili duplicati)</span></li>
-        </ul>
-      </section>
-      <section class="scheda">
-        <h2>13 · Contributori</h2>
-        <p class="info">A · RF-34 … RF-38, RF-40</p>
-        <ul>
-          <li class="da-fare">pagina di partenza</li>
-          <li class="da-fare">errori creazione</li>
-          <li class="da-fare">creato</li>
-          <li class="da-fare">cambia email</li>
-          <li class="da-fare">reimposta password</li>
-          <li class="da-fare">conferma disattivazione</li>
-          <li class="da-fare">conferma eliminazione <span class="nota-variante">(elimina anche le sue richieste)</span></li>
-        </ul>
-      </section>
-      <section class="scheda">
-        <h2>14 · Il mio account</h2>
-        <p class="info">C, A · RF-39</p>
-        <ul>
-          <li class="da-fare">pagina di partenza</li>
-          <li class="da-fare">errori</li>
-          <li class="da-fare">password cambiata</li>
+          <li><a href="11-richieste-in-attesa.html">in attesa</a></li>
+          <li><a href="11-richieste-conferma-approvazione.html">conferma approvazione</a> <span class="nota-variante">(richiesta di conferma)</span></li>
+          <li><a href="11-richieste-rifiuto.html">rifiuto</a> <span class="nota-variante">(motivo facoltativo e richiesta di conferma)</span></li>
+          <li><a href="11-richieste-approvata.html">approvata</a> <span class="nota-variante">(messaggio di conferma)</span></li>
         </ul>
       </section>
   </div>

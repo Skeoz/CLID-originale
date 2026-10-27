@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inserimento di un libro — CLID</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-contributore.html">
+      <span class="sigla">CLID</span>
+      <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
+    </a>
+    <details class="menu-utente">
+      <summary>giulia.bianchi <span class="ruolo-utente">· contributore</span> ▾</summary>
+      <div class="tendina">
+        <a href="#">Il mio account</a>
+        <a href="01-pagina-iniziale-visitatore.html">Esci</a>
+      </div>
+    </details>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="02-ricerca-condizioni-contributore.html">Ricerca per condizioni</a>
+      <a class="evidenziato" href="07-inserimento.html">+ Inserisci libro</a>
+      <a href="#">Gestione Dati</a>
+      <a href="10-richieste-contributore-vista-contributore.html">Le mie richieste</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <h1>Inserimento di un libro</h1>
+  <p class="sottotitolo">Il libro sarà inserito quando l'amministratore approverà la richiesta.</p>
+
+  <form class="modulo scheda" action="07-inserimento-errori.html" method="get">
+    <p class="legenda-obbligatori"><span class="obbligatorio">*</span> dato obbligatorio</p>
+
+    <fieldset>
+      <legend>Il libro</legend>
+      <div class="campi">
+        <div class="campo">
+          <label for="titolo">Titolo <span class="obbligatorio">*</span></label>
+          <input id="titolo" name="titolo" type="text">
+        </div>
+        <div class="campo">
+          <label for="autore">Autori <span class="obbligatorio">*</span></label>
+          <input id="autore" name="autore" type="text" list="elenco-autori" placeholder="Scrivi il cognome e scegli un autore">
+          <datalist id="elenco-autori"><option value="Abelson, Harold"><option value="Cormen, Thomas H."><option value="Crockford, Douglas"><option value="Downey, Allen B."><option value="Kernighan, Brian W."><option value="Knuth, Donald E."><option value="Matthes, Eric"><option value="Ritchie, Dennis M."></datalist>
+          <p class="aiuto">Nell'ordine della copertina. Si scelgono tra gli autori presenti.</p>
+        </div>
+        <div class="campo">
+          <label for="edizione">Edizione <span class="obbligatorio">*</span></label>
+          <input id="edizione" name="edizione" type="number" min="1">
+        </div>
+        <div class="campo">
+          <label for="anno">Anno di pubblicazione <span class="obbligatorio">*</span></label>
+          <input id="anno" name="anno" type="number" min="1942">
+        </div>
+        <div class="campo">
+          <label for="isbn">ISBN</label>
+          <input id="isbn" name="isbn" type="text">
+        </div>
+        <div class="campo">
+          <label for="lingua">Lingua <span class="obbligatorio">*</span></label>
+          <select id="lingua" name="lingua"><option value="">— scegli —</option><option>italiano</option><option>inglese</option><option>francese</option><option>tedesco</option><option>spagnolo</option></select>
+        </div>
+        <div class="campo">
+          <span class="etichetta-campo">Formato <span class="obbligatorio">*</span></span>
+          <div class="scelta-radio"><label><input type="radio" name="formato" value="stampa"> stampa</label><label><input type="radio" name="formato" value="digitale"> digitale</label></div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Editore, locazione, donatore, traduzione</legend>
+      <div class="campi">
+        <div class="campo">
+          <label for="editore">Editore <span class="obbligatorio">*</span></label>
+          <select id="editore" name="editore"><option value="">— scegli —</option><option>Addison-Wesley</option><option>MIT Press</option><option>No Starch Press</option><option>O'Reilly Media</option><option>Pearson</option><option>Prentice Hall</option></select>
+        </div>
+        <div class="campo">
+          <label for="locazione">Locazione <span class="obbligatorio">*</span></label>
+          <select id="locazione" name="locazione"><option value="">— scegli —</option><option>non presente al momento</option><option>Archivio digitale</option><option>Sala lettura, scaffale A1</option><option>Sala lettura, scaffale A2</option><option>Sala lettura, scaffale A3</option><option>Sala lettura, scaffale B2</option><option>Sala riunioni, armadio 2</option></select>
+        </div>
+        <div class="campo">
+          <label for="donatore">Donatore</label>
+          <select id="donatore" name="donatore"><option value="">nessuno</option><option>Mario Rossi</option></select>
+        </div>
+        <div class="campo">
+          <label for="traduzione">Traduzione di</label>
+          <input id="traduzione" name="traduzione" type="text" list="elenco-libri" placeholder="Scrivi il titolo e scegli un libro"><datalist id="elenco-libri"><option value="Introduction to Algorithms (2009)"><option value="Structure and Interpretation of Computer Programs (1996)"><option value="The C Programming Language (1988)"></datalist>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tag <span class="obbligatorio">*</span></legend>
+      <p class="aiuto">Almeno un tag tra gli argomenti.</p>
+      <div class="selezione">
+        <strong>Tag scelti:</strong>
+          <span class="sottotitolo">nessun tag scelto</span>
+      </div>
+      <div class="blocchi-tag">
+      <details class="blocco-tag" open>
+        <summary>Argomenti</summary>
+        <ul class="albero">
+          <li>
+            <div class="foglia"><span class="tag argomento">Architettura degli elaboratori</span></div>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="architettura-degli-elaboratori" aria-label="Architettura degli elaboratori"><span>✓</span></label>
+            </span>
+          </li>
+          <li>
+            <details>
+              <summary><span class="tag argomento">Basi di dati</span></summary>
+              <ul>
+                <li>
+                  <div class="foglia"><span class="tag argomento">SQL</span></div>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="sql" aria-label="SQL"><span>✓</span></label>
+                  </span>
+                </li>
+              </ul>
+            </details>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="basi-di-dati" aria-label="Basi di dati"><span>✓</span></label>
+            </span>
+          </li>
+          <li>
+            <details>
+              <summary><span class="tag argomento">Programmazione</span></summary>
+              <ul>
+                <li>
+                  <div class="foglia"><span class="tag argomento">Algoritmi e strutture dati</span></div>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="algoritmi-e-strutture-dati" aria-label="Algoritmi e strutture dati"><span>✓</span></label>
+                  </span>
+                </li>
+                <li>
+                  <details>
+                    <summary><span class="tag argomento">Linguaggi di programmazione</span></summary>
+                    <ul>
+                      <li>
+                        <div class="foglia"><span class="tag argomento">C</span></div>
+                        <span class="scelta">
+                          <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="c" aria-label="C"><span>✓</span></label>
+                        </span>
+                      </li>
+                      <li>
+                        <div class="foglia"><span class="tag argomento">Java</span></div>
+                        <span class="scelta">
+                          <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="java" aria-label="Java"><span>✓</span></label>
+                        </span>
+                      </li>
+                      <li>
+                        <div class="foglia"><span class="tag argomento">Python</span></div>
+                        <span class="scelta">
+                          <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="python" aria-label="Python"><span>✓</span></label>
+                        </span>
+                      </li>
+                    </ul>
+                  </details>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="linguaggi-di-programmazione" aria-label="Linguaggi di programmazione"><span>✓</span></label>
+                  </span>
+                </li>
+                <li>
+                  <details>
+                    <summary><span class="tag argomento">Programmazione web</span> <span class="anche">anche sotto Reti</span></summary>
+                    <ul>
+                      <li>
+                        <div class="foglia"><span class="tag argomento">JavaScript</span></div>
+                        <span class="scelta">
+                          <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="javascript-1" aria-label="JavaScript"><span>✓</span></label>
+                        </span>
+                      </li>
+                    </ul>
+                  </details>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="programmazione-web-1" aria-label="Programmazione web"><span>✓</span></label>
+                  </span>
+                </li>
+              </ul>
+            </details>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="programmazione" aria-label="Programmazione"><span>✓</span></label>
+            </span>
+          </li>
+          <li>
+            <details>
+              <summary><span class="tag argomento">Reti</span></summary>
+              <ul>
+                <li>
+                  <details>
+                    <summary><span class="tag argomento">Programmazione web</span> <span class="anche">anche sotto Programmazione</span></summary>
+                    <ul>
+                      <li>
+                        <div class="foglia"><span class="tag argomento">JavaScript</span></div>
+                        <span class="scelta">
+                          <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="javascript-2" aria-label="JavaScript"><span>✓</span></label>
+                        </span>
+                      </li>
+                    </ul>
+                  </details>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="programmazione-web-2" aria-label="Programmazione web"><span>✓</span></label>
+                  </span>
+                </li>
+                <li>
+                  <div class="foglia"><span class="tag argomento">Sicurezza informatica</span></div>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="sicurezza-informatica" aria-label="Sicurezza informatica"><span>✓</span></label>
+                  </span>
+                </li>
+              </ul>
+            </details>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="reti" aria-label="Reti"><span>✓</span></label>
+            </span>
+          </li>
+          <li>
+            <details>
+              <summary><span class="tag argomento">Sistemi operativi</span></summary>
+              <ul>
+                <li>
+                  <div class="foglia"><span class="tag argomento">Unix e Linux</span></div>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="unix-e-linux" aria-label="Unix e Linux"><span>✓</span></label>
+                  </span>
+                </li>
+              </ul>
+            </details>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="sistemi-operativi" aria-label="Sistemi operativi"><span>✓</span></label>
+            </span>
+          </li>
+        </ul>
+      </details>
+      <details class="blocco-tag" open>
+        <summary>Tipi di istruzione</summary>
+        <ul class="albero">
+          <li>
+            <div class="foglia"><span class="tag istruzione">Scuola primaria</span></div>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="scuola-primaria" aria-label="Scuola primaria"><span>✓</span></label>
+            </span>
+          </li>
+          <li>
+            <div class="foglia"><span class="tag istruzione">Scuola secondaria di primo grado</span></div>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="scuola-secondaria-di-primo-grado" aria-label="Scuola secondaria di primo grado"><span>✓</span></label>
+            </span>
+          </li>
+          <li>
+            <details>
+              <summary><span class="tag istruzione">Scuola secondaria di secondo grado</span></summary>
+              <ul>
+                <li>
+                  <div class="foglia"><span class="tag istruzione">Istituto tecnico</span></div>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="istituto-tecnico" aria-label="Istituto tecnico"><span>✓</span></label>
+                  </span>
+                </li>
+                <li>
+                  <div class="foglia"><span class="tag istruzione">Liceo scientifico</span></div>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="liceo-scientifico" aria-label="Liceo scientifico"><span>✓</span></label>
+                  </span>
+                </li>
+              </ul>
+            </details>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="scuola-secondaria-di-secondo-grado" aria-label="Scuola secondaria di secondo grado"><span>✓</span></label>
+            </span>
+          </li>
+          <li>
+            <details>
+              <summary><span class="tag istruzione">Università</span></summary>
+              <ul>
+                <li>
+                  <div class="foglia"><span class="tag istruzione">Laurea magistrale</span></div>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="laurea-magistrale" aria-label="Laurea magistrale"><span>✓</span></label>
+                  </span>
+                </li>
+                <li>
+                  <div class="foglia"><span class="tag istruzione">Laurea triennale</span></div>
+                  <span class="scelta">
+                    <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="laurea-triennale" aria-label="Laurea triennale"><span>✓</span></label>
+                  </span>
+                </li>
+              </ul>
+            </details>
+            <span class="scelta">
+              <label class="piu spunta" title="Scelto"><input type="checkbox" name="tag" value="universit" aria-label="Università"><span>✓</span></label>
+            </span>
+          </li>
+        </ul>
+      </details>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Anni accademici di utilizzo</legend>
+      <p><a class="aggiungi" href="#">+ Aggiungi un periodo</a></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Note</legend>
+      <div class="campo">
+        <label class="nascosto" for="note">Note</label>
+        <textarea id="note" name="note" rows="3"></textarea>
+      </div>
+    </fieldset>
+
+    <div class="azioni">
+      <button class="pulsante" type="submit">Inserisci</button>
+      <a class="pulsante-secondario" href="01-pagina-iniziale-contributore.html">Annulla</a>
+    </div>
+  </form>
+
+</main>
+
+<footer class="note-mockup">
+  <a class="link-indice" href="index.html">Indice dei mockup</a>
+  <h2>Mockup 07 · Inserimento di un libro — variante inserimento</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-12</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>Si arriva qui da «+ Inserisci libro» nell'intestazione del contributore.</li>
+    <li>Nel mockup «Inserisci» porta alla variante con gli errori; «Annulla» torna alla pagina iniziale (01).</li>
+    <li>Gli alberi dei tag sono gli stessi della pagina iniziale; accanto a ogni tag c'è una casella per sceglierlo.</li>
+    <li>Autori, editore, donatore, locazione, tag e libro di cui è la traduzione si scelgono tra quelli presenti. Nell'applicazione gli elenchi contengono tutti i dati e gli anni accademici partono dal 1942/43; nel mockup solo alcuni.</li>
+  </ul>
+</footer>
+
+</body>
+</html>

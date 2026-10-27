@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Richieste in attesa — CLID</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="intestazione">
+  <div class="intestazione-alto">
+    <a class="logo" href="01-pagina-iniziale-amministratore.html">
+      <span class="sigla">CLID</span>
+      <span class="nome-esteso">Collezione Libri di Informatica per la Didattica</span>
+    </a>
+    <details class="menu-utente">
+      <summary>admin <span class="ruolo-utente">· amministratore</span> ▾</summary>
+      <div class="tendina">
+        <a href="#">Il mio account</a>
+        <a href="01-pagina-iniziale-visitatore.html">Esci</a>
+      </div>
+    </details>
+  </div>
+  <nav class="menu">
+    <div class="menu-interno">
+      <a href="#">Ricerca per condizioni</a>
+      <a href="#">Tag</a>
+      <a href="11-richieste-in-attesa.html">Richieste in attesa</a>
+      <a href="#">Importa da Excel</a>
+      <a href="#">Contributori</a>
+    </div>
+  </nav>
+</header>
+
+<main class="contenitore">
+
+  <div class="titolo-pagina">
+    <h1>Richieste in attesa</h1>
+    <span class="conteggio">5 richieste</span>
+  </div>
+  <p class="sottotitolo">Le richieste dei contributori, dalla più vecchia. Approvando una richiesta l'operazione viene eseguita; in ogni caso il contributore riceve un'email con l'esito.</p>
+
+  <div class="barra-richieste">
+    <details class="filtro">
+      <summary>Contributore: <strong>Tutti</strong> ▾</summary>
+      <div class="tendina">
+        <a class="attuale" href="11-richieste-in-attesa.html">Tutti <span class="conteggio-piccolo">(5)</span></a>
+        <a href="10-richieste-contributore-vista-amministratore.html">giulia.bianchi <span class="conteggio-piccolo">(3)</span></a>
+        <a href="#">luca.neri <span class="conteggio-piccolo">(1)</span></a>
+        <a href="#">sara.gialli <span class="conteggio-piccolo">(1)</span></a>
+      </div>
+    </details>
+    <div class="legenda-richieste"><span>Tipo di richiesta:</span> <span class="tipo-richiesta aggiunta">Aggiunta</span> <span class="tipo-richiesta modifica">Modifica</span> <span class="tipo-richiesta eliminazione">Eliminazione</span></div>
+  </div>
+
+  <article class="scheda richiesta modifica">
+    <div class="richiesta-testata">
+      <div>
+        <span class="tipo-richiesta modifica">Modifica</span><span class="oggetto-richiesta">di un libro</span>
+        <h3>Il linguaggio C</h3>
+        <p class="info-richiesta">Chiesta da <a href="10-richieste-contributore-vista-amministratore.html">giulia.bianchi</a> il 24/10/2026 alle 16:05</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante" href="#">Approva</a>
+        <a class="pulsante-pericolo" href="#">Rifiuta</a>
+      </div>
+    </div>
+    <table class="tabella-modifica">
+      <thead><tr><th>Dato</th><th>Prima</th><th>Dopo</th></tr></thead>
+      <tbody>
+          <tr><th>Locazione</th><td>Sala lettura, scaffale B2</td><td class="dopo">Sala lettura, scaffale B3</td></tr>
+          <tr><th>Anni accademici di utilizzo</th><td>2019/20–2022/23, 2024/25</td><td class="dopo">2019/20–2022/23, 2024/25–2025/26</td></tr>
+      </tbody>
+    </table>
+    <p class="aiuto">Gli altri dati del libro non cambiano.</p>
+  </article>
+
+  <article class="scheda richiesta aggiunta">
+    <div class="richiesta-testata">
+      <div>
+        <span class="tipo-richiesta aggiunta">Aggiunta</span><span class="oggetto-richiesta">di un tag</span>
+        <h3>Rust</h3>
+        <p class="info-richiesta">Chiesta da <a href="#">luca.neri</a> il 25/10/2026 alle 09:30</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante" href="#">Approva</a>
+        <a class="pulsante-pericolo" href="11-richieste-rifiuto.html">Rifiuta</a>
+      </div>
+    </div>
+    <dl class="dati-libro">
+      <div><dt>Nome</dt><dd>Rust</dd></div>
+      <div><dt>Tipo</dt><dd>argomento</dd></div>
+      <div><dt>Super-tag</dt><dd>Linguaggi di programmazione</dd></div>
+    </dl>
+  </article>
+
+  <article class="scheda richiesta aggiunta">
+    <div class="richiesta-testata">
+      <div>
+        <span class="tipo-richiesta aggiunta">Aggiunta</span><span class="oggetto-richiesta">di un editore</span>
+        <h3>Zanichelli</h3>
+        <p class="info-richiesta">Chiesta da <a href="#">sara.gialli</a> il 26/10/2026 alle 10:12</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante" href="#">Approva</a>
+        <a class="pulsante-pericolo" href="#">Rifiuta</a>
+      </div>
+    </div>
+    <dl class="dati-libro">
+      <div><dt>Nome</dt><dd>Zanichelli</dd></div>
+    </dl>
+  </article>
+
+  <article class="scheda richiesta eliminazione">
+    <div class="richiesta-testata">
+      <div>
+        <span class="tipo-richiesta eliminazione">Eliminazione</span><span class="oggetto-richiesta">di una locazione</span>
+        <h3>Sala riunioni, armadio 2</h3>
+        <p class="info-richiesta">Chiesta da <a href="10-richieste-contributore-vista-amministratore.html">giulia.bianchi</a> il 26/10/2026 alle 11:20</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante" href="#">Approva</a>
+        <a class="pulsante-pericolo" href="#">Rifiuta</a>
+      </div>
+    </div>
+    <dl class="dati-libro">
+      <div><dt>Nome</dt><dd>Sala riunioni, armadio 2</dd></div>
+    </dl>
+  </article>
+
+  <article class="scheda richiesta aggiunta">
+    <div class="richiesta-testata">
+      <div>
+        <span class="tipo-richiesta aggiunta">Aggiunta</span><span class="oggetto-richiesta">di un libro</span>
+        <h3>Python Crash Course</h3>
+        <p class="info-richiesta">Chiesta da <a href="10-richieste-contributore-vista-amministratore.html">giulia.bianchi</a> il 27/10/2026 alle 10:42</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante" href="11-richieste-conferma-approvazione.html">Approva</a>
+        <a class="pulsante-pericolo" href="#">Rifiuta</a>
+      </div>
+    </div>
+    <dl class="dati-libro">
+      <div><dt>Autori</dt><dd>Eric Matthes</dd></div>
+      <div><dt>Edizione</dt><dd>3</dd></div>
+      <div><dt>Anno di pubblicazione</dt><dd>2023</dd></div>
+      <div><dt>ISBN</dt><dd>978-1-7185-0270-3</dd></div>
+      <div><dt>Lingua</dt><dd>inglese</dd></div>
+      <div><dt>Formato</dt><dd>stampa</dd></div>
+      <div><dt>Editore</dt><dd>No Starch Press</dd></div>
+      <div><dt>Locazione</dt><dd>Sala lettura, scaffale A2</dd></div>
+      <div><dt>Donatore</dt><dd>—</dd></div>
+      <div><dt>Traduzione di</dt><dd>—</dd></div>
+      <div><dt>Tag</dt><dd>Python, Liceo scientifico, Laurea triennale</dd></div>
+      <div><dt>Anni accademici di utilizzo</dt><dd>2024/25–2025/26</dd></div>
+      <div><dt>Note</dt><dd>—</dd></div>
+    </dl>
+  </article>
+
+</main>
+
+<footer class="note-mockup">
+  <a class="link-indice" href="index.html">Indice dei mockup</a>
+  <h2>Mockup 11 · Richieste in attesa — schermata principale</h2>
+  <div class="codici">
+    <strong>Requisiti coperti:</strong>
+    <span>RF-30</span><span>RF-31</span><span>RF-32</span><span>RNF-01</span>
+  </div>
+  <ul>
+    <li>È la schermata principale dell'area dell'amministratore: si raggiunge da «Richieste in attesa» nell'intestazione.</li>
+    <li>Per ogni richiesta: il tipo (parola con un pallino colorato e bordo laterale: verde aggiunta, giallo modifica, rosso eliminazione), il contributore, la data e i dati; per una modifica i dati prima e dopo.</li>
+    <li>Il filtro «Contributore: Tutti ▾» si apre con l'elenco dei contributori che hanno richieste in attesa, ognuno con il numero di richieste; scegliendo un nome si vedono solo le sue richieste (10).</li>
+    <li>Nel mockup «Approva» porta alla richiesta di conferma solo per «Python Crash Course» e «Rifiuta» al rifiuto con motivo solo per «Rust»; «giulia.bianchi», nel filtro o sotto una richiesta, porta alle sue richieste (10). Gli altri link non hanno una destinazione.</li>
+  </ul>
+</footer>
+
+</body>
+</html>
