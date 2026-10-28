@@ -129,6 +129,9 @@ Tag senza super-tag presenti all'installazione:
 **Richiesta in attesa**  
 Ogni inserimento, modifica o eliminazione di libri, autori, editori, donatori, locazioni e tag chiesta da un contributore diventa una **richiesta in attesa**, e viene eseguita solo quando l'amministratore approva la richiesta.
 
+**Richiesta conclusa**  
+Una richiesta è **conclusa** quando l'amministratore l'ha approvata o rifiutata.
+
 ## 3. Requisiti funzionali
 
 ### 3.1 Accesso
@@ -252,46 +255,49 @@ L'amministratore può scegliere il libro in evidenza. L'applicazione chiede conf
 ### 3.10 Richieste
 
 **RF-28 Vedere le proprie richieste**  
-Un contributore può vedere le proprie richieste in attesa.
+Un contributore può vedere le proprie richieste in attesa e le proprie richieste concluse, con l'esito e l'eventuale messaggio dell'amministratore.
 
 **RF-29 Ritirare una richiesta**  
 Un contributore può ritirare una propria richiesta in attesa. L'applicazione chiede conferma e scarta la richiesta.
 
-**RF-30 Vedere le richieste in attesa**  
+**RF-30 Eliminare una richiesta conclusa**  
+Un contributore può eliminare una propria richiesta conclusa. L'applicazione chiede conferma ed elimina la richiesta.
+
+**RF-31 Vedere le richieste in attesa**  
 L'amministratore può vedere le richieste in attesa, con il contributore che le ha fatte, la data, l'operazione chiesta e i dati, prima e dopo la modifica nel caso di una modifica.
 
-**RF-31 Approvare una richiesta**  
-L'amministratore può approvare una richiesta in attesa. L'applicazione chiede conferma, esegue l'operazione e invia al contributore un'email con l'esito.
+**RF-32 Approvare una richiesta**  
+L'amministratore può approvare una richiesta in attesa. L'applicazione chiede conferma, esegue l'operazione e la richiesta diventa approvata.
 
-**RF-32 Rifiutare una richiesta**  
-L'amministratore può rifiutare una richiesta in attesa, con un motivo facoltativo. L'applicazione chiede conferma, scarta la richiesta e invia al contributore un'email con l'esito e il motivo.
+**RF-33 Rifiutare una richiesta**  
+L'amministratore può rifiutare una richiesta in attesa, con un messaggio facoltativo per il contributore. L'applicazione chiede conferma e la richiesta diventa rifiutata.
 
 ### 3.11 Import da Excel
 
-**RF-33 Importare libri da Excel**  
+**RF-34 Importare libri da Excel**  
 L'amministratore può importare libri da un foglio Excel dei libri. L'applicazione chiede conferma e importa le righe nell'ordine del foglio, senza richieste in attesa. Per ogni riga corretta, aggiunge il libro e gli autori, editori, donatori, locazioni e tag che non esistono ancora; un autore esiste già se c'è un autore con lo stesso nome, cognome e data di nascita; un tag aggiunto prende il tipo della sua colonna e non ha super-tag. Una riga non corretta non aggiunge niente. Alla fine l'applicazione mostra un resoconto con i libri importati, le righe non importate con il motivo e i libri importati che sono un possibile duplicato.
 
 ### 3.12 Utenti e password
 
-**RF-34 Creare un contributore**  
+**RF-35 Creare un contributore**  
 L'amministratore può creare un contributore, con username, email e password. Se lo username e l'email sono corretti e la password è ben formata, l'applicazione chiede conferma e crea il contributore; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
-**RF-35 Cambiare l'email di un contributore**  
+**RF-36 Cambiare l'email di un contributore**  
 L'amministratore può cambiare l'email di un contributore. Se la nuova email è corretta, l'applicazione chiede conferma e cambia l'email; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
-**RF-36 Disattivare un contributore**  
+**RF-37 Disattivare un contributore**  
 L'amministratore può disattivare un contributore, che non può più fare il login. L'applicazione chiede conferma e disattiva il contributore.
 
-**RF-37 Riattivare un contributore**  
+**RF-38 Riattivare un contributore**  
 L'amministratore può riattivare un contributore disattivato, che può di nuovo fare il login. L'applicazione chiede conferma e riattiva il contributore.
 
-**RF-38 Eliminare un contributore**  
-L'amministratore può eliminare un contributore. L'applicazione chiede conferma ed elimina il contributore e le sue richieste in attesa.
+**RF-39 Eliminare un contributore**  
+L'amministratore può eliminare un contributore. L'applicazione chiede conferma ed elimina il contributore e le sue richieste.
 
-**RF-39 Cambiare la propria password**  
+**RF-40 Cambiare la propria password**  
 Ogni utente può cambiare la propria password. Se la nuova password è ben formata e diversa da quella attuale, l'applicazione chiede conferma e cambia la password; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
-**RF-40 Reimpostare la password di un contributore**  
+**RF-41 Reimpostare la password di un contributore**  
 L'amministratore può reimpostare la password di un contributore, anche disattivato. Se la nuova password è ben formata, l'applicazione chiede conferma e reimposta la password; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
 ## 4. Requisiti non funzionali

@@ -34,17 +34,18 @@
 
 <main class="contenitore">
 
-  <p class="messaggio conferma">Richiesta registrata: il libro «Python Crash Course» sarà inserito quando l'amministratore approverà la richiesta.</p>
-
   <div class="titolo-pagina">
     <h1>Le mie richieste</h1>
-    <span class="conteggio">3 richieste</span>
+    <span class="conteggio">3 in attesa · 3 concluse</span>
   </div>
-  <p class="sottotitolo">Le tue richieste in attesa, dalla più vecchia. Quando l'amministratore approva o rifiuta una richiesta, ricevi un'email con l'esito e la richiesta non compare più qui.</p>
+  <p class="sottotitolo">Le tue richieste in attesa, dalla più vecchia, e sotto quelle concluse, dalla più recente, con l'esito.</p>
 
   <div class="barra-richieste">
     <div class="legenda-richieste"><span>Tipo di richiesta:</span> <span class="tipo-richiesta aggiunta">Aggiunta</span> <span class="tipo-richiesta modifica">Modifica</span> <span class="tipo-richiesta eliminazione">Eliminazione</span></div>
+    <div class="legenda-richieste"><span>Esito:</span> <span class="etichetta conferma">Approvata</span> <span class="etichetta errore">Rifiutata</span></div>
   </div>
+
+  <h2 class="sezione-richieste">Richieste in attesa</h2>
 
   <article class="scheda richiesta modifica">
     <div class="richiesta-testata">
@@ -111,19 +112,68 @@
     </dl>
   </article>
 
+  <h2 class="sezione-richieste concluse">Richieste concluse</h2>
+
+  <article class="scheda richiesta conclusa aggiunta">
+    <div class="richiesta-testata">
+      <div>
+        <span class="tipo-richiesta aggiunta">Aggiunta</span><span class="oggetto-richiesta">di un editore</span>
+        <h3>Apogeo</h3>
+        <p class="info-richiesta">Chiesta il 21/10/2026 alle 15:40</p>
+        <p class="esito"><span class="etichetta conferma">Approvata</span> il 23/10/2026</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante-pericolo" href="#">Elimina</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="scheda richiesta conclusa modifica">
+    <div class="richiesta-testata">
+      <div>
+        <span class="tipo-richiesta modifica">Modifica</span><span class="oggetto-richiesta">di un editore</span>
+        <h3>McGraw Hill</h3>
+        <p class="info-richiesta">Chiesta il 19/10/2026 alle 10:05</p>
+        <p class="esito"><span class="etichetta errore">Rifiutata</span> il 22/10/2026</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante-pericolo" href="#">Elimina</a>
+      </div>
+    </div>
+    <div class="messaggio-amministratore">
+      <strong>Messaggio dell'amministratore</strong>
+      Sui libri del catalogo l'editore è stampato come «McGraw Hill»: lasciamo il nome com'è.
+    </div>
+  </article>
+
+  <article class="scheda richiesta conclusa eliminazione">
+    <div class="richiesta-testata">
+      <div>
+        <span class="tipo-richiesta eliminazione">Eliminazione</span><span class="oggetto-richiesta">di un donatore</span>
+        <h3>Mario Rossi</h3>
+        <p class="info-richiesta">Chiesta il 15/10/2026 alle 17:30</p>
+        <p class="esito"><span class="etichetta errore">Rifiutata</span> il 16/10/2026</p>
+      </div>
+      <div class="azioni-libro">
+        <a class="pulsante-pericolo" href="#">Elimina</a>
+      </div>
+    </div>
+  </article>
+
 </main>
 
 <footer class="note-mockup">
   <a class="link-indice" href="index.html">Indice dei mockup</a>
-  <h2>Mockup 07 · Inserimento di un libro — richiesta registrata</h2>
+  <h2>Mockup 10 · Richieste di un contributore — vista dal contributore</h2>
   <div class="codici">
     <strong>Requisiti coperti:</strong>
-    <span>RF-12</span><span>RF-28</span><span>RNF-02</span><span>RNF-01</span>
+    <span>RF-28</span><span>RF-29</span><span>RF-30</span><span>RNF-01</span>
   </div>
   <ul>
-    <li>Dopo «Chiedi l'inserimento» si va a «Le mie richieste» (10, vista dal contributore) con il messaggio di conferma. La nuova richiesta è l'ultima dell'elenco.</li>
-    <li>Ci sono solo le richieste in attesa: quelle approvate o rifiutate non si conservano, l'esito arriva per email.</li>
-    <li>«Ritira» chiede conferma e poi scarta la richiesta; nel mockup non ha una destinazione.</li>
+    <li>È la pagina «Le mie richieste» dell'intestazione del contributore.</li>
+    <li>Sopra le richieste in attesa, sotto quelle concluse: per ognuna l'esito (etichetta verde «Approvata» o rossa «Rifiutata») con la data e, se è rifiutata e l'amministratore l'ha scritto, il suo messaggio. La richiesta su «Mario Rossi» è rifiutata senza messaggio.</li>
+    <li>Delle richieste concluse si vedono solo il tipo, il nome e l'esito, non tutti i dati.</li>
+    <li>«Ritira» chiede conferma e poi scarta la richiesta in attesa; «Elimina» chiede conferma e poi toglie la richiesta conclusa dall'elenco. Nel mockup non hanno una destinazione.</li>
   </ul>
 </footer>
 

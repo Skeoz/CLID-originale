@@ -5,9 +5,8 @@ Mockup delle schermate dell'applicazione, ricavati da
 scelte dalla professoressa: pagina iniziale, ricerca per condizioni, libri
 selezionati, inserimento di un libro, richieste in attesa.
 
-- `html/` — mockup in HTML statico. Si aprono con `html/index.html`, anche
-  offline; i link tra le pagine funzionano.
-- `screenshot/` — immagini PNG dei mockup, con lo stesso nome del file HTML.
+I mockup sono le immagini PNG nella cartella `screenshot/`, una per ogni
+variante di una schermata.
 
 I mockup **non** sono l'applicazione: servono a decidere cosa c'è in ogni
 schermata e dove si trova. I dati di esempio rispettano le definizioni di
@@ -15,22 +14,19 @@ schermata e dove si trova. I dati di esempio rispettano le definizioni di
 
 ## Regole dei mockup
 
-- **Collegati ai requisiti**: ogni pagina elenca in fondo i codici dei
-  requisiti che copre.
-- **Navigabili**: le pagine sono collegate come nell'applicazione vera. Un
-  link verso una schermata che non c'è ha `href="#"`.
+- **Collegati ai requisiti**: ogni immagine elenca in fondo, nel riquadro
+  tratteggiato, i codici dei requisiti che copre e alcune note. Il riquadro
+  non fa parte della schermata.
 - **Tag come alberi**: i tag si vedono sempre come alberi che si aprono e si
   chiudono, in due blocchi, «Argomenti» e «Tipi di istruzione»; un tag con
   più super-tag compare sotto ognuno.
 - **Messaggi**: si mostrano i messaggi di conferma e di errore e le richieste
   di conferma più importanti, ognuno in una variante.
-- **Interfaccia in italiano, semplice (KISS)**, senza JavaScript e senza
-  librerie esterne.
+- **Interfaccia in italiano, semplice (KISS)**.
 
 ## Aspetto
 
-Un solo foglio di stile, `html/stile.css`, comune a tutte le pagine. Tema
-sobrio in blu di Prussia: niente gradienti, ombre, emoji.
+Tema sobrio in blu di Prussia: niente gradienti, ombre, emoji.
 
 | Uso | Colore |
 |-----|--------|
@@ -39,13 +35,15 @@ sobrio in blu di Prussia: niente gradienti, ombre, emoji.
 | Sfondo della pagina / dei riquadri | `#faf7f2` / `#ffffff` |
 | Testo | `#222629` |
 | Conferma | verde `#44704a` |
-| Errore, pulsante − scelto, azioni pericolose (Rifiuta, Ritira) | mattone `#b4432f` |
+| Errore, pulsante − scelto, azioni pericolose (Rifiuta, Ritira, Elimina) | mattone `#b4432f` |
 | Avviso, richiesta di conferma | ocra `#8a6a1f` |
 | Tag di tipo argomento | verdino `#e2f2dc`, testo `#234d2b` |
 | Tag di tipo tipo di istruzione | giallino `#fbf2c8`, testo `#4f420c` |
 | Richiesta di aggiunta (pallino e bordo laterale / parola) | verde `#5f9a6b` / `#2e6b3a` |
 | Richiesta di modifica (pallino e bordo laterale / parola) | giallo `#d9ae4a` / `#7a5c00` |
 | Richiesta di eliminazione (pallino e bordo laterale / parola) | rosso `#c86a5a` / `#9c3d33` |
+| Esito «Approvata» (etichetta) | sfondo `#e5eee6`, testo `#2f5234` |
+| Esito «Rifiutata» (etichetta) | sfondo `#f8e8e3`, testo `#8a3324` |
 
 Tutti i testi hanno un contrasto di almeno 4,5:1 con il loro sfondo.
 
@@ -53,14 +51,14 @@ Font: Georgia per titoli e numeri grandi, Segoe UI per il testo.
 
 ## Nomi dei file
 
-- `html/NN-nome-variante.html`, per esempio `01-pagina-iniziale-contributore.html`.
+- `screenshot/NN-nome-variante.png`, per esempio
+  `01-pagina-iniziale-contributore.png`; NN è il numero della schermata.
 - Ogni variante (per ruolo, con un messaggio, con una richiesta di conferma)
-  è un file a parte.
-- Lo screenshot ha lo stesso nome, con estensione `.png`.
+  è un'immagine a parte.
 
 ## Intestazione
 
-Compare in cima a ogni pagina. A sinistra «CLID» con sotto il nome esteso
+Compare in cima a ogni schermata. A sinistra «CLID» con sotto il nome esteso
 «Collezione Libri di Informatica per la Didattica»; porta alla pagina
 iniziale. Cambia secondo chi usa l'applicazione:
 
@@ -85,72 +83,109 @@ V = visitatore, C = contributore, A = amministratore.
 
 | # | Schermata | Chi | Requisiti | Porta a |
 |---|-----------|-----|-----------|---------|
-| 00 | Indice dei mockup (solo per navigarli) | — | — | tutte |
-| 01 | Pagina iniziale | V, C, A | RF-02, RF-05, RF-06 | 02, 03, 07, 10, 11 |
+| 01 | Pagina iniziale | V, C, A | RF-01, RF-02, RF-05, RF-06, RNF-02 | 02, 03, 07, 10, 11 |
 | 02 | Ricerca per condizioni | C | RF-07 | 03 |
 | 03 | Libri selezionati | V, C, A | RF-03, RF-05, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11 | 01, 02 |
-| 07 | Inserimento di un libro | C | RF-12 | 10 |
-| 10 | Richieste in attesa di un contributore | C, A | RF-28, RF-29, RF-30, RF-31, RF-32 | 11 |
-| 11 | Richieste in attesa | A | RF-30, RF-31, RF-32 | 10 |
+| 07 | Inserimento di un libro | C | RF-12, RF-28, RNF-02 | 10 |
+| 10 | Richieste di un contributore | C, A | RF-28, RF-29, RF-30, RF-31, RF-32, RF-33 | 11 |
+| 11 | Richieste in attesa | A | RF-31, RF-32, RF-33, RNF-02 | 10 |
 
-## Varianti
+Tutte le schermate coprono anche RNF-01 (interfaccia in italiano).
 
-**00 · Indice**: tutte le schermate con le loro varianti e i percorsi; in
-fondo a ogni mockup il link «Indice dei mockup» riporta qui.
-- `index`
+## Schermate e immagini
 
-**01 · Pagina iniziale**: dati sulla collezione (libri in totale, a stampa e
-digitali, numero di argomenti e di tipi di istruzione), libro in evidenza,
-ricerca per testo, ricerca per tag con la riga «Selezione: +tag −tag» e i
-due blocchi «Argomenti» e «Tipi di istruzione», con i pulsanti + e − accanto
-a ogni tag.
-- `01-pagina-iniziale-visitatore`
-- `01-pagina-iniziale-contributore`
-- `01-pagina-iniziale-amministratore`
-- `01-pagina-iniziale-accesso-effettuato` (messaggio dopo il login)
+### 01 · Pagina iniziale
 
-**02 · Ricerca per condizioni**: una condizione per ogni dato del libro;
-per edizione e anno si sceglie uguale a, maggiore di, minore di, compreso
-tra; gli autori scelti compaiono sotto il campo.
-- `02-ricerca-condizioni-contributore`
+Dati sulla collezione (libri in totale, a stampa e digitali, numero di
+argomenti e di tipi di istruzione), libro in evidenza, ricerca per testo,
+ricerca per tag con la riga «Selezione: +tag −tag» e i due blocchi
+«Argomenti» e «Tipi di istruzione», con i pulsanti + e − accanto a ogni tag.
 
-**03 · Libri selezionati**: riepilogo della ricerca, ricerca per testo,
-tabella (titolo, autori, anno, editore, tag), ordinamento crescente o
-decrescente sulle colonne, libri per pagina, paginazione, esportazione in
-Excel e PDF, link alla pagina iniziale.
-- `03-libri-selezionati-ricerca-tag`
-- `03-libri-selezionati-ricerca-testo`
-- `03-libri-selezionati-ricerca-condizioni`
-- `03-libri-selezionati-nessun-libro`
+- `01-pagina-iniziale-visitatore.png` — come la vede il visitatore, con
+  «Accedi». Requisiti: RF-02, RF-05, RF-06.
+- `01-pagina-iniziale-contributore.png` — come la vede il contributore, con
+  il suo menu. Requisiti: RF-02, RF-05, RF-06.
+- `01-pagina-iniziale-amministratore.png` — come la vede l'amministratore,
+  con il suo menu. Requisiti: RF-02, RF-05, RF-06.
+- `01-pagina-iniziale-accesso-effettuato.png` — il messaggio di conferma
+  dopo il login. Requisiti: RF-01, RF-02, RNF-02.
 
-**07 · Inserimento di un libro**: titolo, autori ordinati, edizione, anno,
-ISBN, lingua, formato; editore, locazione, donatore e libro di cui è la
-traduzione scelti tra quelli presenti; tag scelti sugli alberi dei due
-blocchi; periodi di utilizzo; note.
-- `07-inserimento` (modulo vuoto)
-- `07-inserimento-errori` (libro non corretto)
-- `07-inserimento-possibile-duplicato` (segnalazione e domanda se proseguire)
-- `07-inserimento-conferma` (richiesta di conferma)
-- `07-inserimento-richiesta-registrata` (messaggio in «Le mie richieste»)
+### 02 · Ricerca per condizioni
 
-**10 · Richieste in attesa di un contributore**: solo le richieste in
-attesa, dalla più vecchia, con la legenda dei tipi di richiesta; per ognuna
-il tipo, la data e i dati (prima e dopo, se è una modifica).
-- `10-richieste-contributore-vista-contributore` («Le mie richieste», con
-  «Ritira» su ogni richiesta)
-- `10-richieste-contributore-vista-amministratore` («Richieste di
-  giulia.bianchi», con il link «← Tutte le richieste» e «Approva» e
-  «Rifiuta»)
+Una condizione per ogni dato del libro; per edizione e anno si sceglie
+uguale a, maggiore di, minore di, compreso tra; gli autori scelti compaiono
+sotto il campo.
 
-**11 · Richieste in attesa**: la schermata principale dell'area
-dell'amministratore. In cima alla lista il filtro «Contributore: Tutti ▾» e
-la legenda dei tipi di richiesta. Per ogni richiesta il tipo, il
-contributore, la data e i dati (prima e dopo, se è una modifica); «Approva»
-e «Rifiuta» con un motivo facoltativo.
-- `11-richieste-in-attesa`
-- `11-richieste-conferma-approvazione` (richiesta di conferma)
-- `11-richieste-rifiuto` (motivo facoltativo e richiesta di conferma)
-- `11-richieste-approvata` (messaggio di conferma)
+- `02-ricerca-condizioni-contributore.png` — il modulo della ricerca, visto
+  dal contributore. Requisiti: RF-07.
+
+### 03 · Libri selezionati
+
+Riepilogo della ricerca, ricerca per testo, tabella (titolo, autori, anno,
+editore, tag), ordinamento crescente o decrescente sulle colonne, libri per
+pagina, paginazione, esportazione in Excel e PDF, link alla pagina iniziale.
+
+- `03-libri-selezionati-ricerca-tag.png` — i risultati di una ricerca per
+  tag. Requisiti: RF-03, RF-05, RF-06, RF-08, RF-09, RF-10, RF-11.
+- `03-libri-selezionati-ricerca-testo.png` — i risultati di una ricerca per
+  testo. Requisiti: RF-03, RF-05, RF-08, RF-09, RF-10, RF-11.
+- `03-libri-selezionati-ricerca-condizioni.png` — i risultati di una ricerca
+  per condizioni, con «Modifica la ricerca». Requisiti: RF-03, RF-07, RF-08,
+  RF-09, RF-10, RF-11.
+- `03-libri-selezionati-nessun-libro.png` — una ricerca che non trova
+  nessun libro. Requisiti: RF-03, RF-06, RF-08.
+
+### 07 · Inserimento di un libro
+
+Titolo, autori ordinati, edizione, anno, ISBN, lingua, formato; editore,
+locazione, donatore e libro di cui è la traduzione scelti tra quelli
+presenti; tag scelti sugli alberi dei due blocchi; periodi di utilizzo; note.
+
+- `07-inserimento.png` — il modulo vuoto. Requisiti: RF-12.
+- `07-inserimento-errori.png` — il modulo con i dati di un libro non
+  corretto e i messaggi di errore. Requisiti: RF-12.
+- `07-inserimento-possibile-duplicato.png` — la segnalazione di un possibile
+  duplicato e la domanda se proseguire. Requisiti: RF-12.
+- `07-inserimento-conferma.png` — la richiesta di conferma prima di
+  registrare la richiesta. Requisiti: RF-12.
+- `07-inserimento-richiesta-registrata.png` — «Le mie richieste» con il
+  messaggio di conferma; la nuova richiesta è l'ultima di quelle in attesa.
+  Requisiti: RF-12, RF-28, RNF-02.
+
+### 10 · Richieste di un contributore
+
+Le richieste in attesa, dalla più vecchia, con la legenda dei tipi di
+richiesta; per ognuna il tipo, la data e i dati (prima e dopo, se è una
+modifica).
+
+- `10-richieste-contributore-vista-contributore.png` — «Le mie richieste»:
+  le richieste in attesa, con «Ritira»; sotto, la sezione «Richieste
+  concluse», dalla più recente, ognuna con il tipo, il nome, l'esito con la
+  data, il messaggio dell'amministratore se è rifiutata e ne ha uno, ed
+  «Elimina»; in cima anche la legenda degli esiti. Requisiti: RF-28, RF-29,
+  RF-30.
+- `10-richieste-contributore-vista-amministratore.png` — «Richieste di
+  giulia.bianchi»: le sole richieste in attesa di un contributore, con il
+  link «← Tutte le richieste» e «Approva» e «Rifiuta». Requisiti: RF-31,
+  RF-32, RF-33.
+
+### 11 · Richieste in attesa
+
+La schermata principale dell'area dell'amministratore. In cima alla lista il
+filtro «Contributore: Tutti ▾» e la legenda dei tipi di richiesta. Per ogni
+richiesta il tipo, il contributore, la data e i dati (prima e dopo, se è una
+modifica); «Approva», senza messaggio, e «Rifiuta», con un messaggio
+facoltativo per il contributore.
+
+- `11-richieste-in-attesa.png` — l'elenco delle richieste in attesa.
+  Requisiti: RF-31, RF-32, RF-33.
+- `11-richieste-conferma-approvazione.png` — la richiesta di conferma prima
+  di approvare. Requisiti: RF-32.
+- `11-richieste-rifiuto.png` — il campo facoltativo «Messaggio per il
+  contributore» e la richiesta di conferma prima di rifiutare. Requisiti:
+  RF-33.
+- `11-richieste-approvata.png` — il messaggio di conferma dopo
+  l'approvazione. Requisiti: RF-32, RNF-02.
 
 ## Percorsi
 
@@ -162,10 +197,12 @@ e «Rifiuta» con un motivo facoltativo.
   libro non corretto → «Inserisci» → possibile duplicato → «Prosegui» →
   richiesta di conferma → «Chiedi l'inserimento» → «Le mie richieste» con il
   messaggio di conferma.
-- **Le mie richieste**: «Le mie richieste» → 10 (vista dal contributore).
+- **Le mie richieste**: «Le mie richieste» → 10 (vista dal contributore):
+  richieste in attesa e, sotto, richieste concluse.
 - **Approvazione**: «Richieste in attesa» → 11 → «Approva» su «Python Crash
   Course» → richiesta di conferma → «Approva» → messaggio di conferma.
-- **Rifiuto**: 11 → «Rifiuta» su «Rust» → motivo e richiesta di conferma.
+- **Rifiuto**: 11 → «Rifiuta» su «Rust» → messaggio per il contributore e
+  richiesta di conferma.
 - **Richieste di un contributore**: 11 → filtro «Contributore: Tutti ▾» →
   «giulia.bianchi» (oppure il suo nome sotto una richiesta) → 10 (vista
   dall'amministratore) → «← Tutte le richieste» → 11.
@@ -210,17 +247,18 @@ e «Rifiuta» con un motivo facoltativo.
 | RF-27 Scegliere il libro in evidenza | — |
 | RF-28 Vedere le proprie richieste | 10 (vista dal contributore), 07 |
 | RF-29 Ritirare una richiesta | 10 (vista dal contributore) |
-| RF-30 Vedere le richieste in attesa | 11, 10 (vista dall'amministratore) |
-| RF-31 Approvare una richiesta | 11, 10 (vista dall'amministratore) |
-| RF-32 Rifiutare una richiesta | 11, 10 (vista dall'amministratore) |
-| RF-33 Importare libri da Excel | — |
-| RF-34 Creare un contributore | — |
-| RF-35 Cambiare l'email di un contributore | — |
-| RF-36 Disattivare un contributore | — |
-| RF-37 Riattivare un contributore | — |
-| RF-38 Eliminare un contributore | — |
-| RF-39 Cambiare la propria password | — |
-| RF-40 Reimpostare la password di un contributore | — |
+| RF-30 Eliminare una richiesta conclusa | 10 (vista dal contributore) |
+| RF-31 Vedere le richieste in attesa | 11, 10 (vista dall'amministratore) |
+| RF-32 Approvare una richiesta | 11, 10 (vista dall'amministratore) |
+| RF-33 Rifiutare una richiesta | 11, 10 (vista dall'amministratore) |
+| RF-34 Importare libri da Excel | — |
+| RF-35 Creare un contributore | — |
+| RF-36 Cambiare l'email di un contributore | — |
+| RF-37 Disattivare un contributore | — |
+| RF-38 Riattivare un contributore | — |
+| RF-39 Eliminare un contributore | — |
+| RF-40 Cambiare la propria password | — |
+| RF-41 Reimpostare la password di un contributore | — |
 | RNF-01 Interfaccia in italiano | tutte |
 | RNF-02 Messaggio di conferma | 01, 07, 11 |
 
@@ -235,7 +273,9 @@ e «Rifiuta» con un motivo facoltativo.
   sotto-tag non hanno il triangolino.
 - **Richiesto e vietato**: accanto a ogni tag due piccoli pulsanti, + e −;
   quello scelto è pieno (blu per +, rosso per −), con colori diversi da
-  quelli dei tag.
+  quelli dei tag. + e − dello stesso tag si escludono. Un tag con più
+  super-tag compare sotto ognuno, e la scelta fatta in un punto vale anche
+  negli altri.
 - **Selezione visibile**: sopra i blocchi c'è sempre la riga con la
   selezione attuale nella forma «+tag1 +tag2 −tag3» (+ richiesto,
   − vietato); il riepilogo della ricerca in 03 usa la stessa forma.
@@ -243,8 +283,12 @@ e «Rifiuta» con un motivo facoltativo.
   stessi alberi della pagina iniziale, con una casella accanto a ogni tag.
 - **Dopo una richiesta del contributore**: si va a «Le mie richieste» con il
   messaggio di conferma.
-- **Solo richieste in attesa**: le richieste approvate o rifiutate non si
-  conservano; il contributore riceve l'esito per email.
+- **Esito delle richieste**: niente email. Il contributore vede l'esito in
+  «Le mie richieste», nella sezione «Richieste concluse», con un'etichetta
+  colorata (verde «Approvata», rossa «Rifiutata»), la data e, per una
+  richiesta rifiutata, il messaggio dell'amministratore se c'è. L'elenco
+  dell'amministratore (11 e 10 vista dall'amministratore) ha solo le
+  richieste in attesa.
 - **Tipi di richiesta**: ogni richiesta ha la parola («Aggiunta»,
   «Modifica», «Eliminazione») preceduta da un pallino colorato e un sottile
   bordo laterale dello stesso colore (verde, giallo, rosso); in cima alla
@@ -253,7 +297,7 @@ e «Rifiuta» con un motivo facoltativo.
 - **Richieste di un contributore**: l'amministratore le vede scegliendo il
   contributore nel filtro «Contributore» in cima alla 11, oppure cliccando
   sul suo nome sotto una richiesta. Sono le stesse richieste in attesa di
-  RF-30, solo quelle di un contributore, con gli stessi comandi.
+  RF-31, solo quelle di un contributore, con gli stessi comandi.
 - **Gestione Dati**: per il contributore autori, editori, donatori,
   locazioni e tag stanno sotto un'unica voce del menu, «Gestione Dati». Per
   l'amministratore, che tra questi elenchi gestisce solo i tag, «Tag» resta
@@ -269,14 +313,10 @@ e «Rifiuta» con un motivo facoltativo.
 
 ## Note sui mockup (non valgono per l'applicazione)
 
-- I blocchi e gli alberi dei tag, il menu dell'account e il filtro dei
-  contributori si aprono e si chiudono con `<details>` e `<summary>`, senza
-  JavaScript.
-- Nell'applicazione + e − dello stesso tag si escludono; nel mockup si
-  possono scegliere entrambi.
-- Un tag con più super-tag compare sotto ognuno; nell'applicazione la scelta
-  fatta in un punto vale anche negli altri, nel mockup no.
-- La riga «Selezione», la riga «Tag scelti» e gli elenchi dei moduli sono
-  fissi; nell'applicazione si aggiornano e contengono tutti i dati.
+- La riga «Selezione», la riga «Tag scelti» e gli elenchi dei moduli
+  mostrano dati fissi di esempio; nell'applicazione si aggiornano e
+  contengono tutti i dati.
+- Il link «Indice dei mockup» in fondo alle immagini serviva solo per
+  sfogliare i mockup: non fa parte dell'applicazione.
 - Data di riferimento dei dati di esempio: 27/10/2026, quindi l'anno
   accademico in corso è il 2025/26.

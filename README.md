@@ -14,6 +14,8 @@ CollezioneLibri-Tirocinio/
 │   └── registratore/
 │       └── registratore.py registratore dei prompt (sospeso)
 ├── documentazione/
+│   ├── archivio/
+│   │   └── mockup-html/    vecchio codice HTML dei mockup e immagine del suo indice (archiviati, non usati)
 │   └── Input/
 │       ├── Requisiti/
 │       │   ├── requisiti.md    requisiti
@@ -24,9 +26,8 @@ CollezioneLibri-Tirocinio/
 │       │   ├── class-diagram-concettuale.png  immagine del class diagram
 │       │   └── class-diagram-concettuale.pdf  class diagram in PDF (A4 orizzontale)
 │       └── mockup/         mockup dell'interfaccia
-│           ├── LEGGIMI.md  elenco delle schermate e loro contenuto
-│           ├── html/       mockup in HTML statico (aprire index.html)
-│           └── screenshot/ immagini PNG dei mockup
+│           ├── LEGGIMI.md  elenco delle schermate, delle immagini e dei requisiti coperti
+│           └── screenshot/ i mockup: immagini PNG delle schermate
 └── codice/                 codice dell'applicazione
 ```
 ## Comandi utili

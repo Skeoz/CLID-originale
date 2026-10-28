@@ -921,6 +921,23 @@ a:hover { color: var(--primario-scuro); }
 .rifiuto p { margin: 12px 0 0; font-weight: 600; color: var(--errore-testo); }
 .rifiuto .azioni { margin-top: 12px; }
 
+/* ---- Concluded requests (contributor's own list) ---- */
+
+.sezione-richieste { margin: 0 0 16px; font-size: 22px; }
+.sezione-richieste.concluse { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--bordo); }
+.richiesta.conclusa h3 { font-size: 19px; }
+.esito { margin: 10px 0 0; color: var(--testo-secondario); }
+.esito .etichetta { margin-right: 6px; }
+
+.messaggio-amministratore {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--bordo);
+  background: var(--sfondo);
+}
+
+.messaggio-amministratore strong { display: block; margin-bottom: 2px; font-size: 14px; color: var(--testo-secondario); }
+
 /* ---- Confirmation request ---- */
 
 .richiesta-conferma {

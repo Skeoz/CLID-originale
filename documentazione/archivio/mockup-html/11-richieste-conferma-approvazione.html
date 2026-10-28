@@ -35,11 +35,19 @@
 
 <main class="contenitore">
 
+  <section class="richiesta-conferma">
+    <p>Vuoi approvare la richiesta di giulia.bianchi «Aggiunta di un libro: Python Crash Course»? Il libro sarà inserito nel catalogo e giulia.bianchi vedrà l'esito in «Le mie richieste».</p>
+    <div class="azioni">
+      <a class="pulsante-secondario" href="11-richieste-in-attesa.html">Annulla</a>
+      <a class="pulsante" href="11-richieste-approvata.html">Approva</a>
+    </div>
+  </section>
+
   <div class="titolo-pagina">
     <h1>Richieste in attesa</h1>
     <span class="conteggio">5 richieste</span>
   </div>
-  <p class="sottotitolo">Le richieste dei contributori, dalla più vecchia. Approvando una richiesta l'operazione viene eseguita; in ogni caso il contributore riceve un'email con l'esito.</p>
+  <p class="sottotitolo">Le richieste dei contributori, dalla più vecchia. Approvando una richiesta l'operazione viene eseguita; il contributore vede l'esito in «Le mie richieste».</p>
 
   <div class="barra-richieste">
     <details class="filtro">
@@ -162,16 +170,13 @@
 
 <footer class="note-mockup">
   <a class="link-indice" href="index.html">Indice dei mockup</a>
-  <h2>Mockup 11 · Richieste in attesa — schermata principale</h2>
+  <h2>Mockup 11 · Richieste in attesa — richiesta di conferma dell'approvazione</h2>
   <div class="codici">
     <strong>Requisiti coperti:</strong>
-    <span>RF-30</span><span>RF-31</span><span>RF-32</span><span>RNF-01</span>
+    <span>RF-32</span><span>RNF-01</span>
   </div>
   <ul>
-    <li>È la schermata principale dell'area dell'amministratore: si raggiunge da «Richieste in attesa» nell'intestazione.</li>
-    <li>Per ogni richiesta: il tipo (parola con un pallino colorato e bordo laterale: verde aggiunta, giallo modifica, rosso eliminazione), il contributore, la data e i dati; per una modifica i dati prima e dopo.</li>
-    <li>Il filtro «Contributore: Tutti ▾» si apre con l'elenco dei contributori che hanno richieste in attesa, ognuno con il numero di richieste; scegliendo un nome si vedono solo le sue richieste (10).</li>
-    <li>Nel mockup «Approva» porta alla richiesta di conferma solo per «Python Crash Course» e «Rifiuta» al rifiuto con motivo solo per «Rust»; «giulia.bianchi», nel filtro o sotto una richiesta, porta alle sue richieste (10). Gli altri link non hanno una destinazione.</li>
+    <li>«Approva» esegue l'operazione e la richiesta diventa approvata: il contributore la vede tra le sue richieste concluse. «Annulla» torna all'elenco.</li>
   </ul>
 </footer>
 

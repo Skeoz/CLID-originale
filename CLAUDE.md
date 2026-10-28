@@ -33,9 +33,9 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 ## Dove si trovano le cose
 - `documentazione/Input/Requisiti/requisiti.md` — i requisiti (il riferimento principale); nella stessa cartella il PDF
 - `documentazione/Input/ClassDiagram/class-diagram-concettuale.md` (immagine `.png` e vincoli; codice Mermaid in `.mmd`; PDF in `.pdf`) — i concetti del dominio e i loro legami (class diagram UML)
-- `documentazione/Input/mockup/LEGGIMI.md` — l'elenco delle schermate e cosa contiene ognuna
-- `documentazione/Input/mockup/html/` — i mockup delle schermate (pagine HTML statiche, si aprono con `index.html`): le schermate vanno realizzate seguendo questi
-- `documentazione/Input/mockup/screenshot/` — le immagini PNG dei mockup
+- `documentazione/Input/mockup/screenshot/` — i mockup delle schermate (immagini PNG): le schermate vanno realizzate seguendo questi
+- `documentazione/Input/mockup/LEGGIMI.md` — per ogni schermata le immagini PNG, cosa mostrano e i requisiti che coprono
+- `documentazione/archivio/` — materiale archiviato (per esempio il vecchio codice HTML dei mockup): non usarlo e non modificarlo
 - `.claude/registratore/registratore.py` — il registratore dei prompt, sospeso: non modificarlo se non te lo chiedo
 - `codice/` — il codice dell'applicazione
 
@@ -63,13 +63,15 @@ Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
 informatiche: non guarda il codice e non sa correggerlo. Fornisce solo
-requisiti, class diagram e mockup e chiede di sviluppare l'applicazione un
-pezzo alla volta. Tutta la responsabilità tecnica è di Claude.
+requisiti, class diagram e mockup (immagini PNG) e chiede di sviluppare
+l'applicazione un pezzo alla volta. Tutta la responsabilità tecnica è di Claude.
 
-1. **Fonti**: requisiti.md, il class diagram e i mockup in
-   `documentazione/Input/` descrivono l'applicazione e non si modificano. Se
-   sono ambigui o in contraddizione, fai una domanda in parole semplici, senza
-   termini tecnici, proponendo una risposta.
+1. **Fonti**: requisiti.md, il class diagram e le immagini PNG dei mockup
+   (con il loro `LEGGIMI.md`) in `documentazione/Input/` descrivono
+   l'applicazione e non si modificano. Se sono ambigui o in contraddizione,
+   fai una domanda in parole semplici, senza termini tecnici, proponendo una
+   risposta. La cartella `documentazione/archivio/` non è una fonte: non
+   usarla e non modificarla.
 2. **Decisioni tecniche**: scegli da solo stack, linguaggi, librerie, database
    e struttura del codice. Preferisci soluzioni semplici, diffuse e facili da
    installare su Windows. Non chiedere all'utente di scegliere tra opzioni
