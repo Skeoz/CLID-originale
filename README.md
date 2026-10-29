@@ -1,6 +1,6 @@
 # CLID — Collezione Libri di Informatica per la Didattica
 
-Web application per catalogare i libri di informatica di una biblioteca.
+Web application per catalogare i libri di informatica della biblioteca universitaria.
 Progetto di tirocinio — Università di Genova — sviluppato con Claude Code.
 
 ## Struttura delle cartelle

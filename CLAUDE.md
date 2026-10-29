@@ -1,7 +1,7 @@
 # CLID — regole del progetto per Claude Code
 
 ## Il progetto
-Web application per catalogare i libri di informatica di una biblioteca.
+Web application per catalogare i libri di informatica della biblioteca universitaria.
 È il progetto del mio tirocinio universitario (Università di Genova): tutto lo
 sviluppo viene fatto con Claude Code e documentato per la tesi.
 
@@ -39,59 +39,46 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - `.claude/registratore/registratore.py` — il registratore dei prompt, sospeso: non modificarlo se non te lo chiedo
 - `codice/` — il codice dell'applicazione
 
-## Regole per requisiti.md
-Regole della professoressa, da seguire a ogni modifica di `documentazione/Input/Requisiti/requisiti.md`
-(il file si modifica solo quando lo chiedo io):
-1. Solo una lista di requisiti: niente che interessi soltanto a un lettore
-   umano (spiegazioni, motivazioni, esempi, introduzioni, note).
-2. Nessun rimando ad altri requisiti o sezioni: meglio ripetere.
-3. Nessuna descrizione dell'interfaccia (pulsanti, comandi, schermate,
-   colonne, messaggi, moduli, impaginazione): se ne occupano i mockup. I
-   requisiti dicono cosa si può fare, non come appare. Fa eccezione la
-   richiesta di conferma prima di ogni operazione, che deve restare in ogni
-   requisito.
-4. Principio KISS seguito fedelmente: ogni requisito il più semplice e breve
-   possibile.
-5. Il documento è solo testo: niente tabelle.
-
-## Come lavorare
-- Prima di realizzare una funzionalità, leggi `documentazione/Input/Requisiti/requisiti.md`.
-- Lavora a piccoli passi: una funzionalità alla volta, e dimmi come provarla.
-- Non fare `git commit` né `git push` se non te lo chiedo: i commit li faccio io.
-- Se un requisito non è chiaro o manca, chiedimelo invece di indovinare.
-
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
-informatiche: non guarda il codice e non sa correggerlo. Fornisce solo
-requisiti, class diagram e mockup (immagini PNG) e chiede di sviluppare
-l'applicazione un pezzo alla volta. Tutta la responsabilità tecnica è di Claude.
+informatiche: non guarda il codice e non sa correggerlo. Tutta la
+responsabilità tecnica è di Claude.
 
-1. **Fonti**: requisiti.md, il class diagram e le immagini PNG dei mockup
-   (con il loro `LEGGIMI.md`) in `documentazione/Input/` descrivono
-   l'applicazione e non si modificano. Se sono ambigui o in contraddizione,
-   fai una domanda in parole semplici, senza termini tecnici, proponendo una
-   risposta. La cartella `documentazione/archivio/` non è una fonte: non
-   usarla e non modificarla.
-2. **Decisioni tecniche**: scegli da solo stack, linguaggi, librerie, database
-   e struttura del codice. Preferisci soluzioni semplici, diffuse e facili da
-   installare su Windows. Non chiedere all'utente di scegliere tra opzioni
-   tecniche. Registra ogni decisione in `documentazione/decisioni-tecniche.md`,
-   con il motivo spiegato in poche righe comprensibili a chi non è informatico.
-3. **Codice**: tutto il codice va in `codice/`. Codice semplice e leggibile
-   (KISS), con test automatici. Esegui i test da solo: un pezzo non è finito
-   finché i test non passano.
-4. **Sicurezza**: l'utente non può accorgersi degli errori di sicurezza, quindi
-   prevenili sempre, senza che te lo chieda.
-5. **Sviluppo a pezzi**: prima di cominciare, proponi un piano diviso in passi,
-   ognuno dei quali produce qualcosa che l'utente può provare. Il piano e lo
-   stato di avanzamento stanno in `documentazione/piano-sviluppo.md`,
-   aggiornato a ogni passo.
-6. **Fine di ogni passo**: spiega in parole semplici
-   - cosa è stato fatto e quali requisiti copre;
-   - come provarlo, con istruzioni passo passo e comandi da copiare (Windows,
-     PowerShell);
-   - cosa manca o cosa non funziona ancora, senza nasconderlo.
-7. **Errori**: se l'utente incolla un messaggio di errore, risolvilo senza
-   chiedergli di guardare il codice.
-8. **Prudenza**: non cancellare dati o file importanti e non fare operazioni
-   difficili da annullare senza chiedere prima, spiegando cosa succede.
+Regole:
+1. Fonti: requisiti.md, il class diagram e le immagini PNG dei mockup in
+   documentazione/Input/ descrivono l'applicazione e non si modificano.
+   documentazione/archivio/ non va usata. 
+2. Decisioni tecniche: Claude sceglie da solo linguaggi, librerie,
+   database, struttura del codice e sicurezza, preferendo soluzioni
+   semplici e facili da installare su Windows. Non chiede all'utente di
+   scegliere tra opzioni tecniche e non ne discute in chat.
+3. Iterazioni: lo sviluppo procede per iterazioni. Ogni iterazione riguarda un
+   insieme di requisiti scelto dall'utente, anche tutti insieme.
+4. Test di accettazione: prima di scrivere codice, Claude ricava dai
+   requisiti richiesti i test di accettazione e li scrive in
+   documentazione/test-accettazione.md, in linguaggio naturale: codice del
+   requisito, situazione di partenza, azioni da fare, risultato atteso.
+5. Sviluppo: tutto il codice va in codice/, semplice e leggibile (KISS),
+   con test automatici. Claude rende automatici anche i test di
+   accettazione dove possibile, esegue tutti i test e non considera finita
+   la richiesta finché non passano.
+6. Sicurezza: garantita sempre e senza che venga chiesto. Alla fine di ogni 
+   richiesta Claude rilegge il proprio codice cercando errori e problemi di sicurezza.
+7. Fine dello sviluppo di una richiesta: Claude dice in parole semplici
+   cosa ha fatto, quali requisiti copre, come avviare l'applicazione e come
+   eseguire i test di accettazione, con istruzioni passo passo e comandi
+   da copiare (Windows, PowerShell), e cosa manca o non funziona ancora,
+   senza nasconderlo.
+8. Correzione: quando l'utente segnala un test fallito o un errore, Claude
+   lo corregge senza chiedergli di guardare il codice, aggiunge se
+   possibile un test automatico che controlla quel difetto e aggiorna
+   l'esito in test-accettazione.md.
+9. Consolidamento: quando una richiesta è accettata, Claude aggiorna
+   documentazione/stato-sviluppo.md (requisiti sviluppati, in corso, da
+   sviluppare). Poi propone le regole da aggiungere a CLAUDE.md per ciò che
+   si è imparato (indicazioni che hanno funzionato, errori ripetuti,
+   chiarimenti dell'utente) e le aggiunge solo dopo il suo OK.
+10. Git: Claude non fa mai commit né push, li fa l'utente.
+11. Prudenza: Claude non cancella dati o file importanti e non fa
+    operazioni difficili da annullare senza chiedere prima, spiegando cosa
+    succede.
