@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, field_error, picker %}
+{% block title %}Ricerca per condizioni{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">Ricerca per condizioni</h1>
+<p class="lead">Trova i libri che soddisfano tutte le condizioni indicate. Le condizioni lasciate vuote non contano.</p>
+{% if errors %}<div class="alert alert-error" role="alert">Alcune condizioni non sono complete: correggi i dati segnalati.</div>{% endif %}
+
+<form class="card form" action="{{ url_for('public.selected_books') }}" method="get" autocomplete="off">
+  <fieldset>
+    <legend>Testo</legend>
+    <div class="grid-3">
+      <div class="field"><label for="c-titolo">Il titolo contiene</label>
+        <input id="c-titolo" name="titolo" value="{{ args.get('titolo', '') }}" autocomplete="off"></div>
+      <div class="field"><label for="c-isbn">L'ISBN contiene</label>
+        <input id="c-isbn" name="isbn" value="{{ args.get('isbn', '') }}" autocomplete="off"></div>
+      <div class="field"><label for="c-note">Le note contengono</label>
+        <input id="c-note" name="note" value="{{ args.get('note', '') }}" autocomplete="off"></div>
+    </div>
+    <p class="hint">Maiuscole e minuscole non contano.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Autori, editore, donatore, locazione, traduzione</legend>
+    <div class="grid-3">
+      <div class="field"><label for="c-autori">Gli autori comprendono</label>
+        {{ picker('autore', 'c-autori', authors|map('author_option')|list, chosen_authors|map('author_option')|list, multiple=True, placeholder='Scrivi il cognome e scegli un autore') }}</div>
+      {% for name, label, items in [('editore', "L'editore è", publishers), ('donatore', 'Il donatore è', donors), ('locazione', 'La locazione è', locations)] %}
+      <div class="field"><label for="c-{{ name }}">{{ label }}</label>
+        <select id="c-{{ name }}" name="{{ name }}">
+          <option value="">qualsiasi</option>
+          {% for item in items %}<option value="{{ item.id }}"{{ ' selected' if args.get(name) == item.id|string }}>{{ item.name }}</option>{% endfor %}
+        </select></div>
+      {% endfor %}
+      <div class="field"><label for="c-traduzione">È la traduzione di</label>
+        {{ picker('traduzione', 'c-traduzione', book_options, [{'id': original.id, 'label': original.title ~ ' (' ~ original.year ~ ')'}] if original else [], multiple=False, placeholder='Scrivi il titolo e scegli un libro') }}</div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Edizione e anno di pubblicazione</legend>
+    <div class="grid-2">
+      {% for name, label, between in [('edizione', "L'edizione è", 'compresa tra'), ('anno', "L'anno di pubblicazione è", 'compreso tra')] %}
+      <div class="field{{ ' has-error' if errors.get(name) }}">
+        <label for="c-{{ name }}-op">{{ label }}</label>
+        <div class="range-row">
+          <select id="c-{{ name }}-op" name="{{ name }}_op">
+            {% for value, text in [('', 'qualsiasi'), ('uguale', 'uguale a'), ('maggiore', 'maggiore di'), ('minore', 'minore di'), ('tra', between)] %}
+            <option value="{{ value }}"{{ ' selected' if args.get(name ~ '_op', '') == value }}>{{ text }}</option>
+            {% endfor %}
+          </select>
+          <input type="number" min="0" name="{{ name }}" value="{{ args.get(name, '') }}" aria-label="{{ label }}: valore" autocomplete="off">
+          <span>e</span>
+          <input type="number" min="0" name="{{ name }}_a" value="{{ args.get(name ~ '_a', '') }}" aria-label="{{ label }}: secondo valore" autocomplete="off">
+        </div>
+        {{ field_error(errors, name) }}
+      </div>
+      {% endfor %}
+    </div>
+    <p class="hint">Il secondo valore serve solo per «compresa tra» e «compreso tra»; gli estremi sono compresi.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Formato, lingua e anni accademici</legend>
+    <div class="grid-3">
+      <div class="field"><label for="c-formato">Il formato è</label>
+        <select id="c-formato" name="formato"><option value="">qualsiasi</option>
+          {% for value in formats %}<option{{ ' selected' if args.get('formato') == value }}>{{ value }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="c-lingua">La lingua è</label>
+        <select id="c-lingua" name="lingua"><option value="">qualsiasi</option>
+          {% for value in languages %}<option{{ ' selected' if args.get('lingua') == value }}>{{ value }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="c-aa">Gli anni accademici di utilizzo comprendono</label>
+        <select id="c-aa" name="anno_accademico"><option value="">qualsiasi</option>
+          {% for value, label in years|reverse %}<option value="{{ value }}"{{ ' selected' if args.get('anno_accademico') == value|string }}>{{ label }}</option>{% endfor %}
+        </select></div>
+    </div>
+  </fieldset>
+  <button type="submit" class="btn btn-primary">Cerca</button>
+</form>
+{% endblock %}

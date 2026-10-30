@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "macros.html" import back %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">{{ title }}</h1>
+<div class="alert alert-error" role="alert">{{ message }}</div>
+{% endblock %}

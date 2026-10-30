@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, field_error, step_banners %}
+{% block title %}Nuovo contributore{% endblock %}
+{% block content %}
+<div class="narrow">
+  {{ step_banners('contributor-form', None, None, confirm) }}
+  {{ back(url_for('admin.contributors'), 'Contributori') }}
+  <h1 class="page-title">Nuovo contributore</h1>
+  <form id="contributor-form" method="post" class="card form" novalidate autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field{{ ' has-error' if errors.username }}">
+      <label for="u-username">Username</label>
+      <input id="u-username" name="username" value="{{ values.username }}" autocomplete="off">
+      <p class="hint">Da 3 a 50 caratteri: lettere senza accenti, numeri, punto, trattino e trattino basso.</p>
+      {{ field_error(errors, 'username') }}
+    </div>
+    <div class="field{{ ' has-error' if errors.email }}">
+      <label for="u-email">Email</label>
+      <input id="u-email" name="email" type="email" value="{{ values.email }}" autocomplete="off">
+      {{ field_error(errors, 'email') }}
+    </div>
+    <div class="field{{ ' has-error' if errors.password }}">
+      <label for="u-password">Password</label>
+      <input id="u-password" name="password" type="password" value="{{ values.password }}" autocomplete="new-password">
+      <p class="hint">Almeno 8 caratteri, con una lettera maiuscola, una minuscola, un numero e un carattere speciale.</p>
+      {{ field_error(errors, 'password') }}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" name="azione" value="verifica">Crea</button>
+      <a class="btn btn-outline" href="{{ url_for('admin.contributors') }}">Annulla</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

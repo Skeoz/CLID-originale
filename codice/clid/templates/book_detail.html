@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, tag_chip %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+{% if back_url %}{{ back(back_url, 'Libri selezionati') }}{% else %}{{ back(url_for('public.home'), 'Pagina iniziale') }}{% endif %}
+<article class="card book-detail">
+  {% if is_featured %}<p class="eyebrow">Libro in evidenza</p>{% endif %}
+  <h1 class="book-title">{{ book.title }}</h1>
+  <p class="featured-authors">{{ book.authors|authors_text }}</p>
+  <dl class="fields-grid">
+    <div class="wide"><dt>Autori</dt><dd>
+      {%- for author in book.authors %}{{ author_full_name(author) }}{% if author.birth_date %} ({{ author.birth_date|date_it }}){% endif %}{{ ', ' if not loop.last }}{% endfor -%}
+    </dd></div>
+    <div><dt>Edizione</dt><dd>{{ book.edition }}</dd></div>
+    <div><dt>Anno di pubblicazione</dt><dd>{{ book.year }}</dd></div>
+    <div><dt>ISBN</dt><dd>{{ book.isbn or '—' }}</dd></div>
+    <div><dt>Lingua</dt><dd>{{ book.language }}</dd></div>
+    <div><dt>Formato</dt><dd>{{ book.format }}</dd></div>
+    <div><dt>Editore</dt><dd>{{ book.publisher_name }}</dd></div>
+    <div><dt>Locazione</dt><dd>{{ book.location_name }}</dd></div>
+    <div><dt>Donatore</dt><dd>{{ book.donor_name or '—' }}</dd></div>
+    <div><dt>Traduzione di</dt><dd>
+      {%- if book.original_id %}<a href="{{ url_for('public.book_detail', book_id=book.original_id) }}">{{ book.original_title }}</a>{% else %}—{% endif -%}
+    </dd></div>
+    {% if translations %}
+    <div><dt>Traduzioni</dt><dd>
+      {%- for translation in translations %}<a href="{{ url_for('public.book_detail', book_id=translation.id) }}">{{ translation.title }}</a>{{ ', ' if not loop.last }}{% endfor -%}
+    </dd></div>
+    {% endif %}
+    <div class="wide"><dt>Anni accademici di utilizzo</dt><dd>{{ book.periods|periods_text or '—' }}</dd></div>
+    <div class="wide"><dt>Note</dt><dd class="notes">{{ book.notes or '—' }}</dd></div>
+  </dl>
+  <div class="tag-groups">
+    <div>
+      <h2 class="small-title">Argomenti</h2>
+      <p class="tags-line">{% for tag in book.tags if tag.kind == 'argomento' %}{{ tag_chip(tag) }} {% endfor %}</p>
+    </div>
+    <div>
+      <h2 class="small-title">Tipi di istruzione</h2>
+      <p class="tags-line">{% for tag in book.tags if tag.kind != 'argomento' %}{{ tag_chip(tag) }} {% else %}<span class="muted">—</span>{% endfor %}</p>
+    </div>
+  </div>
+  {% if current_user and current_user.role == 'contributore' %}
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{{ url_for('books.edit_book', book_id=book.id) }}">Modifica</a>
+    <a class="btn btn-danger" href="{{ url_for('books.delete_book', book_id=book.id) }}">Elimina</a>
+  </div>
+  {% elif current_user and current_user.role == 'amministratore' and not is_featured %}
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{{ url_for('books.feature_book', book_id=book.id) }}">Metti in evidenza</a>
+  </div>
+  {% endif %}
+</article>
+{% endblock %}

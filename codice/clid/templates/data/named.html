@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, data_tabs %}
+{% block title %}{{ info.title }}{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">Gestione Dati</h1>
+{{ data_tabs(page) }}
+<div class="list-head">
+  <h2 class="section-title">{{ info.title }}</h2>
+  <a class="btn btn-primary" href="{{ url_for('data.new_named', page=page) }}">{{ info.add }}</a>
+</div>
+<p class="lead">Ogni inserimento, modifica o eliminazione diventa una richiesta in attesa e viene eseguita quando l'amministratore la approva.</p>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th scope="col">Nome</th><th scope="col">Libri</th><th scope="col"><span class="visually-hidden">Azioni</span></th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.books }}</td>
+        <td class="row-actions">
+          {% if item.special %}
+          <span class="muted small">locazione speciale: non si modifica e non si elimina</span>
+          {% else %}
+          <a href="{{ url_for('data.edit_named', page=page, item_id=item.id) }}">Modifica</a>
+          <a class="danger-link" href="{{ url_for('data.delete_named', page=page, item_id=item.id) }}">Elimina</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="muted">Nessun dato.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

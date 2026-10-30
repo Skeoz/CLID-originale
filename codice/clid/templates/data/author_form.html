@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, data_tabs, field_error, step_banners %}
+{% block title %}{{ 'Modifica di un autore' if author else 'Nuovo autore' }}{% endblock %}
+{% block content %}
+{{ step_banners('author-form', alert, warning, confirm) }}
+{{ back(url_for('data.authors'), 'Autori') }}
+<h1 class="page-title">Gestione Dati</h1>
+{{ data_tabs('autori') }}
+<h2 class="section-title">{{ 'Modifica di un autore' if author else 'Nuovo autore' }}</h2>
+<form id="author-form" method="post" class="card form" novalidate autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p class="hint"><span class="req">*</span> dato obbligatorio</p>
+  <div class="grid-3">
+    <div class="field{{ ' has-error' if errors.last_name }}">
+      <label for="a-last">Cognome <span class="req">*</span></label>
+      <input id="a-last" name="last_name" value="{{ values.last_name }}" autocomplete="off">
+      {{ field_error(errors, 'last_name') }}
+    </div>
+    <div class="field">
+      <label for="a-first">Nome</label>
+      <input id="a-first" name="first_name" value="{{ values.first_name }}" autocomplete="off">
+    </div>
+    <div class="field{{ ' has-error' if errors.birth_date }}">
+      <label for="a-birth">Data di nascita</label>
+      <input id="a-birth" name="birth_date" type="date" value="{{ values.birth_date }}" autocomplete="off">
+      {{ field_error(errors, 'birth_date') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" name="azione" value="verifica">{{ 'Salva le modifiche' if author else 'Aggiungi' }}</button>
+    <a class="btn btn-outline" href="{{ url_for('data.authors') }}">Annulla</a>
+  </div>
+</form>
+{% endblock %}

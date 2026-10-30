@@ -1,0 +1,254 @@
+"""The catalogue for everyone: books with their data, searches (RF-05..RF-07), order (RF-09)."""
+from clid import entities, rules
+from clid.db import FEATURED_KEY, get_setting
+from clid.text import clean_line, int_list, sort_key, to_int
+
+
+
+def load_books(db, book_id=None):
+    """Books with all their data, ready to be searched and shown (all of them, or only one)."""
+    where = "WHERE b.id = ?" if book_id is not None else ""
+    params = (book_id,) if book_id is not None else ()
+    rows = db.execute(f"""
+        SELECT b.*, p.name AS publisher_name, l.name AS location_name, d.name AS donor_name,
+               o.title AS original_title, o.isbn AS original_isbn
+        FROM books b
+        JOIN publishers p ON p.id = b.publisher_id
+        JOIN locations l ON l.id = b.location_id
+        LEFT JOIN donors d ON d.id = b.donor_id
+        LEFT JOIN books o ON o.id = b.original_id {where}""", params).fetchall()
+    books = {row["id"]: dict(row, authors=[], tags=[], periods=[]) for row in rows}
+    book_filter = "WHERE x.book_id = ?" if book_id is not None else ""
+    for row in db.execute(f"SELECT x.book_id, a.* FROM book_authors x JOIN authors a ON a.id = x.author_id "
+                          f"{book_filter} ORDER BY x.book_id, x.position", params):
+        books[row["book_id"]]["authors"].append(dict(row))
+    for row in db.execute(f"SELECT x.book_id, t.id, t.name, t.kind FROM book_tags x JOIN tags t ON t.id = x.tag_id "
+                          f"{book_filter}", params):
+        books[row["book_id"]]["tags"].append(dict(row))
+    for row in db.execute(f"SELECT x.book_id, x.first_year, x.last_year FROM book_periods x {book_filter} "
+                          f"ORDER BY x.first_year", params):
+        books[row["book_id"]]["periods"].append((row["first_year"], row["last_year"]))
+    for book in books.values():
+        book["tags"].sort(key=lambda tag: (tag["kind"] != "argomento", sort_key(tag["name"])))
+    return list(books.values())
+
+
+def get_book(db, book_id):
+    found = load_books(db, book_id)
+    return found[0] if found else None
+
+
+def stats(db):
+    count = lambda sql: db.execute(sql).fetchone()[0]  # noqa: E731
+    return {"total": count("SELECT COUNT(*) FROM books"),
+            "print": count("SELECT COUNT(*) FROM books WHERE format = 'stampa'"),
+            "digital": count("SELECT COUNT(*) FROM books WHERE format = 'digitale'"),
+            "topics": count("SELECT COUNT(*) FROM tags WHERE kind = 'argomento'"),
+            "levels": count("SELECT COUNT(*) FROM tags WHERE kind = 'tipo di istruzione'")}
+
+
+def featured_id(db):
+    """The book chosen by the administrator or, if none, one of the oldest books (RF-02, RF-27)."""
+    chosen = to_int(get_setting(db, FEATURED_KEY))
+    if chosen is not None and db.execute("SELECT 1 FROM books WHERE id = ?", (chosen,)).fetchone():
+        return chosen
+    oldest = db.execute("SELECT id, title FROM books WHERE year = (SELECT MIN(year) FROM books)").fetchall()
+    if not oldest:
+        return None
+    return min(oldest, key=lambda row: (sort_key(row["title"]), row["id"]))["id"]
+
+
+def featured_book(db):
+    book_id = featured_id(db)
+    return get_book(db, book_id) if book_id is not None else None
+
+
+# --- Searches ---------------------------------------------------------------------------
+
+TEXT_CONDITIONS = {"titolo": "title", "isbn": "isbn", "note": "notes"}
+CHOICE_CONDITIONS = {"editore": "publisher_id", "donatore": "donor_id", "locazione": "location_id",
+                     "traduzione": "original_id"}
+NUMBER_CONDITIONS = {"edizione": "edition", "anno": "year"}
+OPERATORS = ["uguale", "maggiore", "minore", "tra"]
+SORT_ORDERS = {
+    "titolo": lambda book: sort_key(book["title"]),
+    "autori": lambda book: sort_key(book["authors"][0]["last_name"]) if book["authors"] else "",
+    "anno": lambda book: book["year"],
+    "editore": lambda book: sort_key(book["publisher_name"]),
+}
+
+
+def parse_search(args):
+    """The search written in the address of the page: (search, errors of the conditions)."""
+    errors = {}
+    conditions = {}
+    for name in TEXT_CONDITIONS:
+        text = clean_line(args.get(name))
+        if text:
+            conditions[name] = text
+    authors = int_list(args.getlist("autore"))
+    if authors:
+        conditions["autore"] = authors
+    for name in CHOICE_CONDITIONS:
+        item_id = to_int(args.get(name))
+        if item_id is not None:
+            conditions[name] = item_id
+    for name in NUMBER_CONDITIONS:
+        condition, error = _number_condition(args.get(f"{name}_op", ""), args.get(name, ""), args.get(f"{name}_a", ""))
+        if error:
+            errors[name] = error
+        elif condition:
+            conditions[name] = condition
+    for name, choices in (("formato", rules.FORMATS), ("lingua", rules.LANGUAGES)):
+        if args.get(name) in choices:
+            conditions[name] = args.get(name)
+    academic_year = to_int(args.get("anno_accademico"))
+    if academic_year is not None:
+        conditions["anno_accademico"] = academic_year
+    text = clean_line(args.get("q")) if "q" in args else None
+    search = {"text": text, "required": int_list(args.getlist("richiesto")),
+              "forbidden": int_list(args.getlist("vietato")), "conditions": conditions}
+    search["forbidden"] = [tag for tag in search["forbidden"] if tag not in search["required"]]
+    return search, errors
+
+
+def _number_condition(operator, first, second):
+    """(operator, value, second value) for edition and year, or an error message."""
+    first, second = first.strip(), second.strip()
+    if not operator:
+        if first or second:
+            return None, "Scegli «uguale a», «maggiore di», «minore di» o «compreso tra»."
+        return None, None
+    if operator not in OPERATORS:
+        return None, "Condizione non valida."
+    values = [to_int(first), to_int(second)] if operator == "tra" else [to_int(first)]
+    if any(value is None or value < 0 for value in values):
+        if operator == "tra":
+            return None, "Scrivi entrambi i valori dell'intervallo, con numeri interi non negativi."
+        return None, "Scrivi un numero intero non negativo."
+    if operator == "tra" and values[0] > values[1]:
+        return None, "Il primo valore non può essere maggiore del secondo."
+    return (operator, *values), None
+
+
+def _contains(value, text):
+    return value is not None and text.casefold() in str(value).casefold()
+
+
+def _isbn_contains(isbn, text):
+    """The ISBN contains the text, also if the text is written with or without hyphens."""
+    if not isbn:
+        return False
+    digits = text.replace("-", "").replace(" ", "")
+    return _contains(isbn, text) or (digits != "" and digits.upper() in rules.isbn_digits(isbn))
+
+
+def matches_text(book, text):
+    """RF-05: title, author names, edition, year, location, publisher, ISBN, original title, donor, notes."""
+    fields = [book["title"], book["edition"], book["year"], book["location_name"], book["publisher_name"],
+              book["original_title"], book["donor_name"], book["notes"]]
+    fields += [author["first_name"] for author in book["authors"]]
+    fields += [author["last_name"] for author in book["authors"]]
+    return any(_contains(field, text) for field in fields) or _isbn_contains(book["isbn"], text)
+
+
+def _compare(value, condition):
+    operator, *limits = condition
+    if operator == "uguale":
+        return value == limits[0]
+    if operator == "maggiore":
+        return value > limits[0]
+    if operator == "minore":
+        return value < limits[0]
+    return limits[0] <= value <= limits[1]
+
+
+def matches_conditions(book, conditions):
+    """RF-07: the book satisfies all the conditions."""
+    for name, value in conditions.items():
+        if name == "isbn":
+            ok = _isbn_contains(book["isbn"], value)
+        elif name in TEXT_CONDITIONS:
+            ok = _contains(book[TEXT_CONDITIONS[name]], value)
+        elif name == "autore":
+            ok = set(value) <= {author["id"] for author in book["authors"]}
+        elif name in CHOICE_CONDITIONS:
+            ok = book[CHOICE_CONDITIONS[name]] == value
+        elif name in NUMBER_CONDITIONS:
+            ok = _compare(book[NUMBER_CONDITIONS[name]], value)
+        elif name == "formato":
+            ok = book["format"] == value
+        elif name == "lingua":
+            ok = book["language"] == value
+        else:  # anno_accademico
+            ok = any(first <= value <= last for first, last in book["periods"])
+        if not ok:
+            return False
+    return True
+
+
+def search_books(books, search, hierarchy):
+    """The selected books: those found by the search (all the books if the search is empty)."""
+    found = books
+    if search["text"]:
+        found = [book for book in found if matches_text(book, search["text"])]
+    if search["required"] or search["forbidden"]:
+        required = [hierarchy.covered(tag) for tag in search["required"]]
+        forbidden = [hierarchy.covered(tag) for tag in search["forbidden"]]
+
+        def falls_within(book):
+            tags = {tag["id"] for tag in book["tags"]}
+            return all(tags & covered for covered in required) and not any(tags & covered for covered in forbidden)
+        found = [book for book in found if falls_within(book)]
+    if search["conditions"]:
+        found = [book for book in found if matches_conditions(book, search["conditions"])]
+    return found
+
+
+def sort_books(books, order, descending):
+    """Ascending or descending order; books with the same value stay in alphabetical order of title."""
+    books.sort(key=lambda book: (sort_key(book["title"]), book["id"]))
+    books.sort(key=SORT_ORDERS[order], reverse=descending)
+
+
+def describe_search(db, search, hierarchy):
+    """Summary of the search, shown above the selected books."""
+    summary = {"text": search["text"], "tags": [], "conditions": []}
+    for tag_id, sign in [(t, "+") for t in search["required"]] + [(t, "−") for t in search["forbidden"]]:
+        if tag_id in hierarchy.tags:
+            summary["tags"].append({"sign": sign, "name": hierarchy.tags[tag_id]["name"]})
+    conditions = search["conditions"]
+    lines = summary["conditions"]
+    if "titolo" in conditions:
+        lines.append(("Il titolo contiene", f"«{conditions['titolo']}»"))
+    if "isbn" in conditions:
+        lines.append(("L'ISBN contiene", f"«{conditions['isbn']}»"))
+    if "note" in conditions:
+        lines.append(("Le note contengono", f"«{conditions['note']}»"))
+    if "autore" in conditions:
+        names = [entities.author_label(a) if a else "(autore non presente)"
+                 for a in (entities.get_author(db, author_id) for author_id in conditions["autore"])]
+        lines.append(("Gli autori comprendono", "; ".join(names)))
+    for name, kind, label in (("editore", "publisher", "L'editore è"), ("donatore", "donor", "Il donatore è"),
+                              ("locazione", "location", "La locazione è")):
+        if name in conditions:
+            row = entities.get_named(db, kind, conditions[name])
+            lines.append((label, row["name"] if row else "(non presente)"))
+    if "traduzione" in conditions:
+        row = db.execute("SELECT title FROM books WHERE id = ?", (conditions["traduzione"],)).fetchone()
+        lines.append(("È la traduzione di", f"«{row['title']}»" if row else "(libro non presente)"))
+    for name, label, between in (("edizione", "L'edizione è", "compresa tra"),
+                                 ("anno", "L'anno di pubblicazione è", "compreso tra")):
+        if name in conditions:
+            operator, *limits = conditions[name]
+            words = {"uguale": "uguale a", "maggiore": "maggiore di", "minore": "minore di", "tra": between}
+            value = f"{words[operator]} {limits[0]}" + (f" e {limits[1]}" if operator == "tra" else "")
+            lines.append((label, value))
+    if "formato" in conditions:
+        lines.append(("Il formato è", conditions["formato"]))
+    if "lingua" in conditions:
+        lines.append(("La lingua è", conditions["lingua"]))
+    if "anno_accademico" in conditions:
+        lines.append(("Gli anni accademici di utilizzo comprendono",
+                      rules.academic_year_label(conditions["anno_accademico"])))
+    return summary

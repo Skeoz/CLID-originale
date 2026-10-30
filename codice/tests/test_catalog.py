@@ -1,0 +1,236 @@
+"""Acceptance tests RF-02..RF-09 (consultation) and RF-27 (featured book)."""
+from urllib.parse import quote
+
+from helpers import page_text, titles
+
+TAOCP = "The Art of Computer Programming. Volume 1: Fundamental Algorithms"
+
+
+def test_rf02_1_pagina_iniziale(browser):
+    page = browser.text("/")
+    for item in ("14 libri in totale", "12 a stampa", "2 digitali", "15 argomenti", "8 tipi di istruzione",
+                 f"Libro in evidenza {TAOCP} Donald E. Knuth", "Edizione 1", "Anno di pubblicazione 1968",
+                 "Editore Addison-Wesley", "Lingua inglese", "Formato stampa", "Locazione Sala lettura, scaffale A3",
+                 "Algoritmi e strutture dati", "Vedi il dettaglio", "Cerca per tag", "Argomenti", "Tipi di istruzione"):
+        assert item in page
+
+
+def test_rf02_tag_iniziali_e_alberi(browser):
+    html = browser.get("/").get_data(as_text=True)
+    for name in ("Programmazione", "Basi di dati", "Reti", "Sistemi operativi", "Architettura degli elaboratori",
+                 "Scuola primaria", "Scuola secondaria di primo grado", "Scuola secondaria di secondo grado",
+                 "Università"):
+        assert f'data-tag-name="{name}"' in html
+    # «Programmazione web» is under «Programmazione» and under «Reti»
+    assert html.count('data-tag-name="Programmazione web"') == 2
+    assert "anche sotto Reti" in html and "anche sotto Programmazione" in html
+
+
+def test_rf03_1_pagine(browser):
+    response = browser.get("/libri?q=&per_pagina=5")
+    page = page_text(response)
+    assert "Libri selezionati 14 libri" in page
+    assert len(titles(response)) == 5
+    assert "Libri 1–5 di 14" in page
+    for header in ("Titolo", "Autori", "Anno", "Editore", "Tag"):
+        assert header in page
+    response = browser.get("/libri?q=&per_pagina=5&pagina=2")
+    assert "Libri 6–10 di 14" in page_text(response)
+    assert len(titles(response)) == 5
+    assert len(titles(browser.get("/libri?q=&per_pagina=5&pagina=3"))) == 4
+    # the choice of the number of books per page is remembered
+    assert len(titles(browser.get("/libri?q=python"))) == 2
+    assert len(titles(browser.get("/libri?q="))) == 5
+
+
+def test_rf03_1_dati_nella_tabella(browser):
+    page = page_text(browser.get("/libri?q=kernighan"))
+    assert "Il linguaggio C Brian W. Kernighan, Dennis M. Ritchie 2004 Pearson C Istituto tecnico Laurea triennale" in page
+
+
+def test_rf03_2_nessun_libro(browser):
+    response = browser.get("/libri?q=zzzz")
+    page = page_text(response)
+    assert "0 libri" in page and "Nessun libro soddisfa la ricerca." in page
+    assert titles(response) == []
+    assert "Esporta in Excel" not in page and "Libri per pagina" not in page
+
+
+def test_rf04_1_dettaglio(browser, data):
+    browser.get("/libri?q=linguaggio")
+    page = browser.text(f"/libri/{data.book('Il linguaggio C')}")
+    for item in ("Il linguaggio C", "Brian W. Kernighan, Dennis M. Ritchie", "Edizione 2", "Anno di pubblicazione 2004",
+                 "ISBN 978-88-7192-200-3", "Lingua italiano", "Formato stampa", "Editore Pearson",
+                 "Locazione Sala lettura, scaffale B2", "Traduzione di The C Programming Language",
+                 "Istituto tecnico", "Laurea triennale", "Anni accademici di utilizzo 2019/20–2022/23, 2024/25",
+                 "← Libri selezionati"):
+        assert item in page
+    # the original shows its translations
+    assert "Traduzioni Il linguaggio C" in browser.text(f"/libri/{data.book('The C Programming Language')}")
+
+
+def test_rf04_2_dettaglio_in_evidenza(browser, data):
+    html = browser.get("/").get_data(as_text=True)
+    assert f'href="/libri/{data.book(TAOCP)}"' in html
+    page = browser.text(f"/libri/{data.book(TAOCP)}")
+    for item in ("Libro in evidenza", "Donald E. Knuth (10/01/1938)", "Donatore Biblioteca del DIBRIS",
+                 "Note Prima edizione, copia storica."):
+        assert item in page
+
+
+def test_rf04_libro_inesistente(browser):
+    response = browser.get("/libri/999")
+    assert response.status_code == 404
+    assert "Pagina non trovata" in page_text(response)
+
+
+def test_rf05_1_testo_autore(browser):
+    response = browser.get("/libri?q=KERNIGHAN")
+    assert titles(response) == ["Il linguaggio C", "The C Programming Language", "The UNIX Programming Environment"]
+    assert "Ricerca per testo «KERNIGHAN»" in page_text(response)
+
+
+def test_rf05_2_testo_altri_dati(browser):
+    expected = {
+        "the c programming language": {"The C Programming Language", "Il linguaggio C"},
+        "prentice": {"The C Programming Language", "The UNIX Programming Environment"},
+        "scaffale b2": {"Il linguaggio C", "Java. Fondamenti di programmazione"},
+        "978-0-262": {"Introduction to Algorithms", "Structure and Interpretation of Computer Programs"},
+        "9780262": {"Introduction to Algorithms", "Structure and Interpretation of Computer Programs"},
+        "1984": {"The UNIX Programming Environment"},
+        "dibris": {TAOCP, "Computer Organization and Design"},
+        "prestito": {"Computer Organization and Design"},
+        "dennis": {"Il linguaggio C", "The C Programming Language"},
+    }
+    for text, books in expected.items():
+        assert set(titles(browser.get(f"/libri?q={quote(text)}&per_pagina=50"))) == books, text
+
+
+def test_rf05_3_nuova_ricerca(browser):
+    browser.get("/libri?q=kernighan")
+    assert set(titles(browser.get("/libri?q=python"))) == {"Python Crash Course", "Think Python"}
+
+
+def test_rf06_1_tag_richiesti_vietati(browser, data):
+    url = (f"/libri?richiesto={data.tag('Programmazione')}&richiesto={data.tag('Università')}"
+           f"&vietato={data.tag('Java')}")
+    response = browser.get(url)
+    assert titles(response) == ["Il linguaggio C", "Introduction to Algorithms", "JavaScript: The Good Parts",
+                                "Structure and Interpretation of Computer Programs", TAOCP,
+                                "The C Programming Language", "Think Python"]
+    assert "Ricerca per tag +Programmazione +Università −Java" in page_text(response)
+    # «Modifica la ricerca» goes back to the home page with the same choice
+    home = browser.text(f"/?richiesto={data.tag('Programmazione')}&richiesto={data.tag('Università')}"
+                        f"&vietato={data.tag('Java')}")
+    assert "Selezione: +Programmazione +Università −Java" in home
+
+
+def test_rf06_2_nessun_libro(browser, data):
+    response = browser.get(f"/libri?richiesto={data.tag('Basi di dati')}&richiesto={data.tag('Scuola primaria')}")
+    page = page_text(response)
+    assert "0 libri" in page
+    assert "Nessun libro soddisfa la ricerca. Prova a togliere qualche tag richiesto o vietato." in page
+
+
+def test_rf06_tag_con_piu_super_tag(browser, data):
+    """A book falls within «Reti» also through «Programmazione web» -> «JavaScript»."""
+    response = browser.get(f"/libri?richiesto={data.tag('Reti')}")
+    assert set(titles(response)) == {"JavaScript: The Good Parts", "Reti di calcolatori"}
+
+
+def test_rf07_1_condizioni(browser, data):
+    url = (f"/libri?autore={data.author('Kernighan', 'Brian W.')}&anno_op=tra&anno=1980&anno_a=2010"
+           "&lingua=inglese&edizione_op=&edizione=&titolo=")
+    response = browser.get(url)
+    assert titles(response) == ["The C Programming Language", "The UNIX Programming Environment"]
+    page = page_text(response)
+    for item in ("Ricerca per condizioni", "Gli autori comprendono Kernighan, Brian W.",
+                 "L'anno di pubblicazione è compreso tra 1980 e 2010", "La lingua è inglese", "Modifica la ricerca"):
+        assert item in page
+
+
+def test_rf07_2_altre_condizioni(browser, data):
+    def found(query):
+        return set(titles(browser.get(f"/libri?{query}&per_pagina=50")))
+
+    assert len(found("edizione_op=maggiore&edizione=2")) == 7
+    assert found("anno_accademico=2020") == {"Basi di dati", "Il linguaggio C", "Introduction to Algorithms"}
+    assert found("formato=digitale") == {"JavaScript: The Good Parts", "Think Python"}
+    assert found(f"editore={data.publisher('Pearson')}&titolo=reti") == {"Reti di calcolatori"}
+    assert found(f"traduzione={data.book('The C Programming Language')}") == {"Il linguaggio C"}
+    assert found("edizione_op=uguale&edizione=5") == {"Basi di dati", "Computer Organization and Design",
+                                                      "Reti di calcolatori"}
+    assert found("anno_op=minore&anno=1985") == {TAOCP, "The UNIX Programming Environment"}
+    assert found(f"donatore={data.donor('Biblioteca del DIBRIS')}") == {TAOCP, "Computer Organization and Design"}
+    assert found(f"locazione={data.location('non presente al momento')}") == {"Computer Organization and Design"}
+    assert found("isbn=7192") == {"Il linguaggio C", "Reti di calcolatori"}
+    assert found("note=tesi") == {"Computer Organization and Design"}
+    assert found(f"autore={data.author('Tanenbaum', 'Andrew S.')}&autore={data.author('Wetherall', 'David J.')}") \
+        == {"Reti di calcolatori"}
+
+
+def test_rf07_3_modifica_ricerca(browser, data):
+    kernighan = data.author("Kernighan", "Brian W.")
+    query = f"autore={kernighan}&anno_op=tra&anno=1980&anno_a=2010&lingua=inglese"
+    html = browser.get(f"/libri?{query}").get_data(as_text=True)
+    assert f'href="/ricerca?{query.replace("&", "&amp;")}"' in html
+    form = browser.get(f"/ricerca?{query}").get_data(as_text=True)
+    assert 'name="anno" value="1980"' in form and 'name="anno_a" value="2010"' in form
+    assert '<option value="tra" selected>compreso tra</option>' in form
+    assert "<option selected>inglese</option>" in form
+    assert f'<input type="hidden" name="autore" value="{kernighan}">' in form
+
+
+def test_rf07_4_condizione_incompleta(browser):
+    response = browser.get("/libri?anno_op=tra&anno=1980&anno_a=")
+    page = page_text(response)
+    assert "Ricerca per condizioni" in page
+    assert "Scrivi entrambi i valori dell'intervallo" in page
+    page = page_text(browser.get("/libri?anno_op=&anno=1980"))
+    assert "Scegli «uguale a», «maggiore di», «minore di» o «compreso tra»." in page
+    page = page_text(browser.get("/libri?edizione_op=tra&edizione=5&edizione_a=2"))
+    assert "Il primo valore non può essere maggiore del secondo." in page
+
+
+def test_rf08_1_pagina_iniziale(browser):
+    html = browser.get("/libri?q=python").get_data(as_text=True)
+    assert '<a href="/">← Pagina iniziale</a>' in html
+    assert '<a class="brand" href="/">' in html
+    assert "La collezione" in browser.text("/")
+
+
+def test_rf09_1_ordinamento(browser):
+    base = "/libri?q=kernighan"
+    assert titles(browser.get(base)) == ["Il linguaggio C", "The C Programming Language",
+                                         "The UNIX Programming Environment"]
+    assert titles(browser.get(f"{base}&ordine=anno&verso=asc")) == [
+        "The UNIX Programming Environment", "The C Programming Language", "Il linguaggio C"]
+    assert titles(browser.get(f"{base}&ordine=anno&verso=desc")) == [
+        "Il linguaggio C", "The C Programming Language", "The UNIX Programming Environment"]
+    assert titles(browser.get(f"{base}&ordine=editore"))[0] == "Il linguaggio C"  # Pearson before Prentice Hall
+    assert titles(browser.get(f"{base}&ordine=editore&verso=desc"))[2] == "Il linguaggio C"
+    by_author = titles(browser.get("/libri?q=&per_pagina=50&ordine=autori"))
+    assert by_author[0] == "Structure and Interpretation of Computer Programs"  # Abelson
+    assert by_author[1] == "Basi di dati"  # Atzeni
+    assert by_author[-1] in ("Modern Operating Systems", "Reti di calcolatori")  # Tanenbaum
+    # the column in use shows its direction and the next click inverts it
+    html = browser.get(f"{base}&ordine=anno&verso=asc").get_data(as_text=True)
+    assert "ordine=anno&amp;verso=desc" in html and 'aria-sort="ascending"' in html
+
+
+def test_rf27_1_libro_in_evidenza(browser, data):
+    browser.login("admin")
+    book = data.book("Introduction to Algorithms")
+    assert "Metti in evidenza" in browser.text(f"/libri/{book}")
+    assert "Vuoi mettere in evidenza il libro «Introduction to Algorithms»?" in browser.text(f"/libri/{book}/evidenza")
+    page = page_text(browser.post(f"/libri/{book}/evidenza"))
+    assert "Libro in evidenza: «Introduction to Algorithms»." in page
+    browser.logout()
+    assert "Libro in evidenza Introduction to Algorithms" in browser.text("/")
+
+
+def test_rf27_solo_amministratore(browser, data):
+    browser.login("giulia.bianchi")
+    book = data.book("Introduction to Algorithms")
+    assert browser.get(f"/libri/{book}/evidenza").status_code == 403
+    assert "Metti in evidenza" not in browser.text(f"/libri/{book}")

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, tag_chip %}
+{% block title %}Libri selezionati{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">Libri selezionati <span class="badge">{{ total }} {{ 'libro' if total == 1 else 'libri' }}</span></h1>
+
+<div class="summary-row">
+  <section class="card summary">
+    {% if summary.tags %}
+    <h2>Ricerca per tag</h2>
+    <div class="selection-box">{% for tag in summary.tags %}<span class="sel {{ 'sel-plus' if tag.sign == '+' else 'sel-minus' }}">{{ tag.sign }}{{ tag.name }}</span> {% endfor %}</div>
+    <a href="{{ url_for('public.home', richiesto=search.required, vietato=search.forbidden) }}">Modifica la ricerca</a>
+    {% endif %}
+    {% if summary.text %}
+    <h2>Ricerca per testo</h2>
+    <div class="selection-box">«{{ summary.text }}»</div>
+    <a href="{{ url_for('public.home', q=summary.text) }}">Modifica la ricerca</a>
+    {% endif %}
+    {% if summary.conditions %}
+    <h2>Ricerca per condizioni</h2>
+    <ul class="conditions">
+      {% for label, value in summary.conditions %}<li>{{ label }} <strong>{{ value }}</strong></li>{% endfor %}
+    </ul>
+    <a href="{{ url('public.conditions_search', ordine=None, verso=None, pagina=None, per_pagina=None) }}">Modifica la ricerca</a>
+    {% endif %}
+    {% if not summary.tags and not summary.text and not summary.conditions %}
+    <h2>Tutti i libri</h2>
+    <p class="muted">La ricerca non ha condizioni: sono selezionati tutti i libri del catalogo.</p>
+    {% endif %}
+  </section>
+  <section class="card text-search">
+    <h2>Cerca per testo</h2>
+    <form action="{{ url_for('public.selected_books') }}" method="get" class="inline-form" role="search" autocomplete="off">
+      <input type="search" name="q" value="{{ summary.text or '' }}" placeholder="Testo da cercare..." aria-label="Testo da cercare" autocomplete="off">
+      <button type="submit" class="btn btn-primary">Cerca</button>
+    </form>
+  </section>
+</div>
+
+{% if total %}
+<div class="toolbar">
+  <div class="per-page"><span class="label">Libri per pagina:</span>
+    {% for n in per_page_choices %}
+    <a class="page-chip{{ ' active' if n == per_page }}" href="{{ url('public.selected_books', per_pagina=n, pagina=None) }}"{% if n == per_page %} aria-current="true"{% endif %}>{{ n }}</a>
+    {% endfor %}
+  </div>
+  <div class="exports">
+    <span class="muted small">{{ 'Il libro selezionato' if total == 1 else 'I ' ~ total ~ ' libri selezionati' }}, in quest'ordine</span>
+    <a class="btn btn-outline" href="{{ url('public.export_excel', pagina=None, per_pagina=None) }}">Esporta in Excel</a>
+    <a class="btn btn-outline" href="{{ url('public.export_pdf', pagina=None, per_pagina=None) }}">Esporta in PDF</a>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table class="books-table">
+    <thead>
+      <tr>
+        {% for key, label in [('titolo', 'Titolo'), ('autori', 'Autori'), ('anno', 'Anno'), ('editore', 'Editore')] %}
+        {% set current = order == key %}
+        {% set next_direction = 'asc' if current and descending else ('desc' if current else 'asc') %}
+        <th scope="col"{% if current %} aria-sort="{{ 'descending' if descending else 'ascending' }}"{% endif %}>
+          <a class="sort{{ ' sorted' if current }}" href="{{ url('public.selected_books', ordine=key, verso=next_direction, pagina=None) }}">
+            {{ label }} <span class="sort-icon" aria-hidden="true">{% if current %}{{ '▼' if descending else '▲' }}{% else %}⇅{% endif %}</span>
+          </a>
+        </th>
+        {% endfor %}
+        <th scope="col">Tag</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td class="title-cell"><a href="{{ url_for('public.book_detail', book_id=book.id) }}">{{ book.title }}</a></td>
+        <td>{{ book.authors|authors_text }}</td>
+        <td>{{ book.year }}</td>
+        <td>{{ book.publisher_name }}</td>
+        <td class="tags-cell">{% for tag in book.tags %}{{ tag_chip(tag) }} {% endfor %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<nav class="pagination" aria-label="Pagine dei libri selezionati">
+  {% if page > 1 %}<a class="page-link" href="{{ url('public.selected_books', pagina=page - 1) }}">‹ Precedente</a>
+  {% else %}<span class="page-link disabled">‹ Precedente</span>{% endif %}
+  {% for number in page_numbers %}
+    {% if number is none %}<span class="muted">…</span>
+    {% elif number == page %}<span class="page-chip active" aria-current="page">{{ number }}</span>
+    {% else %}<a class="page-chip" href="{{ url('public.selected_books', pagina=number) }}">{{ number }}</a>{% endif %}
+  {% endfor %}
+  {% if page < pages %}<a class="page-link" href="{{ url('public.selected_books', pagina=page + 1) }}">Successiva ›</a>
+  {% else %}<span class="page-link disabled">Successiva ›</span>{% endif %}
+  <span class="muted">Libri {{ first }}–{{ last }} di {{ total }}</span>
+</nav>
+{% else %}
+<div class="alert alert-warning" role="status">Nessun libro soddisfa la ricerca.
+  {%- if summary.tags %} Prova a togliere qualche tag richiesto o vietato.
+  {%- elif summary.conditions %} Prova a togliere qualche condizione.
+  {%- elif summary.text %} Prova con un altro testo.{% endif %}</div>
+{% endif %}
+{% endblock %}

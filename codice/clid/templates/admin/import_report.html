@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import back %}
+{% block title %}Resoconto dell'importazione{% endblock %}
+{% block content %}
+{% set imported = report.imported|length %}
+{% set rejected = report.rejected|length %}
+<div class="alert alert-success" role="status">Importazione conclusa: {{ imported }} {{ 'libro importato' if imported == 1 else 'libri importati' }},
+  {{ rejected }} {{ 'riga non importata' if rejected == 1 else 'righe non importate' }}.</div>
+{{ back(url_for('admin.import_books'), 'Importa da Excel') }}
+<h1 class="page-title">Resoconto dell'importazione</h1>
+
+<section class="card">
+  <h2>Libri importati <span class="badge">{{ imported }}</span></h2>
+  {% if report.imported %}
+  <ul class="report-list">
+    {% for item in report.imported %}<li>Riga {{ item.row }}: <a href="{{ url_for('public.book_detail', book_id=item.id) }}">{{ item.title }}</a></li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">Nessun libro importato.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Righe non importate <span class="badge">{{ rejected }}</span></h2>
+  {% if report.rejected %}
+  <ul class="report-list">
+    {% for item in report.rejected %}
+    <li><strong>Riga {{ item.row }}{% if item.title %} («{{ item.title }}»){% endif %}:</strong> {{ item.reasons|join(' ') }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Tutte le righe sono state importate.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Libri importati che sono un possibile duplicato <span class="badge">{{ report.duplicates|length }}</span></h2>
+  {% if report.duplicates %}
+  <ul class="report-list">
+    {% for item in report.duplicates %}
+    <li>Riga {{ item.row }}: <a href="{{ url_for('public.book_detail', book_id=item.id) }}">{{ item.title }}</a>
+      — possibile duplicato di {% for title in item.of %}«{{ title }}»{{ ', ' if not loop.last }}{% endfor %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Nessun possibile duplicato.</p>{% endif %}
+</section>
+<p><a class="btn btn-outline" href="{{ url_for('admin.import_books') }}">Importa un altro file</a></p>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, field_error, step_banners, tag_trees, tag_chip %}
+{% block title %}Tag {{ tag.name }}{% endblock %}
+{% block content %}
+{% if confirm %}{{ step_banners(form_id, None, None, confirm) }}{% endif %}
+{{ back(url_for('admin.tag_list'), 'Tutti i tag') }}
+<h1 class="page-title">{{ tag_chip(tag) }}</h1>
+<dl class="fields-grid">
+  <div><dt>Tipo</dt><dd>{{ tag.kind }}</dd></div>
+  <div><dt>Super-tag</dt><dd>{% for id in current_parents %}{{ tag_info[id].name }}{{ ', ' if not loop.last }}{% else %}nessuno{% endfor %}</dd></div>
+  <div><dt>Sotto-tag</dt><dd>{% for id in children %}{{ tag_info[id].name }}{{ ', ' if not loop.last }}{% else %}nessuno{% endfor %}</dd></div>
+  <div><dt>Libri con questo tag</dt><dd>{{ books }}</dd></div>
+</dl>
+
+<form id="rename-form" method="post" class="card form" novalidate autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="operazione" value="rinomina">
+  <h2>Rinomina</h2>
+  <div class="grid-2">
+    <div class="field{{ ' has-error' if errors.name }}">
+      <label for="t-name">Nome</label>
+      <input id="t-name" name="name" value="{{ name }}" autocomplete="off">
+      {{ field_error(errors, 'name') }}
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary" name="azione" value="verifica">Rinomina</button>
+</form>
+
+<form id="parents-form" method="post" class="card form" data-tag-checks autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="operazione" value="super-tag">
+  <h2>Super-tag</h2>
+  <p class="hint">Scegli i tag che «{{ tag.name }}» specializza; devono essere dello stesso tipo. Anche nessuno.</p>
+  {{ field_error(errors, 'parents') }}
+  <div class="selection-line" aria-live="polite"><strong>Super-tag scelti:</strong>
+    <span data-chosen data-empty="nessuno">{% for id in parents if id in tag_info %}{{ tag_chip(tag_info[id]) }} {% else %}<span class="muted">nessuno</span>{% endfor %}</span>
+  </div>
+  {{ tag_trees(forest, 'check', selected=parents, name='parent', exclude=tag.id, kinds=(tag.kind,)) }}
+  <button type="submit" class="btn btn-primary" name="azione" value="verifica">Salva i super-tag</button>
+</form>
+
+<div class="card danger-zone">
+  <h2>Elimina</h2>
+  <p>Si può eliminare un tag solo se nessun libro lo ha e se non ha sotto-tag.</p>
+  <a class="btn btn-danger" href="{{ url_for('admin.delete_tag', tag_id=tag.id) }}">Elimina il tag</a>
+</div>
+{% endblock %}

@@ -9,3 +9,9 @@ Thumbs.db
 
 # Impostazioni personali di Claude Code (non condivise)
 .claude/settings.local.json
+
+# Dati dell'applicazione (database, chiave segreta, file caricati): restano sul computer
+codice/instance/
+
+# Cache dei test automatici
+.pytest_cache/

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, data_tabs, tag_trees %}
+{% block title %}Tag{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">Gestione Dati</h1>
+{{ data_tabs('tag') }}
+<div class="list-head">
+  <h2 class="section-title">Tag</h2>
+  <a class="btn btn-primary" href="{{ url_for('data.new_tag') }}">+ Aggiungi un tag</a>
+</div>
+<p class="lead">Puoi chiedere di aggiungere un tag; rinominare, spostare ed eliminare i tag spetta all'amministratore.</p>
+<div class="card">{{ tag_trees(forest, 'list', counts=counts, open_all=True) }}</div>
+{% endblock %}

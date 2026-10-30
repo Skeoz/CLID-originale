@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, tag_trees %}
+{% block title %}Tag{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">Tag</h1>
+<p class="lead">Scegli un tag per rinominarlo, cambiarne i super-tag o eliminarlo. I nuovi tag li chiedono i contributori.</p>
+<div class="card">{{ tag_trees(forest, 'list', link_endpoint='admin.tag_page', counts=counts, open_all=True) }}</div>
+{% endblock %}

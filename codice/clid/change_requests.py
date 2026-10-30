@@ -1,0 +1,273 @@
+"""Requests of the contributors (section 2.5, RF-28..RF-33).
+
+A request keeps the data of the operation as JSON: all the data for an addition, only the
+changed data for an edit. The operation is checked again and done when it is approved."""
+import json
+
+from clid import books, clock, entities, tags
+from clid.text import format_date
+
+OPERATION_WORDS = {"add": "Aggiunta", "edit": "Modifica", "delete": "Eliminazione"}
+ENTITY_WORDS = {"book": "di un libro", "author": "di un autore", "publisher": "di un editore",
+                "donor": "di un donatore", "location": "di una locazione", "tag": "di un tag"}
+_SUBJECTS = {"book": "il libro", "author": "l'autore", "publisher": "l'editore", "donor": "il donatore",
+             "location": "la locazione", "tag": "il tag"}
+_VERBS = {"add": "inserire", "edit": "modificare", "delete": "eliminare"}
+_PARTICIPLES = {"add": "inserito", "edit": "modificato", "delete": "eliminato"}
+_BUTTONS = {"add": "Chiedi l'inserimento", "edit": "Chiedi la modifica", "delete": "Chiedi l'eliminazione"}
+
+
+class RequestError(Exception):
+    """The request cannot be approved: its data are not correct any more."""
+
+    def __init__(self, reasons):
+        super().__init__(" ".join(reasons))
+        self.reasons = reasons
+
+
+# --- Words of the messages ------------------------------------------------------------------
+
+def _participle(operation, entity):
+    word = "aggiunto" if (entity, operation) == ("tag", "add") else _PARTICIPLES[operation]
+    return word[:-1] + "a" if entity == "location" else word
+
+
+def _subject(entity, name):
+    return f"{_SUBJECTS[entity]} «{name}»"
+
+
+def confirm_question(operation, entity, name, detail=""):
+    """Question asked before a request is registered (RF-12..RF-26, RT-01)."""
+    verb = "aggiungere" if (entity, operation) == ("tag", "add") else _VERBS[operation]
+    subject = _SUBJECTS[entity]
+    return (f"Vuoi chiedere di {verb} {subject} «{name}»{detail}? {subject[0].upper()}{subject[1:]} sarà "
+            f"{_participle(operation, entity)} quando l'amministratore approverà la richiesta.")
+
+
+def confirm_button(operation, entity):
+    return "Chiedi l'aggiunta" if (entity, operation) == ("tag", "add") else _BUTTONS[operation]
+
+
+def registered_message(operation, entity, name):
+    return (f"Richiesta registrata: {_subject(entity, name)} sarà {_participle(operation, entity)} "
+            "quando l'amministratore approverà la richiesta.")
+
+
+def title(request):
+    """"Aggiunta di un libro: Python Crash Course"."""
+    return f"{OPERATION_WORDS[request['operation']]} {ENTITY_WORDS[request['entity']]}: {request['name']}"
+
+
+def approve_question(request):
+    operation, entity = request["operation"], request["entity"]
+    done = f"{_SUBJECTS[entity][0].upper()}{_SUBJECTS[entity][1:]} sarà {_participle(operation, entity)}"
+    if entity == "book" and operation != "edit":
+        done += " nel catalogo" if operation == "add" else " dal catalogo"
+    return (f"Vuoi approvare la richiesta di {request['username']} «{title(request)}»? {done} e "
+            f"{request['username']} vedrà l'esito in «Le mie richieste».")
+
+
+# --- Reading --------------------------------------------------------------------------------
+
+_SELECT = "SELECT r.*, u.username FROM requests r JOIN users u ON u.id = r.user_id"
+
+
+def get(db, request_id):
+    return db.execute(f"{_SELECT} WHERE r.id = ?", (request_id,)).fetchone()
+
+
+def pending(db, user_id=None):
+    """Pending requests, oldest first (all of them, or those of one contributor)."""
+    if user_id is None:
+        return db.execute(f"{_SELECT} WHERE r.status = 'pending' ORDER BY r.created_at, r.id").fetchall()
+    return db.execute(f"{_SELECT} WHERE r.status = 'pending' AND r.user_id = ? ORDER BY r.created_at, r.id",
+                      (user_id,)).fetchall()
+
+
+def concluded(db, user_id):
+    """Approved or rejected requests of a contributor, most recent first."""
+    return db.execute(f"{_SELECT} WHERE r.status <> 'pending' AND r.user_id = ? "
+                      "ORDER BY r.concluded_at DESC, r.id DESC", (user_id,)).fetchall()
+
+
+def pending_by_contributor(db):
+    """[(username, number of pending requests)] for the filter of the administrator."""
+    return db.execute("SELECT u.username, COUNT(*) AS count FROM requests r JOIN users u ON u.id = r.user_id "
+                      "WHERE r.status = 'pending' GROUP BY u.id ORDER BY u.username COLLATE NOCASE").fetchall()
+
+
+# --- Changes ---------------------------------------------------------------------------------
+
+def create(db, user_id, operation, entity, target_id, name, data):
+    db.execute("INSERT INTO requests (user_id, created_at, operation, entity, target_id, name, data) "
+               "VALUES (?, ?, ?, ?, ?, ?, ?)",
+               (user_id, clock.now().isoformat(), operation, entity, target_id, name, json.dumps(data)))
+
+
+def withdraw(db, request_id):
+    """RF-29 (pending request) and RF-30 (concluded request): the request is removed."""
+    db.execute("DELETE FROM requests WHERE id = ?", (request_id,))
+
+
+def reject(db, request_id, message):
+    db.execute("UPDATE requests SET status = 'rejected', concluded_at = ?, message = ? WHERE id = ?",
+               (clock.now().isoformat(), message or None, request_id))
+
+
+def approve(db, request):
+    """Do the operation and mark the request as approved; RequestError if the data are not correct."""
+    _execute(db, request)
+    db.execute("UPDATE requests SET status = 'approved', concluded_at = ?, message = NULL WHERE id = ?",
+               (clock.now().isoformat(), request["id"]))
+    operation, entity = request["operation"], request["entity"]
+    done = f"{_subject(entity, request['name'])} è stat{'a' if entity == 'location' else 'o'} " \
+           f"{_participle(operation, entity)}"
+    if entity == "book" and operation != "edit":
+        done += " nel catalogo" if operation == "add" else " dal catalogo"
+    return f"Richiesta approvata: {done}. {request['username']} vedrà l'esito in «Le mie richieste»."
+
+
+def _check(errors):
+    if errors:
+        raise RequestError(list(errors.values()))
+
+
+def _execute(db, request):
+    operation, entity, target = request["operation"], request["entity"], request["target_id"]
+    data = json.loads(request["data"])
+    if entity == "book":
+        _execute_book(db, operation, target, data)
+    elif entity == "author":
+        _execute_author(db, operation, target, data)
+    elif entity == "tag":
+        data, errors = tags.validate_new(db, data)
+        _check(errors)
+        tags.insert(db, data)
+    else:
+        _execute_named(db, entity, operation, target, data)
+
+
+def _execute_book(db, operation, book_id, data):
+    if operation == "add":
+        clean, errors = books.validate(db, data)
+        _check(errors)
+        books.insert(db, clean)
+        return
+    current = books.load_data(db, book_id)
+    if current is None:
+        raise RequestError(["Il libro non esiste più."])
+    if operation == "edit":
+        clean, errors = books.validate(db, {**current, **data}, book_id)
+        _check(errors)
+        books.update(db, book_id, clean)
+    else:
+        problem = books.delete_error(db, book_id)
+        if problem:
+            raise RequestError([problem])
+        books.delete(db, book_id)
+
+
+def _execute_author(db, operation, author_id, data):
+    if operation == "add":
+        clean, errors = entities.validate_author(db, data)
+        _check(errors)
+        entities.insert_author(db, clean)
+        return
+    author = entities.get_author(db, author_id)
+    if author is None:
+        raise RequestError(["L'autore non esiste più."])
+    if operation == "edit":
+        clean, errors = entities.validate_author(db, {**entities.author_data(author), **data}, author_id)
+        _check(errors)
+        entities.update_author(db, author_id, clean)
+    else:
+        problem = entities.author_delete_error(db, author)
+        if problem:
+            raise RequestError([problem])
+        entities.delete_author(db, author_id)
+
+
+def _execute_named(db, kind, operation, item_id, data):
+    if operation == "add":
+        clean, errors = entities.validate_named(db, kind, data)
+        _check(errors)
+        entities.insert_named(db, kind, clean)
+        return
+    item = entities.get_named(db, kind, item_id)
+    if item is None:
+        raise RequestError(["Il dato non esiste più."])
+    if operation == "edit":
+        problem = entities.named_edit_error(item)
+        if problem:
+            raise RequestError([problem])
+        clean, errors = entities.validate_named(db, kind, data, item_id)
+        _check(errors)
+        entities.update_named(db, kind, item_id, clean)
+    else:
+        problem = entities.named_delete_error(db, kind, item)
+        if problem:
+            raise RequestError([problem])
+        entities.delete_named(db, kind, item_id)
+
+
+# --- Showing a request ------------------------------------------------------------------------
+
+_AUTHOR_LABELS = {"last_name": "Cognome", "first_name": "Nome", "birth_date": "Data di nascita"}
+
+
+def _author_value(key, value):
+    if not value:
+        return "—"
+    return format_date(value) if key == "birth_date" else value
+
+
+def view(db, request):
+    """What a page shows of a request: kind, name, date, outcome and data (before and after for an edit)."""
+    data = json.loads(request["data"])
+    operation, entity, target = request["operation"], request["entity"], request["target_id"]
+    shown = {"id": request["id"], "operation": operation, "word": OPERATION_WORDS[operation],
+             "entity_words": ENTITY_WORDS[entity], "name": request["name"], "username": request["username"],
+             "created_at": request["created_at"], "status": request["status"],
+             "concluded_at": request["concluded_at"], "message": request["message"], "title": title(request),
+             "fields": [], "changes": [], "note": None}
+    if request["status"] != "pending":
+        return shown  # concluded requests show only kind, name and outcome
+    if entity == "book":
+        current = books.load_data(db, target) if target else None
+        if operation == "add":
+            shown["fields"] = [(label, books.describe(db, key, data[key])) for key, label in books.FIELDS[1:]]
+        elif current is None:
+            shown["note"] = "Il libro non esiste più."
+        elif operation == "edit":
+            shown["changes"] = [(books.LABELS[key], books.describe(db, key, current[key]), books.describe(db, key, value))
+                                for key, value in data.items()]
+            shown["note"] = "Gli altri dati del libro non cambiano."
+        else:
+            shown["fields"] = [(label, books.describe(db, key, current[key])) for key, label in books.FIELDS[1:]]
+    elif entity == "author":
+        current = entities.get_author(db, target) if target else None
+        if operation == "add":
+            shown["fields"] = [(label, _author_value(key, data[key])) for key, label in _AUTHOR_LABELS.items()]
+        elif current is None:
+            shown["note"] = "L'autore non esiste più."
+        elif operation == "edit":
+            shown["changes"] = [(_AUTHOR_LABELS[key], _author_value(key, current[key]), _author_value(key, value))
+                                for key, value in data.items()]
+            shown["note"] = "Gli altri dati dell'autore non cambiano."
+        else:
+            shown["fields"] = [(label, _author_value(key, current[key])) for key, label in _AUTHOR_LABELS.items()]
+    elif entity == "tag":
+        parents = [tags.get_tag(db, tag_id) for tag_id in data["parents"]]
+        names = ", ".join(p["name"] if p else "(tag non più presente)" for p in parents) or "nessuno"
+        shown["fields"] = [("Nome", data["name"]), ("Tipo", data["kind"]), ("Super-tag", names)]
+    else:
+        current = entities.get_named(db, entity, target) if target else None
+        if operation == "add":
+            shown["fields"] = [("Nome", data["name"])]
+        elif current is None:
+            shown["note"] = "Il dato non esiste più."
+        elif operation == "edit":
+            shown["changes"] = [("Nome", current["name"], data["name"])]
+        else:
+            shown["fields"] = [("Nome", current["name"])]
+    return shown

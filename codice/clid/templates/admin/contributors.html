@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import back %}
+{% block title %}Contributori{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<div class="list-head">
+  <h1 class="page-title">Contributori</h1>
+  <a class="btn btn-primary" href="{{ url_for('admin.new_contributor') }}">+ Nuovo contributore</a>
+</div>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Stato</th><th scope="col">Richieste in attesa</th><th scope="col"><span class="visually-hidden">Azioni</span></th></tr></thead>
+    <tbody>
+      {% for user in contributors %}
+      <tr>
+        <td><strong>{{ user.username }}</strong></td>
+        <td>{{ user.email or '—' }}</td>
+        <td>{% if user.active %}<span class="outcome outcome-ok">attivo</span>{% else %}<span class="outcome outcome-ko">disattivato</span>{% endif %}</td>
+        <td>{% if user.pending %}<a href="{{ url_for('requests.pending', contributore=user.username) }}">{{ user.pending }}</a>{% else %}0{% endif %}</td>
+        <td class="row-actions">
+          <a href="{{ url_for('admin.change_email', user_id=user.id) }}">Cambia email</a>
+          <a href="{{ url_for('admin.reset_password', user_id=user.id) }}">Reimposta password</a>
+          {% if user.active %}
+          <a href="{{ url_for('admin.contributor_action', user_id=user.id, action='disattiva') }}">Disattiva</a>
+          {% else %}
+          <a href="{{ url_for('admin.contributor_action', user_id=user.id, action='riattiva') }}">Riattiva</a>
+          {% endif %}
+          <a class="danger-link" href="{{ url_for('admin.contributor_action', user_id=user.id, action='elimina') }}">Elimina</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">Non ci sono contributori.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

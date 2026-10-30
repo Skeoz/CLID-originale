@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, step_banners %}
+{% block title %}Email di {{ contributor.username }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  {{ step_banners('email-form', None, None, confirm) }}
+  {{ back(url_for('admin.contributors'), 'Contributori') }}
+  <h1 class="page-title">Email di {{ contributor.username }}</h1>
+  <form id="email-form" method="post" class="card form" novalidate autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field{{ ' has-error' if error }}">
+      <label for="u-email">Nuova email</label>
+      <input id="u-email" name="email" type="email" value="{{ email }}" autocomplete="off">
+      {% if error %}<p class="field-error">{{ error }}</p>{% endif %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" name="azione" value="verifica">Cambia l'email</button>
+      <a class="btn btn-outline" href="{{ url_for('admin.contributors') }}">Annulla</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

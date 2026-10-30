@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, data_tabs, field_error, step_banners %}
+{% block title %}{{ info.edit if item else info.new }}{% endblock %}
+{% block content %}
+{{ step_banners('named-form', alert, warning, confirm) }}
+{{ back(url_for('data.named_list', page=page), info.title) }}
+<h1 class="page-title">Gestione Dati</h1>
+{{ data_tabs(page) }}
+<h2 class="section-title">{{ info.edit if item else info.new }}</h2>
+<form id="named-form" method="post" class="card form" novalidate autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p class="hint"><span class="req">*</span> dato obbligatorio</p>
+  <div class="grid-3">
+    <div class="field{{ ' has-error' if errors.name }}">
+      <label for="n-name">Nome <span class="req">*</span></label>
+      <input id="n-name" name="name" value="{{ values.name }}" autocomplete="off">
+      {{ field_error(errors, 'name') }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" name="azione" value="verifica">{{ 'Salva le modifiche' if item else 'Aggiungi' }}</button>
+    <a class="btn btn-outline" href="{{ url_for('data.named_list', page=page) }}">Annulla</a>
+  </div>
+</form>
+{% endblock %}

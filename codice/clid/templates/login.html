@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import back %}
+{% block title %}Accedi{% endblock %}
+{% block content %}
+<div class="narrow">
+  {{ back(url_for('public.home'), 'Pagina iniziale') }}
+  <h1 class="page-title">Accedi</h1>
+  <p class="lead">Il login serve solo ai contributori e all'amministratore: il catalogo si consulta anche senza.</p>
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="card form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" name="username" value="{{ username }}" autocomplete="off" autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn btn-primary">Accedi</button>
+  </form>
+</div>
+{% endblock %}

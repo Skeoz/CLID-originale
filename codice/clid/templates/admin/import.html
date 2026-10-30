@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import back %}
+{% block title %}Importa da Excel{% endblock %}
+{% block content %}
+{% if confirm %}
+<div class="alert alert-warning" role="alert">
+  <p>{{ confirm.question }}</p>
+  <form method="post" class="alert-actions" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button type="submit" class="btn btn-outline" name="azione" value="annulla">Annulla</button>
+    <button type="submit" class="btn btn-primary" name="azione" value="conferma">{{ confirm.button }}</button>
+  </form>
+</div>
+{% endif %}
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">Importa da Excel</h1>
+<p class="lead">Importa i libri da un foglio Excel dei libri: lo stesso formato di «Esporta in Excel».</p>
+<form method="post" enctype="multipart/form-data" class="card form" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <ul class="hint-list">
+    <li>Una riga per libro e, nella prima riga, queste colonne in quest'ordine: Titolo, Autori, Edizione, Anno di
+      pubblicazione, Formato, Lingua, ISBN, Editore, Locazione, Argomenti, Tipi di istruzione, Traduzione di, Anni
+      accademici di utilizzo, Donatore, Note.</li>
+    <li>Autori: «Cognome, Nome» oppure «Cognome», con la data di nascita tra parentesi se c'è, per esempio «Knuth, Donald E.
+      (10/01/1938)»; più autori separati da punto e virgola.</li>
+    <li>Argomenti e tipi di istruzione: separati da punto e virgola. Anni accademici: «2019/20» oppure «2019/20-2022/23»,
+      separati da punto e virgola. Traduzione di: l'ISBN del libro originale.</li>
+    <li>Le righe sono importate nell'ordine del foglio, senza richieste in attesa. Per ogni riga corretta si aggiungono il
+      libro e gli autori, editori, donatori, locazioni e tag che non esistono ancora; una riga non corretta non aggiunge
+      niente.</li>
+  </ul>
+  {% if not confirm %}
+  <div class="grid-2">
+    <div class="field">
+      <label for="file">File Excel (.xlsx)</label>
+      <input id="file" name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary" name="azione" value="carica">Carica il file</button>
+  {% endif %}
+</form>
+{% endblock %}

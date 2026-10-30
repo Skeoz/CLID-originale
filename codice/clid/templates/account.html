@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, field_error, step_banners %}
+{% block title %}Il mio account{% endblock %}
+{% block content %}
+<div class="narrow">
+  {{ step_banners('password-form', None, None, confirm) }}
+  {{ back(url_for('public.home'), 'Pagina iniziale') }}
+  <h1 class="page-title">Il mio account</h1>
+  <dl class="fields-grid">
+    <div><dt>Username</dt><dd>{{ current_user.username }}</dd></div>
+    <div><dt>Ruolo</dt><dd>{{ current_user.role }}</dd></div>
+    {% if current_user.role == 'contributore' %}<div><dt>Email</dt><dd>{{ current_user.email or '—' }}</dd></div>{% endif %}
+  </dl>
+  <form id="password-form" method="post" class="card form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Cambia la password</h2>
+    <div class="field{{ ' has-error' if errors.current }}">
+      <label for="current">Password attuale</label>
+      <input id="current" name="current" type="password" value="{{ values.current }}" autocomplete="current-password">
+      {{ field_error(errors, 'current') }}
+    </div>
+    <div class="field{{ ' has-error' if errors.new }}">
+      <label for="new">Nuova password</label>
+      <input id="new" name="new" type="password" value="{{ values.new }}" autocomplete="new-password">
+      <p class="hint">Almeno 8 caratteri, con una lettera maiuscola, una minuscola, un numero e un carattere speciale.</p>
+      {{ field_error(errors, 'new') }}
+    </div>
+    <div class="field{{ ' has-error' if errors.repeat }}">
+      <label for="repeat">Ripeti la nuova password</label>
+      <input id="repeat" name="repeat" type="password" value="{{ values.repeat }}" autocomplete="new-password">
+      {{ field_error(errors, 'repeat') }}
+    </div>
+    <button type="submit" class="btn btn-primary" name="azione" value="verifica">Cambia la password</button>
+  </form>
+</div>
+{% endblock %}

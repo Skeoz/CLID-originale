@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, data_tabs, field_error, step_banners, tag_trees, tag_chip %}
+{% block title %}Nuovo tag{% endblock %}
+{% block content %}
+{{ step_banners('tag-form', alert, warning, confirm) }}
+{{ back(url_for('data.tag_list'), 'Tag') }}
+<h1 class="page-title">Gestione Dati</h1>
+{{ data_tabs('tag') }}
+<h2 class="section-title">Nuovo tag</h2>
+<form id="tag-form" method="post" class="card form" novalidate data-kind-switch autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p class="hint"><span class="req">*</span> dato obbligatorio</p>
+  <div class="grid-2">
+    <div class="field{{ ' has-error' if errors.name }}">
+      <label for="t-name">Nome <span class="req">*</span></label>
+      <input id="t-name" name="name" value="{{ values.name }}" autocomplete="off">
+      {{ field_error(errors, 'name') }}
+    </div>
+    <div class="field{{ ' has-error' if errors.kind }}">
+      <span class="label">Tipo <span class="req">*</span></span>
+      <div class="radio-row">
+        {% for kind in ('argomento', 'tipo di istruzione') %}
+        <label class="radio"><input type="radio" name="kind" value="{{ kind }}"{{ ' checked' if values.kind == kind }}> {{ kind }}</label>
+        {% endfor %}
+      </div>
+      {{ field_error(errors, 'kind') }}
+    </div>
+  </div>
+  <fieldset class="tags-fieldset{{ ' has-error' if errors.parents }}" data-tag-checks>
+    <legend>Super-tag</legend>
+    <p class="hint">I tag che il nuovo tag specializza, dello stesso tipo; anche nessuno.</p>
+    {{ field_error(errors, 'parents') }}
+    <div class="selection-line" aria-live="polite"><strong>Super-tag scelti:</strong>
+      <span data-chosen data-empty="nessuno">{% for id in chosen if id in tag_info %}{{ tag_chip(tag_info[id]) }} {% else %}<span class="muted">nessuno</span>{% endfor %}</span>
+    </div>
+    {{ tag_trees(forest, 'check', selected=chosen, name='parent') }}
+  </fieldset>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" name="azione" value="verifica">Aggiungi</button>
+    <a class="btn btn-outline" href="{{ url_for('data.tag_list') }}">Annulla</a>
+  </div>
+</form>
+{% endblock %}

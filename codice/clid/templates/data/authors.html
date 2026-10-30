@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, data_tabs %}
+{% block title %}Autori{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">Gestione Dati</h1>
+{{ data_tabs('autori') }}
+<div class="list-head">
+  <h2 class="section-title">Autori</h2>
+  <a class="btn btn-primary" href="{{ url_for('data.new_author') }}">+ Aggiungi un autore</a>
+</div>
+<p class="lead">Ogni inserimento, modifica o eliminazione diventa una richiesta in attesa e viene eseguita quando l'amministratore la approva.</p>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th scope="col">Cognome</th><th scope="col">Nome</th><th scope="col">Data di nascita</th><th scope="col">Libri</th><th scope="col"><span class="visually-hidden">Azioni</span></th></tr></thead>
+    <tbody>
+      {% for author in authors %}
+      <tr>
+        <td>{{ author.last_name }}</td>
+        <td>{{ author.first_name or '' }}</td>
+        <td>{{ author.birth_date|date_it }}</td>
+        <td>{{ author.books }}</td>
+        <td class="row-actions">
+          <a href="{{ url_for('data.edit_author', author_id=author.id) }}">Modifica</a>
+          <a class="danger-link" href="{{ url_for('data.delete_author', author_id=author.id) }}">Elimina</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">Nessun autore.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

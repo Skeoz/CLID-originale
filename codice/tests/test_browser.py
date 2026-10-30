@@ -1,0 +1,170 @@
+"""Acceptance tests that need a real browser (the JavaScript of the pages): RF-06.3, RF-12.7, UI-1.
+Each test runs in Microsoft Edge and Google Chrome (those installed on the computer) and in Firefox
+(installed for the tests with: python -m playwright install firefox). A missing browser is skipped."""
+import threading
+
+import pytest
+from werkzeug.serving import make_server
+
+from helpers import ADMIN_PASSWORD, SAMPLE_PASSWORD
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+BROWSERS = {
+    "edge": lambda playwright: playwright.chromium.launch(channel="msedge", headless=True),
+    "chrome": lambda playwright: playwright.chromium.launch(channel="chrome", headless=True),
+    "firefox": lambda playwright: playwright.firefox.launch(headless=True),
+}
+
+
+@pytest.fixture
+def site(app):
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+@pytest.fixture(params=list(BROWSERS))
+def page(request, site):
+    with sync_api.sync_playwright() as playwright:
+        try:
+            browser = BROWSERS[request.param](playwright)
+        except Exception as error:  # the browser is not installed
+            pytest.skip(f"{request.param} non disponibile: {error}")
+        tab = browser.new_page(viewport={"width": 1280, "height": 900})
+        tab.errors = []
+        tab.on("pageerror", lambda error: tab.errors.append(str(error)))
+        tab.site = site
+        yield tab
+        browser.close()
+        assert tab.errors == []  # no JavaScript error in the pages
+
+
+def row(page, name, index=0):
+    return page.locator(f'.tree-row[data-tag-name="{name}"]').nth(index)
+
+
+def pressed(page, name, sign):
+    """aria-pressed of the + or − button of every place where the tag appears."""
+    buttons = page.locator(f'.tree-row[data-tag-name="{name}"] .pm-{"plus" if sign == "+" else "minus"}')
+    return [buttons.nth(i).get_attribute("aria-pressed") for i in range(buttons.count())]
+
+
+def test_rf06_3_pulsanti_piu_meno(page):
+    page.goto(page.site + "/")
+    selection = page.locator("[data-selection]")
+    assert selection.inner_text() == "nessun tag scelto"
+    assert row(page, "Programmazione web").is_hidden()  # the trees start closed
+    row(page, "Programmazione").locator(".tree-toggle").click()
+    row(page, "Reti").locator(".tree-toggle").click()
+    assert row(page, "Programmazione web", 0).is_visible() and row(page, "Programmazione web", 1).is_visible()
+    assert "anche sotto Reti" in row(page, "Programmazione web", 0).inner_text()
+    row(page, "Programmazione web", 0).locator(".pm-plus").click()
+    assert pressed(page, "Programmazione web", "+") == ["true", "true"]  # the same choice in both places
+    assert selection.inner_text() == "+Programmazione web"
+    row(page, "Programmazione web", 1).locator(".pm-minus").click()
+    assert pressed(page, "Programmazione web", "+") == ["false", "false"]  # + and − exclude each other
+    assert pressed(page, "Programmazione web", "-") == ["true", "true"]
+    assert selection.inner_text() == "−Programmazione web"
+    row(page, "Programmazione web", 0).locator(".pm-minus").click()
+    assert selection.inner_text() == "nessun tag scelto"
+
+    row(page, "Programmazione").locator(".pm-plus").click()
+    row(page, "Università").locator(".pm-plus").click()
+    row(page, "Linguaggi di programmazione").locator(".tree-toggle").click()
+    row(page, "Java").locator(".pm-minus").click()
+    assert selection.inner_text() == "+Programmazione +Università −Java"
+    page.locator("form[data-tag-search] button[type=submit]").click()
+    page.wait_for_url("**/libri?*")
+    assert "7 libri" in page.locator("h1").inner_text()
+    assert "+Programmazione +Università −Java" in page.locator(".summary").inner_text()
+
+
+def login(page, username, password=SAMPLE_PASSWORD):
+    page.goto(page.site + "/accedi")
+    page.fill("#username", username)
+    page.fill("#password", password)
+    page.click("form.card button[type=submit]")
+    page.wait_for_url(page.site + "/")
+
+
+def choose(page, field, text):
+    page.fill(field, text)
+    page.wait_for_selector(".picker-list:not([hidden]) li[role=option]")
+    page.keyboard.press("Enter")
+
+
+def test_rf12_7_scelte_nel_modulo(page):
+    login(page, "giulia.bianchi")
+    page.goto(page.site + "/libri/nuovo")
+    chosen = page.locator("#f-authors").locator("xpath=../..").locator(".picker-chosen .chip-label")
+    choose(page, "#f-authors", "ker")
+    choose(page, "#f-authors", "ritc")
+    assert chosen.all_inner_texts() == ["Kernighan, Brian W.", "Ritchie, Dennis M."]
+    page.locator(".picker-chosen .chip").nth(1).locator('[data-move="up"]').click()
+    assert chosen.all_inner_texts() == ["Ritchie, Dennis M.", "Kernighan, Brian W."]
+    page.locator(".picker-chosen .chip").nth(1).locator("[data-remove]").click()
+    assert chosen.all_inner_texts() == ["Ritchie, Dennis M."]
+
+    row(page, "Programmazione").locator(".tree-toggle").click()
+    row(page, "Linguaggi di programmazione").locator(".tree-toggle").click()
+    row(page, "Python").locator("input").check()
+    row(page, "Università").locator(".tree-toggle").click()
+    row(page, "Laurea triennale").locator("input").check()
+    assert page.locator("[data-chosen]").inner_text().split() == ["Python", "Laurea", "triennale"]
+
+    page.click("[data-add-period]")
+    page.click("[data-add-period]")
+    assert page.locator(".period-rows .period-row").count() == 2
+    page.locator(".period-rows .period-row").nth(0).locator("[data-remove-period]").click()
+    assert page.locator(".period-rows .period-row").count() == 1
+
+    choose(page, "#f-original", "the c")
+    assert "The C Programming Language (1988)" in page.locator('[data-name="original"] .picker-chosen').inner_text()
+    assert page.locator("#f-original").is_hidden()  # only one book
+
+
+def test_rf12_2_inserimento_dal_browser(page):
+    """The whole insertion of the mockups, as a user does it."""
+    login(page, "giulia.bianchi")
+    page.click("text=+ Inserisci libro")
+    page.fill("#f-title", "Python Crash Course")
+    choose(page, "#f-authors", "matth")
+    page.fill("#f-edition", "3")
+    page.fill("#f-year", "2023")
+    page.fill("#f-isbn", "978-1-7185-0270-3")
+    page.select_option("#f-language", "inglese")
+    page.check('input[name="format"][value="stampa"]')
+    page.select_option("#f-publisher", label="No Starch Press")
+    page.select_option("#f-location", label="Sala lettura, scaffale A2")
+    row(page, "Programmazione").locator(".tree-toggle").click()
+    row(page, "Linguaggi di programmazione").locator(".tree-toggle").click()
+    row(page, "Python").locator("input").check()
+    page.click('button[name="azione"][value="verifica"]')
+    assert "Possibile duplicato" in page.locator(".alert-warning").inner_text()
+    page.click('.alert button[value="prosegui"]')
+    assert "Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?" in page.locator(".alert-warning").inner_text()
+    page.click('.alert button[value="conferma"]')
+    page.wait_for_url("**/richieste/mie")
+    assert "Richiesta registrata" in page.locator(".alert-success").inner_text()
+
+
+def test_ui_1_finestre_centrate(page, data):
+    """The pages with a small form show it in the middle of the page, with its title."""
+    def centered(url):
+        page.goto(page.site + url)
+        form = page.locator("form.card").last.bounding_box()
+        title = page.locator("h1").bounding_box()
+        width = page.evaluate("document.documentElement.clientWidth")
+        return abs(form["x"] + form["width"] / 2 - width / 2) <= 2 and abs(title["x"] - form["x"]) <= 2
+
+    assert centered("/accedi")
+    login(page, "giulia.bianchi")
+    assert centered("/account")
+    page.click("details.account-menu summary")
+    page.click("text=Esci")
+    login(page, "admin", ADMIN_PASSWORD)
+    user = data.user("luca.neri")
+    for url in ("/account", "/contributori/nuovo", f"/contributori/{user}/email", f"/contributori/{user}/password"):
+        assert centered(url), url

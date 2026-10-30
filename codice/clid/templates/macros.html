@@ -1,0 +1,198 @@
+{# Pieces shared by the pages. #}
+
+{# Button at the top of every page except the home page: back to the page the user comes from. #}
+{% macro back(url, label) -%}
+<p class="back-link"><a href="{{ url }}">← {{ label }}</a></p>
+{%- endmacro %}
+
+{% macro tag_chip(tag) -%}
+<span class="tag {{ 'tag-topic' if tag.kind == 'argomento' else 'tag-level' }}">{{ tag.name }}</span>
+{%- endmacro %}
+
+{% macro field_error(errors, key) -%}
+{% if errors.get(key) %}<p class="field-error">{{ errors[key] }}</p>{% endif %}
+{%- endmacro %}
+
+{# Messages above a form: data not correct, warning (possible duplicate, similar names), confirmation.
+   The buttons send the form below, with the step in "azione". #}
+{% macro step_banners(form_id, alert=None, warning=None, confirm=None) %}
+{% if alert %}<div class="alert alert-error" role="alert">{{ alert }}</div>{% endif %}
+{% if warning %}
+<div class="alert alert-warning" role="alert">
+  <p>{{ warning }}</p>
+  <div class="alert-actions">
+    <button type="submit" class="btn btn-outline" form="{{ form_id }}" name="azione" value="modifica">Torna al modulo</button>
+    <button type="submit" class="btn btn-primary" form="{{ form_id }}" name="azione" value="prosegui">Prosegui</button>
+  </div>
+</div>
+{% endif %}
+{% if confirm %}
+<div class="alert alert-warning" role="alert">
+  <p>{{ confirm.question }}</p>
+  <div class="alert-actions">
+    <button type="submit" class="btn btn-outline" form="{{ form_id }}" name="azione" value="modifica">Annulla</button>
+    <button type="submit" class="btn btn-primary" form="{{ form_id }}" name="azione" value="conferma">{{ confirm.button }}</button>
+  </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{# Trees of tags in two blocks, «Argomenti» and «Tipi di istruzione».
+   mode: "search" (+ and − buttons), "check" (a checkbox for each tag), "list" (names, links, number of books). #}
+{% macro tag_trees(forest, mode, selected=(), name='tag', link_endpoint=None, counts=None, open_all=False, exclude=None, kinds=('argomento', 'tipo di istruzione')) %}
+<div class="tag-blocks">
+  {% for kind, title in [('argomento', 'Argomenti'), ('tipo di istruzione', 'Tipi di istruzione')] if kind in kinds %}
+  <details class="tag-block" data-kind="{{ kind }}" open>
+    <summary><span class="block-title">{{ title }}</span></summary>
+    {% if forest[kind] %}
+    <ul class="tree">
+      {% for node in forest[kind] %}
+      <li class="tree-root">{{ tree_node(node, mode, selected, name, link_endpoint, counts, open_all, exclude) }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Nessun tag.</p>
+    {% endif %}
+  </details>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro tree_node(node, mode, selected, name, link_endpoint, counts, open_all, exclude) %}
+<div class="tree-row" data-tag-id="{{ node.id }}" data-tag-name="{{ node.name }}" data-tag-kind="{{ node.kind }}">
+  {% if node.children %}
+  <button type="button" class="tree-toggle" aria-expanded="{{ 'true' if open_all else 'false' }}" aria-label="Apri o chiudi «{{ node.name }}»"></button>
+  {% else %}
+  <span class="tree-spacer"></span>
+  {% endif %}
+  {% if link_endpoint %}
+  <a class="tag {{ 'tag-topic' if node.kind == 'argomento' else 'tag-level' }}" href="{{ url_for(link_endpoint, tag_id=node.id) }}">{{ node.name }}</a>
+  {% else %}
+  <span class="tag {{ 'tag-topic' if node.kind == 'argomento' else 'tag-level' }}">{{ node.name }}</span>
+  {% endif %}
+  {% if node.also_under %}<em class="also-under">anche sotto {{ node.also_under|join(', ') }}</em>{% endif %}
+  <span class="tree-actions">
+    {% if mode == 'search' %}
+    <button type="button" class="pm pm-plus" data-sign="+" aria-pressed="false" title="Richiesto" aria-label="Richiesto: {{ node.name }}">+</button>
+    <button type="button" class="pm pm-minus" data-sign="-" aria-pressed="false" title="Vietato" aria-label="Vietato: {{ node.name }}">−</button>
+    {% elif mode == 'check' and node.id != exclude %}
+    <input type="checkbox" class="tag-check" name="{{ name }}" value="{{ node.id }}" aria-label="{{ node.name }}" {{ 'checked' if node.id in selected }}>
+    {% elif counts is not none %}
+    <span class="tree-count">{{ counts.get(node.id, 0) }} {{ 'libro' if counts.get(node.id, 0) == 1 else 'libri' }}</span>
+    {% endif %}
+  </span>
+</div>
+{% if node.children %}
+<ul class="tree-children"{{ '' if open_all else ' hidden' }}>
+  {% for child in node.children %}
+  <li>{{ tree_node(child, mode, selected, name, link_endpoint, counts, open_all, exclude) }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{# Field where the user writes and chooses among the options (authors, books).
+   options and chosen are lists of {"id", "label"}; the chosen ids are sent as hidden fields named `name`. #}
+{% macro picker(name, input_id, options, chosen, multiple=True, ordered=False, placeholder='') %}
+<div class="picker" data-picker data-name="{{ name }}" data-multiple="{{ 'true' if multiple else 'false' }}" data-ordered="{{ 'true' if ordered else 'false' }}">
+  <script type="application/json" class="picker-options">{{ options|tojson }}</script>
+  <ol class="picker-chosen{{ ' numbered' if ordered }}">
+    {% for item in chosen %}
+    <li class="chip" data-id="{{ item.id }}">
+      <span class="chip-label">{{ item.label }}</span>
+      <input type="hidden" name="{{ name }}" value="{{ item.id }}">
+      {% if ordered %}
+      <button type="button" class="chip-btn" data-move="up" aria-label="Sposta prima">↑</button>
+      <button type="button" class="chip-btn" data-move="down" aria-label="Sposta dopo">↓</button>
+      {% endif %}
+      <button type="button" class="chip-btn" data-remove aria-label="Togli">×</button>
+    </li>
+    {% endfor %}
+  </ol>
+  <div class="picker-box">
+    <input type="text" id="{{ input_id }}" class="picker-input" placeholder="{{ placeholder }}" autocomplete="off"
+           role="combobox" aria-expanded="false" aria-autocomplete="off">
+    <ul class="picker-list" role="listbox" hidden></ul>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro period_row(years, first, last) %}
+<div class="period-row">
+  <label>dal <select name="period_first">{% for value, label in years|reverse %}<option value="{{ value }}"{{ ' selected' if value == first }}>{{ label }}</option>{% endfor %}</select></label>
+  <label>al <select name="period_last">{% for value, label in years|reverse %}<option value="{{ value }}"{{ ' selected' if value == last }}>{{ label }}</option>{% endfor %}</select></label>
+  <button type="button" class="chip-btn" data-remove-period aria-label="Togli il periodo">×</button>
+</div>
+{% endmacro %}
+
+{% macro data_tabs(active) %}
+<nav class="tabs" aria-label="Gestione Dati">
+  <a href="{{ url_for('data.authors') }}" class="{{ 'active' if active == 'autori' }}">Autori</a>
+  <a href="{{ url_for('data.named_list', page='editori') }}" class="{{ 'active' if active == 'editori' }}">Editori</a>
+  <a href="{{ url_for('data.named_list', page='donatori') }}" class="{{ 'active' if active == 'donatori' }}">Donatori</a>
+  <a href="{{ url_for('data.named_list', page='locazioni') }}" class="{{ 'active' if active == 'locazioni' }}">Locazioni</a>
+  <a href="{{ url_for('data.tag_list') }}" class="{{ 'active' if active == 'tag' }}">Tag</a>
+</nav>
+{% endmacro %}
+
+{% macro request_legend() %}
+<p class="legend"><span class="legend-label">Tipo di richiesta:</span>
+  <span class="kind kind-add"><span class="dot" aria-hidden="true"></span>Aggiunta</span>
+  <span class="kind kind-edit"><span class="dot" aria-hidden="true"></span>Modifica</span>
+  <span class="kind kind-delete"><span class="dot" aria-hidden="true"></span>Eliminazione</span>
+</p>
+{% endmacro %}
+
+{# A request: kind, name, date, outcome (if concluded), data; `caller()` gives the buttons. #}
+{% macro request_card(r, show_user=False, rejecting=False, contributor=None) %}
+<article class="request request-{{ r.operation }}" id="richiesta-{{ r.id }}">
+  <div class="request-head">
+    <div>
+      <p class="request-kind kind kind-{{ r.operation }}"><span class="dot" aria-hidden="true"></span><span class="kind-word">{{ r.word }}</span> <span class="kind-of">{{ r.entity_words }}</span></p>
+      <h3 class="request-name">{{ r.name }}</h3>
+      <p class="request-meta">Chiesta{% if show_user %} da <a href="{{ url_for('requests.pending', contributore=r.username) }}">{{ r.username }}</a>{% endif %} il {{ r.created_at|date_it }} alle {{ r.created_at|time_it }}</p>
+      {% if r.status != 'pending' %}
+      <p class="request-outcome">
+        {% if r.status == 'approved' %}<span class="outcome outcome-ok">Approvata</span>{% else %}<span class="outcome outcome-ko">Rifiutata</span>{% endif %}
+        il {{ r.concluded_at|date_it }}
+      </p>
+      {% endif %}
+    </div>
+    <div class="request-actions">{{ caller() }}</div>
+  </div>
+  {% if r.message %}
+  <div class="admin-message"><strong>Messaggio dell'amministratore</strong><p>{{ r.message }}</p></div>
+  {% endif %}
+  {% if r.changes %}
+  <div class="table-wrap">
+    <table class="changes">
+      <thead><tr><th scope="col">Dato</th><th scope="col">Prima</th><th scope="col">Dopo</th></tr></thead>
+      <tbody>
+        {% for label, before, after in r.changes %}
+        <tr><th scope="row">{{ label }}</th><td>{{ before }}</td><td class="after">{{ after }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% if r.fields %}
+  <dl class="fields-grid">
+    {% for label, value in r.fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+  </dl>
+  {% endif %}
+  {% if r.note %}<p class="small muted">{{ r.note }}</p>{% endif %}
+  {% if rejecting %}
+  <form class="reject-box" method="post" action="{{ url_for('requests.reject', request_id=r.id) }}" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if contributor %}<input type="hidden" name="contributore" value="{{ contributor }}">{% endif %}
+    <label for="messaggio-{{ r.id }}">Messaggio per il contributore (facoltativo)</label>
+    <textarea id="messaggio-{{ r.id }}" name="messaggio" rows="3" autocomplete="off"></textarea>
+    <p class="reject-question">Vuoi rifiutare la richiesta? {{ r.username }} vedrà l'esito e il messaggio in «Le mie richieste».</p>
+    <div class="alert-actions">
+      <a class="btn btn-outline" href="{{ url_for('requests.pending', contributore=contributor) }}#richiesta-{{ r.id }}">Annulla</a>
+      <button type="submit" class="btn btn-danger">Rifiuta</button>
+    </div>
+  </form>
+  {% endif %}
+</article>
+{% endmacro %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "macros.html" import tag_chip, tag_trees %}
+{% block title %}Pagina iniziale{% endblock %}
+{% block content %}
+<form class="search-bar" action="{{ url_for('public.selected_books') }}" method="get" role="search" autocomplete="off">
+  <input type="search" name="q" value="{{ text }}" aria-label="Testo da cercare"
+         placeholder="Cerca nel titolo, negli autori, nell'editore, nell'ISBN, nelle note..." autocomplete="off">
+  <button type="submit" class="btn btn-primary">Cerca</button>
+</form>
+
+<h2 class="section-title">La collezione</h2>
+<div class="stats">
+  <div class="stat stat-main"><span class="stat-number">{{ stats.total }}</span><span class="stat-label">libri in totale</span></div>
+  <div class="stat"><span class="stat-number">{{ stats.print }}</span><span class="stat-label">a stampa</span></div>
+  <div class="stat"><span class="stat-number">{{ stats.digital }}</span><span class="stat-label">digitali</span></div>
+  <div class="stat stat-tags"><span class="stat-number">{{ stats.topics }}</span><span class="stat-label">argomenti</span></div>
+  <div class="stat stat-tags"><span class="stat-number">{{ stats.levels }}</span><span class="stat-label">tipi di istruzione</span></div>
+</div>
+
+<section class="featured" aria-labelledby="featured-title">
+  <p class="eyebrow">Libro in evidenza</p>
+  {% if featured %}
+  <h2 class="featured-title" id="featured-title">{{ featured.title }}</h2>
+  <p class="featured-authors">{{ featured.authors|authors_text }}</p>
+  <dl class="fields-grid">
+    <div><dt>Edizione</dt><dd>{{ featured.edition }}</dd></div>
+    <div><dt>Anno di pubblicazione</dt><dd>{{ featured.year }}</dd></div>
+    <div><dt>Editore</dt><dd>{{ featured.publisher_name }}</dd></div>
+    <div><dt>Lingua</dt><dd>{{ featured.language }}</dd></div>
+    <div><dt>Formato</dt><dd>{{ featured.format }}</dd></div>
+    <div><dt>Locazione</dt><dd>{{ featured.location_name }}</dd></div>
+  </dl>
+  <p class="tags-line">{% for tag in featured.tags %}{{ tag_chip(tag) }} {% endfor %}</p>
+  <a class="btn btn-primary" href="{{ url_for('public.book_detail', book_id=featured.id) }}">Vedi il dettaglio</a>
+  {% else %}
+  <h2 class="featured-title" id="featured-title">Il catalogo è ancora vuoto</h2>
+  <p>Quando ci saranno dei libri, qui comparirà il libro in evidenza.</p>
+  {% endif %}
+</section>
+
+<section class="card tag-search">
+  <h2>Cerca per tag</h2>
+  <p>Accanto a ogni tag scegli <strong>+</strong> se è richiesto o <strong>−</strong> se è vietato, poi premi «Cerca».
+    Un libro rientra in un tag se ha quel tag o uno dei tag che stanno sotto.</p>
+  <div class="legend-bar">
+    <span class="tag tag-topic">argomento</span>
+    <span class="tag tag-level">tipo di istruzione</span>
+    <span class="legend-item"><span class="pm pm-plus is-on" aria-hidden="true">+</span> richiesto</span>
+    <span class="legend-item"><span class="pm pm-minus is-on" aria-hidden="true">−</span> vietato</span>
+  </div>
+  <form action="{{ url_for('public.selected_books') }}" method="get" data-tag-search autocomplete="off">
+    <div class="selection-line" aria-live="polite"><strong>Selezione:</strong>
+      <span data-selection>
+        {% for id in required %}<span class="sel sel-plus">+{{ tag_names[id] }}</span> {% endfor %}
+        {% for id in forbidden %}<span class="sel sel-minus">−{{ tag_names[id] }}</span> {% endfor %}
+        {% if not required and not forbidden %}<span class="muted">nessun tag scelto</span>{% endif %}
+      </span>
+    </div>
+    <div data-hidden-inputs>
+      {% for id in required %}<input type="hidden" name="richiesto" value="{{ id }}">{% endfor %}
+      {% for id in forbidden %}<input type="hidden" name="vietato" value="{{ id }}">{% endfor %}
+    </div>
+    {{ tag_trees(forest, 'search') }}
+    <button type="submit" class="btn btn-primary">Cerca</button>
+  </form>
+</section>
+{% endblock %}

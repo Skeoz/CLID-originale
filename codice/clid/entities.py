@@ -1,0 +1,182 @@
+"""Authors, publishers, donors and locations (section 2.3, RF-15..RF-26)."""
+from clid import clock
+from clid.text import clean_line, format_date, parse_date, similar_key, sort_key
+
+# --- Authors ---------------------------------------------------------------------------
+
+
+def author_name(author):
+    """"Knuth, Donald E." (surname first, as in lists and in the Excel sheet)."""
+    if author["first_name"]:
+        return f"{author['last_name']}, {author['first_name']}"
+    return author["last_name"]
+
+
+def author_label(author):
+    """Name with the birth date, to tell homonyms apart: "Rossi, Mario (12/03/1960)"."""
+    if author["birth_date"]:
+        return f"{author_name(author)} ({format_date(author['birth_date'])})"
+    return author_name(author)
+
+
+def author_full_name(author):
+    """"Donald E. Knuth" (as on the cover)."""
+    return " ".join(part for part in (author["first_name"], author["last_name"]) if part)
+
+
+def _author_order(author):
+    return sort_key(author["last_name"]), sort_key(author["first_name"]), author["birth_date"] or ""
+
+
+def list_authors(db):
+    rows = db.execute("SELECT a.*, COUNT(ba.book_id) AS books FROM authors a "
+                      "LEFT JOIN book_authors ba ON ba.author_id = a.id GROUP BY a.id").fetchall()
+    return sorted(rows, key=_author_order)
+
+
+def get_author(db, author_id):
+    return db.execute("SELECT * FROM authors WHERE id = ?", (author_id,)).fetchone()
+
+
+def author_values(form):
+    return {key: form.get(key, "") for key in ("last_name", "first_name", "birth_date")}
+
+
+def author_data(author):
+    return {"last_name": author["last_name"], "first_name": author["first_name"],
+            "birth_date": author["birth_date"]}
+
+
+def validate_author(db, values, author_id=None):
+    """(data, errors) of an author; correct if every homonym has a different birth date (RF-15, RF-16)."""
+    last_name = clean_line(values.get("last_name"))
+    first_name = clean_line(values.get("first_name")) or None
+    typed_date = clean_line(values.get("birth_date"))
+    birth_date = None
+    errors = {}
+    if not last_name:
+        errors["last_name"] = "Scrivi il cognome."
+    if typed_date:
+        parsed = parse_date(typed_date)
+        if parsed is None:
+            errors["birth_date"] = "Scrivi una data valida (giorno/mese/anno)."
+        elif parsed > clock.today():
+            errors["birth_date"] = "La data di nascita non può essere nel futuro."
+        else:
+            birth_date = parsed.isoformat()
+    data = {"last_name": last_name, "first_name": first_name, "birth_date": birth_date}
+    if not errors:
+        homonyms = db.execute("SELECT birth_date FROM authors WHERE last_name = ? AND COALESCE(first_name, '') = ? "
+                              "AND id IS NOT ?", (last_name, first_name or "", author_id)).fetchall()
+        if any(not (birth_date and other["birth_date"] and other["birth_date"] != birth_date) for other in homonyms):
+            errors["last_name"] = ("Esiste già un autore con lo stesso nome e cognome: due autori omonimi devono avere "
+                                   "entrambi la data di nascita, e date diverse.")
+    return data, errors
+
+
+def similar_authors(db, data, author_id=None):
+    """Authors with similar surnames and similar names (or both without a name)."""
+    last_key, first_key = similar_key(data["last_name"]), similar_key(data["first_name"] or "")
+    return [author for author in db.execute("SELECT * FROM authors WHERE id IS NOT ?", (author_id,))
+            if similar_key(author["last_name"]) == last_key and similar_key(author["first_name"] or "") == first_key]
+
+
+def author_delete_error(db, author):
+    books = db.execute("SELECT COUNT(*) FROM book_authors WHERE author_id = ?", (author["id"],)).fetchone()[0]
+    if books:
+        return (f"L'autore «{author_name(author)}» non può essere eliminato: è autore di {books} "
+                f"{'libro' if books == 1 else 'libri'}.")
+    return None
+
+
+def insert_author(db, data):
+    return db.execute("INSERT INTO authors (last_name, first_name, birth_date) VALUES (?, ?, ?)",
+                      (data["last_name"], data["first_name"], data["birth_date"])).lastrowid
+
+
+def update_author(db, author_id, data):
+    db.execute("UPDATE authors SET last_name = ?, first_name = ?, birth_date = ? WHERE id = ?",
+               (data["last_name"], data["first_name"], data["birth_date"], author_id))
+
+
+def delete_author(db, author_id):
+    db.execute("DELETE FROM authors WHERE id = ?", (author_id,))
+
+
+# --- Publishers, donors and locations (things that have only a name) -------------------
+
+NAMED_KINDS = ["publisher", "donor", "location"]
+_TABLES = {"publisher": "publishers", "donor": "donors", "location": "locations"}
+_BOOK_COLUMNS = {"publisher": "publisher_id", "donor": "donor_id", "location": "location_id"}
+_EXISTS = {"publisher": "Esiste già un editore con questo nome.",
+           "donor": "Esiste già un donatore con questo nome.",
+           "location": "Esiste già una locazione con questo nome."}
+
+
+def list_named(db, kind):
+    rows = db.execute(f"SELECT t.*, (SELECT COUNT(*) FROM books b WHERE b.{_BOOK_COLUMNS[kind]} = t.id) AS books "
+                      f"FROM {_TABLES[kind]} t").fetchall()
+    return sorted(rows, key=lambda row: sort_key(row["name"]))
+
+
+def get_named(db, kind, item_id):
+    return db.execute(f"SELECT * FROM {_TABLES[kind]} WHERE id = ?", (item_id,)).fetchone()
+
+
+def find_named(db, kind, name):
+    return db.execute(f"SELECT * FROM {_TABLES[kind]} WHERE name = ?", (name,)).fetchone()
+
+
+def is_special(item):
+    """The location "non presente al momento" can be neither renamed nor deleted."""
+    return "special" in item.keys() and bool(item["special"])
+
+
+def validate_named(db, kind, values, item_id=None):
+    """(data, errors): the name is needed and no other item of the same kind has it."""
+    name = clean_line(values.get("name"))
+    errors = {}
+    if not name:
+        errors["name"] = "Scrivi il nome."
+    elif db.execute(f"SELECT 1 FROM {_TABLES[kind]} WHERE name = ? AND id IS NOT ?", (name, item_id)).fetchone():
+        errors["name"] = _EXISTS[kind]
+    return {"name": name}, errors
+
+
+def similar_named(db, kind, name, item_id=None):
+    key = similar_key(name)
+    return [row for row in db.execute(f"SELECT * FROM {_TABLES[kind]} WHERE id IS NOT ?", (item_id,))
+            if similar_key(row["name"]) == key]
+
+
+def named_edit_error(item):
+    if is_special(item):
+        return f"La locazione «{item['name']}» non si può modificare."
+    return None
+
+
+def named_delete_error(db, kind, item):
+    if is_special(item):
+        return f"La locazione «{item['name']}» non si può eliminare."
+    books = db.execute(f"SELECT COUNT(*) FROM books WHERE {_BOOK_COLUMNS[kind]} = ?", (item["id"],)).fetchone()[0]
+    if not books:
+        return None
+    count = f"{books} {'libro' if books == 1 else 'libri'}"
+    if kind == "publisher":
+        return f"L'editore «{item['name']}» non può essere eliminato: è editore di {count}."
+    if kind == "donor":
+        return f"Il donatore «{item['name']}» non può essere eliminato: ha donato {count}."
+    verb = "trova" if books == 1 else "trovano"
+    return f"La locazione «{item['name']}» non può essere eliminata: vi si {verb} {count}."
+
+
+def insert_named(db, kind, data):
+    return db.execute(f"INSERT INTO {_TABLES[kind]} (name) VALUES (?)", (data["name"],)).lastrowid
+
+
+def update_named(db, kind, item_id, data):
+    db.execute(f"UPDATE {_TABLES[kind]} SET name = ? WHERE id = ?", (data["name"], item_id))
+
+
+def delete_named(db, kind, item_id):
+    db.execute(f"DELETE FROM {_TABLES[kind]} WHERE id = ?", (item_id,))
