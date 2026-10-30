@@ -66,11 +66,12 @@ l'applicazione: Ctrl+C nel terminale.
 
 ### Eseguire i test automatici
 
-La prima volta va preparato Firefox per i test (Edge e Chrome si usano già
-installati):
+La prima volta vanno installate le librerie dei test e preparato Firefox
+(Edge e Chrome si usano già installati):
 
 ```powershell
 cd codice
+python -m pip install --user -r requirements-test.txt
 python -m playwright install firefox
 ```
 
@@ -105,3 +106,35 @@ git log --oneline
   fatto.
 - `git log --oneline` — controllo: il commit appena fatto compare in cima.
   Se il terminale resta fermo con `:` in basso, premi `q`.
+
+### Pubblicare il sito su Railway
+
+Serve un account su https://railway.com e, una volta sola, lo strumento di
+Railway (Node.js è già installato):
+
+```powershell
+npm install -g @railway/cli
+```
+
+Poi, dalla cartella `codice` (viene caricato solo il codice dell'applicazione,
+non il database del computer né i test):
+
+```powershell
+cd codice
+railway login
+railway init
+railway up
+```
+
+Nel sito di Railway, nel servizio creato:
+
+1. **Variables**: `CLID_ADMIN_PASSWORD` = la password dell'amministratore del
+   sito pubblicato; `CLID_DATI_ESEMPIO` = `si` per caricare i dati di esempio.
+2. **Volume**: aggiungere un volume collegato al servizio, con percorso
+   (mount path) `/data`: lì restano i dati anche dopo i riavvii.
+3. **Settings → Networking → Generate Domain**: crea l'indirizzo pubblico.
+4. Fare di nuovo il deploy (pulsante «Deploy»), poi aprire l'indirizzo.
+
+La password e i dati di esempio si usano solo al primo avvio: dopo, cambiare
+le variabili non cambia i dati. Per pubblicare una nuova versione del codice:
+`railway up` dalla cartella `codice`.

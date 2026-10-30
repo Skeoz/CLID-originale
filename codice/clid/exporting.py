@@ -76,6 +76,9 @@ _FONT_DIRS = [Path("C:/Windows/Fonts"), Path("/usr/share/fonts/truetype/dejavu")
 _FONT_FILES = [("segoeui.ttf", "segoeuib.ttf"), ("arial.ttf", "arialbd.ttf"), ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf")]
 
 
+_SIMPLER = str.maketrans({"–": "-", "—": "-", "’": "'", "‘": "'", "“": '"', "”": '"', "…": "...", "−": "-"})
+
+
 class _Pdf(FPDF):
     def __init__(self):
         super().__init__(orientation="P", unit="mm", format="A4")
@@ -94,9 +97,12 @@ class _Pdf(FPDF):
         self.set_margins(15, 15, 15)
 
     def safe(self, value):
-        """Without a Unicode font, characters missing from Latin-1 become "?"."""
+        """Without a Unicode font, common typographic characters are simplified, the others become "?"."""
         value = "" if value is None else str(value)
-        return value if self.has_unicode_font else value.encode("latin-1", "replace").decode("latin-1")
+        if self.has_unicode_font:
+            return value
+        value = value.translate(_SIMPLER)
+        return value.encode("latin-1", "replace").decode("latin-1")
 
     def footer(self):
         self.set_y(-12)

@@ -1,0 +1,5 @@
+# Not uploaded to the server: local data, tests, caches
+instance/
+tests/
+__pycache__/
+.pytest_cache/

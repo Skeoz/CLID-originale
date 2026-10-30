@@ -1,10 +1,14 @@
-"""Today's date and the current time, in one place so that tests can fix them."""
-from datetime import date, datetime
+"""Today's date and the current time in Italy (also on a server in another time zone),
+in one place so that tests can fix them."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+ITALY = ZoneInfo("Europe/Rome")
 
 
 def today():
-    return date.today()
+    return datetime.now(ITALY).date()
 
 
 def now():
-    return datetime.now().replace(microsecond=0)
+    return datetime.now(ITALY).replace(tzinfo=None, microsecond=0)

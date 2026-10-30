@@ -758,6 +758,15 @@ menu dell'account.
 - **Risultato atteso:** sotto le caselle non compare l'elenco dei testi scritti in passato che il browser (Chrome, Edge, Firefox) propone da solo. Restano solo gli elenchi dell'applicazione, per esempio gli autori quando si scrive il cognome. Nelle caselle della password il browser può ancora proporre le password che ha salvato: lo decide il gestore delle password del browser.
 - **Automatico:** `test_interface.py::test_ui_3_niente_suggerimenti_del_browser` · **Esito:** superato
 
+## Pubblicazione su un server
+
+#### SRV-1 · Sito raggiungibile da internet
+- **Riferimento:** richiesta della professoressa di provare il sito su un server.
+- **Situazione di partenza:** applicazione pubblicata su Railway con i dati di esempio.
+- **Azioni:** aprire l'indirizzo pubblico del sito da un altro computer; fare il login come admin con la password scelta nelle impostazioni del server e come giulia.bianchi; inserire una richiesta e approvarla; riavviare il servizio e riaprire il sito.
+- **Risultato atteso:** il sito funziona come sul computer; date e ore delle richieste sono quelle italiane; dopo il riavvio i dati ci sono ancora.
+- **Automatico:** in parte, `test_server.py` (avvio senza domande, dati salvati nella cartella scelta, orario italiano, indirizzo dei visitatori dietro il server) · **Esito:** da verificare a mano dopo la pubblicazione
+
 ## Controlli di sicurezza (automatici)
 
 Non sono requisiti, ma l'applicazione li garantisce; li controlla

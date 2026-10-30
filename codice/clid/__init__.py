@@ -1,14 +1,19 @@
 """CLID - Collezione Libri di Informatica per la Didattica: the Flask web application."""
+import os
 import secrets
 from pathlib import Path
 
 from flask import Flask, abort, g, render_template, request, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from clid import db as database
 from clid import entities, rules, users
 from clid.text import format_date, format_time
 
-INSTANCE_DIR = Path(__file__).resolve().parent.parent / "instance"
+# Folder of the database and of the secret key; on a server it is a permanent disk
+# (CLID_DATA_DIR, or the volume that Railway gives in RAILWAY_VOLUME_MOUNT_PATH).
+INSTANCE_DIR = Path(os.environ.get("CLID_DATA_DIR") or os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+                    or Path(__file__).resolve().parent.parent / "instance")
 
 CONTENT_SECURITY_POLICY = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
                            "frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'")
@@ -31,6 +36,11 @@ def create_app(config=None):
         app.config.update(config)
     if not app.config.get("SECRET_KEY"):
         app.config["SECRET_KEY"] = _secret_key(Path(app.instance_path))
+    if app.config.get("BEHIND_PROXY"):
+        # On a server the requests arrive through a proxy that speaks HTTPS with the visitors:
+        # take the visitor's address (used by the login limit) and protocol from its headers.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+        app.config["SESSION_COOKIE_SECURE"] = True
     app.teardown_appcontext(database.close_db)
     _add_security(app)
     _add_template_helpers(app)
