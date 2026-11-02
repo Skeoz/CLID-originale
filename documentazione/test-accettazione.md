@@ -762,10 +762,10 @@ menu dell'account.
 
 #### SRV-1 · Sito raggiungibile da internet
 - **Riferimento:** richiesta della professoressa di provare il sito su un server.
-- **Situazione di partenza:** applicazione pubblicata su Railway con i dati di esempio.
-- **Azioni:** aprire l'indirizzo pubblico del sito da un altro computer; fare il login come admin con la password scelta nelle impostazioni del server e come giulia.bianchi; inserire una richiesta e approvarla; riavviare il servizio e riaprire il sito.
+- **Situazione di partenza:** applicazione pubblicata su PythonAnywhere con i dati di esempio.
+- **Azioni:** aprire l'indirizzo pubblico del sito da un altro computer; fare il login come admin con la password scelta all'inizializzazione sul server e come giulia.bianchi; inserire una richiesta e approvarla; ricaricare il sito dal pannello «Web» di PythonAnywhere e riaprirlo.
 - **Risultato atteso:** il sito funziona come sul computer; date e ore delle richieste sono quelle italiane; dopo il riavvio i dati ci sono ancora.
-- **Automatico:** in parte, `test_server.py` (avvio senza domande, dati salvati nella cartella scelta, orario italiano, indirizzo dei visitatori dietro il server) · **Esito:** da verificare a mano dopo la pubblicazione
+- **Automatico:** in parte, `test_server.py` (avvio dal server, dati salvati nella cartella scelta, orario italiano, indirizzo dei visitatori dietro il server) · **Esito:** da verificare a mano dopo la pubblicazione
 
 ## Controlli di sicurezza (automatici)
 

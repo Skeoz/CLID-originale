@@ -1,10 +1,10 @@
-"""Start CLID on a server (for example Railway): no questions, everything comes from the environment variables.
+"""Start CLID on a server that runs a Python program: no questions, everything comes from the environment
+variables. (On PythonAnywhere wsgi.py is used instead.)
 
   PORT                 port to listen on (given by the server)
   CLID_ADMIN_PASSWORD  password of the administrator, used only when the database is created
   CLID_DATI_ESEMPIO    "si" to load the sample data when the database is created
-  CLID_DATA_DIR        folder of the database and of the secret key (a permanent disk on the server);
-                       on Railway the attached volume is used by itself
+  CLID_DATA_DIR        folder of the database and of the secret key (a permanent disk on the server)
 """
 import os
 import sys

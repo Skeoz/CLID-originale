@@ -1,4 +1,4 @@
-"""SRV-1 (automated part): CLID on a server such as Railway."""
+"""SRV-1 (automated part): CLID on a server such as PythonAnywhere."""
 import shutil
 from datetime import datetime
 
@@ -59,3 +59,10 @@ def test_pdf_senza_caratteri_unicode():
     document = exporting._Pdf()
     document.has_unicode_font = False
     assert document.safe("2019/20–2022/23 — «Libro» l’autore…") == "2019/20-2022/23 - «Libro» l'autore..."
+
+
+def test_srv_1_ingresso_wsgi():
+    """PythonAnywhere starts the site from wsgi.py: behind its proxy, with the session cookie only over HTTPS."""
+    import wsgi
+    assert wsgi.application.config["SESSION_COOKIE_SECURE"] is True
+    assert wsgi.application.wsgi_app.__class__.__name__ == "ProxyFix"

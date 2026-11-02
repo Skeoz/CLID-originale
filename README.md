@@ -107,34 +107,38 @@ git log --oneline
 - `git log --oneline` — controllo: il commit appena fatto compare in cima.
   Se il terminale resta fermo con `:` in basso, premi `q`.
 
-### Pubblicare il sito su Railway
+### Pubblicare il sito su PythonAnywhere
 
-Serve un account su https://railway.com e, una volta sola, lo strumento di
-Railway (Node.js è già installato):
+Serve un account gratuito su https://www.pythonanywhere.com (piano
+«Beginner»). Il sito sarà all'indirizzo `https://USERNAME.pythonanywhere.com`.
 
-```powershell
-npm install -g @railway/cli
-```
+1. Sul computer, dopo il commit, crea lo zip con solo il codice:
+   ```powershell
+   git archive --format=zip -o "$([Environment]::GetFolderPath('Desktop'))\CLID-codice.zip" HEAD codice
+   ```
+2. **Files**: carica `CLID-codice.zip` nella cartella principale.
+3. **Consoles → Bash**, uno alla volta:
+   ```bash
+   unzip CLID-codice.zip
+   cd codice
+   python3.13 -m pip install --user -r requirements.txt
+   python3.13 initialize.py
+   ```
+   (`initialize.py` chiede la password dell'amministratore del sito e se
+   caricare i dati di esempio.)
+4. **Web → Add a new web app** → **Manual configuration** → **Python 3.13**.
+5. Nella pagina **Web**, apri il file indicato in **WSGI configuration file**,
+   cancella tutto il contenuto e scrivi (con il tuo username):
+   ```python
+   import sys
+   sys.path.insert(0, "/home/USERNAME/codice")
+   from wsgi import application
+   ```
+   Salva.
+6. Sempre in **Web**: attiva **Force HTTPS**, poi premi **Reload**.
 
-Poi, dalla cartella `codice` (viene caricato solo il codice dell'applicazione,
-non il database del computer né i test):
-
-```powershell
-cd codice
-railway login
-railway init
-railway up
-```
-
-Nel sito di Railway, nel servizio creato:
-
-1. **Variables**: `CLID_ADMIN_PASSWORD` = la password dell'amministratore del
-   sito pubblicato; `CLID_DATI_ESEMPIO` = `si` per caricare i dati di esempio.
-2. **Volume**: aggiungere un volume collegato al servizio, con percorso
-   (mount path) `/data`: lì restano i dati anche dopo i riavvii.
-3. **Settings → Networking → Generate Domain**: crea l'indirizzo pubblico.
-4. Fare di nuovo il deploy (pulsante «Deploy»), poi aprire l'indirizzo.
-
-La password e i dati di esempio si usano solo al primo avvio: dopo, cambiare
-le variabili non cambia i dati. Per pubblicare una nuova versione del codice:
-`railway up` dalla cartella `codice`.
+Il piano gratuito spegne il sito se non viene rinnovato: almeno una volta al
+mese, in **Web**, premi il pulsante per prolungarlo («Run until 1 month from
+today»). Per pubblicare una nuova versione del codice: rifai lo zip, caricalo,
+nella console `unzip -o CLID-codice.zip` e poi **Reload** (il database in
+`codice/instance` resta).

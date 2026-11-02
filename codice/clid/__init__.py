@@ -10,10 +10,8 @@ from clid import db as database
 from clid import entities, rules, users
 from clid.text import format_date, format_time
 
-# Folder of the database and of the secret key; on a server it is a permanent disk
-# (CLID_DATA_DIR, or the volume that Railway gives in RAILWAY_VOLUME_MOUNT_PATH).
-INSTANCE_DIR = Path(os.environ.get("CLID_DATA_DIR") or os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
-                    or Path(__file__).resolve().parent.parent / "instance")
+# Folder of the database and of the secret key; on a server it can be a permanent disk (CLID_DATA_DIR).
+INSTANCE_DIR = Path(os.environ.get("CLID_DATA_DIR") or Path(__file__).resolve().parent.parent / "instance")
 
 CONTENT_SECURITY_POLICY = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
                            "frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'")
