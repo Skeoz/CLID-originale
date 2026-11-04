@@ -10,7 +10,6 @@ from clid import users
 
 SCHEMA = Path(__file__).with_name("schema.sql")
 ADMIN_USERNAME = "admin"
-FEATURED_KEY = "featured_book"  # setting with the id of the book chosen by the administrator
 SPECIAL_LOCATION = "non presente al momento"
 INITIAL_TAGS = {
     "argomento": ["Programmazione", "Basi di dati", "Reti", "Sistemi operativi",
@@ -70,12 +69,3 @@ def create_database(path, admin_password):
     finally:
         db.close()
 
-
-def get_setting(db, key):
-    row = db.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
-    return row["value"] if row else None
-
-
-def set_setting(db, key, value):
-    db.execute("INSERT INTO settings (key, value) VALUES (?, ?) "
-               "ON CONFLICT (key) DO UPDATE SET value = excluded.value", (key, value))

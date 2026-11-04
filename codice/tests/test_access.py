@@ -1,4 +1,4 @@
-"""Acceptance tests RF-01 (login) and RF-40 (own password)."""
+"""Acceptance tests RF-01 (login) and RF-42 (own password)."""
 from helpers import page_text
 
 
@@ -45,7 +45,7 @@ def test_rf01_username_senza_maiuscole_e_minuscole(browser):
     assert "Accesso effettuato come giulia.bianchi" in page_text(browser.login("Giulia.Bianchi", "Prova.2026"))
 
 
-def test_rf40_1_cambia_password(browser):
+def test_rf42_1_cambia_password(browser):
     browser.login("giulia.bianchi")
     form = {"current": "Prova.2026", "new": "Nuova.Password1", "repeat": "Nuova.Password1"}
     page = page_text(browser.post("/account", form))
@@ -57,7 +57,7 @@ def test_rf40_1_cambia_password(browser):
     assert "Accesso effettuato" in page_text(browser.login("giulia.bianchi", "Nuova.Password1"))
 
 
-def test_rf40_2_password_non_accettate(browser):
+def test_rf42_2_password_non_accettate(browser):
     browser.login("giulia.bianchi")
     page = page_text(browser.post("/account", {"current": "Prova.2026", "new": "Prova.2026", "repeat": "Prova.2026",
                                                "azione": "conferma"}))
@@ -76,7 +76,7 @@ def test_rf40_2_password_non_accettate(browser):
     assert "Accesso effettuato" in page_text(browser.login("giulia.bianchi", "Prova.2026"))
 
 
-def test_rf40_amministratore_cambia_password(browser):
+def test_rf42_amministratore_cambia_password(browser):
     browser.login("admin")
     form = {"current": "Admin.Pass1", "new": "Admin.Nuova2", "repeat": "Admin.Nuova2", "azione": "conferma"}
     assert "Password cambiata." in page_text(browser.post("/account", form))

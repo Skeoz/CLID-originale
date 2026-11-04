@@ -1,4 +1,4 @@
-"""Pages of the administrator: tags (RT-02..RT-04), import from Excel (RF-34), contributors (RF-35..RF-41)."""
+"""Pages of the administrator: tags (RT-02..RT-04), import from Excel (RF-36), contributors (RF-37..RF-43)."""
 import re
 import secrets
 import time
@@ -120,7 +120,7 @@ def _uploaded_file():
 @bp.route("/importa", methods=["GET", "POST"])
 @role_required("amministratore")
 def import_books():
-    """RF-34: load the file -> confirmation -> import -> report."""
+    """RF-36: load the file -> confirmation -> import -> report."""
     if request.method == "GET":
         return render_template("admin/import.html")
     step = request.form.get("azione")
@@ -182,7 +182,7 @@ def contributors():
 @bp.route("/contributori/nuovo", methods=["GET", "POST"])
 @role_required("amministratore")
 def new_contributor():
-    """RF-35."""
+    """RF-37."""
     values = users.contributor_values(request.form) if request.method == "POST" else \
         {"username": "", "email": "", "password": ""}
     errors, confirm = {}, None
@@ -203,7 +203,7 @@ def new_contributor():
 @bp.route("/contributori/<int:user_id>/email", methods=["GET", "POST"])
 @role_required("amministratore")
 def change_email(user_id):
-    """RF-36."""
+    """RF-38."""
     contributor = _contributor(user_id)
     email = request.form.get("email", "").strip() if request.method == "POST" else (contributor["email"] or "")
     error, confirm = None, None
@@ -225,7 +225,7 @@ def change_email(user_id):
 @bp.route("/contributori/<int:user_id>/password", methods=["GET", "POST"])
 @role_required("amministratore")
 def reset_password(user_id):
-    """RF-41: also for a deactivated contributor."""
+    """RF-43: also for a deactivated contributor."""
     contributor = _contributor(user_id)
     password = request.form.get("password", "") if request.method == "POST" else ""
     error, confirm = None, None
@@ -258,7 +258,7 @@ _SIMPLE_ACTIONS = {
 @bp.route("/contributori/<int:user_id>/<any(disattiva, riattiva, elimina):action>", methods=["GET", "POST"])
 @role_required("amministratore")
 def contributor_action(user_id, action):
-    """RF-37, RF-38, RF-39."""
+    """RF-39, RF-40, RF-41."""
     contributor = _contributor(user_id)
     db = get_db()
     heading, question, button, done = _SIMPLE_ACTIONS[action]

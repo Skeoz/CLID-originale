@@ -1,4 +1,4 @@
-"""Acceptance tests RF-34: import from Excel."""
+"""Acceptance tests RF-36: import from Excel."""
 import io
 import re
 from pathlib import Path
@@ -20,7 +20,7 @@ def confirm(browser, response):
     return browser.post("/importa", {"azione": "conferma", "token": token})
 
 
-def test_rf34_1_importazione(browser, data):
+def test_rf36_1_importazione(browser, data):
     browser.login("admin")
     response = upload(browser, EXAMPLE.read_bytes(), "libri-da-importare.xlsx")
     page = page_text(response)
@@ -51,7 +51,7 @@ def test_rf34_1_importazione(browser, data):
     assert book["notes"] == "Importato dal foglio di esempio."
 
 
-def test_rf34_2_file_sbagliato(browser, data):
+def test_rf36_2_file_sbagliato(browser, data):
     browser.login("admin")
     page = page_text(upload(browser, b"non sono un foglio excel", "libri.xlsx"))
     assert "Il file non è un foglio Excel (.xlsx) leggibile." in page
@@ -71,7 +71,7 @@ def test_rf34_2_file_sbagliato(browser, data):
     assert data.count("books") == 14
 
 
-def test_rf34_3_reimportazione(browser, data):
+def test_rf36_3_reimportazione(browser, data):
     browser.login("admin")
     exported = browser.get("/libri/excel?q=kernighan").data
     page = page_text(confirm(browser, upload(browser, exported, "esportati.xlsx")))
@@ -80,7 +80,7 @@ def test_rf34_3_reimportazione(browser, data):
     assert data.count("books") == 14
 
 
-def test_rf34_annulla(browser, data):
+def test_rf36_annulla(browser, data):
     browser.login("admin")
     response = upload(browser, EXAMPLE.read_bytes(), "libri-da-importare.xlsx")
     token = re.search(r'name="token" value="([0-9a-f]{32})"', response.get_data(as_text=True)).group(1)
@@ -90,6 +90,6 @@ def test_rf34_annulla(browser, data):
     assert data.count("books") == 14
 
 
-def test_rf34_solo_amministratore(browser):
+def test_rf36_solo_amministratore(browser):
     browser.login("giulia.bianchi")
     assert browser.get("/importa").status_code == 403

@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-kind-switch]").forEach(initKindSwitch);
   document.querySelectorAll("[data-tag-checks]").forEach(initTagChecks);
   document.querySelectorAll("[data-picker]").forEach(initPicker);
+  document.querySelectorAll("dialog[data-new-author]").forEach(initNewAuthor);
   document.querySelectorAll("[data-periods]").forEach(initPeriods);
   document.querySelectorAll("[data-password-toggle]").forEach(initPasswordToggle);
   document.querySelectorAll("dialog[data-modal]").forEach(initModal);
@@ -231,6 +232,7 @@ function initPicker(picker) {
     updateInput();
     if (!input.hidden) input.focus();
   }
+  picker.choose = choose; // also for the new authors (initNewAuthor)
 
   input.addEventListener("input", showMatches);
   input.addEventListener("blur", closeList);
@@ -262,6 +264,71 @@ function initPicker(picker) {
     }
   });
   updateInput();
+}
+
+/* --- New author of a book (RF-15): written in a window, checked by the server, added to the authors ---- */
+
+function initNewAuthor(dialog) {
+  const form = dialog.querySelector("form");
+  const picker = document.querySelector('[data-picker][data-name="author"]');
+  const openButton = document.querySelector("[data-open-new-author]");
+  const warning = dialog.querySelector("[data-warning]");
+  const submit = form.querySelector('button[type="submit"]');
+  const csrf = document.querySelector('input[name="csrf_token"]').value;
+  let proceed = false; // the user has seen the warning about similar authors and goes on
+
+  function showErrors(errors) {
+    form.querySelectorAll("[data-error]").forEach((line) => {
+      const message = errors[line.dataset.error];
+      line.textContent = message || "";
+      line.hidden = !message;
+      const field = line.closest(".field");
+      if (field) field.classList.toggle("has-error", Boolean(message));
+    });
+  }
+
+  function restart() {
+    proceed = false;
+    warning.hidden = true;
+    submit.textContent = "Aggiungi l'autore";
+    showErrors({});
+  }
+
+  openButton.hidden = false;
+  openButton.addEventListener("click", () => {
+    form.reset();
+    restart();
+    dialog.showModal();
+  });
+  dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
+  form.addEventListener("input", restart); // changed data are checked again
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const body = new FormData(form);
+    body.append("csrf_token", csrf);
+    picker.querySelectorAll('.picker-chosen input[type="hidden"]').forEach((hidden) => {
+      if (hidden.value.startsWith("nuovo:")) body.append("altro", hidden.value);
+    });
+    if (proceed) body.append("azione", "prosegui");
+    let answer;
+    try {
+      const response = await fetch(dialog.dataset.url, { method: "POST", body, credentials: "same-origin" });
+      answer = await response.json();
+    } catch (error) {
+      answer = { errors: { general: "Non è stato possibile controllare l'autore: riprova." } };
+    }
+    if (answer.author) {
+      picker.choose(answer.author);
+      dialog.close();
+    } else if (answer.warning) {
+      warning.textContent = answer.warning;
+      warning.hidden = false;
+      proceed = true;
+      submit.textContent = "Prosegui";
+    } else {
+      showErrors(answer.errors || {});
+    }
+  });
 }
 
 /* --- Periods of use: add and remove rows ---------------------------------------------------- */

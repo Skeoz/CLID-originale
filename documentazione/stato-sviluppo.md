@@ -7,7 +7,7 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti: RF-01…RF-41, RT-01…RT-04, RNF-01, RNF-02 |
+| Sviluppati e accettati | tutti: RF-01…RF-43, RT-01…RT-04, RNF-01, RNF-02 |
 | In corso | nessuno |
 | Da sviluppare | nessuno |
 
@@ -16,23 +16,55 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 | Area | Requisiti | Dove si trovano nell'applicazione |
 |------|-----------|-----------------------------------|
 | Accesso | RF-01 | «Accedi», menu dell'account («Esci») |
-| Consultazione | RF-02…RF-09 | pagina iniziale, «Ricerca per condizioni», «Libri selezionati», dettaglio del libro |
-| Esportazione | RF-10, RF-11 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati |
-| Libri | RF-12, RF-13, RF-14 | «+ Inserisci libro»; «Modifica» ed «Elimina» nel dettaglio del libro |
-| Autori, editori, donatori, locazioni | RF-15…RF-26 | «Gestione Dati» |
+| Consultazione | RF-02…RF-10 | pagina iniziale (con il libro in evidenza scelto a caso), «Tutti i libri», «Ricerca per condizioni», «Libri selezionati», dettaglio del libro |
+| Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati |
+| Libri | RF-13…RF-16 | «+ Inserisci libro»; «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore» nel modulo del libro |
+| Autori, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati» |
 | Tag | RT-01 (contributore), RT-02…RT-04 (amministratore) | «Gestione Dati» → «Tag»; «Tag» |
-| Libro in evidenza | RF-27 | «Metti in evidenza» nel dettaglio del libro (amministratore) |
-| Richieste | RF-28…RF-33 | «Le mie richieste»; «Richieste in attesa» |
-| Import da Excel | RF-34 | «Importa da Excel» |
-| Utenti e password | RF-35…RF-41 | «Contributori»; «Il mio account» |
+| Richieste | RF-29…RF-35 | «Le mie richieste» (schede «In attesa» ed «Esiti»); «Richieste in attesa» |
+| Import da Excel | RF-36 | «Importa da Excel» |
+| Utenti e password | RF-37…RF-43 | «Contributori»; «Il mio account» |
 | Non funzionali | RNF-01, RNF-02 | tutte le schermate |
 
 ## Richieste sull'interfaccia (accettate)
+
+Chieste dall'utente dopo la prima prova:
 
 - Moduli piccoli centrati nella pagina (test UI-1).
 - Bottone «← …» per tornare indietro in ogni schermata tranne la pagina
   iniziale (test UI-2).
 - Niente suggerimenti del browser nelle caselle di testo (test UI-3).
+
+Chieste dalla professoressa dopo la prova del sito pubblicato:
+
+- Bottone «Mostra» / «Nascondi» accanto a ogni casella della password
+  (test UI-4).
+- Le richieste di conferma e gli avvisi che chiedono se proseguire compaiono
+  in una finestra in primo piano (pop-up) sopra la pagina da cui si arriva;
+  il tasto Esc equivale ad «Annulla» (test UI-5). È una differenza voluta
+  rispetto ai mockup, dove compaiono in un riquadro colorato sotto
+  l'intestazione.
+- PDF dei libri selezionati più leggibile: senza i dati vuoti, con una tabella
+  per libro, un libro mai diviso tra due pagine e i numeri di pagina
+  (test UI-6).
+
+Chieste dall'utente dopo la prova delle nuove funzioni (RF-02, RF-05, RF-15,
+RF-29, RF-31):
+
+- Niente testi di spiegazione sotto «+ Nuovo autore».
+- Sotto «Libro in evidenza» solo il motivo, per esempio «Il libro più vecchio
+  della collezione (1968).».
+- Niente bottone «Vedi tutti i libri» nella pagina iniziale: basta la voce
+  «Tutti i libri» del menu.
+- Le richieste del contributore stanno in un'unica voce del menu, «Le mie
+  richieste», divisa in due schede, «In attesa» ed «Esiti», come «Gestione
+  Dati». Nel mockup 10 le richieste in attesa e quelle concluse sono invece
+  nella stessa pagina.
+
+## Pubblicazione
+
+Il sito è pubblicato su PythonAnywhere ed è stato provato da un altro
+computer (test SRV-1). Le istruzioni sono nel README.
 
 ## Scelte confermate dall'utente
 
@@ -52,12 +84,24 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
 - dopo 10 login sbagliati in 10 minuti l'accesso si blocca per qualche
   minuto; una data di nascita nel futuro è rifiutata;
 - i contributori hanno username ed email separati e accedono con lo
-  username.
+  username;
+- il libro in evidenza è scelto tra tutti i libri a pari merito (per esempio
+  tutti quelli con l'edizione più alta); se nessun libro è mai stato usato in
+  un anno accademico, il gruppo dei libri più usati è vuoto; l'amministratore
+  non lo sceglie più («Metti in evidenza» è stato tolto, come il requisito);
+- gli autori nuovi di un libro sono controllati anche tra loro (non si
+  possono aggiungere due omonimi senza data di nascita) e di nuovo quando
+  l'amministratore approva la richiesta: se nel frattempo non sono più
+  corretti, la richiesta non si approva e resta in attesa.
 
 ## Limiti noti
 
-- L'applicazione si apre solo dal computer su cui è avviata
-  (http://127.0.0.1:5000).
+- Avviata con `start.py`, l'applicazione si apre solo dal computer su cui
+  gira (http://127.0.0.1:5000); da altri computer si usa il sito pubblicato.
+- Il piano gratuito di PythonAnywhere spegne il sito se non viene prolungato
+  almeno una volta al mese (pannello «Web»).
+- Il sito pubblicato non si aggiorna da solo: dopo ogni modifica il codice va
+  caricato di nuovo (istruzioni nel README).
 - La password dimenticata dell'amministratore non è gestita, come dicono i
   requisiti.
 - Nelle caselle della password il browser può proporre le password salvate:

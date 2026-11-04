@@ -28,7 +28,7 @@ Firefox si prepara una volta sola con `python -m playwright install firefox`.
 Se un browser manca, i suoi test sono saltati («skipped») e non contano come
 superati.
 Per eseguire un solo test si usa il suo nome, per esempio
-`python -m pytest -k rf12_1`.
+`python -m pytest -k rf13_1`.
 
 **Test a mano** — si caricano i dati di esempio e si avvia l'applicazione:
 
@@ -100,13 +100,13 @@ messaggio).
 #### RF-01.1 · Login di un contributore
 - **Situazione di partenza:** nessun accesso effettuato.
 - **Azioni:** «Accedi»; username `giulia.bianchi`, password `Prova.2026`; «Accedi».
-- **Risultato atteso:** la pagina iniziale con il messaggio «Accesso effettuato come giulia.bianchi (contributore).»; nell'intestazione Ricerca per condizioni, + Inserisci libro, Gestione Dati, Le mie richieste e il menu «giulia.bianchi · contributore».
+- **Risultato atteso:** la pagina iniziale con il messaggio «Accesso effettuato come giulia.bianchi (contributore).»; nell'intestazione Tutti i libri, Ricerca per condizioni, + Inserisci libro, Gestione Dati, Le mie richieste e il menu «giulia.bianchi · contributore».
 - **Automatico:** `test_access.py::test_rf01_1_login_contributore` · **Esito:** superato
 
 #### RF-01.2 · Login dell'amministratore
 - **Situazione di partenza:** nessun accesso effettuato.
 - **Azioni:** «Accedi»; username `admin` e la sua password; «Accedi».
-- **Risultato atteso:** il messaggio «Accesso effettuato come admin (amministratore).»; nell'intestazione Ricerca per condizioni, Tag, Richieste in attesa, Importa da Excel, Contributori.
+- **Risultato atteso:** il messaggio «Accesso effettuato come admin (amministratore).»; nell'intestazione Tutti i libri, Ricerca per condizioni, Tag, Richieste in attesa, Importa da Excel, Contributori.
 - **Automatico:** `test_access.py::test_rf01_2_login_amministratore` · **Esito:** superato
 
 #### RF-01.3 · Password sbagliata
@@ -132,10 +132,16 @@ messaggio).
 ### RF-02 Pagina iniziale
 
 #### RF-02.1 · Dati della collezione e libro in evidenza
-- **Situazione di partenza:** dati di esempio; l'amministratore non ha scelto un libro in evidenza.
-- **Azioni:** aprire la pagina iniziale senza accedere.
-- **Risultato atteso:** 14 libri in totale, 12 a stampa, 2 digitali, 15 argomenti, 8 tipi di istruzione; libro in evidenza «The Art of Computer Programming. Volume 1: Fundamental Algorithms» (1968, il più vecchio) con autori, edizione, anno, editore, lingua, formato, locazione, tag e «Vedi il dettaglio».
-- **Automatico:** `test_catalog.py::test_rf02_1_pagina_iniziale` · **Esito:** superato
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** aprire la pagina iniziale senza accedere; ricaricarla più volte (tasto F5).
+- **Risultato atteso:** 14 libri in totale, 12 a stampa, 2 digitali, 15 argomenti, 8 tipi di istruzione. Il libro in evidenza, con autori, edizione, anno, editore, lingua, formato, locazione, tag e «Vedi il dettaglio», è ogni volta uno di questi quattro, scelto a caso, con sotto «Libro in evidenza» solo il motivo, per esempio «Il libro più vecchio della collezione (1968).» (senza altre frasi prima): «The Art of Computer Programming. Volume 1: Fundamental Algorithms» (il più vecchio, 1968); «Basi di dati», «Computer Organization and Design» e «Reti di calcolatori» (l'edizione più alta, la 5ª); «Basi di dati» anche perché è il più usato (8 anni accademici, dal 2018/19 al 2025/26). Ricaricando la pagina il libro cambia (non sempre: è a caso). Gli altri libri non compaiono mai.
+- **Automatico:** `test_catalog.py::test_rf02_1_pagina_iniziale` e `test_catalog.py::test_rf02_1_libro_in_evidenza_a_caso` · **Esito:** superato
+
+#### RF-02.2 · Il libro in evidenza segue i dati del catalogo
+- **Situazione di partenza:** dati di esempio; giulia.bianchi chiede di inserire un libro del 1950 con edizione 7; l'amministratore approva la richiesta.
+- **Azioni:** ricaricare più volte la pagina iniziale.
+- **Risultato atteso:** il libro in evidenza è il nuovo libro (ora il più vecchio e con l'edizione più alta) oppure «Basi di dati» (il più usato); «The Art of Computer Programming» e gli altri libri con la 5ª edizione non compaiono più.
+- **Automatico:** `test_catalog.py::test_rf02_2_libro_in_evidenza_aggiornato` · **Esito:** superato
 
 ### RF-03 Vedere i libri selezionati
 
@@ -160,343 +166,389 @@ messaggio).
 - **Automatico:** `test_catalog.py::test_rf04_1_dettaglio` · **Esito:** superato
 
 #### RF-04.2 · Dettaglio del libro in evidenza
-- **Situazione di partenza:** dati di esempio.
-- **Azioni:** nella pagina iniziale «Vedi il dettaglio».
-- **Risultato atteso:** il dettaglio di «The Art of Computer Programming. Volume 1: Fundamental Algorithms», con l'autore «Donald E. Knuth (10/01/1938)», il donatore «Biblioteca del DIBRIS» e le note.
-- **Automatico:** `test_catalog.py::test_rf04_2_dettaglio_in_evidenza` · **Esito:** superato
+- **Situazione di partenza:** dati di esempio; nella pagina iniziale il libro in evidenza è «The Art of Computer Programming. Volume 1: Fundamental Algorithms» (se è un altro, ricaricare la pagina finché compare).
+- **Azioni:** «Vedi il dettaglio».
+- **Risultato atteso:** il dettaglio di quel libro, con l'autore «Donald E. Knuth (10/01/1938)», il donatore «Biblioteca del DIBRIS» e le note. Nel dettaglio non c'è più il bottone «Metti in evidenza» (il libro in evidenza non lo sceglie più l'amministratore).
+- **Automatico:** `test_catalog.py::test_rf04_2_dettaglio_in_evidenza` e `test_catalog.py::test_libro_in_evidenza_non_si_sceglie` · **Esito:** superato
 
-### RF-05 Ricerca per testo
+### RF-05 Vedere tutti i libri
 
-#### RF-05.1 · Testo nel cognome di un autore
+#### RF-05.1 · Elenco di tutti i libri
+- **Situazione di partenza:** dati di esempio, nessun accesso effettuato.
+- **Azioni:** «Tutti i libri» nel menu in alto; poi, nella stessa pagina, ordinare per anno, scegliere 5 libri per pagina, «Successiva ›», «Esporta in Excel», «Esporta in PDF» e clic su un titolo.
+- **Risultato atteso:** «Libri selezionati» con «14 libri» e il riquadro «Tutti i libri» («La ricerca non ha condizioni: sono selezionati tutti i libri del catalogo.»); l'ordinamento, la divisione in pagine, l'esportazione (con tutti i 14 libri) e il dettaglio (con «← Libri selezionati») funzionano come per una ricerca. La voce «Tutti i libri» c'è anche per i contributori e per l'amministratore; nella pagina iniziale non c'è un altro bottone per vedere tutti i libri.
+- **Automatico:** `test_catalog.py::test_rf05_1_tutti_i_libri` · **Esito:** superato
+
+#### RF-05.2 · Tutti i libri dopo una ricerca
+- **Situazione di partenza:** ricerca per testo `python` (2 libri).
+- **Azioni:** «Tutti i libri» nel menu.
+- **Risultato atteso:** di nuovo tutti i 14 libri: la ricerca precedente non conta più.
+- **Automatico:** `test_catalog.py::test_rf05_2_dopo_una_ricerca` · **Esito:** superato
+
+### RF-06 Ricerca per testo
+
+#### RF-06.1 · Testo nel cognome di un autore
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** nella pagina iniziale scrivere `KERNIGHAN` e «Cerca».
 - **Risultato atteso:** 3 libri, in ordine di titolo: Il linguaggio C, The C Programming Language, The UNIX Programming Environment (maiuscole e minuscole non contano). Il riepilogo mostra «Ricerca per testo» con «KERNIGHAN».
-- **Automatico:** `test_catalog.py::test_rf05_1_testo_autore` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf06_1_testo_autore` · **Esito:** superato
 
-#### RF-05.2 · Testo negli altri dati
+#### RF-06.2 · Testo negli altri dati
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** cercare, uno alla volta: `the c programming language`, `prentice`, `scaffale b2`, `978-0-262`, `1984`, `dibris`, `prestito`.
 - **Risultato atteso:** `the c programming language` trova «The C Programming Language» e «Il linguaggio C» (che ne è la traduzione); `prentice` i 2 libri di Prentice Hall; `scaffale b2` i 2 libri di quello scaffale; `978-0-262` i 2 libri di MIT Press (ISBN); `1984` «The UNIX Programming Environment»; `dibris` i 2 libri donati dalla Biblioteca del DIBRIS; `prestito` «Computer Organization and Design» (note).
-- **Automatico:** `test_catalog.py::test_rf05_2_testo_altri_dati` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf06_2_testo_altri_dati` · **Esito:** superato
 
-#### RF-05.3 · Nuova ricerca dalla pagina dei libri selezionati
+#### RF-06.3 · Nuova ricerca dalla pagina dei libri selezionati
 - **Situazione di partenza:** la pagina dei libri selezionati dopo una ricerca qualsiasi.
 - **Azioni:** nella casella «Cerca per testo» a destra scrivere `python` e «Cerca».
 - **Risultato atteso:** i libri selezionati diventano Python Crash Course e Think Python.
-- **Automatico:** `test_catalog.py::test_rf05_3_nuova_ricerca` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf06_3_nuova_ricerca` · **Esito:** superato
 
-### RF-06 Ricerca per tag
+### RF-07 Ricerca per tag
 
-#### RF-06.1 · Tag richiesti e vietati
+#### RF-07.1 · Tag richiesti e vietati
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** nella pagina iniziale + accanto a «Programmazione» e a «Università», − accanto a «Java» (dentro Programmazione → Linguaggi di programmazione); «Cerca».
 - **Risultato atteso:** la riga «Selezione» mostra «+Programmazione +Università −Java» prima della ricerca; poi 7 libri: Il linguaggio C, Introduction to Algorithms, JavaScript: The Good Parts, Structure and Interpretation of Computer Programs, The Art of Computer Programming…, The C Programming Language, Think Python. Il riepilogo mostra la stessa selezione.
-- **Automatico:** `test_catalog.py::test_rf06_1_tag_richiesti_vietati` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf07_1_tag_richiesti_vietati` · **Esito:** superato
 
-#### RF-06.2 · Nessun libro
+#### RF-07.2 · Nessun libro
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** + accanto a «Basi di dati» e a «Scuola primaria»; «Cerca».
 - **Risultato atteso:** «0 libri» e «Nessun libro soddisfa la ricerca. Prova a togliere qualche tag richiesto o vietato.».
-- **Automatico:** `test_catalog.py::test_rf06_2_nessun_libro` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf07_2_nessun_libro` · **Esito:** superato
 
-#### RF-06.3 · Uso dei pulsanti + e − (browser)
+#### RF-07.3 · Uso dei pulsanti + e − (browser)
 - **Situazione di partenza:** pagina iniziale.
 - **Azioni:** aprire «Programmazione» e «Reti» con il triangolino; + accanto a «Programmazione web» sotto Programmazione; poi − accanto allo stesso tag; poi di nuovo − per toglierlo.
 - **Risultato atteso:** il tag compare sotto Programmazione e sotto Reti («anche sotto …»); la scelta fatta in un punto si vede anche nell'altro; + e − dello stesso tag si escludono; la riga «Selezione» si aggiorna a ogni clic.
-- **Automatico:** `test_browser.py::test_rf06_3_pulsanti_piu_meno` (in Edge, Chrome e Firefox) · **Esito:** superato
+- **Automatico:** `test_browser.py::test_rf07_3_pulsanti_piu_meno` (in Edge, Chrome e Firefox) · **Esito:** superato
 
-### RF-07 Ricerca per condizioni
+### RF-08 Ricerca per condizioni
 
-#### RF-07.1 · Autore, intervallo di anni e lingua
+#### RF-08.1 · Autore, intervallo di anni e lingua
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** «Ricerca per condizioni»; in «Gli autori comprendono» scrivere `kern` e scegliere «Kernighan, Brian W.»; anno di pubblicazione «compreso tra» 1980 e 2010; lingua inglese; «Cerca».
 - **Risultato atteso:** 2 libri: The C Programming Language e The UNIX Programming Environment. Il riepilogo elenca le tre condizioni e ha «Modifica la ricerca».
-- **Automatico:** `test_catalog.py::test_rf07_1_condizioni` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf08_1_condizioni` · **Esito:** superato
 
-#### RF-07.2 · Altre condizioni
+#### RF-08.2 · Altre condizioni
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** ricerche separate: edizione «maggiore di» 2; anni accademici di utilizzo che comprendono 2020/21; formato digitale; editore Pearson con titolo che contiene `reti`; «È la traduzione di» «The C Programming Language».
 - **Risultato atteso:** edizione > 2: 7 libri; 2020/21: Basi di dati, Il linguaggio C, Introduction to Algorithms; digitale: JavaScript: The Good Parts e Think Python; Pearson + `reti`: Reti di calcolatori; traduzione: Il linguaggio C.
-- **Automatico:** `test_catalog.py::test_rf07_2_altre_condizioni` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf08_2_altre_condizioni` · **Esito:** superato
 
-#### RF-07.3 · Modifica della ricerca
-- **Situazione di partenza:** i risultati del test RF-07.1.
+#### RF-08.3 · Modifica della ricerca
+- **Situazione di partenza:** i risultati del test RF-08.1.
 - **Azioni:** «Modifica la ricerca».
 - **Risultato atteso:** il modulo della ricerca per condizioni con le condizioni di prima già scritte.
-- **Automatico:** `test_catalog.py::test_rf07_3_modifica_ricerca` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf08_3_modifica_ricerca` · **Esito:** superato
 
-#### RF-07.4 · Condizione incompleta
+#### RF-08.4 · Condizione incompleta
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** anno di pubblicazione «compreso tra» con solo il primo valore 1980; «Cerca».
 - **Risultato atteso:** il modulo resta aperto con un messaggio accanto all'anno che chiede entrambi i valori.
-- **Automatico:** `test_catalog.py::test_rf07_4_condizione_incompleta` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf08_4_condizione_incompleta` · **Esito:** superato
 
-### RF-08 Tornare alla pagina iniziale
+### RF-09 Tornare alla pagina iniziale
 
-#### RF-08.1 · Ritorno dopo una ricerca
+#### RF-09.1 · Ritorno dopo una ricerca
 - **Situazione di partenza:** la pagina dei libri selezionati.
 - **Azioni:** «← Pagina iniziale» (oppure il nome CLID in alto a sinistra).
 - **Risultato atteso:** la pagina iniziale.
-- **Automatico:** `test_catalog.py::test_rf08_1_pagina_iniziale` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf09_1_pagina_iniziale` · **Esito:** superato
 
-### RF-09 Ordinare
+### RF-10 Ordinare
 
-#### RF-09.1 · Ordinamento per anno, autori ed editore
+#### RF-10.1 · Ordinamento per anno, autori ed editore
 - **Situazione di partenza:** ricerca per testo `kernighan` (3 libri).
 - **Azioni:** clic sull'intestazione «Anno»; di nuovo clic su «Anno»; clic su «Autori»; clic su «Editore».
 - **Risultato atteso:** Anno crescente: 1984, 1988, 2004; Anno decrescente: 2004, 1988, 1984. Per autori si ordina per cognome del primo autore; per editore Pearson prima di Prentice Hall. All'inizio i libri sono in ordine di titolo.
-- **Automatico:** `test_catalog.py::test_rf09_1_ordinamento` · **Esito:** superato
+- **Automatico:** `test_catalog.py::test_rf10_1_ordinamento` · **Esito:** superato
 
-### RF-10 Esportare in Excel
+### RF-11 Esportare in Excel
 
-#### RF-10.1 · Foglio Excel dei libri selezionati
+#### RF-11.1 · Foglio Excel dei libri selezionati
 - **Situazione di partenza:** ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in Excel» e aprire il file.
 - **Risultato atteso:** prima riga con le colonne Titolo, Autori, Edizione, Anno di pubblicazione, Formato, Lingua, ISBN, Editore, Locazione, Argomenti, Tipi di istruzione, Traduzione di, Anni accademici di utilizzo, Donatore, Note; poi i 3 libri nell'ordine 1984, 1988, 2004. Per «Il linguaggio C»: Autori «Kernighan, Brian W.; Ritchie, Dennis M.», Traduzione di «978-0-13-110362-7», Anni accademici «2019/20-2022/23; 2024/25». Tutti i libri selezionati, non solo quelli della pagina.
-- **Automatico:** `test_export.py::test_rf10_1_excel` · **Esito:** superato
+- **Automatico:** `test_export.py::test_rf11_1_excel` · **Esito:** superato
 
-#### RF-10.2 · Data di nascita degli autori
+#### RF-11.2 · Data di nascita degli autori
 - **Situazione di partenza:** ricerca per testo `knuth`.
 - **Azioni:** «Esporta in Excel».
 - **Risultato atteso:** nella colonna Autori «Knuth, Donald E. (10/01/1938)».
-- **Automatico:** `test_export.py::test_rf10_2_data_nascita` · **Esito:** superato
+- **Automatico:** `test_export.py::test_rf11_2_data_nascita` · **Esito:** superato
 
-### RF-11 Esportare in PDF
+### RF-12 Esportare in PDF
 
-#### RF-11.1 · PDF dei libri selezionati
+#### RF-12.1 · PDF dei libri selezionati
 - **Situazione di partenza:** ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in PDF» e aprire il file.
 - **Risultato atteso:** un PDF con i 3 libri nell'ordine 1984, 1988, 2004, ognuno con tutti i suoi dati che non sono vuoti (autori, edizione, anno, editore, ISBN, lingua, formato, locazione, donatore, traduzione di, argomenti, tipi di istruzione, anni accademici, note). Come il PDF deve apparire: UI-6.
-- **Automatico:** `test_export.py::test_rf11_1_pdf` e `test_export.py::test_rf11_1_donatore_e_note` (donatore, note e data di nascita degli autori, per i libri che li hanno) · **Esito:** superato
+- **Automatico:** `test_export.py::test_rf12_1_pdf` e `test_export.py::test_rf12_1_donatore_e_note` (donatore, note e data di nascita degli autori, per i libri che li hanno) · **Esito:** superato
 
 ## Libri
 
-### RF-12 Inserire un libro
+### RF-13 Inserire un libro
 
-#### RF-12.1 · Libro non corretto
+#### RF-13.1 · Libro non corretto
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «+ Inserisci libro»; titolo `Python Crash Course`, autore «Matthes, Eric», edizione 3, anno 2033, ISBN `978-1-7185-0270-4`, lingua inglese, formato stampa, editore No Starch Press, locazione Sala lettura, scaffale A2; tag «Liceo scientifico» e «Laurea triennale» (nessun argomento); un periodo dal 2025/26 al 2024/25; «Inserisci».
 - **Risultato atteso:** in alto «Il libro non è corretto: correggi i dati segnalati.»; accanto ai dati: l'anno non può essere successivo all'anno in corso; l'ISBN non è valido perché la cifra di controllo non è corretta; serve almeno un tag tra gli argomenti; nel periodo il primo anno accademico non può essere successivo all'ultimo. I dati scritti restano nel modulo; nessuna richiesta registrata.
-- **Automatico:** `test_books.py::test_rf12_1_libro_non_corretto` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf13_1_libro_non_corretto` · **Esito:** superato
 
-#### RF-12.2 · Possibile duplicato, conferma e richiesta registrata
+#### RF-13.2 · Possibile duplicato, conferma e richiesta registrata
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** come RF-12.1 ma con anno 2023, ISBN `978-1-7185-0270-3`, tag Python, Liceo scientifico e Laurea triennale, periodo dal 2024/25 al 2025/26; «Inserisci»; «Prosegui»; «Chiedi l'inserimento».
+- **Azioni:** come RF-13.1 ma con anno 2023, ISBN `978-1-7185-0270-3`, tag Python, Liceo scientifico e Laurea triennale, periodo dal 2024/25 al 2025/26; «Inserisci»; «Prosegui»; «Chiedi l'inserimento».
 - **Risultato atteso:** prima, in una finestra in primo piano sopra il modulo (UI-5), il messaggio «Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes, edizione 3, 2023, senza ISBN…» con «Torna al modulo» e «Prosegui»; poi, nella stessa finestra, la richiesta di conferma «Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?…» con «Annulla» e «Chiedi l'inserimento»; infine «Le mie richieste» con «Richiesta registrata: il libro «Python Crash Course» sarà inserito quando l'amministratore approverà la richiesta.» e la nuova richiesta per ultima tra quelle in attesa. Il libro non è ancora nel catalogo.
-- **Automatico:** `test_books.py::test_rf12_2_duplicato_conferma_richiesta` e, nel browser, `test_browser.py::test_rf12_2_inserimento_dal_browser` (in Edge, Chrome e Firefox) · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf13_2_duplicato_conferma_richiesta` e, nel browser, `test_browser.py::test_rf13_2_inserimento_dal_browser` (in Edge, Chrome e Firefox) · **Esito:** superato
 
-#### RF-12.3 · Annulla e Torna al modulo
-- **Situazione di partenza:** la segnalazione del possibile duplicato di RF-12.2.
+#### RF-13.3 · Annulla e Torna al modulo
+- **Situazione di partenza:** la segnalazione del possibile duplicato di RF-13.2.
 - **Azioni:** «Torna al modulo»; «Inserisci»; «Prosegui»; nella richiesta di conferma «Annulla».
 - **Risultato atteso:** ogni volta si torna al modulo con tutti i dati scritti; nessuna richiesta registrata.
-- **Automatico:** `test_books.py::test_rf12_3_annulla` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf13_3_annulla` · **Esito:** superato
 
-#### RF-12.4 · ISBN già presente, anno troppo vecchio, edizione zero
+#### RF-13.4 · ISBN già presente, anno troppo vecchio, edizione zero
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** un libro con ISBN `978-0-262-03384-8`, edizione 0, anno 1941; «Inserisci».
 - **Risultato atteso:** errori: un altro libro («Introduction to Algorithms») ha già questo ISBN; l'edizione deve essere almeno 1; l'anno non può essere precedente al 1942.
-- **Automatico:** `test_books.py::test_rf12_4_isbn_anno_edizione` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf13_4_isbn_anno_edizione` · **Esito:** superato
 
-#### RF-12.5 · Periodi di utilizzo non corretti
+#### RF-13.5 · Periodi di utilizzo non corretti
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** un libro del 2023 con i periodi dal 2020/21 al 2021/22 e dal 2023/24 al 2025/26 e dal 2024/25 al 2024/25; «Inserisci».
 - **Risultato atteso:** errori: il primo anno accademico di ogni periodo deve finire nell'anno di pubblicazione o dopo (2020/21 finisce nel 2021); i periodi non possono sovrapporsi. Il modulo propone solo anni accademici fino a quello in corso.
-- **Automatico:** `test_books.py::test_rf12_5_periodi` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf13_5_periodi` · **Esito:** superato
 
-#### RF-12.6 · Libro corretto senza duplicati
+#### RF-13.6 · Libro corretto senza duplicati
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** titolo `Algoritmi e programmazione`, autore «Bianchi, Anna», edizione 1, anno 2020, lingua italiano, formato digitale, editore Apogeo, locazione Archivio digitale, donatore Mario Rossi, tag «Algoritmi e strutture dati» e «Istituto tecnico»; «Inserisci»; «Chiedi l'inserimento».
 - **Risultato atteso:** nessuna segnalazione di duplicato; la richiesta di conferma; poi «Le mie richieste» con il messaggio di conferma.
-- **Automatico:** `test_books.py::test_rf12_6_libro_corretto` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf13_6_libro_corretto` · **Esito:** superato
 
-#### RF-12.7 · Scelte nel modulo (browser)
+#### RF-13.7 · Scelte nel modulo (browser)
 - **Situazione di partenza:** il modulo «Inserimento di un libro».
 - **Azioni:** scrivere `ker` negli autori e scegliere «Kernighan, Brian W.», poi «Ritchie, Dennis M.»; scambiarli con ↑ ↓ e toglierne uno con ×; scegliere «Python» sull'albero degli argomenti; «+ Aggiungi un periodo» e poi ×; scrivere `the c` in «Traduzione di» e scegliere il libro.
 - **Risultato atteso:** gli autori compaiono numerati nell'ordine scelto; «Tag scelti» si aggiorna a ogni casella; i periodi si aggiungono e si tolgono; il libro scelto compare nel campo.
-- **Automatico:** `test_browser.py::test_rf12_7_scelte_nel_modulo` (in Edge, Chrome e Firefox) · **Esito:** superato
+- **Automatico:** `test_browser.py::test_rf13_7_scelte_nel_modulo` (in Edge, Chrome e Firefox) · **Esito:** superato
 
-### RF-13 Modificare un libro
+### RF-14 Modificare un libro
 
-#### RF-13.1 · Modifica registrata come richiesta
+#### RF-14.1 · Modifica registrata come richiesta
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** dettaglio di «Modern Operating Systems» → «Modifica»; locazione «Sala lettura, scaffale A3», note `Copia con dedica`; «Salva le modifiche»; «Chiedi la modifica».
 - **Risultato atteso:** la richiesta di conferma «Vuoi chiedere di modificare il libro «Modern Operating Systems» (2014)?…»; poi «Le mie richieste» con «Richiesta registrata: il libro «Modern Operating Systems» sarà modificato quando l'amministratore approverà la richiesta.»; la richiesta mostra la tabella Dato / Prima / Dopo con solo Locazione e Note. Il libro nel catalogo non cambia finché la richiesta non è approvata.
-- **Automatico:** `test_books.py::test_rf13_1_modifica` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf14_1_modifica` · **Esito:** superato
 
-#### RF-13.2 · Traduzione circolare
+#### RF-14.2 · Traduzione circolare
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** modificare «The C Programming Language» con «Traduzione di» = «Il linguaggio C»; «Salva le modifiche».
 - **Risultato atteso:** errore: il libro scelto è già, direttamente o attraverso altre traduzioni, una traduzione di questo libro. Nessuna richiesta.
-- **Automatico:** `test_books.py::test_rf13_2_traduzione_circolare` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf14_2_traduzione_circolare` · **Esito:** superato
 
-#### RF-13.3 · Il libro modificato diventa un possibile duplicato
+#### RF-14.3 · Il libro modificato diventa un possibile duplicato
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** modificare «JavaScript: The Good Parts» con titolo `Python Crash Course`, autore solo «Matthes, Eric», edizione 3, anno 2023, ISBN vuoto; «Salva le modifiche».
 - **Risultato atteso:** la segnalazione del possibile duplicato con «Prosegui»; con «Prosegui» la richiesta di conferma.
-- **Automatico:** `test_books.py::test_rf13_3_duplicato` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf14_3_duplicato` · **Esito:** superato
 
-#### RF-13.4 · Nessun dato cambiato
+#### RF-14.4 · Nessun dato cambiato
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Modifica» su un libro e subito «Salva le modifiche».
 - **Risultato atteso:** il messaggio «Non hai cambiato nessun dato del libro.»; nessuna richiesta.
-- **Automatico:** `test_books.py::test_rf13_4_nessun_cambiamento` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf14_4_nessun_cambiamento` · **Esito:** superato
 
-### RF-14 Eliminare un libro
+### RF-15 Aggiungere un autore nuovo a un libro
 
-#### RF-14.1 · Eliminazione registrata come richiesta
+#### RF-15.1 · Libro con un autore nuovo, dalla richiesta all'approvazione
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «+ Inserisci libro»; titolo `Clean Code`, edizione 1, anno 2008, ISBN `978-0-13-235088-4`, lingua inglese, formato stampa, editore Prentice Hall, locazione Sala lettura, scaffale A2, tag «Programmazione» e «Laurea triennale». Negli autori «+ Nuovo autore»: cognome `Martin`, nome `Robert C.`, data di nascita 05/12/1952; «Aggiungi l'autore». Poi «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
+- **Risultato atteso:** sotto gli autori c'è solo «+ Nuovo autore», senza testi di spiegazione; si apre una finestra «Nuovo autore» sopra il modulo; dopo «Aggiungi l'autore» la finestra si chiude e negli autori compare «Martin, Robert C. (05/12/1952) · nuovo», mentre tutti gli altri dati scritti restano nel modulo. La richiesta è registrata e in «Le mie richieste» mostra negli autori «Robert C. Martin (autore nuovo)»; finché la richiesta è in attesa l'autore non c'è in «Gestione Dati» → «Autori». Dopo l'approvazione il libro «Clean Code» è nel catalogo con l'autore Robert C. Martin, che ora c'è anche tra gli autori.
+- **Automatico:** `test_books.py::test_rf15_1_autore_nuovo` e, nel browser, `test_browser.py::test_rf15_1_finestra_nuovo_autore` (in Edge, Chrome e Firefox) · **Esito:** superato
+
+#### RF-15.2 · Autore nuovo non corretto
+- **Situazione di partenza:** il modulo «Inserimento di un libro» con alcuni dati già scritti.
+- **Azioni:** «+ Nuovo autore» e «Aggiungi l'autore» con il cognome vuoto; poi cognome `Rossi`, nome `Mario`, senza data di nascita; poi cognome `Futuro` con data di nascita 01/01/2030.
+- **Risultato atteso:** la finestra resta aperta con l'errore accanto al dato: «Scrivi il cognome.»; «Esiste già un autore con lo stesso nome e cognome: due autori omonimi devono avere entrambi la data di nascita, e date diverse.»; «La data di nascita non può essere nel futuro.». L'autore non viene aggiunto e i dati del libro restano.
+- **Automatico:** `test_books.py::test_rf15_2_autore_nuovo_non_corretto` e, nel browser, `test_browser.py::test_rf15_1_finestra_nuovo_autore` · **Esito:** superato
+
+#### RF-15.3 · Autore simile
+- **Situazione di partenza:** il modulo «Inserimento di un libro».
+- **Azioni:** «+ Nuovo autore»: cognome `knuth`, nome `donald e`; «Aggiungi l'autore»; poi «Prosegui».
+- **Risultato atteso:** nella finestra «Esiste già un autore simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?» con «Prosegui»; con «Prosegui» l'autore è aggiunto al libro come autore nuovo.
+- **Automatico:** `test_books.py::test_rf15_3_autore_simile` e, nel browser, `test_browser.py::test_rf15_1_finestra_nuovo_autore` · **Esito:** superato
+
+#### RF-15.4 · Autore nuovo nella modifica di un libro
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** dettaglio di «Think Python» → «Modifica»; «+ Nuovo autore»: cognome `Elkner`, nome `Jeffrey`; «Aggiungi l'autore»; «Salva le modifiche»; «Chiedi la modifica».
+- **Risultato atteso:** la richiesta di modifica mostra solo la riga Autori: prima «Allen B. Downey», dopo «Allen B. Downey, Jeffrey Elkner (autore nuovo)». Dopo l'approvazione «Think Python» ha i due autori e Jeffrey Elkner è tra gli autori.
+- **Automatico:** `test_books.py::test_rf15_4_autore_nuovo_nella_modifica` · **Esito:** superato
+
+#### RF-15.5 · Autore nuovo non più corretto all'approvazione
+- **Situazione di partenza:** giulia.bianchi ha chiesto di inserire l'autore «Hopper, Grace» da «Gestione Dati»; luca.neri ha chiesto di inserire un libro con l'autore nuovo «Hopper, Grace», tutti e due senza data di nascita; accesso come admin.
+- **Azioni:** approvare la richiesta di giulia.bianchi; poi quella di luca.neri.
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: …Esiste già un autore con lo stesso nome e cognome…» e resta in attesa; il libro non è inserito.
+- **Automatico:** `test_books.py::test_rf15_5_autore_non_piu_corretto` · **Esito:** superato
+
+### RF-16 Eliminare un libro
+
+#### RF-16.1 · Eliminazione registrata come richiesta
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** dettaglio di «The UNIX Programming Environment» → «Elimina»; «Chiedi l'eliminazione».
 - **Risultato atteso:** la richiesta di conferma; poi «Le mie richieste» con «Richiesta registrata: il libro «The UNIX Programming Environment» sarà eliminato quando l'amministratore approverà la richiesta.».
-- **Automatico:** `test_books.py::test_rf14_1_eliminazione` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf16_1_eliminazione` · **Esito:** superato
 
-#### RF-14.2 · Libro che ha una traduzione
+#### RF-16.2 · Libro che ha una traduzione
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** dettaglio di «The C Programming Language» → «Elimina».
 - **Risultato atteso:** «Il libro «The C Programming Language» non può essere eliminato: «Il linguaggio C» è una sua traduzione.»; nessuna richiesta.
-- **Automatico:** `test_books.py::test_rf14_2_libro_con_traduzione` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf16_2_libro_con_traduzione` · **Esito:** superato
 
-#### RF-14.3 · Solo i contributori
+#### RF-16.3 · Solo i contributori
 - **Situazione di partenza:** nessun accesso, poi accesso come admin.
 - **Azioni:** aprire il dettaglio di un libro.
 - **Risultato atteso:** il visitatore e l'amministratore non vedono «Modifica» ed «Elimina»; aprendo direttamente l'indirizzo della modifica il visitatore deve fare il login e l'amministratore riceve «Non hai il permesso di vedere questa pagina.».
-- **Automatico:** `test_books.py::test_rf14_3_solo_contributori` · **Esito:** superato
+- **Automatico:** `test_books.py::test_rf16_3_solo_contributori` · **Esito:** superato
 
 ## Autori, editori, donatori e locazioni
 
 Si raggiungono da «Gestione Dati» (contributore), con le schede Autori,
 Editori, Donatori, Locazioni e Tag.
 
-### RF-15 Inserire un autore
+### RF-17 Inserire un autore
 
-#### RF-15.1 · Autore corretto
+#### RF-17.1 · Autore corretto
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Gestione Dati» → «Autori» → «+ Aggiungi un autore»; cognome `Hopper`, nome `Grace`, data di nascita 09/12/1906; «Aggiungi»; «Chiedi l'inserimento».
 - **Risultato atteso:** la richiesta di conferma; poi «Le mie richieste» con «Richiesta registrata: l'autore «Hopper, Grace» sarà inserito quando l'amministratore approverà la richiesta.».
-- **Automatico:** `test_data.py::test_rf15_1_autore_corretto` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf17_1_autore_corretto` · **Esito:** superato
 
-#### RF-15.2 · Autore simile
+#### RF-17.2 · Autore simile
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** nuovo autore con cognome `knuth`, nome `donald e`; «Aggiungi»; «Prosegui».
 - **Risultato atteso:** «Esiste già un autore simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?» (la data di nascita aiuta a distinguere gli omonimi); con «Prosegui» la richiesta di conferma.
-- **Automatico:** `test_data.py::test_rf15_2_autore_simile` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf17_2_autore_simile` · **Esito:** superato
 
-#### RF-15.3 · Omonimo senza data di nascita
+#### RF-17.3 · Omonimo senza data di nascita
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** nuovo autore con cognome `Rossi`, nome `Mario`, senza data di nascita; poi con data 12/03/1960; poi con data 01/01/1990.
 - **Risultato atteso:** nei primi due casi l'errore: due autori con lo stesso nome e cognome devono avere entrambi la data di nascita, e date diverse; nel terzo caso la segnalazione di autori simili e poi la conferma.
-- **Automatico:** `test_data.py::test_rf15_3_omonimi` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf17_3_omonimi` · **Esito:** superato
 
-#### RF-15.4 · Cognome mancante
+#### RF-17.4 · Cognome mancante
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** nuovo autore con solo il nome `Grace`; «Aggiungi».
 - **Risultato atteso:** l'errore «Scrivi il cognome.».
-- **Automatico:** `test_data.py::test_rf15_4_cognome_mancante` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf17_4_cognome_mancante` · **Esito:** superato
 
-### RF-16 Modificare un autore
+### RF-18 Modificare un autore
 
-#### RF-16.1 · Modifica corretta
+#### RF-18.1 · Modifica corretta
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Autori» → «Modifica» accanto a «Downey, Allen B.»; data di nascita 01/01/1967; «Salva le modifiche»; «Chiedi la modifica».
 - **Risultato atteso:** «Richiesta registrata: l'autore «Downey, Allen B.» sarà modificato quando l'amministratore approverà la richiesta.».
-- **Automatico:** `test_data.py::test_rf16_1_modifica_autore` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf18_1_modifica_autore` · **Esito:** superato
 
-#### RF-16.2 · Modifica che crea un omonimo non corretto o un autore simile
+#### RF-18.2 · Modifica che crea un omonimo non corretto o un autore simile
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** modificare «Bianchi, Anna» in cognome `Rossi`, nome `Mario`, senza data; poi in cognome `pike`, nome `rob`, senza data.
 - **Risultato atteso:** nel primo caso l'errore sugli omonimi; nel secondo «Esiste già un autore simile: «Pike, Rob».» con «Prosegui» (i nomi sono simili ma non uguali: le maiuscole sono diverse).
-- **Automatico:** `test_data.py::test_rf16_2_modifica_non_corretta` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf18_2_modifica_non_corretta` · **Esito:** superato
 
-### RF-17 Eliminare un autore
+### RF-19 Eliminare un autore
 
-#### RF-17.1 · Autore senza libri
+#### RF-19.1 · Autore senza libri
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Elimina» accanto a «Bianchi, Anna»; «Chiedi l'eliminazione».
 - **Risultato atteso:** «Richiesta registrata: l'autore «Bianchi, Anna» sarà eliminato quando l'amministratore approverà la richiesta.».
-- **Automatico:** `test_data.py::test_rf17_1_elimina_autore` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf19_1_elimina_autore` · **Esito:** superato
 
-#### RF-17.2 · Autore di un libro
+#### RF-19.2 · Autore di un libro
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Elimina» accanto a «Knuth, Donald E.».
 - **Risultato atteso:** «L'autore «Knuth, Donald E.» non può essere eliminato: è autore di 1 libro.»; nessuna richiesta.
-- **Automatico:** `test_data.py::test_rf17_2_autore_con_libri` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf19_2_autore_con_libri` · **Esito:** superato
 
-### RF-18 Inserire un editore
+### RF-20 Inserire un editore
 
-#### RF-18.1 · Editore corretto
+#### RF-20.1 · Editore corretto
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Editori» → «+ Aggiungi un editore»; nome `Hoepli`; «Aggiungi»; «Chiedi l'inserimento».
 - **Risultato atteso:** «Richiesta registrata: l'editore «Hoepli» sarà inserito quando l'amministratore approverà la richiesta.».
-- **Automatico:** `test_data.py::test_rf18_1_editore_corretto` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf20_1_editore_corretto` · **Esito:** superato
 
-#### RF-18.2 · Nome già presente o simile
+#### RF-20.2 · Nome già presente o simile
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** nuovo editore `Pearson`; poi nuovo editore `oreilly media`.
 - **Risultato atteso:** per `Pearson` l'errore «Esiste già un editore con questo nome.»; per `oreilly media` «Esiste già un editore con un nome simile: «O'Reilly Media».» con «Prosegui».
-- **Automatico:** `test_data.py::test_rf18_2_editore_esistente_simile` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf20_2_editore_esistente_simile` · **Esito:** superato
 
-### RF-19 Modificare un editore
+### RF-21 Modificare un editore
 
-#### RF-19.1 · Modifica corretta e nome già presente
+#### RF-21.1 · Modifica corretta e nome già presente
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Modifica» accanto a «Green Tea Press», nome `Green Tea Press Inc.`, «Salva le modifiche», «Chiedi la modifica»; poi «Modifica» accanto a «Jackson Libri», nome `Pearson`.
 - **Risultato atteso:** la prima richiesta è registrata; la seconda è rifiutata con «Esiste già un editore con questo nome.».
-- **Automatico:** `test_data.py::test_rf19_1_modifica_editore` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf21_1_modifica_editore` · **Esito:** superato
 
-### RF-20 Eliminare un editore
+### RF-22 Eliminare un editore
 
-#### RF-20.1 · Editore senza libri e editore con libri
+#### RF-22.1 · Editore senza libri e editore con libri
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Elimina» accanto a «Jackson Libri» e «Chiedi l'eliminazione»; poi «Elimina» accanto a «Pearson».
 - **Risultato atteso:** la prima richiesta è registrata; per Pearson «L'editore «Pearson» non può essere eliminato: è editore di 3 libri.».
-- **Automatico:** `test_data.py::test_rf20_1_elimina_editore` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf22_1_elimina_editore` · **Esito:** superato
 
-### RF-21 Inserire un donatore
+### RF-23 Inserire un donatore
 
-#### RF-21.1 · Donatore corretto, già presente, simile
+#### RF-23.1 · Donatore corretto, già presente, simile
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Donatori» → «+ Aggiungi un donatore»: `Associazione Amici della Biblioteca` («Aggiungi», «Chiedi l'inserimento»); poi `Mario Rossi`; poi `biblioteca del dibris`.
 - **Risultato atteso:** la prima richiesta registrata («il donatore «Associazione Amici della Biblioteca» sarà inserito…»); `Mario Rossi`: «Esiste già un donatore con questo nome.»; `biblioteca del dibris`: «Esiste già un donatore con un nome simile: «Biblioteca del DIBRIS».».
-- **Automatico:** `test_data.py::test_rf21_1_donatore` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf23_1_donatore` · **Esito:** superato
 
-### RF-22 Modificare un donatore
+### RF-24 Modificare un donatore
 
-#### RF-22.1 · Modifica corretta
+#### RF-24.1 · Modifica corretta
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Modifica» accanto a «Prof. Giovanni Verdi», nome `Prof. Giovanni Verdi (Università di Genova)`; «Salva le modifiche»; «Chiedi la modifica».
 - **Risultato atteso:** «Richiesta registrata: il donatore «Prof. Giovanni Verdi» sarà modificato quando l'amministratore approverà la richiesta.».
-- **Automatico:** `test_data.py::test_rf22_1_modifica_donatore` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf24_1_modifica_donatore` · **Esito:** superato
 
-### RF-23 Eliminare un donatore
+### RF-25 Eliminare un donatore
 
-#### RF-23.1 · Donatore senza libri e donatore con libri
+#### RF-25.1 · Donatore senza libri e donatore con libri
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Elimina» accanto a «Mario Rossi» e «Chiedi l'eliminazione»; poi «Elimina» accanto a «Biblioteca del DIBRIS».
 - **Risultato atteso:** la prima richiesta è registrata; la seconda: «Il donatore «Biblioteca del DIBRIS» non può essere eliminato: ha donato 2 libri.».
-- **Automatico:** `test_data.py::test_rf23_1_elimina_donatore` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf25_1_elimina_donatore` · **Esito:** superato
 
-### RF-24 Inserire una locazione
+### RF-26 Inserire una locazione
 
-#### RF-24.1 · Locazione corretta e già presente
+#### RF-26.1 · Locazione corretta e già presente
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Locazioni» → «+ Aggiungi una locazione»: `Sala lettura, scaffale C1` («Aggiungi», «Chiedi l'inserimento»); poi `Archivio digitale`.
 - **Risultato atteso:** «Richiesta registrata: la locazione «Sala lettura, scaffale C1» sarà inserita quando l'amministratore approverà la richiesta.»; per `Archivio digitale` «Esiste già una locazione con questo nome.».
-- **Automatico:** `test_data.py::test_rf24_1_locazione` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf26_1_locazione` · **Esito:** superato
 
-### RF-25 Modificare una locazione
+### RF-27 Modificare una locazione
 
-#### RF-25.1 · Modifica corretta e locazione speciale
+#### RF-27.1 · Modifica corretta e locazione speciale
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Modifica» accanto a «Deposito, armadio 1», nome `Deposito, armadio 3`, «Salva le modifiche», «Chiedi la modifica»; poi aprire la modifica di «non presente al momento».
 - **Risultato atteso:** la prima richiesta è registrata; per la locazione speciale non c'è «Modifica» e, aprendo l'indirizzo, «La locazione «non presente al momento» non si può modificare.».
-- **Automatico:** `test_data.py::test_rf25_1_modifica_locazione` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf27_1_modifica_locazione` · **Esito:** superato
 
-### RF-26 Eliminare una locazione
+### RF-28 Eliminare una locazione
 
-#### RF-26.1 · Locazione vuota, con libri, speciale
+#### RF-28.1 · Locazione vuota, con libri, speciale
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Elimina» accanto a «Deposito, armadio 1» e «Chiedi l'eliminazione»; poi «Elimina» accanto a «Sala lettura, scaffale A2»; poi l'eliminazione di «non presente al momento».
 - **Risultato atteso:** la prima richiesta è registrata; «La locazione «Sala lettura, scaffale A2» non può essere eliminata: vi si trovano 3 libri.»; «La locazione «non presente al momento» non si può eliminare.».
-- **Automatico:** `test_data.py::test_rf26_1_elimina_locazione` · **Esito:** superato
+- **Automatico:** `test_data.py::test_rf28_1_elimina_locazione` · **Esito:** superato
 
 ## Tag
 
@@ -550,172 +602,170 @@ Editori, Donatori, Locazioni e Tag.
 - **Risultato atteso:** «Non hai il permesso di vedere questa pagina.».
 - **Automatico:** `test_tags.py::test_rt04_2_solo_amministratore` · **Esito:** superato
 
-## Libro in evidenza
-
-### RF-27 Scegliere il libro in evidenza
-
-#### RF-27.1 · Scelta del libro in evidenza
-- **Situazione di partenza:** accesso come admin.
-- **Azioni:** ricerca `algorithms`; dettaglio di «Introduction to Algorithms»; «Metti in evidenza»; conferma; pagina iniziale.
-- **Risultato atteso:** «Libro in evidenza: «Introduction to Algorithms».»; la pagina iniziale mostra questo libro come libro in evidenza, anche ai visitatori.
-- **Automatico:** `test_catalog.py::test_rf27_1_libro_in_evidenza` · **Esito:** superato
-
 ## Richieste
 
-### RF-28 Vedere le proprie richieste
+### RF-29 Vedere le proprie richieste in attesa
 
-#### RF-28.1 · Le mie richieste
+#### RF-29.1 · Le mie richieste
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «Le mie richieste».
-- **Risultato atteso:** «2 in attesa · 3 concluse»; in attesa, dalla più vecchia, «Modifica di un libro: Il linguaggio C» (tabella Dato / Prima / Dopo con Locazione e Anni accademici di utilizzo) e «Eliminazione di una locazione: Sala riunioni, armadio 2», ognuna con «Ritira»; concluse, dalla più recente: Apogeo «Approvata», McGraw Hill «Rifiutata» con il messaggio dell'amministratore, Mario Rossi «Rifiutata», ognuna con «Elimina». Non ci sono richieste di altri contributori.
-- **Automatico:** `test_requests.py::test_rf28_1_mie_richieste` · **Esito:** superato
+- **Azioni:** «Le mie richieste» nel menu in alto.
+- **Risultato atteso:** la pagina «Le mie richieste» con due schede, come «Gestione Dati»: «In attesa» e «Esiti». Si apre sulla scheda «In attesa», con «Richieste in attesa» e «2 in attesa»; dalla più vecchia, «Modifica di un libro: Il linguaggio C» (tabella Dato / Prima / Dopo con Locazione e Anni accademici di utilizzo) e «Eliminazione di una locazione: Sala riunioni, armadio 2», ognuna con «Ritira». Non ci sono le richieste concluse (Apogeo, McGraw Hill, Mario Rossi), che sono nella scheda «Esiti», né richieste di altri contributori. Nel menu c'è una sola voce per le richieste.
+- **Automatico:** `test_requests.py::test_rf29_1_mie_richieste` · **Esito:** superato
 
-### RF-29 Ritirare una richiesta
+### RF-30 Ritirare una richiesta
 
-#### RF-29.1 · Ritiro
+#### RF-30.1 · Ritiro
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Ritira» sulla richiesta «Eliminazione di una locazione: Sala riunioni, armadio 2»; «Ritira» nella richiesta di conferma.
 - **Risultato atteso:** «Richiesta ritirata.»; la richiesta non c'è più, né per lei né per l'amministratore.
-- **Automatico:** `test_requests.py::test_rf29_1_ritira` · **Esito:** superato
+- **Automatico:** `test_requests.py::test_rf30_1_ritira` · **Esito:** superato
 
-### RF-30 Eliminare una richiesta conclusa
+### RF-31 Vedere gli esiti delle proprie richieste
 
-#### RF-30.1 · Eliminazione
+#### RF-31.1 · Esiti delle richieste
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «Elimina» sulla richiesta conclusa «Apogeo»; «Elimina» nella richiesta di conferma.
-- **Risultato atteso:** «Richiesta eliminata.»; restano 2 richieste concluse.
-- **Automatico:** `test_requests.py::test_rf30_1_elimina_conclusa` · **Esito:** superato
+- **Azioni:** «Le mie richieste» nel menu in alto; scheda «Esiti».
+- **Risultato atteso:** la scheda «Esiti» è evidenziata e mostra «Esiti delle richieste» con «3 concluse» e la legenda degli esiti; dalla più recente: «Aggiunta di un editore: Apogeo» «Approvata il 23/10/2026»; «Modifica di un editore: McGraw Hill» «Rifiutata il 22/10/2026» con il messaggio dell'amministratore; «Eliminazione di un donatore: Mario Rossi» «Rifiutata», senza messaggio; ognuna con «Elimina». Non ci sono le richieste in attesa né richieste di altri contributori. In alto il bottone «← Pagina iniziale»; con la scheda «In attesa» si torna alle richieste in attesa.
+- **Automatico:** `test_requests.py::test_rf31_1_esiti` · **Esito:** superato
 
-### RF-31 Vedere le richieste in attesa
+### RF-32 Eliminare una richiesta conclusa
 
-#### RF-31.1 · Elenco e filtro per contributore
+#### RF-32.1 · Eliminazione
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «Le mie richieste» → scheda «Esiti»; «Elimina» sulla richiesta conclusa «Apogeo»; «Elimina» nella richiesta di conferma.
+- **Risultato atteso:** si resta nella scheda «Esiti» con «Richiesta eliminata.»; restano 2 richieste concluse.
+- **Automatico:** `test_requests.py::test_rf32_1_elimina_conclusa` · **Esito:** superato
+
+### RF-33 Vedere le richieste in attesa
+
+#### RF-33.1 · Elenco e filtro per contributore
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** «Richieste in attesa»; «Contributore: Tutti ▾» → «giulia.bianchi»; «← Tutte le richieste».
 - **Risultato atteso:** «4 richieste», dalla più vecchia, ognuna con tipo, contributore, data e dati (per la modifica Prima e Dopo), «Approva» e «Rifiuta»; con il filtro «Richieste di giulia.bianchi» con 2 richieste; poi di nuovo tutte.
-- **Automatico:** `test_requests.py::test_rf31_1_richieste_in_attesa` · **Esito:** superato
+- **Automatico:** `test_requests.py::test_rf33_1_richieste_in_attesa` · **Esito:** superato
 
-### RF-32 Approvare una richiesta
+### RF-34 Approvare una richiesta
 
-#### RF-32.1 · Approvazione di un'aggiunta e di una modifica
+#### RF-34.1 · Approvazione di un'aggiunta e di una modifica
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** «Approva» su «Aggiunta di un editore: Zanichelli» e «Approva» nella richiesta di conferma; poi lo stesso su «Modifica di un libro: Il linguaggio C».
-- **Risultato atteso:** «Richiesta approvata: l'editore «Zanichelli» è stato inserito. sara.gialli vedrà l'esito in «Le mie richieste».»; Zanichelli è tra gli editori; «Il linguaggio C» è ora in «Sala lettura, scaffale B3» con il periodo 2024/25–2025/26; le richieste non sono più in attesa e i contributori le vedono «Approvata».
-- **Automatico:** `test_requests.py::test_rf32_1_approva` · **Esito:** superato
+- **Risultato atteso:** «Richiesta approvata: l'editore «Zanichelli» è stato inserito. sara.gialli vedrà l'esito in «Le mie richieste».»; Zanichelli è tra gli editori; «Il linguaggio C» è ora in «Sala lettura, scaffale B3» con il periodo 2024/25–2025/26; le richieste non sono più in attesa e i contributori le vedono «Approvata» nella scheda «Esiti» di «Le mie richieste».
+- **Automatico:** `test_requests.py::test_rf34_1_approva` · **Esito:** superato
 
-#### RF-32.2 · Approvazione di un inserimento di libro
-- **Situazione di partenza:** giulia.bianchi ha registrato la richiesta di RF-12.2; accesso come admin.
+#### RF-34.2 · Approvazione di un inserimento di libro
+- **Situazione di partenza:** giulia.bianchi ha registrato la richiesta di RF-13.2; accesso come admin.
 - **Azioni:** «Approva» su «Aggiunta di un libro: Python Crash Course»; conferma.
 - **Risultato atteso:** «Richiesta approvata: il libro «Python Crash Course» è stato inserito nel catalogo. giulia.bianchi vedrà l'esito in «Le mie richieste».»; nel catalogo ci sono 15 libri.
-- **Automatico:** `test_requests.py::test_rf32_2_approva_libro` · **Esito:** superato
+- **Automatico:** `test_requests.py::test_rf34_2_approva_libro` · **Esito:** superato
 
-#### RF-32.3 · Dati non più corretti
+#### RF-34.3 · Dati non più corretti
 - **Situazione di partenza:** giulia.bianchi e luca.neri hanno chiesto entrambi di inserire l'editore `Hoepli`; accesso come admin.
 - **Azioni:** approvare la prima richiesta; poi approvare la seconda.
 - **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Esiste già un editore con questo nome. Puoi rifiutarla con un messaggio per il contributore.» e resta in attesa.
-- **Automatico:** `test_requests.py::test_rf32_3_dati_non_piu_corretti` · **Esito:** superato
+- **Automatico:** `test_requests.py::test_rf34_3_dati_non_piu_corretti` · **Esito:** superato
 
-### RF-33 Rifiutare una richiesta
+### RF-35 Rifiutare una richiesta
 
-#### RF-33.1 · Rifiuto con messaggio
+#### RF-35.1 · Rifiuto con messaggio
 - **Situazione di partenza:** accesso come admin.
-- **Azioni:** «Rifiuta» su «Aggiunta di un tag: Rust»; messaggio `Nessun libro del catalogo parla ancora di Rust.`; «Rifiuta». Poi accesso come luca.neri → «Le mie richieste».
+- **Azioni:** «Rifiuta» su «Aggiunta di un tag: Rust»; messaggio `Nessun libro del catalogo parla ancora di Rust.`; «Rifiuta». Poi accesso come luca.neri → «Le mie richieste» → «Esiti».
 - **Risultato atteso:** «Richiesta rifiutata: luca.neri vedrà l'esito in «Le mie richieste».»; il tag Rust non esiste; luca.neri vede la richiesta «Rifiutata» con il messaggio dell'amministratore.
-- **Automatico:** `test_requests.py::test_rf33_1_rifiuta` · **Esito:** superato
+- **Automatico:** `test_requests.py::test_rf35_1_rifiuta` · **Esito:** superato
 
 ## Import da Excel
 
-### RF-34 Importare libri da Excel
+### RF-36 Importare libri da Excel
 
-#### RF-34.1 · Importazione con resoconto
+#### RF-36.1 · Importazione con resoconto
 - **Situazione di partenza:** accesso come admin; il file di esempio `codice/esempi/libri-da-importare.xlsx` (6 righe di libri).
 - **Azioni:** «Importa da Excel»; scegliere il file; «Carica il file»; «Importa» nella richiesta di conferma.
 - **Risultato atteso:** il resoconto: importati 3 libri («Programmare in Python», «Python Crash Course», «Basi di dati: esercizi»); non importate 3 righe con il motivo (riga 3: anno successivo all'anno in corso; riga 5: il libro indicato in «Traduzione di» non è nel catalogo; riga 6: il tag «Università» della colonna Argomenti è un tipo di istruzione); possibile duplicato: «Python Crash Course». Sono stati aggiunti l'autore «Verdi, Lucia», l'editore «Hoepli», la locazione «Sala lettura, scaffale C1», il donatore «Associazione Amici della Biblioteca» e l'argomento «Didattica dell'informatica»; niente della riga 3 (per esempio l'autore «Rossi, Paolo»). Nessuna richiesta in attesa nuova.
-- **Automatico:** `test_import.py::test_rf34_1_importazione` · **Esito:** superato
+- **Automatico:** `test_import.py::test_rf36_1_importazione` · **Esito:** superato
 
-#### RF-34.2 · File sbagliato
+#### RF-36.2 · File sbagliato
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** caricare un file che non è un foglio Excel dei libri (per esempio un'immagine o un foglio con altre colonne).
 - **Risultato atteso:** un messaggio di errore che spiega il problema; nessun libro importato.
-- **Automatico:** `test_import.py::test_rf34_2_file_sbagliato` · **Esito:** superato
+- **Automatico:** `test_import.py::test_rf36_2_file_sbagliato` · **Esito:** superato
 
-#### RF-34.3 · Esportare e reimportare
+#### RF-36.3 · Esportare e reimportare
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** esportare in Excel la ricerca `kernighan`; importare il file ottenuto.
 - **Risultato atteso:** nessuna riga importata: ognuna è rifiutata perché un altro libro ha già lo stesso ISBN.
-- **Automatico:** `test_import.py::test_rf34_3_reimportazione` · **Esito:** superato
+- **Automatico:** `test_import.py::test_rf36_3_reimportazione` · **Esito:** superato
 
 ## Utenti e password
 
 Si raggiungono da «Contributori» (amministratore) e da «Il mio account» nel
 menu dell'account.
 
-### RF-35 Creare un contributore
+### RF-37 Creare un contributore
 
-#### RF-35.1 · Contributore corretto
+#### RF-37.1 · Contributore corretto
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** «Contributori» → «+ Nuovo contributore»; username `paolo.blu`, email `paolo.blu@example.it`, password `Libri.2026`; «Crea»; «Crea il contributore». Poi uscire e fare il login come paolo.blu.
 - **Risultato atteso:** «Contributore creato: paolo.blu.»; paolo.blu è nell'elenco ed entra come contributore.
-- **Automatico:** `test_users.py::test_rf35_1_crea_contributore` · **Esito:** superato
+- **Automatico:** `test_users.py::test_rf37_1_crea_contributore` · **Esito:** superato
 
-#### RF-35.2 · Dati non corretti
+#### RF-37.2 · Dati non corretti
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** username `ab`, email `paolo@localhost`, password `password`; poi username `Giulia.Bianchi`; poi username `paolo blu!`.
 - **Risultato atteso:** errori: lo username deve avere da 3 a 50 caratteri; l'email deve avere la forma nome@dominio con almeno un punto nel dominio; la password deve avere almeno 8 caratteri con maiuscola, minuscola, numero e carattere speciale; «Esiste già un utente con questo username.» (maiuscole e minuscole non contano); lo username può contenere solo lettere senza accenti, numeri, punto, trattino e trattino basso.
-- **Automatico:** `test_users.py::test_rf35_2_dati_non_corretti` · **Esito:** superato
+- **Automatico:** `test_users.py::test_rf37_2_dati_non_corretti` · **Esito:** superato
 
-### RF-36 Cambiare l'email di un contributore
+### RF-38 Cambiare l'email di un contributore
 
-#### RF-36.1 · Email corretta e non corretta
+#### RF-38.1 · Email corretta e non corretta
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** «Contributori» → «Cambia email» per luca.neri: `luca.neri@unige.it` e conferma; poi `luca.neri@unige`.
 - **Risultato atteso:** «Email di luca.neri cambiata.» e la nuova email nell'elenco; la seconda è rifiutata con l'errore sull'email. luca.neri continua ad accedere con il suo username.
-- **Automatico:** `test_users.py::test_rf36_1_cambia_email` · **Esito:** superato
+- **Automatico:** `test_users.py::test_rf38_1_cambia_email` · **Esito:** superato
 
-### RF-37 Disattivare un contributore
+### RF-39 Disattivare un contributore
 
-#### RF-37.1 · Disattivazione
+#### RF-39.1 · Disattivazione
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** «Disattiva» per luca.neri; conferma. Poi uscire e fare il login come luca.neri.
 - **Risultato atteso:** «Contributore disattivato: luca.neri.»; nell'elenco «disattivato»; il login dà «Il tuo account è disattivato. Contatta l'amministratore.». Se luca.neri aveva già fatto il login, alla pagina successiva non è più dentro.
-- **Automatico:** `test_users.py::test_rf37_1_disattiva` · **Esito:** superato
+- **Automatico:** `test_users.py::test_rf39_1_disattiva` · **Esito:** superato
 
-### RF-38 Riattivare un contributore
+### RF-40 Riattivare un contributore
 
-#### RF-38.1 · Riattivazione
+#### RF-40.1 · Riattivazione
 - **Situazione di partenza:** accesso come admin; marco.verdi è disattivato.
 - **Azioni:** «Riattiva» per marco.verdi; conferma. Poi login come marco.verdi.
 - **Risultato atteso:** «Contributore riattivato: marco.verdi.»; il login riesce.
-- **Automatico:** `test_users.py::test_rf38_1_riattiva` · **Esito:** superato
+- **Automatico:** `test_users.py::test_rf40_1_riattiva` · **Esito:** superato
 
-### RF-39 Eliminare un contributore
+### RF-41 Eliminare un contributore
 
-#### RF-39.1 · Eliminazione con le sue richieste
+#### RF-41.1 · Eliminazione con le sue richieste
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** «Elimina» per sara.gialli; conferma.
 - **Risultato atteso:** «Contributore eliminato: sara.gialli.»; non è più nell'elenco; la sua richiesta «Aggiunta di un editore: Zanichelli» non è più tra le richieste in attesa; il suo login non funziona più.
-- **Automatico:** `test_users.py::test_rf39_1_elimina` · **Esito:** superato
+- **Automatico:** `test_users.py::test_rf41_1_elimina` · **Esito:** superato
 
-### RF-40 Cambiare la propria password
+### RF-42 Cambiare la propria password
 
-#### RF-40.1 · Password nuova ben formata
+#### RF-42.1 · Password nuova ben formata
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** menu dell'account → «Il mio account»; password attuale `Prova.2026`, nuova `Nuova.Password1` (due volte); «Cambia la password»; conferma. Uscire e rientrare con la nuova password.
 - **Risultato atteso:** «Password cambiata.»; il login con la nuova password riesce, con la vecchia no.
-- **Automatico:** `test_access.py::test_rf40_1_cambia_password` · **Esito:** superato
+- **Automatico:** `test_access.py::test_rf42_1_cambia_password` · **Esito:** superato
 
-#### RF-40.2 · Password non accettate
+#### RF-42.2 · Password non accettate
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** nuova password uguale all'attuale `Prova.2026`; poi `semplice`; poi una password attuale sbagliata.
 - **Risultato atteso:** «La nuova password deve essere diversa da quella attuale.»; l'errore sulla password non ben formata; «La password attuale non è corretta.». La password non cambia.
-- **Automatico:** `test_access.py::test_rf40_2_password_non_accettate` · **Esito:** superato
+- **Automatico:** `test_access.py::test_rf42_2_password_non_accettate` · **Esito:** superato
 
-### RF-41 Reimpostare la password di un contributore
+### RF-43 Reimpostare la password di un contributore
 
-#### RF-41.1 · Reimpostazione anche di un disattivato
+#### RF-43.1 · Reimpostazione anche di un disattivato
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** «Reimposta password» per marco.verdi (disattivato): `Ciao.Marco1`; conferma. Poi `corta`.
 - **Risultato atteso:** «Password di marco.verdi reimpostata.»; con `corta` l'errore sulla password non ben formata. Dopo la riattivazione marco.verdi entra con `Ciao.Marco1`.
-- **Automatico:** `test_users.py::test_rf41_1_reimposta_password` · **Esito:** superato
+- **Automatico:** `test_users.py::test_rf43_1_reimposta_password` · **Esito:** superato
 
 ## Requisiti non funzionali
 
@@ -748,7 +798,7 @@ menu dell'account.
 - **Riferimento:** richiesta dell'utente dopo la prova dell'applicazione.
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** aprire le schermate del visitatore, del contributore e dell'amministratore.
-- **Risultato atteso:** in cima a ogni schermata, tranne la pagina iniziale, c'è un bottone «← …» che porta alla pagina da cui si arriva: per esempio «← Pagina iniziale» da «Accedi», «Le mie richieste», «Gestione Dati» o «Contributori»; «← Dettaglio del libro» dalla modifica di un libro; «← Editori» da «Nuovo editore»; «← Contributori» da «Nuovo contributore»; «← Tutti i tag» dalla pagina di un tag; «← Libri selezionati» dal dettaglio di un libro trovato con una ricerca.
+- **Risultato atteso:** in cima a ogni schermata, tranne la pagina iniziale, c'è un bottone «← …» che porta alla pagina da cui si arriva: per esempio «← Pagina iniziale» da «Accedi», «Tutti i libri», «Le mie richieste» (tutte e due le schede), «Gestione Dati» o «Contributori»; «← Dettaglio del libro» dalla modifica di un libro; «← Editori» da «Nuovo editore»; «← Contributori» da «Nuovo contributore»; «← Tutti i tag» dalla pagina di un tag; «← Libri selezionati» dal dettaglio di un libro trovato con una ricerca.
 - **Automatico:** `test_interface.py` (tutti i test `test_ui_2_…`) · **Esito:** superato
 
 #### UI-3 · Niente suggerimenti del browser nelle caselle di testo
@@ -770,7 +820,7 @@ menu dell'account.
 #### UI-5 · Richieste di conferma in una finestra in primo piano
 - **Riferimento:** richiesta della professoressa dopo la prova dell'applicazione.
 - **Situazione di partenza:** dati di esempio.
-- **Azioni:** come giulia.bianchi: inserire il libro di RF-12.2 (segnalazione del possibile duplicato, poi richiesta di conferma); «Elimina» nel dettaglio di un libro; «Ritira» in «Le mie richieste»; eliminare un editore senza libri in «Gestione Dati»; cambiare la password in «Il mio account». Come admin: «Approva» e «Rifiuta» in «Richieste in attesa»; «Disattiva» in «Contributori»; «Metti in evidenza» nel dettaglio di un libro; rinominare un tag; «Importa da Excel». In una delle finestre premere il tasto Esc.
+- **Azioni:** come giulia.bianchi: inserire il libro di RF-13.2 (segnalazione del possibile duplicato, poi richiesta di conferma); «Elimina» nel dettaglio di un libro; «Ritira» in «Le mie richieste»; «Elimina» nella scheda «Esiti» di «Le mie richieste»; «+ Nuovo autore» nel modulo di un libro; eliminare un editore senza libri in «Gestione Dati»; cambiare la password in «Il mio account». Come admin: «Approva» e «Rifiuta» in «Richieste in attesa»; «Disattiva» in «Contributori»; rinominare un tag; «Importa da Excel». In una delle finestre premere il tasto Esc.
 - **Risultato atteso:** ogni segnalazione che chiede se proseguire e ogni richiesta di conferma compare in una finestra al centro dello schermo, sopra la pagina da cui si arriva: la pagina resta visibile ma più scura e non si può usare finché non si risponde. La finestra ha un titolo (per esempio «Conferma», «Attenzione», «Eliminazione di un libro»), la domanda e i bottoni «Annulla» (o «Torna al modulo») e quello dell'operazione; nel rifiuto di una richiesta c'è anche il messaggio facoltativo per il contributore. «Annulla» e il tasto Esc chiudono la finestra senza fare l'operazione e i dati scritti nel modulo restano. I messaggi di conferma (verdi) e di errore (rossi) restano in alto nella pagina.
 - **Automatico:** `test_interface.py::test_ui_5_conferme_in_finestra` e, nel browser, `test_browser.py::test_ui_5_finestra_in_primo_piano` (in Edge, Chrome e Firefox) · **Esito:** superato
 

@@ -21,8 +21,8 @@
       </div>
       <div class="field{{ ' has-error' if errors.authors }}">
         <label for="f-authors">Autori <span class="req">*</span></label>
-        {{ picker('author', 'f-authors', authors|map('author_option')|list, chosen_authors|map('author_option')|list, multiple=True, ordered=True, placeholder='Scrivi il cognome e scegli un autore') }}
-        <p class="hint">Nell'ordine della copertina. Si scelgono tra gli autori presenti.</p>
+        {{ picker('author', 'f-authors', authors|map('author_option')|list, chosen_authors, multiple=True, ordered=True, placeholder='Scrivi il cognome e scegli un autore') }}
+        <button type="button" class="link-button" data-open-new-author aria-controls="new-author" hidden>+ Nuovo autore</button>
         {{ field_error(errors, 'authors') }}
       </div>
       <div class="field{{ ' has-error' if errors.edition }}">
@@ -127,4 +127,32 @@
     <a class="btn btn-outline" href="{{ url_for('public.book_detail', book_id=book_id) if book_id else url_for('public.home') }}">Annulla</a>
   </div>
 </form>
+
+{# RF-15: a new author, checked by the application and added to the authors of the book, without leaving the form. #}
+<dialog class="modal" id="new-author" data-new-author data-url="{{ url_for('books.check_new_author') }}" aria-labelledby="new-author-title">
+  <h2 class="modal-title" id="new-author-title">Nuovo autore</h2>
+  <p class="modal-text">Un autore che non è ancora presente. Sarà inserito insieme al libro, quando l'amministratore approverà la richiesta.</p>
+  <form class="modal-form" novalidate autocomplete="off">
+    <p class="modal-warning" data-warning role="alert" hidden></p>
+    <p class="field-error" data-error="general" hidden></p>
+    <div class="field">
+      <label for="na-last">Cognome <span class="req">*</span></label>
+      <input id="na-last" name="last_name" autocomplete="off">
+      <p class="field-error" data-error="last_name" hidden></p>
+    </div>
+    <div class="field">
+      <label for="na-first">Nome</label>
+      <input id="na-first" name="first_name" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="na-birth">Data di nascita</label>
+      <input id="na-birth" name="birth_date" type="date" autocomplete="off">
+      <p class="field-error" data-error="birth_date" hidden></p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-cancel>Annulla</button>
+      <button type="submit" class="btn btn-primary">Aggiungi l'autore</button>
+    </div>
+  </form>
+</dialog>
 {% endblock %}

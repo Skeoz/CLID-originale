@@ -83,12 +83,12 @@ V = visitatore, C = contributore, A = amministratore.
 
 | # | Schermata | Chi | Requisiti | Porta a |
 |---|-----------|-----|-----------|---------|
-| 01 | Pagina iniziale | V, C, A | RF-01, RF-02, RF-05, RF-06, RNF-02 | 02, 03, 07, 10, 11 |
-| 02 | Ricerca per condizioni | C | RF-07 | 03 |
-| 03 | Libri selezionati | V, C, A | RF-03, RF-05, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11 | 01, 02 |
-| 07 | Inserimento di un libro | C | RF-12, RF-28, RNF-02 | 10 |
-| 10 | Richieste di un contributore | C, A | RF-28, RF-29, RF-30, RF-31, RF-32, RF-33 | 11 |
-| 11 | Richieste in attesa | A | RF-31, RF-32, RF-33, RNF-02 | 10 |
+| 01 | Pagina iniziale | V, C, A | RF-01, RF-02, RF-06, RF-07, RNF-02 | 02, 03, 07, 10, 11 |
+| 02 | Ricerca per condizioni | C | RF-08 | 03 |
+| 03 | Libri selezionati | V, C, A | RF-03, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-12 | 01, 02 |
+| 07 | Inserimento di un libro | C | RF-13, RF-29, RNF-02 | 10 |
+| 10 | Richieste di un contributore | C, A | RF-29, RF-30, RF-31, RF-32, RF-33, RF-34, RF-35 | 11 |
+| 11 | Richieste in attesa | A | RF-33, RF-34, RF-35, RNF-02 | 10 |
 
 Tutte le schermate coprono anche RNF-01 (interfaccia in italiano).
 
@@ -102,11 +102,11 @@ ricerca per tag con la riga «Selezione: +tag −tag» e i due blocchi
 «Argomenti» e «Tipi di istruzione», con i pulsanti + e − accanto a ogni tag.
 
 - `01-pagina-iniziale-visitatore.png` — come la vede il visitatore, con
-  «Accedi». Requisiti: RF-02, RF-05, RF-06.
+  «Accedi». Requisiti: RF-02, RF-06, RF-07.
 - `01-pagina-iniziale-contributore.png` — come la vede il contributore, con
-  il suo menu. Requisiti: RF-02, RF-05, RF-06.
+  il suo menu. Requisiti: RF-02, RF-06, RF-07.
 - `01-pagina-iniziale-amministratore.png` — come la vede l'amministratore,
-  con il suo menu. Requisiti: RF-02, RF-05, RF-06.
+  con il suo menu. Requisiti: RF-02, RF-06, RF-07.
 - `01-pagina-iniziale-accesso-effettuato.png` — il messaggio di conferma
   dopo il login. Requisiti: RF-01, RF-02, RNF-02.
 
@@ -117,7 +117,7 @@ uguale a, maggiore di, minore di, compreso tra; gli autori scelti compaiono
 sotto il campo.
 
 - `02-ricerca-condizioni-contributore.png` — il modulo della ricerca, visto
-  dal contributore. Requisiti: RF-07.
+  dal contributore. Requisiti: RF-08.
 
 ### 03 · Libri selezionati
 
@@ -126,14 +126,14 @@ editore, tag), ordinamento crescente o decrescente sulle colonne, libri per
 pagina, paginazione, esportazione in Excel e PDF, link alla pagina iniziale.
 
 - `03-libri-selezionati-ricerca-tag.png` — i risultati di una ricerca per
-  tag. Requisiti: RF-03, RF-05, RF-06, RF-08, RF-09, RF-10, RF-11.
+  tag. Requisiti: RF-03, RF-06, RF-07, RF-09, RF-10, RF-11, RF-12.
 - `03-libri-selezionati-ricerca-testo.png` — i risultati di una ricerca per
-  testo. Requisiti: RF-03, RF-05, RF-08, RF-09, RF-10, RF-11.
+  testo. Requisiti: RF-03, RF-06, RF-09, RF-10, RF-11, RF-12.
 - `03-libri-selezionati-ricerca-condizioni.png` — i risultati di una ricerca
-  per condizioni, con «Modifica la ricerca». Requisiti: RF-03, RF-07, RF-08,
-  RF-09, RF-10, RF-11.
+  per condizioni, con «Modifica la ricerca». Requisiti: RF-03, RF-08, RF-09,
+  RF-10, RF-11, RF-12.
 - `03-libri-selezionati-nessun-libro.png` — una ricerca che non trova
-  nessun libro. Requisiti: RF-03, RF-06, RF-08.
+  nessun libro. Requisiti: RF-03, RF-07, RF-09.
 
 ### 07 · Inserimento di un libro
 
@@ -141,16 +141,16 @@ Titolo, autori ordinati, edizione, anno, ISBN, lingua, formato; editore,
 locazione, donatore e libro di cui è la traduzione scelti tra quelli
 presenti; tag scelti sugli alberi dei due blocchi; periodi di utilizzo; note.
 
-- `07-inserimento.png` — il modulo vuoto. Requisiti: RF-12.
+- `07-inserimento.png` — il modulo vuoto. Requisiti: RF-13.
 - `07-inserimento-errori.png` — il modulo con i dati di un libro non
-  corretto e i messaggi di errore. Requisiti: RF-12.
+  corretto e i messaggi di errore. Requisiti: RF-13.
 - `07-inserimento-possibile-duplicato.png` — la segnalazione di un possibile
-  duplicato e la domanda se proseguire. Requisiti: RF-12.
+  duplicato e la domanda se proseguire. Requisiti: RF-13.
 - `07-inserimento-conferma.png` — la richiesta di conferma prima di
-  registrare la richiesta. Requisiti: RF-12.
+  registrare la richiesta. Requisiti: RF-13.
 - `07-inserimento-richiesta-registrata.png` — «Le mie richieste» con il
   messaggio di conferma; la nuova richiesta è l'ultima di quelle in attesa.
-  Requisiti: RF-12, RF-28, RNF-02.
+  Requisiti: RF-13, RF-29, RNF-02.
 
 ### 10 · Richieste di un contributore
 
@@ -162,12 +162,12 @@ modifica).
   le richieste in attesa, con «Ritira»; sotto, la sezione «Richieste
   concluse», dalla più recente, ognuna con il tipo, il nome, l'esito con la
   data, il messaggio dell'amministratore se è rifiutata e ne ha uno, ed
-  «Elimina»; in cima anche la legenda degli esiti. Requisiti: RF-28, RF-29,
-  RF-30.
+  «Elimina»; in cima anche la legenda degli esiti. Requisiti: RF-29, RF-30,
+  RF-31, RF-32.
 - `10-richieste-contributore-vista-amministratore.png` — «Richieste di
   giulia.bianchi»: le sole richieste in attesa di un contributore, con il
-  link «← Tutte le richieste» e «Approva» e «Rifiuta». Requisiti: RF-31,
-  RF-32, RF-33.
+  link «← Tutte le richieste» e «Approva» e «Rifiuta». Requisiti: RF-33,
+  RF-34, RF-35.
 
 ### 11 · Richieste in attesa
 
@@ -178,14 +178,14 @@ modifica); «Approva», senza messaggio, e «Rifiuta», con un messaggio
 facoltativo per il contributore.
 
 - `11-richieste-in-attesa.png` — l'elenco delle richieste in attesa.
-  Requisiti: RF-31, RF-32, RF-33.
+  Requisiti: RF-33, RF-34, RF-35.
 - `11-richieste-conferma-approvazione.png` — la richiesta di conferma prima
-  di approvare. Requisiti: RF-32.
+  di approvare. Requisiti: RF-34.
 - `11-richieste-rifiuto.png` — il campo facoltativo «Messaggio per il
   contributore» e la richiesta di conferma prima di rifiutare. Requisiti:
-  RF-33.
+  RF-35.
 - `11-richieste-approvata.png` — il messaggio di conferma dopo
-  l'approvazione. Requisiti: RF-32, RNF-02.
+  l'approvazione. Requisiti: RF-34, RNF-02.
 
 ## Percorsi
 
@@ -218,47 +218,49 @@ facoltativo per il contributore.
 | RF-02 Pagina iniziale | 01 |
 | RF-03 Vedere i libri selezionati | 03 |
 | RF-04 Vedere il dettaglio di un libro | — |
-| RF-05 Ricerca per testo | 01, 03 |
-| RF-06 Ricerca per tag | 01, 03 |
-| RF-07 Ricerca per condizioni | 02, 03 |
-| RF-08 Tornare alla pagina iniziale | 03 |
-| RF-09 Ordinare | 03 |
-| RF-10 Esportare in Excel | 03 |
-| RF-11 Esportare in PDF | 03 |
-| RF-12 Inserire un libro | 07 |
-| RF-13 Modificare un libro | — |
-| RF-14 Eliminare un libro | — |
-| RF-15 Inserire un autore | — |
-| RF-16 Modificare un autore | — |
-| RF-17 Eliminare un autore | — |
-| RF-18 Inserire un editore | — |
-| RF-19 Modificare un editore | — |
-| RF-20 Eliminare un editore | — |
-| RF-21 Inserire un donatore | — |
-| RF-22 Modificare un donatore | — |
-| RF-23 Eliminare un donatore | — |
-| RF-24 Inserire una locazione | — |
-| RF-25 Modificare una locazione | — |
-| RF-26 Eliminare una locazione | — |
+| RF-05 Vedere tutti i libri | — |
+| RF-06 Ricerca per testo | 01, 03 |
+| RF-07 Ricerca per tag | 01, 03 |
+| RF-08 Ricerca per condizioni | 02, 03 |
+| RF-09 Tornare alla pagina iniziale | 03 |
+| RF-10 Ordinare | 03 |
+| RF-11 Esportare in Excel | 03 |
+| RF-12 Esportare in PDF | 03 |
+| RF-13 Inserire un libro | 07 |
+| RF-14 Modificare un libro | — |
+| RF-15 Aggiungere un autore nuovo a un libro | — |
+| RF-16 Eliminare un libro | — |
+| RF-17 Inserire un autore | — |
+| RF-18 Modificare un autore | — |
+| RF-19 Eliminare un autore | — |
+| RF-20 Inserire un editore | — |
+| RF-21 Modificare un editore | — |
+| RF-22 Eliminare un editore | — |
+| RF-23 Inserire un donatore | — |
+| RF-24 Modificare un donatore | — |
+| RF-25 Eliminare un donatore | — |
+| RF-26 Inserire una locazione | — |
+| RF-27 Modificare una locazione | — |
+| RF-28 Eliminare una locazione | — |
 | RT-01 Aggiungere un tag | — |
 | RT-02 Rinominare un tag | — |
 | RT-03 Cambiare i super-tag di un tag | — |
 | RT-04 Eliminare un tag | — |
-| RF-27 Scegliere il libro in evidenza | — |
-| RF-28 Vedere le proprie richieste | 10 (vista dal contributore), 07 |
-| RF-29 Ritirare una richiesta | 10 (vista dal contributore) |
-| RF-30 Eliminare una richiesta conclusa | 10 (vista dal contributore) |
-| RF-31 Vedere le richieste in attesa | 11, 10 (vista dall'amministratore) |
-| RF-32 Approvare una richiesta | 11, 10 (vista dall'amministratore) |
-| RF-33 Rifiutare una richiesta | 11, 10 (vista dall'amministratore) |
-| RF-34 Importare libri da Excel | — |
-| RF-35 Creare un contributore | — |
-| RF-36 Cambiare l'email di un contributore | — |
-| RF-37 Disattivare un contributore | — |
-| RF-38 Riattivare un contributore | — |
-| RF-39 Eliminare un contributore | — |
-| RF-40 Cambiare la propria password | — |
-| RF-41 Reimpostare la password di un contributore | — |
+| RF-29 Vedere le proprie richieste in attesa | 10 (vista dal contributore), 07 |
+| RF-30 Ritirare una richiesta | 10 (vista dal contributore) |
+| RF-31 Vedere gli esiti delle proprie richieste | 10 (vista dal contributore) |
+| RF-32 Eliminare una richiesta conclusa | 10 (vista dal contributore) |
+| RF-33 Vedere le richieste in attesa | 11, 10 (vista dall'amministratore) |
+| RF-34 Approvare una richiesta | 11, 10 (vista dall'amministratore) |
+| RF-35 Rifiutare una richiesta | 11, 10 (vista dall'amministratore) |
+| RF-36 Importare libri da Excel | — |
+| RF-37 Creare un contributore | — |
+| RF-38 Cambiare l'email di un contributore | — |
+| RF-39 Disattivare un contributore | — |
+| RF-40 Riattivare un contributore | — |
+| RF-41 Eliminare un contributore | — |
+| RF-42 Cambiare la propria password | — |
+| RF-43 Reimpostare la password di un contributore | — |
 | RNF-01 Interfaccia in italiano | tutte |
 | RNF-02 Messaggio di conferma | 01, 07, 11 |
 
@@ -297,7 +299,7 @@ facoltativo per il contributore.
 - **Richieste di un contributore**: l'amministratore le vede scegliendo il
   contributore nel filtro «Contributore» in cima alla 11, oppure cliccando
   sul suo nome sotto una richiesta. Sono le stesse richieste in attesa di
-  RF-31, solo quelle di un contributore, con gli stessi comandi.
+  RF-33, solo quelle di un contributore, con gli stessi comandi.
 - **Gestione Dati**: per il contributore autori, editori, donatori,
   locazioni e tag stanno sotto un'unica voce del menu, «Gestione Dati». Per
   l'amministratore, che tra questi elenchi gestisce solo i tag, «Tag» resta

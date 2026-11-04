@@ -1,8 +1,8 @@
-"""Acceptance tests RF-35..RF-39 and RF-41: contributors managed by the administrator."""
+"""Acceptance tests RF-37..RF-41 and RF-43: contributors managed by the administrator."""
 from helpers import page_text
 
 
-def test_rf35_1_crea_contributore(browser, data):
+def test_rf37_1_crea_contributore(browser, data):
     browser.login("admin")
     form = {"username": "paolo.blu", "email": "paolo.blu@example.it", "password": "Libri.2026"}
     page = page_text(browser.post("/contributori/nuovo", form))
@@ -14,7 +14,7 @@ def test_rf35_1_crea_contributore(browser, data):
     assert "Accesso effettuato come paolo.blu (contributore)." in page_text(browser.login("paolo.blu", "Libri.2026"))
 
 
-def test_rf35_2_dati_non_corretti(browser, data):
+def test_rf37_2_dati_non_corretti(browser, data):
     browser.login("admin")
     page = page_text(browser.post("/contributori/nuovo",
                                   {"username": "ab", "email": "paolo@localhost", "password": "password"}))
@@ -34,7 +34,7 @@ def test_rf35_2_dati_non_corretti(browser, data):
     assert data.count("users") == 5
 
 
-def test_rf36_1_cambia_email(browser, data):
+def test_rf38_1_cambia_email(browser, data):
     browser.login("admin")
     url = f"/contributori/{data.user('luca.neri')}/email"
     page = page_text(browser.post(url, {"email": "luca.neri@unige.it"}))
@@ -48,7 +48,7 @@ def test_rf36_1_cambia_email(browser, data):
     assert "Accesso effettuato come luca.neri (contributore)." in page_text(browser.login("luca.neri"))
 
 
-def test_rf37_1_disattiva(browser, other_browser, data):
+def test_rf39_1_disattiva(browser, other_browser, data):
     other_browser.login("luca.neri")
     assert "luca.neri · contributore" in other_browser.text("/")
     browser.login("admin")
@@ -62,7 +62,7 @@ def test_rf37_1_disattiva(browser, other_browser, data):
     assert "Il tuo account è disattivato. Contatta l'amministratore." in page
 
 
-def test_rf38_1_riattiva(browser, data):
+def test_rf40_1_riattiva(browser, data):
     browser.login("admin")
     url = f"/contributori/{data.user('marco.verdi')}/riattiva"
     assert "Vuoi riattivare marco.verdi? Potrà di nuovo fare il login." in browser.text(url)
@@ -71,7 +71,7 @@ def test_rf38_1_riattiva(browser, data):
     assert "Accesso effettuato come marco.verdi" in page_text(browser.login("marco.verdi"))
 
 
-def test_rf39_1_elimina(browser, data):
+def test_rf41_1_elimina(browser, data):
     browser.login("admin")
     url = f"/contributori/{data.user('sara.gialli')}/elimina"
     assert ("Vuoi eliminare il contributore sara.gialli? Saranno eliminate anche tutte le sue richieste (1)."
@@ -86,7 +86,7 @@ def test_rf39_1_elimina(browser, data):
     assert "Username o password sbagliati." in page_text(browser.login("sara.gialli"))
 
 
-def test_rf39_amministratore_non_si_elimina(browser, data):
+def test_rf41_amministratore_non_si_elimina(browser, data):
     browser.login("admin")
     admin = data.user("admin")
     for action in ("disattiva", "elimina", "email", "password"):
@@ -95,7 +95,7 @@ def test_rf39_amministratore_non_si_elimina(browser, data):
     assert data.user("admin") is not None
 
 
-def test_rf41_1_reimposta_password(browser, data):
+def test_rf43_1_reimposta_password(browser, data):
     browser.login("admin")
     url = f"/contributori/{data.user('marco.verdi')}/password"
     page = page_text(browser.post(url, {"password": "Ciao.Marco1"}))
@@ -110,7 +110,7 @@ def test_rf41_1_reimposta_password(browser, data):
     assert "Accesso effettuato come marco.verdi" in page_text(browser.login("marco.verdi", "Ciao.Marco1"))
 
 
-def test_rf41_sessioni_chiuse_dopo_la_reimpostazione(browser, other_browser, data):
+def test_rf43_sessioni_chiuse_dopo_la_reimpostazione(browser, other_browser, data):
     other_browser.login("luca.neri")
     browser.login("admin")
     browser.post(f"/contributori/{data.user('luca.neri')}/password", {"password": "Nuova.Luca1", "azione": "conferma"})

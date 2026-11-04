@@ -166,7 +166,7 @@ def _requests(db, user_ids, book_ids, tag_ids, publishers, donors, locations):
                     concluded, message))
 
 
-# --- Example file for the import (acceptance test RF-34.1) -------------------------------------
+# --- Example file for the import (acceptance test RF-36.1) -------------------------------------
 
 IMPORT_EXAMPLE_ROWS = [
     ["Programmare in Python", "Verdi, Lucia", 1, 2021, "stampa", "italiano", "978-88-04-12345-3", "Hoepli",

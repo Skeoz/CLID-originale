@@ -1,8 +1,9 @@
-"""The catalogue for everyone: books with their data, searches (RF-05..RF-07), order (RF-09)."""
-from clid import entities, rules
-from clid.db import FEATURED_KEY, get_setting
-from clid.text import clean_line, int_list, sort_key, to_int
+"""The catalogue for everyone: books with their data, featured book (RF-02), searches (RF-06..RF-08),
+order (RF-10)."""
+import random
 
+from clid import entities, rules
+from clid.text import clean_line, int_list, sort_key, to_int
 
 
 def load_books(db, book_id=None):
@@ -47,20 +48,40 @@ def stats(db):
             "levels": count("SELECT COUNT(*) FROM tags WHERE kind = 'tipo di istruzione'")}
 
 
-def featured_id(db):
-    """The book chosen by the administrator or, if none, one of the oldest books (RF-02, RF-27)."""
-    chosen = to_int(get_setting(db, FEATURED_KEY))
-    if chosen is not None and db.execute("SELECT 1 FROM books WHERE id = ?", (chosen,)).fetchone():
-        return chosen
-    oldest = db.execute("SELECT id, title FROM books WHERE year = (SELECT MIN(year) FROM books)").fetchall()
-    if not oldest:
-        return None
-    return min(oldest, key=lambda row: (sort_key(row["title"]), row["id"]))["id"]
+def featured_candidates(db):
+    """The books among which the featured book is chosen, each with why it is there: the books with the
+    oldest year, those with the highest edition and those used for the most academic years."""
+    books = db.execute("SELECT id, year, edition FROM books").fetchall()
+    years_used = {row["book_id"]: row["years"] for row in db.execute(
+        "SELECT book_id, SUM(last_year - first_year + 1) AS years FROM book_periods GROUP BY book_id")}
+    candidates = {}
+
+    def add(chosen, one, many):
+        for book in chosen:
+            candidates.setdefault(book["id"], []).append(one if len(chosen) == 1 else many)
+
+    if books:
+        oldest = min(book["year"] for book in books)
+        add([b for b in books if b["year"] == oldest], f"Il libro più vecchio della collezione ({oldest})",
+            f"Tra i libri più vecchi della collezione ({oldest})")
+        highest = max(book["edition"] for book in books)
+        add([b for b in books if b["edition"] == highest], f"Il libro con l'edizione più alta ({highest}ª)",
+            f"Tra i libri con l'edizione più alta ({highest}ª)")
+    most = max(years_used.values(), default=0)
+    if most:  # books never used do not count
+        add([b for b in books if years_used.get(b["id"]) == most],
+            f"Il libro usato per più anni accademici ({most})",
+            f"Tra i libri usati per più anni accademici ({most})")
+    return candidates
 
 
 def featured_book(db):
-    book_id = featured_id(db)
-    return get_book(db, book_id) if book_id is not None else None
+    """RF-02: a book chosen at random, at every visit, among the candidates: (book, reasons) or (None, [])."""
+    candidates = featured_candidates(db)
+    if not candidates:
+        return None, []
+    book_id = random.choice(sorted(candidates))
+    return get_book(db, book_id), candidates[book_id]
 
 
 # --- Searches ---------------------------------------------------------------------------
@@ -144,7 +165,7 @@ def _isbn_contains(isbn, text):
 
 
 def matches_text(book, text):
-    """RF-05: title, author names, edition, year, location, publisher, ISBN, original title, donor, notes."""
+    """RF-06: title, author names, edition, year, location, publisher, ISBN, original title, donor, notes."""
     fields = [book["title"], book["edition"], book["year"], book["location_name"], book["publisher_name"],
               book["original_title"], book["donor_name"], book["notes"]]
     fields += [author["first_name"] for author in book["authors"]]
@@ -164,7 +185,7 @@ def _compare(value, condition):
 
 
 def matches_conditions(book, conditions):
-    """RF-07: the book satisfies all the conditions."""
+    """RF-08: the book satisfies all the conditions."""
     for name, value in conditions.items():
         if name == "isbn":
             ok = _isbn_contains(book["isbn"], value)

@@ -35,11 +35,12 @@
   </div>
   <nav class="main-menu" aria-label="Menu principale">
     <div class="container menu-items">
+      <a href="{{ url_for('public.selected_books') }}" class="{{ 'active' if endpoint == 'public.selected_books' and not request.query_string }}">Tutti i libri</a>
       <a href="{{ url_for('public.conditions_search') }}" class="{{ 'active' if endpoint == 'public.conditions_search' }}">Ricerca per condizioni</a>
       {% if current_user and current_user.role == 'contributore' %}
       <a href="{{ url_for('books.new_book') }}" class="menu-cta">+ Inserisci libro</a>
       <a href="{{ url_for('data.authors') }}" class="{{ 'active' if endpoint.startswith('data.') }}">Gestione Dati</a>
-      <a href="{{ url_for('requests.mine') }}" class="{{ 'active' if endpoint == 'requests.mine' }}">Le mie richieste</a>
+      <a href="{{ url_for('requests.mine') }}" class="{{ 'active' if endpoint in ('requests.mine', 'requests.outcomes') }}">Le mie richieste</a>
       {% elif current_user %}
       <a href="{{ url_for('admin.tag_list') }}" class="{{ 'active' if endpoint in ('admin.tag_list', 'admin.tag_page', 'admin.delete_tag') }}">Tag</a>
       <a href="{{ url_for('requests.pending') }}" class="{{ 'active' if endpoint == 'requests.pending' }}">Richieste in attesa</a>

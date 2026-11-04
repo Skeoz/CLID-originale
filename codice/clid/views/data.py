@@ -1,10 +1,10 @@
 """«Gestione Dati» of the contributor: requests about authors, publishers, donors, locations
-and new tags (RF-15..RF-26, RT-01)."""
+and new tags (RF-17..RF-28, RT-01)."""
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from clid import change_requests, entities, tags
 from clid.db import get_db, transaction
-from clid.views.helpers import ask, confirm_box, form_step, role_required
+from clid.views.helpers import ask, confirm_box, form_step, role_required, similar_warning
 
 bp = Blueprint("data", __name__, url_prefix="/dati")
 
@@ -17,7 +17,7 @@ NAMED_PAGES = {
                  "similar": ("Esiste già un donatore con un nome simile", "Esistono già donatori con un nome simile")},
     "locazioni": {"kind": "location", "title": "Locazioni", "add": "+ Aggiungi una locazione",
                   "new": "Nuova locazione", "edit": "Modifica di una locazione",
-                  "delete": "Eliminazione di una locazione", "similar": None},  # RF-24 and RF-25 do not ask it
+                  "delete": "Eliminazione di una locazione", "similar": None},  # RF-26 and RF-27 do not ask it
 }
 
 
@@ -40,11 +40,6 @@ def _register(operation, entity, target_id, name, data):
         change_requests.create(db, g.user["id"], operation, entity, target_id, name, data)
     flash(change_requests.registered_message(operation, entity, name), "success")
     return redirect(url_for("requests.mine"))
-
-
-def _similar_warning(singular, plural, names):
-    listed = ", ".join(f"«{name}»" for name in names)
-    return f"{singular if len(names) == 1 else plural}: {listed}. Vuoi proseguire?"
 
 
 @bp.route("/")
@@ -74,7 +69,7 @@ def edit_author(author_id):
 
 
 def _author_form(author_id):
-    """RF-15 and RF-16."""
+    """RF-17 and RF-18."""
     db = get_db()
     author = entities.get_author(db, author_id) if author_id is not None else None
     if author_id is not None and author is None:
@@ -95,7 +90,7 @@ def _author_form(author_id):
     if author and not errors and not changes:
         return render(alert="Non hai cambiato nessun dato dell'autore.")
     similar = [entities.author_label(a) for a in entities.similar_authors(db, data, author_id)] if not errors else []
-    warning = _similar_warning("Esiste già un autore simile", "Esistono già autori simili", similar) if similar else None
+    warning = similar_warning("Esiste già un autore simile", "Esistono già autori simili", similar) if similar else None
     operation = "edit" if author else "add"
     name = entities.author_name(author) if author else entities.author_name(data)
     return _steps(render, errors, warning, change_requests.confirm_question(operation, "author", name),
@@ -106,7 +101,7 @@ def _author_form(author_id):
 @bp.route("/autori/<int:author_id>/elimina", methods=["GET", "POST"])
 @role_required("contributore")
 def delete_author(author_id):
-    """RF-17: refused if the author has books."""
+    """RF-19: refused if the author has books."""
     db = get_db()
     author = entities.get_author(db, author_id)
     if author is None:
@@ -150,7 +145,7 @@ def edit_named(page, item_id):
 
 
 def _named_form(page, item_id):
-    """RF-18, RF-19, RF-21, RF-22, RF-24, RF-25."""
+    """RF-20, RF-21, RF-23, RF-24, RF-26, RF-27."""
     info, kind = _page(page)
     db = get_db()
     item = entities.get_named(db, kind, item_id) if item_id is not None else None
@@ -173,7 +168,7 @@ def _named_form(page, item_id):
     similar = []
     if info["similar"] and not errors:
         similar = [row["name"] for row in entities.similar_named(db, kind, data["name"], item_id)]
-    warning = _similar_warning(*info["similar"], similar) if similar else None
+    warning = similar_warning(*info["similar"], similar) if similar else None
     operation = "edit" if item else "add"
     name = item["name"] if item else data["name"]
     return _steps(render, errors, warning, change_requests.confirm_question(operation, kind, name),
@@ -184,7 +179,7 @@ def _named_form(page, item_id):
 @bp.route("/<any(editori, donatori, locazioni):page>/<int:item_id>/elimina", methods=["GET", "POST"])
 @role_required("contributore")
 def delete_named(page, item_id):
-    """RF-20, RF-23, RF-26."""
+    """RF-22, RF-25, RF-28."""
     info, kind = _page(page)
     db = get_db()
     item = entities.get_named(db, kind, item_id)

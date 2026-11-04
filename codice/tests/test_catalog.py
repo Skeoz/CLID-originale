@@ -1,18 +1,74 @@
-"""Acceptance tests RF-02..RF-09 (consultation) and RF-27 (featured book)."""
+"""Acceptance tests RF-02..RF-10 (consultation)."""
+import io
 from urllib.parse import quote
 
+from openpyxl import load_workbook
+from pypdf import PdfReader
+
+from clid import catalog, db
 from helpers import page_text, titles
 
 TAOCP = "The Art of Computer Programming. Volume 1: Fundamental Algorithms"
+CANDIDATES = {  # the books among which the featured book is chosen, with the sample data
+    TAOCP: ["Il libro più vecchio della collezione (1968)"],
+    "Basi di dati": ["Tra i libri con l'edizione più alta (5ª)", "Il libro usato per più anni accademici (8)"],
+    "Computer Organization and Design": ["Tra i libri con l'edizione più alta (5ª)"],
+    "Reti di calcolatori": ["Tra i libri con l'edizione più alta (5ª)"],
+}
 
 
-def test_rf02_1_pagina_iniziale(browser):
+def featured_candidates(app):
+    """{title: reasons} of the books among which the featured book is chosen."""
+    connection = db.connect(app.config["DATABASE"])
+    try:
+        return {catalog.get_book(connection, book_id)["title"]: reasons
+                for book_id, reasons in catalog.featured_candidates(connection).items()}
+    finally:
+        connection.close()
+
+
+def show_featured(monkeypatch, data, title):
+    """The random choice of the featured book takes this book."""
+    monkeypatch.setattr(catalog.random, "choice", lambda ids: data.book(title))
+
+
+def test_rf02_1_pagina_iniziale(browser, data, monkeypatch):
+    show_featured(monkeypatch, data, TAOCP)
     page = browser.text("/")
     for item in ("14 libri in totale", "12 a stampa", "2 digitali", "15 argomenti", "8 tipi di istruzione",
-                 f"Libro in evidenza {TAOCP} Donald E. Knuth", "Edizione 1", "Anno di pubblicazione 1968",
+                 f"Libro in evidenza Il libro più vecchio della collezione (1968). {TAOCP} Donald E. Knuth",
+                 "Edizione 1", "Anno di pubblicazione 1968",
                  "Editore Addison-Wesley", "Lingua inglese", "Formato stampa", "Locazione Sala lettura, scaffale A3",
                  "Algoritmi e strutture dati", "Vedi il dettaglio", "Cerca per tag", "Argomenti", "Tipi di istruzione"):
         assert item in page
+
+
+def test_rf02_1_libro_in_evidenza_a_caso(app, browser, data, monkeypatch):
+    assert featured_candidates(app) == CANDIDATES
+    shown = set()
+    for _visit in range(40):  # at every visit a book chosen at random among the candidates
+        page = browser.text("/")
+        found = [title for title in CANDIDATES if f"{title} " in page.split("Libro in evidenza", 1)[1][:400]]
+        assert len(found) == 1, found
+        shown.add(found[0])
+    assert len(shown) > 1
+    show_featured(monkeypatch, data, "Basi di dati")
+    page = browser.text("/")
+    assert ("Libro in evidenza Tra i libri con l'edizione più alta (5ª). Il libro usato per più anni accademici (8). "
+            "Basi di dati") in page
+    assert "Scelto a caso" not in page  # only the reason, as asked by the user
+
+
+def test_rf02_2_libro_in_evidenza_aggiornato(app, browser, other_browser, data):
+    other_browser.login("giulia.bianchi")
+    form = data.new_book_form(title="Programmare nel 1950", year="1950", edition="7", isbn="")
+    other_browser.post("/libri/nuovo", {**form, "azione": "conferma"})
+    browser.login("admin")
+    browser.post(f"/richieste/{data.request_id('Programmare nel 1950')}/approva")
+    assert featured_candidates(app) == {
+        "Programmare nel 1950": ["Il libro più vecchio della collezione (1950)",
+                                 "Il libro con l'edizione più alta (7ª)"],
+        "Basi di dati": ["Il libro usato per più anni accademici (8)"]}
 
 
 def test_rf02_tag_iniziali_e_alberi(browser):
@@ -69,13 +125,43 @@ def test_rf04_1_dettaglio(browser, data):
     assert "Traduzioni Il linguaggio C" in browser.text(f"/libri/{data.book('The C Programming Language')}")
 
 
-def test_rf04_2_dettaglio_in_evidenza(browser, data):
+def test_rf04_2_dettaglio_in_evidenza(browser, data, monkeypatch):
+    show_featured(monkeypatch, data, TAOCP)
     html = browser.get("/").get_data(as_text=True)
-    assert f'href="/libri/{data.book(TAOCP)}"' in html
+    assert f'<a class="btn btn-primary" href="/libri/{data.book(TAOCP)}">Vedi il dettaglio</a>' in html
     page = browser.text(f"/libri/{data.book(TAOCP)}")
-    for item in ("Libro in evidenza", "Donald E. Knuth (10/01/1938)", "Donatore Biblioteca del DIBRIS",
+    for item in (TAOCP, "Donald E. Knuth (10/01/1938)", "Donatore Biblioteca del DIBRIS",
                  "Note Prima edizione, copia storica."):
         assert item in page
+
+
+def test_rf05_1_tutti_i_libri(browser, data):
+    """«Tutti i libri» for everyone, with the same functions as the selected books."""
+    menu = '<a href="/libri" class="">Tutti i libri</a>'
+    assert menu in browser.get("/").get_data(as_text=True)
+    assert "Vedi tutti i libri" not in browser.text("/")  # the menu is enough, as asked by the user
+    for username in ("giulia.bianchi", "admin"):
+        browser.login(username)
+        assert menu in browser.get("/ricerca").get_data(as_text=True)
+        browser.logout()
+    page = browser.text("/libri")
+    assert "Libri selezionati 14 libri" in page
+    assert "Tutti i libri La ricerca non ha condizioni: sono selezionati tutti i libri del catalogo." in page
+    response = browser.get("/libri?ordine=anno&verso=asc&per_pagina=5&pagina=2")
+    assert titles(response)[0] == "JavaScript: The Good Parts"  # the sixth book by year
+    assert "Libri 6–10 di 14" in page_text(response)
+    sheet = list(load_workbook(io.BytesIO(browser.get("/libri/excel").data)).active.iter_rows(values_only=True))
+    assert len(sheet) == 15  # header and 14 books
+    pdf = "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(browser.get("/libri/pdf").data)).pages)
+    assert "Tutti i libri del catalogo" in pdf and "14 libri" in pdf
+    browser.get("/libri")
+    html = browser.get(f"/libri/{data.book('Think Python')}").get_data(as_text=True)
+    assert '<p class="back-link"><a href="/libri">← Libri selezionati</a></p>' in html
+
+
+def test_rf05_2_dopo_una_ricerca(browser):
+    assert "Libri selezionati 2 libri" in browser.text("/libri?q=python")
+    assert "Libri selezionati 14 libri" in browser.text("/libri")
 
 
 def test_rf04_libro_inesistente(browser):
@@ -84,13 +170,13 @@ def test_rf04_libro_inesistente(browser):
     assert "Pagina non trovata" in page_text(response)
 
 
-def test_rf05_1_testo_autore(browser):
+def test_rf06_1_testo_autore(browser):
     response = browser.get("/libri?q=KERNIGHAN")
     assert titles(response) == ["Il linguaggio C", "The C Programming Language", "The UNIX Programming Environment"]
     assert "Ricerca per testo «KERNIGHAN»" in page_text(response)
 
 
-def test_rf05_2_testo_altri_dati(browser):
+def test_rf06_2_testo_altri_dati(browser):
     expected = {
         "the c programming language": {"The C Programming Language", "Il linguaggio C"},
         "prentice": {"The C Programming Language", "The UNIX Programming Environment"},
@@ -106,12 +192,12 @@ def test_rf05_2_testo_altri_dati(browser):
         assert set(titles(browser.get(f"/libri?q={quote(text)}&per_pagina=50"))) == books, text
 
 
-def test_rf05_3_nuova_ricerca(browser):
+def test_rf06_3_nuova_ricerca(browser):
     browser.get("/libri?q=kernighan")
     assert set(titles(browser.get("/libri?q=python"))) == {"Python Crash Course", "Think Python"}
 
 
-def test_rf06_1_tag_richiesti_vietati(browser, data):
+def test_rf07_1_tag_richiesti_vietati(browser, data):
     url = (f"/libri?richiesto={data.tag('Programmazione')}&richiesto={data.tag('Università')}"
            f"&vietato={data.tag('Java')}")
     response = browser.get(url)
@@ -125,20 +211,20 @@ def test_rf06_1_tag_richiesti_vietati(browser, data):
     assert "Selezione: +Programmazione +Università −Java" in home
 
 
-def test_rf06_2_nessun_libro(browser, data):
+def test_rf07_2_nessun_libro(browser, data):
     response = browser.get(f"/libri?richiesto={data.tag('Basi di dati')}&richiesto={data.tag('Scuola primaria')}")
     page = page_text(response)
     assert "0 libri" in page
     assert "Nessun libro soddisfa la ricerca. Prova a togliere qualche tag richiesto o vietato." in page
 
 
-def test_rf06_tag_con_piu_super_tag(browser, data):
+def test_rf07_tag_con_piu_super_tag(browser, data):
     """A book falls within «Reti» also through «Programmazione web» -> «JavaScript»."""
     response = browser.get(f"/libri?richiesto={data.tag('Reti')}")
     assert set(titles(response)) == {"JavaScript: The Good Parts", "Reti di calcolatori"}
 
 
-def test_rf07_1_condizioni(browser, data):
+def test_rf08_1_condizioni(browser, data):
     url = (f"/libri?autore={data.author('Kernighan', 'Brian W.')}&anno_op=tra&anno=1980&anno_a=2010"
            "&lingua=inglese&edizione_op=&edizione=&titolo=")
     response = browser.get(url)
@@ -149,7 +235,7 @@ def test_rf07_1_condizioni(browser, data):
         assert item in page
 
 
-def test_rf07_2_altre_condizioni(browser, data):
+def test_rf08_2_altre_condizioni(browser, data):
     def found(query):
         return set(titles(browser.get(f"/libri?{query}&per_pagina=50")))
 
@@ -169,7 +255,7 @@ def test_rf07_2_altre_condizioni(browser, data):
         == {"Reti di calcolatori"}
 
 
-def test_rf07_3_modifica_ricerca(browser, data):
+def test_rf08_3_modifica_ricerca(browser, data):
     kernighan = data.author("Kernighan", "Brian W.")
     query = f"autore={kernighan}&anno_op=tra&anno=1980&anno_a=2010&lingua=inglese"
     html = browser.get(f"/libri?{query}").get_data(as_text=True)
@@ -181,7 +267,7 @@ def test_rf07_3_modifica_ricerca(browser, data):
     assert f'<input type="hidden" name="autore" value="{kernighan}">' in form
 
 
-def test_rf07_4_condizione_incompleta(browser):
+def test_rf08_4_condizione_incompleta(browser):
     response = browser.get("/libri?anno_op=tra&anno=1980&anno_a=")
     page = page_text(response)
     assert "Ricerca per condizioni" in page
@@ -192,14 +278,14 @@ def test_rf07_4_condizione_incompleta(browser):
     assert "Il primo valore non può essere maggiore del secondo." in page
 
 
-def test_rf08_1_pagina_iniziale(browser):
+def test_rf09_1_pagina_iniziale(browser):
     html = browser.get("/libri?q=python").get_data(as_text=True)
     assert '<a href="/">← Pagina iniziale</a>' in html
     assert '<a class="brand" href="/">' in html
     assert "La collezione" in browser.text("/")
 
 
-def test_rf09_1_ordinamento(browser):
+def test_rf10_1_ordinamento(browser):
     base = "/libri?q=kernighan"
     assert titles(browser.get(base)) == ["Il linguaggio C", "The C Programming Language",
                                          "The UNIX Programming Environment"]
@@ -218,19 +304,10 @@ def test_rf09_1_ordinamento(browser):
     assert "ordine=anno&amp;verso=desc" in html and 'aria-sort="ascending"' in html
 
 
-def test_rf27_1_libro_in_evidenza(browser, data):
+def test_libro_in_evidenza_non_si_sceglie(browser, data):
+    """The administrator does not choose the featured book any more (ex RF-27)."""
     browser.login("admin")
     book = data.book("Introduction to Algorithms")
-    assert "Metti in evidenza" in browser.text(f"/libri/{book}")
-    assert "Vuoi mettere in evidenza il libro «Introduction to Algorithms»?" in browser.text(f"/libri/{book}/evidenza")
-    page = page_text(browser.post(f"/libri/{book}/evidenza"))
-    assert "Libro in evidenza: «Introduction to Algorithms»." in page
-    browser.logout()
-    assert "Libro in evidenza Introduction to Algorithms" in browser.text("/")
-
-
-def test_rf27_solo_amministratore(browser, data):
-    browser.login("giulia.bianchi")
-    book = data.book("Introduction to Algorithms")
-    assert browser.get(f"/libri/{book}/evidenza").status_code == 403
     assert "Metti in evidenza" not in browser.text(f"/libri/{book}")
+    assert browser.get(f"/libri/{book}/evidenza").status_code == 404
+    assert browser.post(f"/libri/{book}/evidenza").status_code == 404

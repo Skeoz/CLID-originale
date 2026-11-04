@@ -1,6 +1,8 @@
-"""Books: values of the form, rules of a correct book (section 2.2), possible duplicates, changes."""
+"""Books: values of the form, rules of a correct book (section 2.2), possible duplicates, changes.
+The authors of a book are ids of authors in the catalogue or, for new authors (RF-15), their data."""
+import json
+
 from clid import entities, rules
-from clid.db import FEATURED_KEY
 from clid.text import clean_line, clean_text, int_list, sort_key, title_key, to_int
 
 # Data of a book, in the order used to show it. The title is the heading of a request.
@@ -10,6 +12,8 @@ FIELDS = [("title", "Titolo"), ("authors", "Autori"), ("edition", "Edizione"),
           ("donor", "Donatore"), ("original", "Traduzione di"), ("tags", "Tag"),
           ("periods", "Anni accademici di utilizzo"), ("notes", "Note")]
 LABELS = dict(FIELDS)
+
+NEW_AUTHOR = "nuovo:"  # value of a new author in the form: this prefix and its data in JSON
 
 EMPTY_VALUES = {"title": "", "authors": [], "edition": "", "year": "", "isbn": "", "language": "",
                 "format": "", "publisher": None, "location": None, "donor": None, "original": None,
@@ -21,7 +25,7 @@ def form_values(form):
     firsts, lasts = form.getlist("period_first"), form.getlist("period_last")
     periods = [[to_int(first), to_int(last)] for first, last in zip(firsts, lasts)]
     return {
-        "title": form.get("title", ""), "authors": int_list(form.getlist("author")),
+        "title": form.get("title", ""), "authors": parse_authors(form.getlist("author")),
         "edition": form.get("edition", "").strip(), "year": form.get("year", "").strip(),
         "isbn": form.get("isbn", "").strip(), "language": form.get("language", ""),
         "format": form.get("format", ""), "publisher": to_int(form.get("publisher")),
@@ -29,6 +33,40 @@ def form_values(form):
         "original": to_int(form.get("original")), "tags": int_list(form.getlist("tag")),
         "periods": periods, "notes": form.get("notes", ""),
     }
+
+
+def parse_authors(raw_values):
+    """Authors chosen in the form, in order: ids of authors in the catalogue and data of new authors."""
+    authors = []
+    for raw in raw_values:
+        if raw.startswith(NEW_AUTHOR):
+            try:
+                values = json.loads(raw[len(NEW_AUTHOR):])
+            except ValueError:
+                continue
+            if isinstance(values, dict):
+                fields = {key: str(values.get(key) or "") for key in ("last_name", "first_name", "birth_date")}
+                authors.append(entities.clean_author(fields)[0])
+        elif to_int(raw) is not None:
+            authors.append(to_int(raw))
+    return authors
+
+
+def new_author_option(data):
+    """A new author as shown in the field of the authors: its data are the value sent with the form."""
+    return {"id": NEW_AUTHOR + json.dumps(data, ensure_ascii=False, sort_keys=True),
+            "label": f"{entities.author_label(data)} · nuovo"}
+
+
+def author_options(db, authors):
+    """The chosen authors as shown in the field of the authors."""
+    options = []
+    for item in authors:
+        if isinstance(item, dict):
+            options.append(new_author_option(item))
+        elif (author := entities.get_author(db, item)) is not None:
+            options.append({"id": author["id"], "label": entities.author_label(author)})
+    return options
 
 
 def values_from_data(data):
@@ -64,10 +102,20 @@ def validate(db, values, book_id=None):
     if not title:
         errors["title"] = "Scrivi il titolo."
 
-    authors = int_list(values.get("authors", []))
+    authors, new_authors = [], []
+    for item in values.get("authors", []):
+        if isinstance(item, dict):  # a new author (RF-15): correct as when it is inserted alone
+            author, problems = entities.validate_author(db, item, others=new_authors)
+            if problems:
+                errors["authors"] = (f"L'autore nuovo «{entities.author_name(author)}» non è corretto: "
+                                     f"{' '.join(problems.values())}")
+            new_authors.append(author)
+            authors.append(author)
+        elif to_int(item) is not None and to_int(item) not in authors:
+            authors.append(to_int(item))
     if not authors:
         errors["authors"] = "Scegli almeno un autore."
-    elif any(not _exists(db, "authors", author_id) for author_id in authors):
+    elif any(isinstance(a, int) and not _exists(db, "authors", a) for a in authors):
         errors["authors"] = "Un autore scelto non esiste più: toglilo e sceglilo di nuovo."
 
     edition = to_int(values.get("edition"))
@@ -153,6 +201,8 @@ def validate(db, values, book_id=None):
 
 def possible_duplicates(db, data, book_id=None):
     """Other books with the same title, authors, edition and year, if one of the two has no ISBN."""
+    if any(isinstance(author, dict) for author in data["authors"]):
+        return []  # a new author is not an author of any book yet
     key, authors = title_key(data["title"]), set(data["authors"])
     duplicates = []
     for row in db.execute("SELECT id, title, edition, year, isbn FROM books "
@@ -205,7 +255,7 @@ def changes(old, new):
 
 
 def delete_error(db, book_id):
-    """RF-14: a book can be deleted only if no other book is its translation."""
+    """RF-16: a book can be deleted only if no other book is its translation."""
     book = db.execute("SELECT title FROM books WHERE id = ?", (book_id,)).fetchone()
     translations = db.execute("SELECT title FROM books WHERE original_id = ? ORDER BY title", (book_id,)).fetchall()
     if not translations:
@@ -225,8 +275,10 @@ def _columns(data):
 def _save_lists(db, book_id, data):
     for table in ("book_authors", "book_tags", "book_periods"):
         db.execute(f"DELETE FROM {table} WHERE book_id = ?", (book_id,))
+    # the new authors of the request (RF-15) are inserted now, when the request is approved
+    authors = [entities.insert_author(db, a) if isinstance(a, dict) else a for a in data["authors"]]
     db.executemany("INSERT INTO book_authors (book_id, author_id, position) VALUES (?, ?, ?)",
-                   [(book_id, author_id, position) for position, author_id in enumerate(data["authors"])])
+                   [(book_id, author_id, position) for position, author_id in enumerate(authors)])
     db.executemany("INSERT INTO book_tags (book_id, tag_id) VALUES (?, ?)",
                    [(book_id, tag_id) for tag_id in data["tags"]])
     db.executemany("INSERT INTO book_periods (book_id, first_year, last_year) VALUES (?, ?, ?)",
@@ -250,7 +302,6 @@ def update(db, book_id, data):
 
 def delete(db, book_id):
     db.execute("DELETE FROM books WHERE id = ?", (book_id,))
-    db.execute("DELETE FROM settings WHERE key = ? AND value = ?", (FEATURED_KEY, str(book_id)))
 
 
 # --- Showing the data of a book (requests) ------------------------------------------------
@@ -261,8 +312,11 @@ def describe(db, key, value):
         return "—"
     if key == "authors":
         names = []
-        for author_id in value:
-            author = entities.get_author(db, author_id)
+        for item in value:
+            if isinstance(item, dict):
+                names.append(f"{entities.author_full_name(item)} (autore nuovo)")
+                continue
+            author = entities.get_author(db, item)
             names.append(entities.author_full_name(author) if author else "(autore non più presente)")
         return ", ".join(names)
     if key in ("publisher", "location", "donor"):

@@ -1,4 +1,4 @@
-"""Export of the selected books: Excel sheet of the books (RF-10) and PDF file (RF-11)."""
+"""Export of the selected books: Excel sheet of the books (RF-11) and PDF file (RF-12)."""
 import io
 import logging
 from pathlib import Path

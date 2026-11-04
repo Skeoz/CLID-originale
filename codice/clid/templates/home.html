@@ -20,6 +20,7 @@
 <section class="featured" aria-labelledby="featured-title">
   <p class="eyebrow">Libro in evidenza</p>
   {% if featured %}
+  <p class="featured-reason">{{ reasons|join('. ') }}.</p>
   <h2 class="featured-title" id="featured-title">{{ featured.title }}</h2>
   <p class="featured-authors">{{ featured.authors|authors_text }}</p>
   <dl class="fields-grid">

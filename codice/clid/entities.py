@@ -1,4 +1,4 @@
-"""Authors, publishers, donors and locations (section 2.3, RF-15..RF-26)."""
+"""Authors, publishers, donors and locations (section 2.3, RF-17..RF-28)."""
 from clid import clock
 from clid.text import clean_line, format_date, parse_date, similar_key, sort_key
 
@@ -47,8 +47,8 @@ def author_data(author):
             "birth_date": author["birth_date"]}
 
 
-def validate_author(db, values, author_id=None):
-    """(data, errors) of an author; correct if every homonym has a different birth date (RF-15, RF-16)."""
+def clean_author(values):
+    """(data, errors) of the fields of an author, without looking at the other authors."""
     last_name = clean_line(values.get("last_name"))
     first_name = clean_line(values.get("first_name")) or None
     typed_date = clean_line(values.get("birth_date"))
@@ -64,20 +64,32 @@ def validate_author(db, values, author_id=None):
             errors["birth_date"] = "La data di nascita non può essere nel futuro."
         else:
             birth_date = parsed.isoformat()
-    data = {"last_name": last_name, "first_name": first_name, "birth_date": birth_date}
+    return {"last_name": last_name, "first_name": first_name, "birth_date": birth_date}, errors
+
+
+def validate_author(db, values, author_id=None, others=()):
+    """(data, errors) of an author; correct if every homonym has a different birth date (RF-17, RF-18).
+    `others` are the other new authors of the same book (RF-15), that will be inserted with it."""
+    data, errors = clean_author(values)
     if not errors:
-        homonyms = db.execute("SELECT birth_date FROM authors WHERE last_name = ? AND COALESCE(first_name, '') = ? "
-                              "AND id IS NOT ?", (last_name, first_name or "", author_id)).fetchall()
-        if any(not (birth_date and other["birth_date"] and other["birth_date"] != birth_date) for other in homonyms):
+        same_name = (data["last_name"], data["first_name"] or "")
+        homonyms = [row["birth_date"] for row in db.execute(
+            "SELECT birth_date FROM authors WHERE last_name = ? AND COALESCE(first_name, '') = ? AND id IS NOT ?",
+            (*same_name, author_id))]
+        homonyms += [other["birth_date"] for other in others
+                     if (other["last_name"], other["first_name"] or "") == same_name]
+        birth_date = data["birth_date"]
+        if any(not (birth_date and other and other != birth_date) for other in homonyms):
             errors["last_name"] = ("Esiste già un autore con lo stesso nome e cognome: due autori omonimi devono avere "
                                    "entrambi la data di nascita, e date diverse.")
     return data, errors
 
 
-def similar_authors(db, data, author_id=None):
-    """Authors with similar surnames and similar names (or both without a name)."""
+def similar_authors(db, data, author_id=None, others=()):
+    """Authors with similar surnames and similar names (or both without a name), also among `others`."""
     last_key, first_key = similar_key(data["last_name"]), similar_key(data["first_name"] or "")
-    return [author for author in db.execute("SELECT * FROM authors WHERE id IS NOT ?", (author_id,))
+    candidates = list(db.execute("SELECT * FROM authors WHERE id IS NOT ?", (author_id,))) + list(others)
+    return [author for author in candidates
             if similar_key(author["last_name"]) == last_key and similar_key(author["first_name"] or "") == first_key]
 
 

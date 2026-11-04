@@ -151,6 +151,13 @@
 </nav>
 {% endmacro %}
 
+{% macro request_tabs(active) %}
+<nav class="tabs" aria-label="Le mie richieste">
+  <a href="{{ url_for('requests.mine') }}" class="{{ 'active' if active == 'attesa' }}">In attesa</a>
+  <a href="{{ url_for('requests.outcomes') }}" class="{{ 'active' if active == 'esiti' }}">Esiti</a>
+</nav>
+{% endmacro %}
+
 {% macro request_legend() %}
 <p class="legend"><span class="legend-label">Tipo di richiesta:</span>
   <span class="kind kind-add"><span class="dot" aria-hidden="true"></span>Aggiunta</span>

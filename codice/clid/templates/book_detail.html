@@ -4,7 +4,6 @@
 {% block content %}
 {% if back_url %}{{ back(back_url, 'Libri selezionati') }}{% else %}{{ back(url_for('public.home'), 'Pagina iniziale') }}{% endif %}
 <article class="card book-detail">
-  {% if is_featured %}<p class="eyebrow">Libro in evidenza</p>{% endif %}
   <h1 class="book-title">{{ book.title }}</h1>
   <p class="featured-authors">{{ book.authors|authors_text }}</p>
   <dl class="fields-grid">
@@ -44,10 +43,6 @@
   <div class="form-actions">
     <a class="btn btn-primary" href="{{ url_for('books.edit_book', book_id=book.id) }}">Modifica</a>
     <a class="btn btn-danger" href="{{ url_for('books.delete_book', book_id=book.id) }}">Elimina</a>
-  </div>
-  {% elif current_user and current_user.role == 'amministratore' and not is_featured %}
-  <div class="form-actions">
-    <a class="btn btn-primary" href="{{ url_for('books.feature_book', book_id=book.id) }}">Metti in evidenza</a>
   </div>
   {% endif %}
 </article>

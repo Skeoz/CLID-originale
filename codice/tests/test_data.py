@@ -1,4 +1,4 @@
-"""Acceptance tests RF-15..RF-26: authors, publishers, donors and locations («Gestione Dati»)."""
+"""Acceptance tests RF-17..RF-28: authors, publishers, donors and locations («Gestione Dati»)."""
 from helpers import page_text
 
 
@@ -11,7 +11,7 @@ def ask(browser, url, form):
 
 # --- Authors ----------------------------------------------------------------------------
 
-def test_rf15_1_autore_corretto(browser, data):
+def test_rf17_1_autore_corretto(browser, data):
     browser.login("giulia.bianchi")
     assert "+ Aggiungi un autore" in browser.text("/dati/autori")
     question, final = ask(browser, "/dati/autori/nuovo",
@@ -23,7 +23,7 @@ def test_rf15_1_autore_corretto(browser, data):
     assert data.count("authors", "last_name = 'Hopper'") == 0  # only a request, for now
 
 
-def test_rf15_2_autore_simile(browser):
+def test_rf17_2_autore_simile(browser):
     browser.login("giulia.bianchi")
     form = {"last_name": "knuth", "first_name": "donald e", "birth_date": ""}
     page = page_text(browser.post("/dati/autori/nuovo", form))
@@ -32,7 +32,7 @@ def test_rf15_2_autore_simile(browser):
     assert "Vuoi chiedere di inserire l'autore «knuth, donald e»?" in page
 
 
-def test_rf15_3_omonimi(browser):
+def test_rf17_3_omonimi(browser):
     browser.login("giulia.bianchi")
     homonym_error = ("Esiste già un autore con lo stesso nome e cognome: due autori omonimi devono avere entrambi la "
                      "data di nascita, e date diverse.")
@@ -47,7 +47,7 @@ def test_rf15_3_omonimi(browser):
     assert "Vuoi chiedere di inserire l'autore «Rossi, Mario»?" in page
 
 
-def test_rf15_4_cognome_mancante(browser):
+def test_rf17_4_cognome_mancante(browser):
     browser.login("giulia.bianchi")
     page = page_text(browser.post("/dati/autori/nuovo", {"last_name": "", "first_name": "Grace", "birth_date": ""}))
     assert "Scrivi il cognome." in page
@@ -56,7 +56,7 @@ def test_rf15_4_cognome_mancante(browser):
     assert "La data di nascita non può essere nel futuro." in page
 
 
-def test_rf16_1_modifica_autore(browser, data):
+def test_rf18_1_modifica_autore(browser, data):
     browser.login("giulia.bianchi")
     author = data.author("Downey", "Allen B.")
     question, final = ask(browser, f"/dati/autori/{author}/modifica",
@@ -68,7 +68,7 @@ def test_rf16_1_modifica_autore(browser, data):
     assert data.request_data(data.request_id("Downey, Allen B.")) == {"birth_date": "1967-01-01"}
 
 
-def test_rf16_2_modifica_non_corretta(browser, data):
+def test_rf18_2_modifica_non_corretta(browser, data):
     browser.login("giulia.bianchi")
     url = f"/dati/autori/{data.author('Bianchi', 'Anna')}/modifica"
     page = page_text(browser.post(url, {"last_name": "Rossi", "first_name": "Mario", "birth_date": ""}))
@@ -79,7 +79,7 @@ def test_rf16_2_modifica_non_corretta(browser, data):
     assert "Non hai cambiato nessun dato dell'autore." in page
 
 
-def test_rf17_1_elimina_autore(browser, data):
+def test_rf19_1_elimina_autore(browser, data):
     browser.login("giulia.bianchi")
     url = f"/dati/autori/{data.author('Bianchi', 'Anna')}/elimina"
     assert "Vuoi chiedere di eliminare l'autore «Bianchi, Anna»?" in browser.text(url)
@@ -87,7 +87,7 @@ def test_rf17_1_elimina_autore(browser, data):
             "richiesta.") in page_text(browser.post(url))
 
 
-def test_rf17_2_autore_con_libri(browser, data):
+def test_rf19_2_autore_con_libri(browser, data):
     browser.login("giulia.bianchi")
     page = browser.text(f"/dati/autori/{data.author('Knuth', 'Donald E.')}/elimina")
     assert "L'autore «Knuth, Donald E.» non può essere eliminato: è autore di 1 libro." in page
@@ -98,7 +98,7 @@ def test_rf17_2_autore_con_libri(browser, data):
 
 # --- Publishers ---------------------------------------------------------------------------
 
-def test_rf18_1_editore_corretto(browser):
+def test_rf20_1_editore_corretto(browser):
     browser.login("giulia.bianchi")
     question, final = ask(browser, "/dati/editori/nuovo", {"name": "Hoepli"})
     assert ("Vuoi chiedere di inserire l'editore «Hoepli»? L'editore sarà inserito quando l'amministratore "
@@ -107,7 +107,7 @@ def test_rf18_1_editore_corretto(browser):
             "richiesta.") in final
 
 
-def test_rf18_2_editore_esistente_simile(browser):
+def test_rf20_2_editore_esistente_simile(browser):
     browser.login("giulia.bianchi")
     assert "Esiste già un editore con questo nome." in page_text(browser.post("/dati/editori/nuovo", {"name": "Pearson"}))
     page = page_text(browser.post("/dati/editori/nuovo", {"name": "oreilly media"}))
@@ -115,7 +115,7 @@ def test_rf18_2_editore_esistente_simile(browser):
     assert "Scrivi il nome." in page_text(browser.post("/dati/editori/nuovo", {"name": "  "}))
 
 
-def test_rf19_1_modifica_editore(browser, data):
+def test_rf21_1_modifica_editore(browser, data):
     browser.login("giulia.bianchi")
     _question, final = ask(browser, f"/dati/editori/{data.publisher('Green Tea Press')}/modifica",
                            {"name": "Green Tea Press Inc."})
@@ -125,7 +125,7 @@ def test_rf19_1_modifica_editore(browser, data):
     assert "Esiste già un editore con questo nome." in page
 
 
-def test_rf20_1_elimina_editore(browser, data):
+def test_rf22_1_elimina_editore(browser, data):
     browser.login("giulia.bianchi")
     page = page_text(browser.post(f"/dati/editori/{data.publisher('Jackson Libri')}/elimina"))
     assert "Richiesta registrata: l'editore «Jackson Libri» sarà eliminato" in page
@@ -135,7 +135,7 @@ def test_rf20_1_elimina_editore(browser, data):
 
 # --- Donors ---------------------------------------------------------------------------------
 
-def test_rf21_1_donatore(browser):
+def test_rf23_1_donatore(browser):
     browser.login("giulia.bianchi")
     _question, final = ask(browser, "/dati/donatori/nuovo", {"name": "Associazione Amici della Biblioteca"})
     assert "Richiesta registrata: il donatore «Associazione Amici della Biblioteca» sarà inserito" in final
@@ -145,7 +145,7 @@ def test_rf21_1_donatore(browser):
     assert "Esiste già un donatore con un nome simile: «Biblioteca del DIBRIS». Vuoi proseguire?" in page
 
 
-def test_rf22_1_modifica_donatore(browser, data):
+def test_rf24_1_modifica_donatore(browser, data):
     browser.login("giulia.bianchi")
     _question, final = ask(browser, f"/dati/donatori/{data.donor('Prof. Giovanni Verdi')}/modifica",
                            {"name": "Prof. Giovanni Verdi (Università di Genova)"})
@@ -153,7 +153,7 @@ def test_rf22_1_modifica_donatore(browser, data):
             "approverà la richiesta.") in final
 
 
-def test_rf23_1_elimina_donatore(browser, data):
+def test_rf25_1_elimina_donatore(browser, data):
     browser.login("giulia.bianchi")
     page = page_text(browser.post(f"/dati/donatori/{data.donor('Mario Rossi')}/elimina"))
     assert "Richiesta registrata: il donatore «Mario Rossi» sarà eliminato" in page
@@ -163,7 +163,7 @@ def test_rf23_1_elimina_donatore(browser, data):
 
 # --- Locations ---------------------------------------------------------------------------------
 
-def test_rf24_1_locazione(browser):
+def test_rf26_1_locazione(browser):
     browser.login("giulia.bianchi")
     question, final = ask(browser, "/dati/locazioni/nuovo", {"name": "Sala lettura, scaffale C1"})
     assert "Vuoi chiedere di inserire la locazione «Sala lettura, scaffale C1»? La locazione sarà inserita" in question
@@ -171,12 +171,12 @@ def test_rf24_1_locazione(browser):
             "approverà la richiesta.") in final
     page = page_text(browser.post("/dati/locazioni/nuovo", {"name": "Archivio digitale"}))
     assert "Esiste già una locazione con questo nome." in page
-    # RF-24 does not ask to warn about similar names
+    # RF-26 does not ask to warn about similar names
     page = page_text(browser.post("/dati/locazioni/nuovo", {"name": "archivio digitale"}))
     assert "simile" not in page and "Vuoi chiedere di inserire la locazione «archivio digitale»?" in page
 
 
-def test_rf25_1_modifica_locazione(browser, data):
+def test_rf27_1_modifica_locazione(browser, data):
     browser.login("giulia.bianchi")
     _question, final = ask(browser, f"/dati/locazioni/{data.location('Deposito, armadio 1')}/modifica",
                            {"name": "Deposito, armadio 3"})
@@ -188,7 +188,7 @@ def test_rf25_1_modifica_locazione(browser, data):
     assert message in page_text(browser.post(f"/dati/locazioni/{special}/modifica", {"name": "Altro nome"}))
 
 
-def test_rf26_1_elimina_locazione(browser, data):
+def test_rf28_1_elimina_locazione(browser, data):
     browser.login("giulia.bianchi")
     page = page_text(browser.post(f"/dati/locazioni/{data.location('Deposito, armadio 1')}/elimina"))
     assert "Richiesta registrata: la locazione «Deposito, armadio 1» sarà eliminata" in page

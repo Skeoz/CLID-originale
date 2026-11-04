@@ -1,4 +1,4 @@
-"""Users, login and passwords (RF-01, RF-35..RF-41)."""
+"""Users, login and passwords (RF-01, RF-37..RF-43)."""
 import secrets
 
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -104,7 +104,7 @@ def set_password(db, user_id, password):
 
 
 def password_change_errors(user, values):
-    """Errors when a user changes their own password (RF-40)."""
+    """Errors when a user changes their own password (RF-42)."""
     errors = {}
     if not check_password_hash(user["password_hash"], values["current"]):
         errors["current"] = "La password attuale non è corretta."

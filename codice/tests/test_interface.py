@@ -19,7 +19,7 @@ def test_ui_2_pagina_iniziale_senza_bottone(browser):
 
 def test_ui_2_bottone_indietro_visitatore(browser, data):
     book = data.book("Think Python")
-    for url in (f"/libri/{book}", "/accedi", "/ricerca", "/libri?q=python", "/pagina-che-non-esiste"):
+    for url in (f"/libri/{book}", "/accedi", "/ricerca", "/libri", "/libri?q=python", "/pagina-che-non-esiste"):
         assert_back(browser.get(url).get_data(as_text=True), "/", "Pagina iniziale")
     browser.get("/libri?q=python")  # after a search the detail goes back to the selected books
     assert_back(browser.get(f"/libri/{book}").get_data(as_text=True), "/libri?q=python", "Libri selezionati")
@@ -41,6 +41,7 @@ def test_ui_2_bottone_indietro_contributore(browser, data):
         "/dati/tag": ("/", "Pagina iniziale"),
         "/dati/tag/nuovo": ("/dati/tag", "Tag"),
         "/richieste/mie": ("/", "Pagina iniziale"),
+        "/richieste/esiti": ("/", "Pagina iniziale"),
     }
     for url, (href, label) in expected.items():
         assert_back(browser.get(url).get_data(as_text=True), href, label)
@@ -98,7 +99,8 @@ def test_ui_3_niente_suggerimenti_del_browser(browser, other_browser, data):
     pages = {browser: ["/", "/libri?q=python", "/ricerca", "/accedi", f"/libri/{book}"]}
     browser.login("giulia.bianchi")
     pages[browser] += ["/libri/nuovo", f"/libri/{book}/modifica", "/dati/autori/nuovo", "/dati/editori/nuovo",
-                       "/dati/tag/nuovo", "/account", f"/richieste/mie?ritira={data.request_id('Il linguaggio C')}"]
+                       "/dati/tag/nuovo", "/account", f"/richieste/mie?ritira={data.request_id('Il linguaggio C')}",
+                       f"/richieste/esiti?elimina={data.request_id('Apogeo', status='approved')}"]
     other_browser.login("admin")
     pages[other_browser] = [f"/tag/{data.tag('Python')}", "/importa", "/contributori/nuovo",
                             f"/contributori/{user}/email", f"/contributori/{user}/password",
@@ -163,7 +165,8 @@ def test_ui_5_conferme_in_finestra(browser, other_browser, data):
          "Attenzione Esiste già un editore con un nome simile: «O'Reilly Media». Vuoi proseguire?"),
         (browser.get(f"/richieste/mie?ritira={data.request_id('Il linguaggio C')}"), "Le mie richieste",
          "Ritiro di una richiesta Vuoi ritirare la richiesta «Modifica di un libro: Il linguaggio C»?"),
-        (browser.get(f"/richieste/mie?elimina={data.request_id('Apogeo', status='approved')}"), "Le mie richieste",
+        (browser.get(f"/richieste/esiti?elimina={data.request_id('Apogeo', status='approved')}"),
+         '<a href="/richieste/esiti" class="active">Esiti</a>',
          "Eliminazione di una richiesta Vuoi eliminare la richiesta conclusa «Aggiunta di un editore: Apogeo»?"),
         (browser.post("/account", {"current": "Prova.2026", "new": "Nuova.Password1", "repeat": "Nuova.Password1"}),
          'id="password-form"', "Conferma Vuoi cambiare la tua password?"),
@@ -186,8 +189,6 @@ def test_ui_5_conferme_in_finestra(browser, other_browser, data):
         (other_browser.post("/contributori/nuovo", {"username": "paolo.blu", "email": "paolo.blu@example.it",
                                                     "password": "Libri.2026"}), 'id="contributor-form"',
          "Conferma Vuoi creare il contributore «paolo.blu» (paolo.blu@example.it)?"),
-        (other_browser.get(f"/libri/{book}/evidenza"), book_page,
-         "Libro in evidenza Vuoi mettere in evidenza il libro «The UNIX Programming Environment»?"),
         (other_browser.get(f"/tag/{tag}/elimina"), 'id="rename-form"',
          "Eliminazione di un tag Vuoi eliminare il tag «Sicurezza informatica»?"),
         (other_browser.post(f"/tag/{data.tag('Unix e Linux')}", {"operazione": "rinomina", "name": "Unix e GNU/Linux"}),

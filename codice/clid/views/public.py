@@ -1,4 +1,4 @@
-"""Pages for everyone, also without login: home, searches, selected books, detail, exports (RF-02..RF-11)."""
+"""Pages for everyone, also without login: home, searches, selected books, detail, exports (RF-02..RF-12)."""
 import io
 
 from flask import Blueprint, abort, render_template, request, send_file, session, url_for
@@ -20,7 +20,8 @@ def home():
     required = [tag for tag in int_list(request.args.getlist("richiesto")) if tag in hierarchy.tags]
     forbidden = [tag for tag in int_list(request.args.getlist("vietato"))
                  if tag in hierarchy.tags and tag not in required]
-    return render_template("home.html", stats=catalog.stats(db), featured=catalog.featured_book(db),
+    featured, reasons = catalog.featured_book(db)
+    return render_template("home.html", stats=catalog.stats(db), featured=featured, reasons=reasons,
                            forest=hierarchy.forest(), tag_names={i: t["name"] for i, t in hierarchy.tags.items()},
                            required=required, forbidden=forbidden, text=request.args.get("q", ""))
 
@@ -106,7 +107,7 @@ def book_options(db):
 
 @bp.route("/ricerca")
 def conditions_search():
-    """RF-07: the form of the search by conditions (it shows the conditions of the address, to change them)."""
+    """RF-08: the form of the search by conditions (it shows the conditions of the address, to change them)."""
     return _conditions_form({})
 
 
@@ -122,8 +123,7 @@ def book_detail(book_id):
         back_url = url_for("public.selected_books")
         if session["last_search"]:
             back_url += "?" + session["last_search"]
-    return render_template("book_detail.html", book=book, translations=translations,
-                           is_featured=catalog.featured_id(db) == book_id, back_url=back_url)
+    return render_template("book_detail.html", book=book, translations=translations, back_url=back_url)
 
 
 def _export_description(search, db):
@@ -140,7 +140,7 @@ def _export_description(search, db):
 
 @bp.route("/libri/excel")
 def export_excel():
-    """RF-10: all the selected books, in their order."""
+    """RF-11: all the selected books, in their order."""
     found, _search, errors = _selected(get_db(), request.args)
     if errors:
         abort(400)
@@ -150,7 +150,7 @@ def export_excel():
 
 @bp.route("/libri/pdf")
 def export_pdf():
-    """RF-11: all the selected books, in their order, with all their data."""
+    """RF-12: all the selected books, in their order, with all their data."""
     db = get_db()
     found, search, errors = _selected(db, request.args)
     if errors:

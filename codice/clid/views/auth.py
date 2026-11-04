@@ -1,4 +1,4 @@
-"""Login, logout and the user's own account (RF-01, RF-40)."""
+"""Login, logout and the user's own account (RF-01, RF-42)."""
 import threading
 import time
 
@@ -76,7 +76,7 @@ def logout():
 @bp.route("/account", methods=["GET", "POST"])
 @login_required
 def account():
-    """RF-40: change the own password (the current one is asked, for safety)."""
+    """RF-42: change the own password (the current one is asked, for safety)."""
     values = {"current": "", "new": "", "repeat": ""}
     errors, confirm = {}, None
     if request.method == "POST":

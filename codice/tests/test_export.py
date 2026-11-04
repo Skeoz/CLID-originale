@@ -1,4 +1,4 @@
-"""Acceptance tests RF-10 (Excel), RF-11 (PDF) and UI-6 (a PDF easy to read)."""
+"""Acceptance tests RF-11 (Excel), RF-12 (PDF) and UI-6 (a PDF easy to read)."""
 import io
 import re
 
@@ -20,7 +20,7 @@ def pdf_pages(data):
     return [page.extract_text() for page in PdfReader(io.BytesIO(data)).pages]
 
 
-def test_rf10_1_excel(browser):
+def test_rf11_1_excel(browser):
     response = browser.get("/libri/excel?q=kernighan&ordine=anno&verso=asc&per_pagina=5&pagina=1")
     assert response.mimetype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     assert "libri-selezionati.xlsx" in response.headers["Content-Disposition"]
@@ -41,19 +41,19 @@ def test_rf10_1_excel(browser):
     assert italian["Donatore"] is None and italian["Note"] is None
 
 
-def test_rf10_1_tutti_i_libri_selezionati(browser):
+def test_rf11_1_tutti_i_libri_selezionati(browser):
     """All the selected books, not only those of the page shown."""
     rows = sheet_rows(browser.get("/libri/excel?q=&per_pagina=5&pagina=2"))
     assert len(rows) == 15  # header and 14 books
 
 
-def test_rf10_2_data_nascita(browser):
+def test_rf11_2_data_nascita(browser):
     rows = sheet_rows(browser.get("/libri/excel?q=knuth"))
     assert rows[1][1] == "Knuth, Donald E. (10/01/1938)"
     assert rows[1][13] == "Biblioteca del DIBRIS"
 
 
-def test_rf11_1_pdf(browser):
+def test_rf12_1_pdf(browser):
     response = browser.get("/libri/pdf?q=kernighan&ordine=anno&verso=asc")
     assert response.mimetype == "application/pdf"
     assert response.data.startswith(b"%PDF")
@@ -72,7 +72,7 @@ def test_rf11_1_pdf(browser):
     assert "Ricerca per testo «kernighan»" in text
 
 
-def test_rf11_1_donatore_e_note(browser):
+def test_rf12_1_donatore_e_note(browser):
     """The data that only some books have are there too."""
     text = "\n".join(pdf_pages(browser.get("/libri/pdf?q=knuth").data))
     assert "Autori Knuth, Donald E. (10/01/1938)" in text

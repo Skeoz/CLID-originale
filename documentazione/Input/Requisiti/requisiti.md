@@ -53,7 +53,7 @@ Un libro è un **possibile duplicato** di un altro libro se hanno lo stesso tito
 I **libri selezionati** sono i libri trovati dall'ultima ricerca, ordinati per titolo in ordine alfabetico o secondo l'ordinamento scelto.
 
 **Libro in evidenza**  
-Il **libro in evidenza** è il libro scelto dall'amministratore oppure, se non ne ha scelto nessuno, uno dei libri con l'anno di pubblicazione più vecchio.
+Il **libro in evidenza** è un libro scelto a caso, a ogni visita della pagina iniziale, tra i libri con l'anno di pubblicazione più vecchio, i libri con l'edizione più alta e i libri usati per il maggior numero di anni accademici.
 
 **Foglio Excel dei libri**  
 Un foglio Excel con una riga per libro e, nella prima riga, i nomi di queste colonne, in quest'ordine:
@@ -150,13 +150,16 @@ Chiunque può vedere i libri selezionati, con titolo, autori, anno di pubblicazi
 **RF-04 Vedere il dettaglio di un libro**  
 Chiunque può vedere tutti i dati di un libro selezionato o del libro in evidenza.
 
-**RF-05 Ricerca per testo**  
+**RF-05 Vedere tutti i libri**  
+Chiunque può vedere tutti i libri, con una ricerca senza condizioni: i libri selezionati diventano tutti i libri.
+
+**RF-06 Ricerca per testo**  
 Chiunque può cercare un testo: i libri selezionati diventano tutti i libri che lo contengono, senza distinguere maiuscole e minuscole, nel titolo, nel nome o cognome di un autore, nell'edizione, nell'anno di pubblicazione, nella locazione, nell'editore, nell'ISBN, nel titolo del libro di cui sono la traduzione, nel donatore o nelle note.
 
-**RF-06 Ricerca per tag**  
+**RF-07 Ricerca per tag**  
 Chiunque può cercare indicando tag richiesti e tag vietati: i libri selezionati diventano tutti i libri che rientrano in tutti i tag richiesti e in nessun tag vietato.
 
-**RF-07 Ricerca per condizioni**  
+**RF-08 Ricerca per condizioni**  
 Chiunque può cercare indicando condizioni su uno o più dati del libro: i libri selezionati diventano tutti i libri che soddisfano tutte le condizioni. Le condizioni possibili sono:
 
 - titolo, ISBN, note: contengono un testo, senza distinguere maiuscole e minuscole;
@@ -166,71 +169,74 @@ Chiunque può cercare indicando condizioni su uno o più dati del libro: i libri
 - formato, lingua: sono uguali a un valore;
 - anni accademici di utilizzo: comprendono un anno accademico.
 
-**RF-08 Tornare alla pagina iniziale**  
+**RF-09 Tornare alla pagina iniziale**  
 Chiunque, dopo una ricerca, può tornare alla pagina iniziale.
 
-**RF-09 Ordinare**  
+**RF-10 Ordinare**  
 Chiunque può ordinare i libri selezionati, in ordine crescente o decrescente, per titolo, autori (cognome del primo autore), anno di pubblicazione o editore.
 
-**RF-10 Esportare in Excel**  
+**RF-11 Esportare in Excel**  
 Chiunque può esportare tutti i libri selezionati, nel loro ordine, in un foglio Excel dei libri.
 
-**RF-11 Esportare in PDF**  
+**RF-12 Esportare in PDF**  
 Chiunque può esportare tutti i libri selezionati, nel loro ordine e con tutti i loro dati, in un file PDF.
 
 ### 3.3 Libri
 
-**RF-12 Inserire un libro**  
-Un contributore può chiedere di inserire un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro è un possibile duplicato di un libro presente, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+**RF-13 Inserire un libro**  
+Un contributore può chiedere di inserire un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; gli autori possono essere anche nuovi. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro è un possibile duplicato di un libro presente, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-13 Modificare un libro**  
-Un contributore può chiedere di modificare tutti i dati di un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro modificato è un possibile duplicato di un altro libro, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+**RF-14 Modificare un libro**  
+Un contributore può chiedere di modificare tutti i dati di un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; gli autori possono essere anche nuovi. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro modificato è un possibile duplicato di un altro libro, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-14 Eliminare un libro**  
+**RF-15 Aggiungere un autore nuovo a un libro**  
+Mentre chiede di inserire o modificare un libro, un contributore può aggiungere un autore che non è presente, senza interrompere l'inserimento o la modifica del libro. Se i dati dell'autore sono corretti, l'autore diventa uno degli autori del libro; altrimenti l'applicazione rifiuta l'aggiunta e chiede di correggere i dati. Se esiste un autore simile, l'applicazione lo segnala e chiede se proseguire. L'autore fa parte della stessa richiesta in attesa del libro e viene inserito solo se la richiesta è approvata.
+
+**RF-16 Eliminare un libro**  
 Un contributore può chiedere di eliminare un libro. Se nessun altro libro è la traduzione del libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
 ### 3.4 Autori
 
-**RF-15 Inserire un autore**  
+**RF-17 Inserire un autore**  
 Un contributore può chiedere di inserire un autore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un autore simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-16 Modificare un autore**  
+**RF-18 Modificare un autore**  
 Un contributore può chiedere di modificare il nome, il cognome e la data di nascita di un autore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro autore simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-17 Eliminare un autore**  
+**RF-19 Eliminare un autore**  
 Un contributore può chiedere di eliminare un autore. Se l'autore non è autore di nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
 ### 3.5 Editori
 
-**RF-18 Inserire un editore**  
+**RF-20 Inserire un editore**  
 Un contributore può chiedere di inserire un editore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un editore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-19 Modificare un editore**  
+**RF-21 Modificare un editore**  
 Un contributore può chiedere di modificare il nome di un editore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro editore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-20 Eliminare un editore**  
+**RF-22 Eliminare un editore**  
 Un contributore può chiedere di eliminare un editore. Se l'editore non è editore di nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
 ### 3.6 Donatori
 
-**RF-21 Inserire un donatore**  
+**RF-23 Inserire un donatore**  
 Un contributore può chiedere di inserire un donatore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un donatore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-22 Modificare un donatore**  
+**RF-24 Modificare un donatore**  
 Un contributore può chiedere di modificare il nome di un donatore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro donatore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-23 Eliminare un donatore**  
+**RF-25 Eliminare un donatore**  
 Un contributore può chiedere di eliminare un donatore. Se il donatore non ha donato nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
 ### 3.7 Locazioni
 
-**RF-24 Inserire una locazione**  
+**RF-26 Inserire una locazione**  
 Un contributore può chiedere di inserire una locazione. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
-**RF-25 Modificare una locazione**  
+**RF-27 Modificare una locazione**  
 Un contributore può chiedere di modificare il nome di una locazione. Se la locazione non è la locazione speciale "non presente al momento" e i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
-**RF-26 Eliminare una locazione**  
+**RF-28 Eliminare una locazione**  
 Un contributore può chiedere di eliminare una locazione. Se la locazione non è la locazione speciale "non presente al momento" e non vi si trova nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
 ### 3.8 Tag
@@ -247,57 +253,55 @@ L'amministratore può aggiungere o togliere super-tag a un tag. Se dopo la modif
 **RT-04 Eliminare un tag**  
 L'amministratore può eliminare un tag. Se il tag non è assegnato a nessun libro e non ha sotto-tag, l'applicazione chiede conferma ed elimina il tag; altrimenti rifiuta l'operazione.
 
-### 3.9 Libro in evidenza
+### 3.9 Richieste
 
-**RF-27 Scegliere il libro in evidenza**  
-L'amministratore può scegliere il libro in evidenza. L'applicazione chiede conferma e salva la scelta.
+**RF-29 Vedere le proprie richieste in attesa**  
+Un contributore può vedere le proprie richieste in attesa.
 
-### 3.10 Richieste
-
-**RF-28 Vedere le proprie richieste**  
-Un contributore può vedere le proprie richieste in attesa e le proprie richieste concluse, con l'esito e l'eventuale messaggio dell'amministratore.
-
-**RF-29 Ritirare una richiesta**  
+**RF-30 Ritirare una richiesta**  
 Un contributore può ritirare una propria richiesta in attesa. L'applicazione chiede conferma e scarta la richiesta.
 
-**RF-30 Eliminare una richiesta conclusa**  
+**RF-31 Vedere gli esiti delle proprie richieste**  
+Un contributore può vedere, separate dalle richieste in attesa, le proprie richieste concluse, con l'esito e l'eventuale messaggio dell'amministratore.
+
+**RF-32 Eliminare una richiesta conclusa**  
 Un contributore può eliminare una propria richiesta conclusa. L'applicazione chiede conferma ed elimina la richiesta.
 
-**RF-31 Vedere le richieste in attesa**  
+**RF-33 Vedere le richieste in attesa**  
 L'amministratore può vedere le richieste in attesa, con il contributore che le ha fatte, la data, l'operazione chiesta e i dati, prima e dopo la modifica nel caso di una modifica.
 
-**RF-32 Approvare una richiesta**  
+**RF-34 Approvare una richiesta**  
 L'amministratore può approvare una richiesta in attesa. L'applicazione chiede conferma, esegue l'operazione e la richiesta diventa approvata.
 
-**RF-33 Rifiutare una richiesta**  
+**RF-35 Rifiutare una richiesta**  
 L'amministratore può rifiutare una richiesta in attesa, con un messaggio facoltativo per il contributore. L'applicazione chiede conferma e la richiesta diventa rifiutata.
 
-### 3.11 Import da Excel
+### 3.10 Import da Excel
 
-**RF-34 Importare libri da Excel**  
+**RF-36 Importare libri da Excel**  
 L'amministratore può importare libri da un foglio Excel dei libri. L'applicazione chiede conferma e importa le righe nell'ordine del foglio, senza richieste in attesa. Per ogni riga corretta, aggiunge il libro e gli autori, editori, donatori, locazioni e tag che non esistono ancora; un autore esiste già se c'è un autore con lo stesso nome, cognome e data di nascita; un tag aggiunto prende il tipo della sua colonna e non ha super-tag. Una riga non corretta non aggiunge niente. Alla fine l'applicazione mostra un resoconto con i libri importati, le righe non importate con il motivo e i libri importati che sono un possibile duplicato.
 
-### 3.12 Utenti e password
+### 3.11 Utenti e password
 
-**RF-35 Creare un contributore**  
+**RF-37 Creare un contributore**  
 L'amministratore può creare un contributore, con username, email e password. Se lo username e l'email sono corretti e la password è ben formata, l'applicazione chiede conferma e crea il contributore; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
-**RF-36 Cambiare l'email di un contributore**  
+**RF-38 Cambiare l'email di un contributore**  
 L'amministratore può cambiare l'email di un contributore. Se la nuova email è corretta, l'applicazione chiede conferma e cambia l'email; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
-**RF-37 Disattivare un contributore**  
+**RF-39 Disattivare un contributore**  
 L'amministratore può disattivare un contributore, che non può più fare il login. L'applicazione chiede conferma e disattiva il contributore.
 
-**RF-38 Riattivare un contributore**  
+**RF-40 Riattivare un contributore**  
 L'amministratore può riattivare un contributore disattivato, che può di nuovo fare il login. L'applicazione chiede conferma e riattiva il contributore.
 
-**RF-39 Eliminare un contributore**  
+**RF-41 Eliminare un contributore**  
 L'amministratore può eliminare un contributore. L'applicazione chiede conferma ed elimina il contributore e le sue richieste.
 
-**RF-40 Cambiare la propria password**  
+**RF-42 Cambiare la propria password**  
 Ogni utente può cambiare la propria password. Se la nuova password è ben formata e diversa da quella attuale, l'applicazione chiede conferma e cambia la password; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
-**RF-41 Reimpostare la password di un contributore**  
+**RF-43 Reimpostare la password di un contributore**  
 L'amministratore può reimpostare la password di un contributore, anche disattivato. Se la nuova password è ben formata, l'applicazione chiede conferma e reimposta la password; altrimenti rifiuta l'operazione e chiede di correggere i dati.
 
 ## 4. Requisiti non funzionali

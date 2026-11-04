@@ -1,4 +1,4 @@
-"""Import of books from an Excel sheet of the books (RF-34), without pending requests."""
+"""Import of books from an Excel sheet of the books (RF-36), without pending requests."""
 import re
 
 from openpyxl import load_workbook

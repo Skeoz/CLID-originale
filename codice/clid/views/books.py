@@ -1,9 +1,9 @@
-"""Requests to insert, change and delete books (RF-12..RF-14) and the featured book (RF-27)."""
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+"""Requests to insert, change and delete books (RF-13..RF-16)."""
+from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
 from clid import books, catalog, change_requests, entities, rules, tags
-from clid.db import FEATURED_KEY, get_db, set_setting, transaction
-from clid.views.helpers import ask, confirm_box, form_step, role_required
+from clid.db import get_db, transaction
+from clid.views.helpers import ask, confirm_box, form_step, role_required, similar_warning
 from clid.views.public import book_detail, book_options
 
 bp = Blueprint("books", __name__)
@@ -14,12 +14,12 @@ NOT_CORRECT = "Il libro non è corretto: correggi i dati segnalati."
 def _render_form(values, book_id=None, errors=None, alert=None, warning=None, confirm=None):
     db = get_db()
     hierarchy = tags.load(db)
-    chosen_authors = [a for a in (entities.get_author(db, i) for i in values["authors"]) if a]
     original = db.execute("SELECT id, title, year FROM books WHERE id = ?", (values["original"],)).fetchone()
     options = [option for option in book_options(db) if option["id"] != book_id]
     return render_template(
         "book_form.html", values=values, book_id=book_id, errors=errors or {}, alert=alert, warning=warning,
-        confirm=confirm, forest=hierarchy.forest(), tag_info=hierarchy.tags, chosen_authors=chosen_authors,
+        confirm=confirm, forest=hierarchy.forest(), tag_info=hierarchy.tags,
+        chosen_authors=books.author_options(db, values["authors"]),
         original=original, authors=entities.list_authors(db), book_options=options,
         publishers=entities.list_named(db, "publisher"), donors=entities.list_named(db, "donor"),
         locations=entities.list_named(db, "location"), years=rules.academic_year_choices(),
@@ -29,7 +29,7 @@ def _render_form(values, book_id=None, errors=None, alert=None, warning=None, co
 @bp.route("/libri/nuovo", methods=["GET", "POST"])
 @role_required("contributore")
 def new_book():
-    """RF-12: correct data -> possible duplicate warning -> confirmation -> pending request."""
+    """RF-13: correct data -> possible duplicate warning -> confirmation -> pending request."""
     if request.method == "GET":
         return _render_form(dict(books.EMPTY_VALUES))
     values = books.form_values(request.form)
@@ -52,10 +52,27 @@ def new_book():
     return redirect(url_for("requests.mine"))
 
 
+@bp.route("/libri/autore-nuovo", methods=["POST"])
+@role_required("contributore")
+def check_new_author():
+    """RF-15: the data of a new author, written in the window «Nuovo autore» of the book form, checked as in
+    RF-17; the other new authors of the same book are sent as "altro". The answer (JSON) has the errors, or
+    the warning about similar authors, or the author to add to the book."""
+    db = get_db()
+    others = [author for author in books.parse_authors(request.form.getlist("altro")) if isinstance(author, dict)]
+    data, errors = entities.validate_author(db, entities.author_values(request.form), others=others)
+    if errors:
+        return jsonify(errors=errors)
+    similar = [entities.author_label(a) for a in entities.similar_authors(db, data, others=others)]
+    if similar and form_step() != "prosegui":
+        return jsonify(warning=similar_warning("Esiste già un autore simile", "Esistono già autori simili", similar))
+    return jsonify(author=books.new_author_option(data))
+
+
 @bp.route("/libri/<int:book_id>/modifica", methods=["GET", "POST"])
 @role_required("contributore")
 def edit_book(book_id):
-    """RF-13: like the insertion; the request keeps only the changed data."""
+    """RF-14: like the insertion; the request keeps only the changed data."""
     db = get_db()
     current = books.load_data(db, book_id)
     if current is None:
@@ -88,7 +105,7 @@ def edit_book(book_id):
 @bp.route("/libri/<int:book_id>/elimina", methods=["GET", "POST"])
 @role_required("contributore")
 def delete_book(book_id):
-    """RF-14: refused if another book is its translation."""
+    """RF-16: refused if another book is its translation."""
     db = get_db()
     book = catalog.get_book(db, book_id)
     if book is None:
@@ -107,21 +124,3 @@ def delete_book(book_id):
         change_requests.confirm_button("delete", "book"), url_for("public.book_detail", book_id=book_id))
     return book_detail(book_id)
 
-
-@bp.route("/libri/<int:book_id>/evidenza", methods=["GET", "POST"])
-@role_required("amministratore")
-def feature_book(book_id):
-    """RF-27: the administrator chooses the featured book."""
-    db = get_db()
-    book = catalog.get_book(db, book_id)
-    if book is None:
-        abort(404)
-    if request.method == "POST":
-        with transaction(db):
-            set_setting(db, FEATURED_KEY, str(book_id))
-        flash(f"Libro in evidenza: «{book['title']}».", "success")
-        return redirect(url_for("public.home"))
-    ask("Libro in evidenza",
-        f"Vuoi mettere in evidenza il libro «{book['title']}»? Comparirà nella pagina iniziale al posto di quello "
-        "attuale.", "Metti in evidenza", url_for("public.book_detail", book_id=book_id), danger=False)
-    return book_detail(book_id)

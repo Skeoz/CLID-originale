@@ -35,6 +35,11 @@ def form_step():
     return request.form.get("azione", "verifica")
 
 
+def similar_warning(singular, plural, names):
+    listed = ", ".join(f"«{name}»" for name in names)
+    return f"{singular if len(names) == 1 else plural}: {listed}. Vuoi proseguire?"
+
+
 def confirm_box(question, button):
     return {"question": question, "button": button}
 

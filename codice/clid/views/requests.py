@@ -1,5 +1,5 @@
-"""Requests: «Le mie richieste» of a contributor (RF-28..RF-30) and the pending requests for the
-administrator (RF-31..RF-33)."""
+"""Requests: «Le mie richieste» of a contributor, with the tabs «In attesa» (RF-29, RF-30) and «Esiti»
+(RF-31, RF-32), and the pending requests for the administrator (RF-33..RF-35)."""
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from clid import change_requests
@@ -22,22 +22,27 @@ def _own(request_id, status_pending):
 @bp.route("/mie")
 @role_required("contributore")
 def mine():
+    """RF-29: the pending requests of the contributor, oldest first; ?ritira= asks confirmation."""
     db = get_db()
     pending = [change_requests.view(db, r) for r in change_requests.pending(db, g.user["id"])]
+    asking = next((r for r in pending if r["id"] == to_int(request.args.get("ritira"))), None)
+    return render_template("requests_mine.html", pending=pending, asking=asking)
+
+
+@bp.route("/esiti")
+@role_required("contributore")
+def outcomes():
+    """RF-31: the concluded requests of the contributor, most recent first; ?elimina= asks confirmation."""
+    db = get_db()
     concluded = [change_requests.view(db, r) for r in change_requests.concluded(db, g.user["id"])]
-    asking = None  # the request to withdraw or delete, after the first click
-    for action in ("ritira", "elimina"):
-        request_id = to_int(request.args.get(action))
-        chosen = next((r for r in pending + concluded if r["id"] == request_id), None)
-        if chosen and (action == "ritira") == (chosen["status"] == "pending"):
-            asking = {"action": action, "request": chosen}
-    return render_template("requests_mine.html", pending=pending, concluded=concluded, asking=asking)
+    asking = next((r for r in concluded if r["id"] == to_int(request.args.get("elimina"))), None)
+    return render_template("requests_outcomes.html", concluded=concluded, asking=asking)
 
 
 @bp.route("/<int:request_id>/ritira", methods=["POST"])
 @role_required("contributore")
 def withdraw(request_id):
-    """RF-29: a pending request is discarded."""
+    """RF-30: a pending request is discarded."""
     _own(request_id, status_pending=True)
     db = get_db()
     with transaction(db):
@@ -49,19 +54,19 @@ def withdraw(request_id):
 @bp.route("/<int:request_id>/elimina", methods=["POST"])
 @role_required("contributore")
 def delete_concluded(request_id):
-    """RF-30: a concluded request is removed from the list."""
+    """RF-32: a concluded request is removed from the list."""
     _own(request_id, status_pending=False)
     db = get_db()
     with transaction(db):
         change_requests.withdraw(db, request_id)
     flash("Richiesta eliminata.", "success")
-    return redirect(url_for("requests.mine"))
+    return redirect(url_for("requests.outcomes"))
 
 
 @bp.route("")
 @role_required("amministratore")
 def pending():
-    """RF-31: all the pending requests, or those of one contributor; ?approva= and ?rifiuta= ask confirmation."""
+    """RF-33: all the pending requests, or those of one contributor; ?approva= and ?rifiuta= ask confirmation."""
     db = get_db()
     contributor = request.args.get("contributore") or None
     rows = [r for r in change_requests.pending(db) if contributor is None or r["username"] == contributor]
@@ -95,7 +100,7 @@ def _back():
 @bp.route("/<int:request_id>/approva", methods=["POST"])
 @role_required("amministratore")
 def approve(request_id):
-    """RF-32: the operation is done (if its data are still correct) and the request becomes approved."""
+    """RF-34: the operation is done (if its data are still correct) and the request becomes approved."""
     found = _pending_request(request_id)
     if found is not None:
         db = get_db()
@@ -113,7 +118,7 @@ def approve(request_id):
 @bp.route("/<int:request_id>/rifiuta", methods=["POST"])
 @role_required("amministratore")
 def reject(request_id):
-    """RF-33: the request becomes rejected, with an optional message for the contributor."""
+    """RF-35: the request becomes rejected, with an optional message for the contributor."""
     found = _pending_request(request_id)
     if found is not None:
         db = get_db()

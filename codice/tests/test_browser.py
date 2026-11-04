@@ -1,4 +1,4 @@
-"""Acceptance tests that need a real browser (the JavaScript of the pages): RF-06.3, RF-12.7, UI-1, UI-4, UI-5.
+"""Acceptance tests that need a real browser (the JavaScript of the pages): RF-07.3, RF-13.7, RF-15, UI-1, UI-4, UI-5.
 Each test runs in Microsoft Edge and Google Chrome (those installed on the computer) and in Firefox
 (installed for the tests with: python -m playwright install firefox). A missing browser is skipped."""
 import threading
@@ -51,7 +51,7 @@ def pressed(page, name, sign):
     return [buttons.nth(i).get_attribute("aria-pressed") for i in range(buttons.count())]
 
 
-def test_rf06_3_pulsanti_piu_meno(page):
+def test_rf07_3_pulsanti_piu_meno(page):
     page.goto(page.site + "/")
     selection = page.locator("[data-selection]")
     assert selection.inner_text() == "nessun tag scelto"
@@ -95,7 +95,7 @@ def choose(page, field, text):
     page.keyboard.press("Enter")
 
 
-def test_rf12_7_scelte_nel_modulo(page):
+def test_rf13_7_scelte_nel_modulo(page):
     login(page, "giulia.bianchi")
     page.goto(page.site + "/libri/nuovo")
     chosen = page.locator("#f-authors").locator("xpath=../..").locator(".picker-chosen .chip-label")
@@ -125,7 +125,7 @@ def test_rf12_7_scelte_nel_modulo(page):
     assert page.locator("#f-original").is_hidden()  # only one book
 
 
-def test_rf12_2_inserimento_dal_browser(page):
+def test_rf13_2_inserimento_dal_browser(page):
     """The whole insertion of the mockups, as a user does it."""
     login(page, "giulia.bianchi")
     page.click("text=+ Inserisci libro")
@@ -142,18 +142,66 @@ def test_rf12_2_inserimento_dal_browser(page):
     row(page, "Linguaggi di programmazione").locator(".tree-toggle").click()
     row(page, "Python").locator("input").check()
     page.click('button[name="azione"][value="verifica"]')
-    assert is_modal(page) and "Possibile duplicato" in page.locator("dialog.modal").inner_text()
-    page.click('dialog.modal button[value="prosegui"]')
-    question = page.locator("dialog.modal").inner_text()
+    assert is_modal(page) and "Possibile duplicato" in page.locator("dialog[data-modal]").inner_text()
+    page.click('dialog[data-modal] button[value="prosegui"]')
+    question = page.locator("dialog[data-modal]").inner_text()
     assert is_modal(page) and "Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?" in question
-    page.click('dialog.modal button[value="conferma"]')
+    page.click('dialog[data-modal] button[value="conferma"]')
     page.wait_for_url("**/richieste/mie")
     assert "Richiesta registrata" in page.locator(".alert-success").inner_text()
 
 
+def test_rf15_1_finestra_nuovo_autore(page):
+    """RF-15: new authors written in the window «Nuovo autore», without leaving the form of the book."""
+    login(page, "giulia.bianchi")
+    page.goto(page.site + "/libri/nuovo")
+    page.fill("#f-title", "Clean Code")
+    window = page.locator("#new-author")
+    add = window.locator('button[type="submit"]')
+    page.click("[data-open-new-author]")
+    assert window.evaluate("dialog => dialog.open && dialog.matches(':modal')")
+    add.click()
+    error = window.locator('[data-error="last_name"]')
+    error.wait_for()
+    assert error.inner_text() == "Scrivi il cognome."  # RF-15.2
+    page.fill("#na-last", "knuth")
+    page.fill("#na-first", "donald e")
+    add.click()
+    window.locator("[data-warning]").wait_for()  # RF-15.3
+    assert "Esiste già un autore simile: «Knuth, Donald E. (10/01/1938)»" in window.locator("[data-warning]").inner_text()
+    assert add.inner_text() == "Prosegui"
+    page.fill("#na-last", "Martin")  # changed data are checked again
+    page.fill("#na-first", "Robert C.")
+    page.fill("#na-birth", "1952-12-05")
+    assert window.locator("[data-warning]").is_hidden() and add.inner_text() == "Aggiungi l'autore"
+    add.click()
+    window.wait_for(state="hidden")  # the window closes
+    page.click("[data-open-new-author]")
+    assert page.input_value("#na-last") == ""  # the window starts empty
+    page.fill("#na-last", "Elkner")
+    page.keyboard.press("Enter")  # Enter adds the author, it does not send the book
+    window.wait_for(state="hidden")  # the window closes
+    chips = page.locator('[data-name="author"] .picker-chosen .chip-label')
+    assert chips.all_inner_texts() == ["Martin, Robert C. (05/12/1952) · nuovo", "Elkner · nuovo"]
+    assert page.input_value("#f-title") == "Clean Code" and page.url.endswith("/libri/nuovo")
+
+    page.fill("#f-edition", "1")
+    page.fill("#f-year", "2008")
+    page.select_option("#f-language", "inglese")
+    page.check('input[name="format"][value="stampa"]')
+    page.select_option("#f-publisher", label="Prentice Hall")
+    page.select_option("#f-location", label="Sala lettura, scaffale A2")
+    row(page, "Programmazione").locator("input").check()
+    page.click('button[name="azione"][value="verifica"]')
+    assert "Vuoi chiedere di inserire il libro «Clean Code» (2008)?" in page.locator("dialog[data-modal]").inner_text()
+    page.click('dialog[data-modal] button[value="conferma"]')
+    page.wait_for_url("**/richieste/mie")
+    assert "Robert C. Martin (autore nuovo), Elkner (autore nuovo)" in page.locator("main").inner_text()
+
+
 def is_modal(page):
     """The window is open in front of the page, and the page below cannot be used."""
-    return page.locator("dialog.modal").evaluate("dialog => dialog.open && dialog.matches(':modal')")
+    return page.locator("dialog[data-modal]").evaluate("dialog => dialog.open && dialog.matches(':modal')")
 
 
 def logout(page):
@@ -197,7 +245,7 @@ def test_ui_5_finestra_in_primo_piano(page, data):
     book = data.book("Think Python")
     page.goto(f"{page.site}/libri/{book}")
     page.click(".book-detail >> text=Elimina")
-    window = page.locator("dialog.modal")
+    window = page.locator("dialog[data-modal]")
     assert is_modal(page)
     assert window.locator("h2").inner_text() == "Eliminazione di un libro"
     assert page.locator("h1.book-title").inner_text() == "Think Python"  # the page from which the user comes
@@ -206,7 +254,7 @@ def test_ui_5_finestra_in_primo_piano(page, data):
     assert page.url.endswith(f"/libri/{book}/elimina") and is_modal(page)
     with page.expect_navigation():
         page.keyboard.press("Escape")  # the same as «Annulla»
-    assert page.url.endswith(f"/libri/{book}") and page.locator("dialog.modal").count() == 0
+    assert page.url.endswith(f"/libri/{book}") and page.locator("dialog[data-modal]").count() == 0
 
     page.click(".book-detail >> text=Elimina")
     window.locator("button[type=submit]").click()
@@ -220,7 +268,7 @@ def test_ui_5_finestra_in_primo_piano(page, data):
     assert is_modal(page) and window.locator("h2").inner_text() == "Attenzione"
     with page.expect_navigation():
         page.keyboard.press("Escape")  # the same as «Torna al modulo»: the data written stay
-    assert page.locator("dialog.modal").count() == 0
+    assert page.locator("dialog[data-modal]").count() == 0
     assert (page.input_value("#a-last"), page.input_value("#a-first")) == ("knuth", "donald e")
     logout(page)
 

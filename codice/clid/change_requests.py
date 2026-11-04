@@ -1,4 +1,4 @@
-"""Requests of the contributors (section 2.5, RF-28..RF-33).
+"""Requests of the contributors (section 2.5, RF-29..RF-35).
 
 A request keeps the data of the operation as JSON: all the data for an addition, only the
 changed data for an edit. The operation is checked again and done when it is approved."""
@@ -37,7 +37,7 @@ def _subject(entity, name):
 
 
 def confirm_question(operation, entity, name, detail=""):
-    """Question asked before a request is registered (RF-12..RF-26, RT-01)."""
+    """Question asked before a request is registered (RF-13..RF-28, RT-01)."""
     verb = "aggiungere" if (entity, operation) == ("tag", "add") else _VERBS[operation]
     subject = _SUBJECTS[entity]
     return (f"Vuoi chiedere di {verb} {subject} «{name}»{detail}? {subject[0].upper()}{subject[1:]} sarà "
@@ -110,7 +110,7 @@ def create(db, user_id, operation, entity, target_id, name, data):
 
 
 def withdraw(db, request_id):
-    """RF-29 (pending request) and RF-30 (concluded request): the request is removed."""
+    """RF-30 (pending request) and RF-32 (concluded request): the request is removed."""
     db.execute("DELETE FROM requests WHERE id = ?", (request_id,))
 
 
