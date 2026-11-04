@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import back, field_error, step_banners %}
+{% from "macros.html" import back, field_error, password_input, step_banners %}
 {% block title %}Il mio account{% endblock %}
 {% block content %}
 <div class="narrow">
@@ -16,18 +16,18 @@
     <h2>Cambia la password</h2>
     <div class="field{{ ' has-error' if errors.current }}">
       <label for="current">Password attuale</label>
-      <input id="current" name="current" type="password" value="{{ values.current }}" autocomplete="current-password">
+      {{ password_input('current', 'current', values.current, 'current-password') }}
       {{ field_error(errors, 'current') }}
     </div>
     <div class="field{{ ' has-error' if errors.new }}">
       <label for="new">Nuova password</label>
-      <input id="new" name="new" type="password" value="{{ values.new }}" autocomplete="new-password">
+      {{ password_input('new', 'new', values.new, 'new-password') }}
       <p class="hint">Almeno 8 caratteri, con una lettera maiuscola, una minuscola, un numero e un carattere speciale.</p>
       {{ field_error(errors, 'new') }}
     </div>
     <div class="field{{ ' has-error' if errors.repeat }}">
       <label for="repeat">Ripeti la nuova password</label>
-      <input id="repeat" name="repeat" type="password" value="{{ values.repeat }}" autocomplete="new-password">
+      {{ password_input('repeat', 'repeat', values.repeat, 'new-password') }}
       {{ field_error(errors, 'repeat') }}
     </div>
     <button type="submit" class="btn btn-primary" name="azione" value="verifica">Cambia la password</button>

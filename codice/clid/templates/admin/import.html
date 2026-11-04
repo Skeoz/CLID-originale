@@ -1,17 +1,16 @@
 {% extends "base.html" %}
-{% from "macros.html" import back %}
+{% from "macros.html" import back, modal %}
 {% block title %}Importa da Excel{% endblock %}
 {% block content %}
 {% if confirm %}
-<div class="alert alert-warning" role="alert">
-  <p>{{ confirm.question }}</p>
-  <form method="post" class="alert-actions" autocomplete="off">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="token" value="{{ token }}">
-    <button type="submit" class="btn btn-outline" name="azione" value="annulla">Annulla</button>
-    <button type="submit" class="btn btn-primary" name="azione" value="conferma">{{ confirm.button }}</button>
-  </form>
-</div>
+{% call modal('Importazione da Excel', confirm.question) %}
+<form method="post" class="modal-actions" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="token" value="{{ token }}">
+  <button type="submit" class="btn btn-outline" name="azione" value="annulla" data-modal-cancel>Annulla</button>
+  <button type="submit" class="btn btn-primary" name="azione" value="conferma">{{ confirm.button }}</button>
+</form>
+{% endcall %}
 {% endif %}
 {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
 {{ back(url_for('public.home'), 'Pagina iniziale') }}

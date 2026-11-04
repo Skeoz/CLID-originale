@@ -1,3 +1,4 @@
+{% from "macros.html" import modal -%}
 <!doctype html>
 <html lang="it">
 <head>
@@ -7,6 +8,7 @@
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  <noscript><style>.modal:not([open]) { display: block; }</style></noscript>
 </head>
 <body>
 {% set endpoint = request.endpoint or '' %}
@@ -52,6 +54,17 @@
   <div class="alert alert-{{ category }}" role="status">{{ message }}</div>
   {% endfor %}
   {% block content %}{% endblock %}
+  {% set ask = g.get('ask') %}
+  {% if ask %}
+  {# The confirmation of an operation, over the page the user comes from: the answer goes to this address. #}
+  {% call modal(ask.title, ask.question, ask.danger) %}
+  <form method="post" class="modal-actions" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <a class="btn btn-outline" href="{{ ask.cancel_url }}" data-modal-cancel>Annulla</a>
+    <button type="submit" class="btn {{ 'btn-danger' if ask.danger else 'btn-primary' }}">{{ ask.button }}</button>
+  </form>
+  {% endcall %}
+  {% endif %}
 </main>
 </body>
 </html>

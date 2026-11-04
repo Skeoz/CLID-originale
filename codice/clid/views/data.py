@@ -4,7 +4,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from clid import change_requests, entities, tags
 from clid.db import get_db, transaction
-from clid.views.helpers import confirm_box, form_step, role_required
+from clid.views.helpers import ask, confirm_box, form_step, role_required
 
 bp = Blueprint("data", __name__, url_prefix="/dati")
 
@@ -118,10 +118,9 @@ def delete_author(author_id):
     name = entities.author_name(author)
     if request.method == "POST":
         return _register("delete", "author", author_id, name, {})
-    return render_template("confirm.html", heading="Eliminazione di un autore",
-                           question=change_requests.confirm_question("delete", "author", name),
-                           button=change_requests.confirm_button("delete", "author"), danger=True,
-                           cancel_url=url_for("data.authors"), back_label="Autori")
+    ask("Eliminazione di un autore", change_requests.confirm_question("delete", "author", name),
+        change_requests.confirm_button("delete", "author"), url_for("data.authors"))
+    return authors()
 
 
 # --- Publishers, donors, locations -------------------------------------------------------------
@@ -197,10 +196,9 @@ def delete_named(page, item_id):
         return redirect(url_for("data.named_list", page=page))
     if request.method == "POST":
         return _register("delete", kind, item_id, item["name"], {})
-    return render_template("confirm.html", heading=info["delete"],
-                           question=change_requests.confirm_question("delete", kind, item["name"]),
-                           button=change_requests.confirm_button("delete", kind), danger=True,
-                           cancel_url=url_for("data.named_list", page=page), back_label=info["title"])
+    ask(info["delete"], change_requests.confirm_question("delete", kind, item["name"]),
+        change_requests.confirm_button("delete", kind), url_for("data.named_list", page=page))
+    return named_list(page)
 
 
 # --- Tags --------------------------------------------------------------------------------------

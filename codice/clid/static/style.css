@@ -97,7 +97,20 @@ a:hover { color: var(--blue-hover); }
 .alert-success { background: var(--green-bg); border-color: var(--green); color: #24402a; }
 .alert-error { background: var(--brick-bg); border-color: var(--brick); color: #7a2a1d; }
 .alert-warning { background: var(--ochre-bg); border-color: var(--ochre); color: #5c4612; }
-.alert-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+/* Questions in a window in front of the page (pop-up): the page below is darker and cannot be used. */
+.modal {
+  position: fixed; inset: 0; margin: auto; width: min(560px, calc(100% - 32px)); height: fit-content;
+  max-height: calc(100% - 32px); overflow: auto; z-index: 100; padding: 26px 28px 24px; border: 0;
+  border-top: 6px solid var(--ochre); border-radius: 6px; background: var(--white); color: var(--text);
+  box-shadow: 0 0 0 100vmax rgba(0, 25, 43, 0.6), 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+.modal::backdrop { background: transparent; }  /* the shadow of the window already darkens the page */
+.modal-danger { border-top-color: var(--brick); }
+.modal-title { margin: 0 0 12px; font-size: 1.35rem; color: var(--blue); }
+.modal-text { margin: 0; font-size: 1.02rem; }
+.modal-form label { display: block; font-weight: 600; margin: 18px 0 6px; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
 
 /* --- Common blocks ------------------------------------------------------------------ */
 .card { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 24px 28px; margin-bottom: 24px; }
@@ -217,6 +230,9 @@ input:not([type]), select, textarea {
 textarea { resize: vertical; }
 .has-error input, .has-error select, .has-error textarea { background: var(--brick-bg); border-color: var(--brick); }
 .field-error { color: #9c2f1f; font-size: 0.85rem; font-weight: 600; margin: 6px 0 0; }
+.password-box { display: flex; gap: 8px; }
+.password-box input { flex: 1; min-width: 0; }
+.password-toggle { min-width: 7.5em; padding-left: 12px; padding-right: 12px; }
 .radio-row { display: flex; gap: 18px; padding-top: 6px; }
 .radio-row .radio { font-weight: 400; display: inline-flex; gap: 6px; align-items: center; }
 .form > .hint:first-of-type { margin-bottom: 12px; }
@@ -271,9 +287,6 @@ textarea { resize: vertical; }
 .changes th, .changes td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-light); }
 .changes thead th { background: var(--paper); font-size: 0.85rem; }
 .changes td.after { background: #f6efdb; font-weight: 600; }
-.reject-box { background: var(--brick-bg); border-left: 4px solid var(--brick); border-radius: 3px; padding: 16px 20px; margin-top: 16px; }
-.reject-box label { font-weight: 600; display: block; margin-bottom: 6px; }
-.reject-question { color: #7a2a1d; font-weight: 600; margin: 12px 0 0; }
 .filter-menu { position: relative; }
 .filter-menu summary { list-style: none; cursor: pointer; border: 1px solid var(--blue); border-radius: 3px; padding: 8px 14px; background: var(--white); color: var(--blue); }
 .filter-menu summary::-webkit-details-marker { display: none; }

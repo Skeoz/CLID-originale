@@ -60,8 +60,15 @@ def test_testi_degli_utenti_non_diventano_codice(app, browser, data):
     browser.login("giulia.bianchi")
     html = browser.get("/libri/nuovo").get_data(as_text=True)
     assert "<script>alert(1)</script>" not in html  # also inside the options of the form
-    response = browser.post("/dati/editori/nuovo", {"name": '"><img src=x onerror=alert(1)>'})
+    name = '"><img src=x onerror=alert(1)>'
+    response = browser.post("/dati/editori/nuovo", {"name": name})
     assert "<img src=x" not in response.get_data(as_text=True)
+    # also in the windows of the questions (UI-5)
+    html = browser.get(f"/libri/{data.book('<script>alert(1)</script>')}/elimina").get_data(as_text=True)
+    assert "<dialog" in html and "<script>alert(1)</script>" not in html
+    browser.post("/dati/editori/nuovo", {"name": name, "azione": "conferma"})
+    html = browser.get(f"/richieste/mie?ritira={data.request_id(name)}").get_data(as_text=True)
+    assert "<dialog" in html and "<img src=x" not in html and "&lt;img src=x" in html
 
 
 def test_excel_senza_formule(app, browser):

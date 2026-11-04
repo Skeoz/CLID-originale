@@ -3,8 +3,8 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from clid import books, catalog, change_requests, entities, rules, tags
 from clid.db import FEATURED_KEY, get_db, set_setting, transaction
-from clid.views.helpers import confirm_box, form_step, role_required
-from clid.views.public import book_options
+from clid.views.helpers import ask, confirm_box, form_step, role_required
+from clid.views.public import book_detail, book_options
 
 bp = Blueprint("books", __name__)
 
@@ -102,11 +102,10 @@ def delete_book(book_id):
             change_requests.create(db, g.user["id"], "delete", "book", book_id, book["title"], {})
         flash(change_requests.registered_message("delete", "book", book["title"]), "success")
         return redirect(url_for("requests.mine"))
-    return render_template("confirm.html", heading="Eliminazione di un libro",
-                           question=change_requests.confirm_question("delete", "book", book["title"],
-                                                                     f" ({book['year']})"),
-                           button=change_requests.confirm_button("delete", "book"), danger=True,
-                           cancel_url=url_for("public.book_detail", book_id=book_id), back_label="Dettaglio del libro")
+    ask("Eliminazione di un libro",
+        change_requests.confirm_question("delete", "book", book["title"], f" ({book['year']})"),
+        change_requests.confirm_button("delete", "book"), url_for("public.book_detail", book_id=book_id))
+    return book_detail(book_id)
 
 
 @bp.route("/libri/<int:book_id>/evidenza", methods=["GET", "POST"])
@@ -122,8 +121,7 @@ def feature_book(book_id):
             set_setting(db, FEATURED_KEY, str(book_id))
         flash(f"Libro in evidenza: «{book['title']}».", "success")
         return redirect(url_for("public.home"))
-    return render_template("confirm.html", heading="Libro in evidenza",
-                           question=f"Vuoi mettere in evidenza il libro «{book['title']}»? Comparirà nella pagina "
-                                    "iniziale al posto di quello attuale.",
-                           button="Metti in evidenza", danger=False,
-                           cancel_url=url_for("public.book_detail", book_id=book_id), back_label="Dettaglio del libro")
+    ask("Libro in evidenza",
+        f"Vuoi mettere in evidenza il libro «{book['title']}»? Comparirà nella pagina iniziale al posto di quello "
+        "attuale.", "Metti in evidenza", url_for("public.book_detail", book_id=book_id), danger=False)
+    return book_detail(book_id)

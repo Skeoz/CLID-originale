@@ -1,5 +1,6 @@
 /* CLID - helps for choosing in the pages: trees of tags, + and − buttons, tag checkboxes,
-   fields where authors and books are chosen, periods of use. Every check is done again by the server. */
+   fields where authors and books are chosen, periods of use, questions in a window, passwords that
+   can be shown. Every check is done again by the server. */
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -9,6 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-tag-checks]").forEach(initTagChecks);
   document.querySelectorAll("[data-picker]").forEach(initPicker);
   document.querySelectorAll("[data-periods]").forEach(initPeriods);
+  document.querySelectorAll("[data-password-toggle]").forEach(initPasswordToggle);
+  document.querySelectorAll("dialog[data-modal]").forEach(initModal);
   closeMenusOnOutsideClick();
 });
 
@@ -273,6 +276,34 @@ function initPeriods(box) {
     const button = event.target.closest("[data-remove-period]");
     if (button) button.closest(".period-row").remove();
   });
+}
+
+/* --- Questions in a window in front of the page (pop-up) ------------------------------------------ */
+
+/* The page below cannot be used until the user answers; the Esc key is the same as «Annulla». */
+function initModal(dialog) {
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    dialog.querySelector("[data-modal-cancel]").click();
+  });
+  dialog.showModal();
+}
+
+/* --- Password fields: «Mostra» shows what is written, «Nascondi» hides it again ---------------------- */
+
+function initPasswordToggle(button) {
+  const input = document.getElementById(button.getAttribute("aria-controls"));
+
+  function show(visible) {
+    input.type = visible ? "text" : "password";
+    button.textContent = visible ? "Nascondi" : "Mostra";
+    button.setAttribute("aria-label", visible ? "Nascondi la password" : "Mostra la password");
+  }
+
+  button.hidden = false;
+  button.addEventListener("click", () => show(input.type === "password"));
+  // Hidden again when the form is sent, so that the browser does not keep it among the texts written in forms.
+  input.form.addEventListener("submit", () => show(false));
 }
 
 /* --- Drop-down menus (account, filter) close when clicking elsewhere ----------------------------- */

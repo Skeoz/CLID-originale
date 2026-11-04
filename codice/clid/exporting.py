@@ -79,6 +79,20 @@ _FONT_FILES = [("segoeui.ttf", "segoeuib.ttf"), ("arial.ttf", "arialbd.ttf"), ("
 _SIMPLER = str.maketrans({"–": "-", "—": "-", "’": "'", "‘": "'", "“": '"', "”": '"', "…": "...", "−": "-"})
 
 
+# Colours of the pages of the application (see static/style.css).
+_BLUE = (0, 49, 83)
+_GOLD = (154, 123, 79)
+_TEXT = (34, 38, 41)
+_MUTED = (93, 99, 106)
+_STRIPE = (243, 238, 230)  # one row out of two in the table of a book
+_BORDER = (221, 213, 201)
+
+_LABEL_WIDTH = 42  # mm, names of the data in the table of a book
+_LINE = 4.6  # mm, height of a line of text in the table
+_PAD = 1.3  # mm, space above and below the text of a line of the table
+_PAIRED = {"Edizione", "Anno di pubblicazione", "ISBN", "Lingua", "Formato", "Editore", "Locazione", "Donatore"}
+
+
 class _Pdf(FPDF):
     def __init__(self):
         super().__init__(orientation="P", unit="mm", format="A4")
@@ -93,8 +107,9 @@ class _Pdf(FPDF):
                     break
             if self.has_unicode_font:
                 break
-        self.set_auto_page_break(auto=True, margin=15)
-        self.set_margins(15, 15, 15)
+        self.set_margins(18, 12, 18)
+        self.set_auto_page_break(auto=True, margin=18)
+        self.content_top = 0  # where the text of a page starts, below the header
 
     def safe(self, value):
         """Without a Unicode font, common typographic characters are simplified, the others become "?"."""
@@ -104,23 +119,122 @@ class _Pdf(FPDF):
         value = value.translate(_SIMPLER)
         return value.encode("latin-1", "replace").decode("latin-1")
 
+    def header(self):
+        self.set_font(self.body_font, "B", 8)
+        self.set_text_color(*_BLUE)
+        self.cell(0, 5, self.safe("CLID · Collezione Libri di Informatica per la Didattica"))
+        line_y = self.get_y() + 6.5
+        self.set_draw_color(*_GOLD)
+        self.set_line_width(0.4)
+        self.line(self.l_margin, line_y, self.w - self.r_margin, line_y)
+        self.set_xy(self.l_margin, line_y + 6)
+        self.content_top = self.get_y()
+
     def footer(self):
-        self.set_y(-12)
+        self.set_y(-13)
         self.set_font(self.body_font, size=8)
-        self.set_text_color(110)
-        self.cell(0, 5, self.safe(f"CLID — pagina {self.page_no()} di {{nb}}"), align="C")
+        self.set_text_color(*_MUTED)
+        self.cell(0, 5, f"Pagina {self.page_no()} di {{nb}}", align="C")
+
+    def title_block(self, description, count):
+        self.set_font(self.body_font, "B", 18)
+        self.set_text_color(*_BLUE)
+        self.cell(0, 9, "Libri selezionati", new_x="LMARGIN", new_y="NEXT")
+        self.set_font(self.body_font, size=9.5)
+        self.set_text_color(*_MUTED)
+        self.multi_cell(0, 5, self.safe(description), align="L", new_x="LMARGIN", new_y="NEXT")
+        self.cell(0, 5, self.safe(f"{count} · esportato il {format_date(clock.today())}"),
+                  new_x="LMARGIN", new_y="NEXT")
+        self.ln(4)
+
+    def _heading(self, number, book, dry_run=False):
+        """Number and title, then the authors as on the cover with publisher and year; returns the height."""
+        authors = ", ".join(entities.author_full_name(author) for author in book["authors"])
+        byline = f"{authors} · {book['publisher_name']}, {book['year']}"
+        height = 0
+        for style, size, line, text, colour in (("B", 12.5, 6.5, f"{number}. {book['title']}", _BLUE),
+                                                ("", 9.5, 5, byline, _MUTED)):
+            self.set_font(self.body_font, style, size)
+            self.set_text_color(*colour)
+            height += self.multi_cell(0, line, self.safe(text), align="L", new_x="LMARGIN", new_y="NEXT",
+                                      dry_run=dry_run, output="HEIGHT")
+        return height
+
+    def _texts(self, line):
+        """Each field of a line of the table: name, value, where it starts and how wide its value is."""
+        width = self.epw / len(line)
+        return [(label, value, self.l_margin + index * width, width - _LABEL_WIDTH - 3)
+                for index, (label, value) in enumerate(line)]
+
+    def _line_height(self, line):
+        heights = []
+        for label, value, _x, value_width in self._texts(line):
+            self.set_font(self.body_font, "B", 8)
+            heights.append(self.multi_cell(_LABEL_WIDTH - 3, _LINE, self.safe(label), align="L", dry_run=True,
+                                           output="HEIGHT"))
+            self.set_font(self.body_font, size=9.5)
+            heights.append(self.multi_cell(value_width, _LINE, self.safe(value), align="L", dry_run=True,
+                                           output="HEIGHT"))
+        return max(heights) + 2 * _PAD
+
+    def _line(self, line, striped):
+        height = self._line_height(line)
+        if self.get_y() + height > self.page_break_trigger:
+            self.add_page()
+        top = self.get_y()
+        if striped:
+            self.set_fill_color(*_STRIPE)
+            self.rect(self.l_margin, top, self.epw, height, style="F")
+        for label, value, x, value_width in self._texts(line):
+            self.set_xy(x + 2, top + _PAD)
+            self.set_font(self.body_font, "B", 8)
+            self.set_text_color(*_MUTED)
+            self.multi_cell(_LABEL_WIDTH - 3, _LINE, self.safe(label), align="L")
+            self.set_xy(x + _LABEL_WIDTH, top + _PAD)
+            self.set_font(self.body_font, size=9.5)
+            self.set_text_color(*_TEXT)
+            self.multi_cell(value_width, _LINE, self.safe(value), align="L")
+        self.set_xy(self.l_margin, top + height)
+
+    def book(self, number, book):
+        """A book that fits in a page is never divided between two pages."""
+        lines = pdf_lines(pdf_rows(book))
+        height = self._heading(number, book, dry_run=True) + 2 + sum(self._line_height(line) for line in lines)
+        if self.get_y() + height > self.page_break_trigger and self.get_y() > self.content_top:
+            self.add_page()
+        self._heading(number, book)
+        self.ln(2)
+        for index, line in enumerate(lines):
+            self._line(line, striped=index % 2 == 0)
+        self.set_draw_color(*_BORDER)
+        self.set_line_width(0.3)
+        self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
+        self.ln(8)
 
 
 def pdf_rows(book):
-    return [("Autori", ", ".join(entities.author_label(a) for a in book["authors"])),
+    """Names and values of the data of a book, without the empty ones."""
+    rows = [("Autori", "; ".join(entities.author_label(a) for a in book["authors"])),
             ("Edizione", book["edition"]), ("Anno di pubblicazione", book["year"]),
-            ("Editore", book["publisher_name"]), ("ISBN", book["isbn"] or "—"),
-            ("Lingua", book["language"]), ("Formato", book["format"]), ("Locazione", book["location_name"]),
-            ("Donatore", book["donor_name"] or "—"), ("Traduzione di", book["original_title"] or "—"),
-            ("Argomenti", tags_cell(book, "argomento").replace("; ", ", ") or "—"),
-            ("Tipi di istruzione", tags_cell(book, "tipo di istruzione").replace("; ", ", ") or "—"),
-            ("Anni accademici di utilizzo", ", ".join(rules.period_label(p) for p in book["periods"]) or "—"),
-            ("Note", book["notes"] or "—")]
+            ("ISBN", book["isbn"]), ("Lingua", book["language"]), ("Formato", book["format"]),
+            ("Editore", book["publisher_name"]), ("Locazione", book["location_name"]),
+            ("Donatore", book["donor_name"]), ("Traduzione di", book["original_title"]),
+            ("Argomenti", tags_cell(book, "argomento").replace("; ", ", ")),
+            ("Tipi di istruzione", tags_cell(book, "tipo di istruzione").replace("; ", ", ")),
+            ("Anni accademici di utilizzo", ", ".join(rules.period_label(p) for p in book["periods"])),
+            ("Note", book["notes"])]
+    return [(label, str(value).strip()) for label, value in rows if value is not None and str(value).strip()]
+
+
+def pdf_lines(rows):
+    """Lines of the table of a book: the short data two by two, the others alone."""
+    lines = []
+    for label, value in rows:
+        if label in _PAIRED and lines and len(lines[-1]) == 1 and lines[-1][0][0] in _PAIRED:
+            lines[-1].append((label, value))
+        else:
+            lines.append([(label, value)])
+    return lines
 
 
 def pdf(books, description):
@@ -128,26 +242,7 @@ def pdf(books, description):
     document = _Pdf()
     document.set_title("CLID - Libri selezionati")
     document.add_page()
-    document.set_font(document.body_font, "B", 16)
-    document.set_text_color(0, 49, 83)
-    document.cell(0, 9, document.safe("CLID — Libri selezionati"), new_x="LMARGIN", new_y="NEXT")
-    document.set_font(document.body_font, size=9)
-    document.set_text_color(80)
-    count = f"{len(books)} {'libro' if len(books) == 1 else 'libri'}"
-    document.multi_cell(0, 5, document.safe(f"{description} · {count} · esportato il {format_date(clock.today())}"),
-                        new_x="LMARGIN", new_y="NEXT")
+    document.title_block(description, f"{len(books)} {'libro' if len(books) == 1 else 'libri'}")
     for number, book in enumerate(books, start=1):
-        document.ln(4)
-        document.set_draw_color(154, 123, 79)
-        document.line(document.l_margin, document.get_y(), document.w - document.r_margin, document.get_y())
-        document.ln(2)
-        document.set_font(document.body_font, "B", 12)
-        document.set_text_color(0, 49, 83)
-        document.multi_cell(0, 6, document.safe(f"{number}. {book['title']}"), new_x="LMARGIN", new_y="NEXT")
-        document.set_text_color(34, 38, 41)
-        for label, value in pdf_rows(book):
-            document.set_font(document.body_font, "B", 9)
-            document.cell(48, 5, document.safe(label))
-            document.set_font(document.body_font, size=9)
-            document.multi_cell(0, 5, document.safe(value), new_x="LMARGIN", new_y="NEXT")
+        document.book(number, book)
     return bytes(document.output())

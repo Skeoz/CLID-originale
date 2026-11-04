@@ -1,21 +1,18 @@
 {% extends "base.html" %}
-{% from "macros.html" import back, request_card, request_legend %}
+{% from "macros.html" import back, modal, request_card, request_legend %}
 {% block title %}Le mie richieste{% endblock %}
 {% block content %}
 {% if asking %}
-<div class="alert alert-warning" role="alert">
-  {% if asking.action == 'ritira' %}
-  <p>Vuoi ritirare la richiesta «{{ asking.request.title }}»? La richiesta sarà scartata.</p>
-  <form method="post" action="{{ url_for('requests.withdraw', request_id=asking.request.id) }}" class="alert-actions" autocomplete="off">
-  {% else %}
-  <p>Vuoi eliminare la richiesta conclusa «{{ asking.request.title }}»? Non comparirà più nell'elenco.</p>
-  <form method="post" action="{{ url_for('requests.delete_concluded', request_id=asking.request.id) }}" class="alert-actions" autocomplete="off">
-  {% endif %}
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <a class="btn btn-outline" href="{{ url_for('requests.mine') }}">Annulla</a>
-    <button type="submit" class="btn btn-danger">{{ 'Ritira' if asking.action == 'ritira' else 'Elimina' }}</button>
-  </form>
-</div>
+{% set withdraw = asking.action == 'ritira' %}
+{% set question = ('Vuoi ritirare la richiesta «' ~ asking.request.title ~ '»? La richiesta sarà scartata.') if withdraw
+   else ('Vuoi eliminare la richiesta conclusa «' ~ asking.request.title ~ "»? Non comparirà più nell'elenco.") %}
+{% call modal('Ritiro di una richiesta' if withdraw else 'Eliminazione di una richiesta', question, danger=True) %}
+<form method="post" action="{{ url_for('requests.withdraw' if withdraw else 'requests.delete_concluded', request_id=asking.request.id) }}" class="modal-actions" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <a class="btn btn-outline" href="{{ url_for('requests.mine') }}#richiesta-{{ asking.request.id }}" data-modal-cancel>Annulla</a>
+  <button type="submit" class="btn btn-danger">{{ 'Ritira' if withdraw else 'Elimina' }}</button>
+</form>
+{% endcall %}
 {% endif %}
 
 {{ back(url_for('public.home'), 'Pagina iniziale') }}
@@ -30,7 +27,7 @@
 
 <h2 class="section-title">Richieste in attesa</h2>
 {% for r in pending %}
-  {% call request_card(r) %}<a class="btn btn-danger" href="{{ url_for('requests.mine', ritira=r.id) }}">Ritira</a>{% endcall %}
+  {% call request_card(r) %}<a class="btn btn-danger" href="{{ url_for('requests.mine', ritira=r.id) }}#richiesta-{{ r.id }}">Ritira</a>{% endcall %}
 {% else %}
 <p class="muted">Non hai richieste in attesa.</p>
 {% endfor %}
@@ -38,7 +35,7 @@
 <hr class="separator">
 <h2 class="section-title">Richieste concluse</h2>
 {% for r in concluded %}
-  {% call request_card(r) %}<a class="btn btn-danger" href="{{ url_for('requests.mine', elimina=r.id) }}">Elimina</a>{% endcall %}
+  {% call request_card(r) %}<a class="btn btn-danger" href="{{ url_for('requests.mine', elimina=r.id) }}#richiesta-{{ r.id }}">Elimina</a>{% endcall %}
 {% else %}
 <p class="muted">Non hai richieste concluse.</p>
 {% endfor %}

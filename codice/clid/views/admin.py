@@ -8,7 +8,7 @@ from flask import Blueprint, abort, current_app, flash, redirect, render_templat
 
 from clid import importing, rules, tags, users
 from clid.db import get_db, transaction
-from clid.views.helpers import confirm_box, form_step, role_required
+from clid.views.helpers import ask, confirm_box, form_step, role_required
 
 bp = Blueprint("admin", __name__)
 
@@ -92,9 +92,9 @@ def delete_tag(tag_id):
             tags.delete(db, tag_id)
         flash(f"Tag eliminato: «{tag['name']}».", "success")
         return redirect(url_for("admin.tag_list"))
-    return render_template("confirm.html", heading="Eliminazione di un tag",
-                           question=f"Vuoi eliminare il tag «{tag['name']}»?", button="Elimina il tag", danger=True,
-                           cancel_url=url_for("admin.tag_page", tag_id=tag_id), back_label=f"Tag {tag['name']}")
+    ask("Eliminazione di un tag", f"Vuoi eliminare il tag «{tag['name']}»?", "Elimina il tag",
+        url_for("admin.tag_page", tag_id=tag_id))
+    return tag_page(tag_id)
 
 
 # --- Import from Excel ----------------------------------------------------------------------------
@@ -271,6 +271,6 @@ def contributor_action(user_id, action):
         flash(done.format(name=contributor["username"]), "success")
         return redirect(url_for("admin.contributors"))
     count = db.execute("SELECT COUNT(*) FROM requests WHERE user_id = ?", (user_id,)).fetchone()[0]
-    return render_template("confirm.html", heading=heading, button=button, danger=action != "riattiva",
-                           question=question.format(name=contributor["username"], count=count),
-                           cancel_url=url_for("admin.contributors"), back_label="Contributori")
+    ask(heading, question.format(name=contributor["username"], count=count), button, url_for("admin.contributors"),
+        danger=action != "riattiva")
+    return contributors()

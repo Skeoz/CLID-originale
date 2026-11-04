@@ -1,17 +1,29 @@
 {% extends "base.html" %}
-{% from "macros.html" import back, request_card, request_legend %}
+{% from "macros.html" import back, modal, request_card, request_legend %}
 {% block title %}{{ 'Richieste di ' ~ contributor if contributor else 'Richieste in attesa' }}{% endblock %}
 {% block content %}
 {% if approving %}
-<div class="alert alert-warning" role="alert">
-  <p>{{ approve_question }}</p>
-  <form method="post" action="{{ url_for('requests.approve', request_id=approving.id) }}" class="alert-actions" autocomplete="off">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    {% if contributor %}<input type="hidden" name="contributore" value="{{ contributor }}">{% endif %}
-    <a class="btn btn-outline" href="{{ url_for('requests.pending', contributore=contributor) }}">Annulla</a>
-    <button type="submit" class="btn btn-primary">Approva</button>
-  </form>
-</div>
+{% call modal('Approvazione di una richiesta', approve_question) %}
+<form method="post" action="{{ url_for('requests.approve', request_id=approving.id) }}" class="modal-actions" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if contributor %}<input type="hidden" name="contributore" value="{{ contributor }}">{% endif %}
+  <a class="btn btn-outline" href="{{ url_for('requests.pending', contributore=contributor) }}#richiesta-{{ approving.id }}" data-modal-cancel>Annulla</a>
+  <button type="submit" class="btn btn-primary">Approva</button>
+</form>
+{% endcall %}
+{% elif rejecting %}
+{% call modal('Rifiuto di una richiesta', reject_question, danger=True) %}
+<form method="post" action="{{ url_for('requests.reject', request_id=rejecting.id) }}" class="modal-form" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if contributor %}<input type="hidden" name="contributore" value="{{ contributor }}">{% endif %}
+  <label for="messaggio">Messaggio per il contributore (facoltativo)</label>
+  <textarea id="messaggio" name="messaggio" rows="4" autocomplete="off"></textarea>
+  <div class="modal-actions">
+    <a class="btn btn-outline" href="{{ url_for('requests.pending', contributore=contributor) }}#richiesta-{{ rejecting.id }}" data-modal-cancel>Annulla</a>
+    <button type="submit" class="btn btn-danger">Rifiuta</button>
+  </div>
+</form>
+{% endcall %}
 {% endif %}
 
 {% if contributor %}
@@ -40,8 +52,8 @@
 {% endif %}
 
 {% for r in requests %}
-  {% call request_card(r, show_user=True, rejecting=(rejecting == r.id), contributor=contributor) %}
-    <a class="btn btn-primary" href="{{ url_for('requests.pending', contributore=contributor, approva=r.id) }}">Approva</a>
+  {% call request_card(r, show_user=True) %}
+    <a class="btn btn-primary" href="{{ url_for('requests.pending', contributore=contributor, approva=r.id) }}#richiesta-{{ r.id }}">Approva</a>
     <a class="btn btn-danger" href="{{ url_for('requests.pending', contributore=contributor, rifiuta=r.id) }}#richiesta-{{ r.id }}">Rifiuta</a>
   {% endcall %}
 {% else %}

@@ -67,6 +67,11 @@ def approve_question(request):
             f"{request['username']} vedrà l'esito in «Le mie richieste».")
 
 
+def reject_question(request):
+    return (f"Vuoi rifiutare la richiesta di {request['username']} «{title(request)}»? {request['username']} vedrà "
+            "l'esito e il messaggio in «Le mie richieste».")
+
+
 # --- Reading --------------------------------------------------------------------------------
 
 _SELECT = "SELECT r.*, u.username FROM requests r JOIN users u ON u.id = r.user_id"

@@ -10,9 +10,9 @@ SAMPLE_PASSWORD = "Prova.2026"
 
 
 def page_text(response):
-    """The text a user reads on the page (without tags, scripts and templates)."""
+    """The text a user reads on the page (without tags, scripts, styles and templates)."""
     body = response.get_data(as_text=True)
-    body = re.sub(r"<(script|template)\b.*?</\1>", " ", body, flags=re.S)
+    body = re.sub(r"<(script|style|template)\b.*?</\1>", " ", body, flags=re.S)
     body = re.sub(r"<[^>]+>", " ", body)
     return " ".join(html.unescape(body).split())
 

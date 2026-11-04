@@ -266,8 +266,8 @@ messaggio).
 #### RF-11.1 · PDF dei libri selezionati
 - **Situazione di partenza:** ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in PDF» e aprire il file.
-- **Risultato atteso:** un PDF con i 3 libri nell'ordine 1984, 1988, 2004, ognuno con tutti i suoi dati (autori, edizione, anno, editore, ISBN, lingua, formato, locazione, donatore, traduzione di, argomenti, tipi di istruzione, anni accademici, note).
-- **Automatico:** `test_export.py::test_rf11_1_pdf` · **Esito:** superato
+- **Risultato atteso:** un PDF con i 3 libri nell'ordine 1984, 1988, 2004, ognuno con tutti i suoi dati che non sono vuoti (autori, edizione, anno, editore, ISBN, lingua, formato, locazione, donatore, traduzione di, argomenti, tipi di istruzione, anni accademici, note). Come il PDF deve apparire: UI-6.
+- **Automatico:** `test_export.py::test_rf11_1_pdf` e `test_export.py::test_rf11_1_donatore_e_note` (donatore, note e data di nascita degli autori, per i libri che li hanno) · **Esito:** superato
 
 ## Libri
 
@@ -282,7 +282,7 @@ messaggio).
 #### RF-12.2 · Possibile duplicato, conferma e richiesta registrata
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** come RF-12.1 ma con anno 2023, ISBN `978-1-7185-0270-3`, tag Python, Liceo scientifico e Laurea triennale, periodo dal 2024/25 al 2025/26; «Inserisci»; «Prosegui»; «Chiedi l'inserimento».
-- **Risultato atteso:** prima il messaggio «Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes, edizione 3, 2023, senza ISBN…» con «Torna al modulo» e «Prosegui»; poi la richiesta di conferma «Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?…» con «Annulla» e «Chiedi l'inserimento»; infine «Le mie richieste» con «Richiesta registrata: il libro «Python Crash Course» sarà inserito quando l'amministratore approverà la richiesta.» e la nuova richiesta per ultima tra quelle in attesa. Il libro non è ancora nel catalogo.
+- **Risultato atteso:** prima, in una finestra in primo piano sopra il modulo (UI-5), il messaggio «Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes, edizione 3, 2023, senza ISBN…» con «Torna al modulo» e «Prosegui»; poi, nella stessa finestra, la richiesta di conferma «Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?…» con «Annulla» e «Chiedi l'inserimento»; infine «Le mie richieste» con «Richiesta registrata: il libro «Python Crash Course» sarà inserito quando l'amministratore approverà la richiesta.» e la nuova richiesta per ultima tra quelle in attesa. Il libro non è ancora nel catalogo.
 - **Automatico:** `test_books.py::test_rf12_2_duplicato_conferma_richiesta` e, nel browser, `test_browser.py::test_rf12_2_inserimento_dal_browser` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 #### RF-12.3 · Annulla e Torna al modulo
@@ -748,7 +748,7 @@ menu dell'account.
 - **Riferimento:** richiesta dell'utente dopo la prova dell'applicazione.
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** aprire le schermate del visitatore, del contributore e dell'amministratore.
-- **Risultato atteso:** in cima a ogni schermata, tranne la pagina iniziale, c'è un bottone «← …» che porta alla pagina da cui si arriva: per esempio «← Pagina iniziale» da «Accedi», «Le mie richieste», «Gestione Dati» o «Contributori»; «← Dettaglio del libro» dalla modifica o dall'eliminazione di un libro; «← Editori» da «Nuovo editore»; «← Contributori» da «Nuovo contributore»; «← Tutti i tag» dalla pagina di un tag; «← Libri selezionati» dal dettaglio di un libro trovato con una ricerca.
+- **Risultato atteso:** in cima a ogni schermata, tranne la pagina iniziale, c'è un bottone «← …» che porta alla pagina da cui si arriva: per esempio «← Pagina iniziale» da «Accedi», «Le mie richieste», «Gestione Dati» o «Contributori»; «← Dettaglio del libro» dalla modifica di un libro; «← Editori» da «Nuovo editore»; «← Contributori» da «Nuovo contributore»; «← Tutti i tag» dalla pagina di un tag; «← Libri selezionati» dal dettaglio di un libro trovato con una ricerca.
 - **Automatico:** `test_interface.py` (tutti i test `test_ui_2_…`) · **Esito:** superato
 
 #### UI-3 · Niente suggerimenti del browser nelle caselle di testo
@@ -758,6 +758,29 @@ menu dell'account.
 - **Risultato atteso:** sotto le caselle non compare l'elenco dei testi scritti in passato che il browser (Chrome, Edge, Firefox) propone da solo. Restano solo gli elenchi dell'applicazione, per esempio gli autori quando si scrive il cognome. Nelle caselle della password il browser può ancora proporre le password che ha salvato: lo decide il gestore delle password del browser.
 - **Automatico:** `test_interface.py::test_ui_3_niente_suggerimenti_del_browser` · **Esito:** superato
 
+## Interfaccia (modifiche chieste dalla professoressa)
+
+#### UI-4 · Vedere la password che si sta scrivendo
+- **Riferimento:** richiesta della professoressa dopo la prova dell'applicazione.
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** in «Accedi» scrivere una password e premere «Mostra» accanto alla casella; poi premere «Nascondi»; fare il login. Come giulia.bianchi, in «Il mio account», provare «Mostra» in tutte e tre le caselle. Come admin, in «Contributori», provarlo in «+ Nuovo contributore» e in «Reimposta password».
+- **Risultato atteso:** accanto a ogni casella della password c'è il bottone «Mostra»: premuto, la password scritta si legge e il bottone diventa «Nascondi»; premuto di nuovo, la password torna nascosta (puntini). Ogni bottone mostra solo la sua casella. Il login e gli altri moduli funzionano anche se la password è mostrata.
+- **Automatico:** `test_interface.py::test_ui_4_bottone_mostra_password` e, nel browser, `test_browser.py::test_ui_4_mostra_password` (in Edge, Chrome e Firefox) · **Esito:** superato
+
+#### UI-5 · Richieste di conferma in una finestra in primo piano
+- **Riferimento:** richiesta della professoressa dopo la prova dell'applicazione.
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** come giulia.bianchi: inserire il libro di RF-12.2 (segnalazione del possibile duplicato, poi richiesta di conferma); «Elimina» nel dettaglio di un libro; «Ritira» in «Le mie richieste»; eliminare un editore senza libri in «Gestione Dati»; cambiare la password in «Il mio account». Come admin: «Approva» e «Rifiuta» in «Richieste in attesa»; «Disattiva» in «Contributori»; «Metti in evidenza» nel dettaglio di un libro; rinominare un tag; «Importa da Excel». In una delle finestre premere il tasto Esc.
+- **Risultato atteso:** ogni segnalazione che chiede se proseguire e ogni richiesta di conferma compare in una finestra al centro dello schermo, sopra la pagina da cui si arriva: la pagina resta visibile ma più scura e non si può usare finché non si risponde. La finestra ha un titolo (per esempio «Conferma», «Attenzione», «Eliminazione di un libro»), la domanda e i bottoni «Annulla» (o «Torna al modulo») e quello dell'operazione; nel rifiuto di una richiesta c'è anche il messaggio facoltativo per il contributore. «Annulla» e il tasto Esc chiudono la finestra senza fare l'operazione e i dati scritti nel modulo restano. I messaggi di conferma (verdi) e di errore (rossi) restano in alto nella pagina.
+- **Automatico:** `test_interface.py::test_ui_5_conferme_in_finestra` e, nel browser, `test_browser.py::test_ui_5_finestra_in_primo_piano` (in Edge, Chrome e Firefox) · **Esito:** superato
+
+#### UI-6 · PDF più bello e leggibile, senza campi vuoti
+- **Riferimento:** richiesta della professoressa dopo la prova dell'applicazione.
+- **Situazione di partenza:** dati di esempio; ricerca per testo `kernighan` ordinata per anno crescente.
+- **Azioni:** «Esporta in PDF» e aprire il file.
+- **Risultato atteso:** in cima alla prima pagina il titolo «Libri selezionati», la ricerca fatta, il numero dei libri e la data. Ogni libro inizia con il numero e il titolo in evidenza, poi gli autori come sulla copertina e l'editore con l'anno; sotto, una tabella a righe alternate con i dati del libro, dove i dati brevi (edizione, anno, ISBN, lingua, formato, editore, locazione, donatore) stanno due per riga. I dati vuoti non compaiono: «Il linguaggio C» non ha donatore né note, quindi nel suo riquadro non ci sono le righe «Donatore» e «Note», e in tutto il PDF non c'è nessun trattino «—» al posto di un dato. Un libro non è mai diviso tra due pagine. In ogni pagina c'è in alto il nome dell'applicazione e in fondo «Pagina N di M».
+- **Automatico:** `test_export.py` (i test `test_ui_6_…`) · **Esito:** superato
+
 ## Pubblicazione su un server
 
 #### SRV-1 · Sito raggiungibile da internet
@@ -765,7 +788,7 @@ menu dell'account.
 - **Situazione di partenza:** applicazione pubblicata su PythonAnywhere con i dati di esempio.
 - **Azioni:** aprire l'indirizzo pubblico del sito da un altro computer; fare il login come admin con la password scelta all'inizializzazione sul server e come giulia.bianchi; inserire una richiesta e approvarla; ricaricare il sito dal pannello «Web» di PythonAnywhere e riaprirlo.
 - **Risultato atteso:** il sito funziona come sul computer; date e ore delle richieste sono quelle italiane; dopo il riavvio i dati ci sono ancora.
-- **Automatico:** in parte, `test_server.py` (avvio dal server, dati salvati nella cartella scelta, orario italiano, indirizzo dei visitatori dietro il server) · **Esito:** da verificare a mano dopo la pubblicazione
+- **Automatico:** in parte, `test_server.py` (avvio dal server, dati salvati nella cartella scelta, orario italiano, indirizzo dei visitatori dietro il server) · **Esito:** superato (verificato a mano sul sito pubblicato)
 
 ## Controlli di sicurezza (automatici)
 

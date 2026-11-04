@@ -1,4 +1,4 @@
-"""Acceptance tests that need a real browser (the JavaScript of the pages): RF-06.3, RF-12.7, UI-1.
+"""Acceptance tests that need a real browser (the JavaScript of the pages): RF-06.3, RF-12.7, UI-1, UI-4, UI-5.
 Each test runs in Microsoft Edge and Google Chrome (those installed on the computer) and in Firefox
 (installed for the tests with: python -m playwright install firefox). A missing browser is skipped."""
 import threading
@@ -142,12 +142,96 @@ def test_rf12_2_inserimento_dal_browser(page):
     row(page, "Linguaggi di programmazione").locator(".tree-toggle").click()
     row(page, "Python").locator("input").check()
     page.click('button[name="azione"][value="verifica"]')
-    assert "Possibile duplicato" in page.locator(".alert-warning").inner_text()
-    page.click('.alert button[value="prosegui"]')
-    assert "Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?" in page.locator(".alert-warning").inner_text()
-    page.click('.alert button[value="conferma"]')
+    assert is_modal(page) and "Possibile duplicato" in page.locator("dialog.modal").inner_text()
+    page.click('dialog.modal button[value="prosegui"]')
+    question = page.locator("dialog.modal").inner_text()
+    assert is_modal(page) and "Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?" in question
+    page.click('dialog.modal button[value="conferma"]')
     page.wait_for_url("**/richieste/mie")
     assert "Richiesta registrata" in page.locator(".alert-success").inner_text()
+
+
+def is_modal(page):
+    """The window is open in front of the page, and the page below cannot be used."""
+    return page.locator("dialog.modal").evaluate("dialog => dialog.open && dialog.matches(':modal')")
+
+
+def logout(page):
+    page.click("details.account-menu summary")
+    page.click("text=Esci")
+
+
+def test_ui_4_mostra_password(page, data):
+    page.goto(page.site + "/accedi")
+    field, button = page.locator("#password"), page.locator('[aria-controls="password"]')
+    page.fill("#username", "giulia.bianchi")
+    field.fill(SAMPLE_PASSWORD)
+    assert (field.get_attribute("type"), button.inner_text()) == ("password", "Mostra")
+    button.click()
+    assert (field.get_attribute("type"), button.inner_text()) == ("text", "Nascondi")
+    assert field.input_value() == SAMPLE_PASSWORD
+    button.click()
+    assert (field.get_attribute("type"), button.inner_text()) == ("password", "Mostra")
+    button.click()  # the login works also with the password shown
+    page.click("form.card button[type=submit]")
+    page.wait_for_url(page.site + "/")
+
+    page.goto(page.site + "/account")
+    page.fill("#new", "Nuova.Password1")
+    page.click('[aria-controls="new"]')
+    assert [page.locator(f"#{name}").get_attribute("type") for name in ("current", "new", "repeat")] == \
+        ["password", "text", "password"]  # each button shows only its field
+    assert page.locator('[aria-controls="new"]').inner_text() == "Nascondi"
+    logout(page)
+
+    login(page, "admin", ADMIN_PASSWORD)
+    for url in ("/contributori/nuovo", f"/contributori/{data.user('luca.neri')}/password"):
+        page.goto(page.site + url)
+        page.fill("#u-password", "Libri.2026")
+        page.click('[aria-controls="u-password"]')
+        assert page.locator("#u-password").get_attribute("type") == "text", url
+
+
+def test_ui_5_finestra_in_primo_piano(page, data):
+    login(page, "giulia.bianchi")
+    book = data.book("Think Python")
+    page.goto(f"{page.site}/libri/{book}")
+    page.click(".book-detail >> text=Elimina")
+    window = page.locator("dialog.modal")
+    assert is_modal(page)
+    assert window.locator("h2").inner_text() == "Eliminazione di un libro"
+    assert page.locator("h1.book-title").inner_text() == "Think Python"  # the page from which the user comes
+    edit = page.locator(".book-detail >> text=Modifica").bounding_box()
+    page.mouse.click(edit["x"] + edit["width"] / 2, edit["y"] + edit["height"] / 2)  # the page below does not react
+    assert page.url.endswith(f"/libri/{book}/elimina") and is_modal(page)
+    with page.expect_navigation():
+        page.keyboard.press("Escape")  # the same as «Annulla»
+    assert page.url.endswith(f"/libri/{book}") and page.locator("dialog.modal").count() == 0
+
+    page.click(".book-detail >> text=Elimina")
+    window.locator("button[type=submit]").click()
+    page.wait_for_url("**/richieste/mie")
+    assert "Richiesta registrata" in page.locator(".alert-success").inner_text()
+
+    page.goto(page.site + "/dati/autori/nuovo")
+    page.fill("#a-last", "knuth")
+    page.fill("#a-first", "donald e")
+    page.click('button[name="azione"][value="verifica"]')
+    assert is_modal(page) and window.locator("h2").inner_text() == "Attenzione"
+    with page.expect_navigation():
+        page.keyboard.press("Escape")  # the same as «Torna al modulo»: the data written stay
+    assert page.locator("dialog.modal").count() == 0
+    assert (page.input_value("#a-last"), page.input_value("#a-first")) == ("knuth", "donald e")
+    logout(page)
+
+    login(page, "admin", ADMIN_PASSWORD)
+    page.goto(page.site + "/richieste")
+    page.click(f"#richiesta-{data.request_id('Rust')} >> text=Rifiuta")
+    assert is_modal(page) and window.locator("h2").inner_text() == "Rifiuto di una richiesta"
+    page.fill("#messaggio", "Non serve ancora.")
+    window.locator("button[type=submit]").click()
+    assert "Richiesta rifiutata" in page.locator(".alert-success").inner_text()
+    assert data.value("SELECT message FROM requests WHERE name = 'Rust'") == "Non serve ancora."
 
 
 def test_ui_1_finestre_centrate(page, data):

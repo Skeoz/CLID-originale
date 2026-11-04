@@ -69,10 +69,11 @@ def pending():
         return redirect(url_for("requests.pending"))
     shown = [change_requests.view(db, r) for r in rows]
     approving = next((r for r in rows if r["id"] == to_int(request.args.get("approva"))), None)
-    rejecting = to_int(request.args.get("rifiuta"))
+    rejecting = next((r for r in rows if r["id"] == to_int(request.args.get("rifiuta"))), None)
     return render_template("requests_admin.html", requests=shown, contributor=contributor,
                            contributors=change_requests.pending_by_contributor(db),
                            approve_question=change_requests.approve_question(approving) if approving else None,
+                           reject_question=change_requests.reject_question(rejecting) if rejecting else None,
                            approving=approving, rejecting=rejecting)
 
 

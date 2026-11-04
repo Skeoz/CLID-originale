@@ -13,29 +13,45 @@
 {% if errors.get(key) %}<p class="field-error">{{ errors[key] }}</p>{% endif %}
 {%- endmacro %}
 
-{# Messages above a form: data not correct, warning (possible duplicate, similar names), confirmation.
-   The buttons send the form below, with the step in "azione". #}
+{# Window in front of the page (pop-up) with a question: the page stays visible below, but it cannot be used
+   until the user answers. `caller()` gives the buttons; the one with data-modal-cancel is also the Esc key. #}
+{% macro modal(title, text, danger=False) %}
+<dialog class="modal{{ ' modal-danger' if danger }}" data-modal aria-labelledby="modal-title" aria-describedby="modal-text">
+  <h2 class="modal-title" id="modal-title">{{ title }}</h2>
+  <p class="modal-text" id="modal-text">{{ text }}</p>
+  {{ caller() }}
+</dialog>
+{% endmacro %}
+
+{# Steps of a form: the message above it if the data are not correct; the warning (possible duplicate,
+   similar names) and the confirmation in a window. The buttons send the form below, with the step in "azione". #}
 {% macro step_banners(form_id, alert=None, warning=None, confirm=None) %}
 {% if alert %}<div class="alert alert-error" role="alert">{{ alert }}</div>{% endif %}
 {% if warning %}
-<div class="alert alert-warning" role="alert">
-  <p>{{ warning }}</p>
-  <div class="alert-actions">
-    <button type="submit" class="btn btn-outline" form="{{ form_id }}" name="azione" value="modifica">Torna al modulo</button>
-    <button type="submit" class="btn btn-primary" form="{{ form_id }}" name="azione" value="prosegui">Prosegui</button>
-  </div>
+{% call modal('Attenzione', warning) %}
+<div class="modal-actions">
+  <button type="submit" class="btn btn-outline" form="{{ form_id }}" name="azione" value="modifica" data-modal-cancel>Torna al modulo</button>
+  <button type="submit" class="btn btn-primary" form="{{ form_id }}" name="azione" value="prosegui">Prosegui</button>
 </div>
+{% endcall %}
 {% endif %}
 {% if confirm %}
-<div class="alert alert-warning" role="alert">
-  <p>{{ confirm.question }}</p>
-  <div class="alert-actions">
-    <button type="submit" class="btn btn-outline" form="{{ form_id }}" name="azione" value="modifica">Annulla</button>
-    <button type="submit" class="btn btn-primary" form="{{ form_id }}" name="azione" value="conferma">{{ confirm.button }}</button>
-  </div>
+{% call modal('Conferma', confirm.question) %}
+<div class="modal-actions">
+  <button type="submit" class="btn btn-outline" form="{{ form_id }}" name="azione" value="modifica" data-modal-cancel>Annulla</button>
+  <button type="submit" class="btn btn-primary" form="{{ form_id }}" name="azione" value="conferma">{{ confirm.button }}</button>
 </div>
+{% endcall %}
 {% endif %}
 {% endmacro %}
+
+{# Password field with a button that shows what is written and hides it again (the button appears with JavaScript). #}
+{% macro password_input(id, name, value, autocomplete) -%}
+<div class="password-box">
+  <input id="{{ id }}" name="{{ name }}" type="password"{% if value %} value="{{ value }}"{% endif %} autocomplete="{{ autocomplete }}">
+  <button type="button" class="btn btn-outline password-toggle" data-password-toggle aria-controls="{{ id }}" aria-label="Mostra la password" hidden>Mostra</button>
+</div>
+{%- endmacro %}
 
 {# Trees of tags in two blocks, «Argomenti» and «Tipi di istruzione».
    mode: "search" (+ and − buttons), "check" (a checkbox for each tag), "list" (names, links, number of books). #}
@@ -144,7 +160,7 @@
 {% endmacro %}
 
 {# A request: kind, name, date, outcome (if concluded), data; `caller()` gives the buttons. #}
-{% macro request_card(r, show_user=False, rejecting=False, contributor=None) %}
+{% macro request_card(r, show_user=False) %}
 <article class="request request-{{ r.operation }}" id="richiesta-{{ r.id }}">
   <div class="request-head">
     <div>
@@ -181,18 +197,5 @@
   </dl>
   {% endif %}
   {% if r.note %}<p class="small muted">{{ r.note }}</p>{% endif %}
-  {% if rejecting %}
-  <form class="reject-box" method="post" action="{{ url_for('requests.reject', request_id=r.id) }}" autocomplete="off">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    {% if contributor %}<input type="hidden" name="contributore" value="{{ contributor }}">{% endif %}
-    <label for="messaggio-{{ r.id }}">Messaggio per il contributore (facoltativo)</label>
-    <textarea id="messaggio-{{ r.id }}" name="messaggio" rows="3" autocomplete="off"></textarea>
-    <p class="reject-question">Vuoi rifiutare la richiesta? {{ r.username }} vedrà l'esito e il messaggio in «Le mie richieste».</p>
-    <div class="alert-actions">
-      <a class="btn btn-outline" href="{{ url_for('requests.pending', contributore=contributor) }}#richiesta-{{ r.id }}">Annulla</a>
-      <button type="submit" class="btn btn-danger">Rifiuta</button>
-    </div>
-  </form>
-  {% endif %}
 </article>
 {% endmacro %}

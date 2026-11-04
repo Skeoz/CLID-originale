@@ -37,3 +37,9 @@ def form_step():
 
 def confirm_box(question, button):
     return {"question": question, "button": button}
+
+
+def ask(title, question, button, cancel_url, danger=True):
+    """The page shown next (the one the user comes from) has this question in a window in front of it;
+    the answer is sent to the address of the current request (see base.html)."""
+    g.ask = {"title": title, "question": question, "button": button, "cancel_url": cancel_url, "danger": danger}

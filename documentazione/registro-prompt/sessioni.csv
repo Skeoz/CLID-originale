@@ -1,2 +1,3 @@
 ﻿file_sessione;titolo_sessione;id_sessione;inizio;fine;durata_min;prompt;modelli;input;cache_write;cache_read;output;totale
 2026-10-30_1045_8eeb14ba.md;Sito web collezione libri di informatica;8eeb14ba-e008-4648-9dd3-e36c07ebb9cf;2026-10-30 10:45:28;2026-10-30 18:07:07;441.7;7;claude-opus-5-5;330;2135264;80546437;557087;83239118
+2026-11-04_1154_07191c6c.md;Modifiche interfaccia: password, conferme, PDF;07191c6c-d223-449c-b61a-e2d46bfb3357;2026-11-04 11:54:22;2026-11-04 12:17:18;22.9;1;claude-opus-5-5;154;258004;14466568;119967;14844693

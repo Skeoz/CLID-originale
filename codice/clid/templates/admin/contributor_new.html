@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import back, field_error, step_banners %}
+{% from "macros.html" import back, field_error, password_input, step_banners %}
 {% block title %}Nuovo contributore{% endblock %}
 {% block content %}
 <div class="narrow">
@@ -21,7 +21,7 @@
     </div>
     <div class="field{{ ' has-error' if errors.password }}">
       <label for="u-password">Password</label>
-      <input id="u-password" name="password" type="password" value="{{ values.password }}" autocomplete="new-password">
+      {{ password_input('u-password', 'password', values.password, 'new-password') }}
       <p class="hint">Almeno 8 caratteri, con una lettera maiuscola, una minuscola, un numero e un carattere speciale.</p>
       {{ field_error(errors, 'password') }}
     </div>

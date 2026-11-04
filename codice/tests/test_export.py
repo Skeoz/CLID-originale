@@ -1,8 +1,11 @@
-"""Acceptance tests RF-10 (Excel) and RF-11 (PDF)."""
+"""Acceptance tests RF-10 (Excel), RF-11 (PDF) and UI-6 (a PDF easy to read)."""
 import io
+import re
 
 from openpyxl import load_workbook
 from pypdf import PdfReader
+
+from clid import catalog, db, exporting
 
 COLUMNS = ["Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Formato", "Lingua", "ISBN", "Editore",
            "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di", "Anni accademici di utilizzo",
@@ -11,6 +14,10 @@ COLUMNS = ["Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Formato", "
 
 def sheet_rows(response):
     return list(load_workbook(io.BytesIO(response.data)).active.iter_rows(values_only=True))
+
+
+def pdf_pages(data):
+    return [page.extract_text() for page in PdfReader(io.BytesIO(data)).pages]
 
 
 def test_rf10_1_excel(browser):
@@ -50,13 +57,81 @@ def test_rf11_1_pdf(browser):
     response = browser.get("/libri/pdf?q=kernighan&ordine=anno&verso=asc")
     assert response.mimetype == "application/pdf"
     assert response.data.startswith(b"%PDF")
-    text = "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(response.data)).pages)
+    text = "\n".join(pdf_pages(response.data))
     first = text.index("1. The UNIX Programming Environment")
     second = text.index("2. The C Programming Language")
     third = text.index("3. Il linguaggio C")
     assert first < second < third
-    for item in ("Autori", "Edizione", "Anno di pubblicazione", "Editore", "ISBN", "Lingua", "Formato", "Locazione",
-                 "Donatore", "Traduzione di", "Argomenti", "Tipi di istruzione", "Anni accademici di utilizzo", "Note",
-                 "978-88-7192-200-3", "Sala lettura, scaffale B2", "Istituto tecnico", "Ricerca per testo"):
-        assert item in text, item
-    assert "2019/20" in text[third:] and "2024/25" in text[third:]
+    italian = text[third:]
+    for item in ("Autori Kernighan, Brian W.; Ritchie, Dennis M.", "Edizione 2", "Anno di pubblicazione 2004",
+                 "ISBN 978-88-7192-200-3", "Lingua italiano", "Formato stampa", "Editore Pearson",
+                 "Locazione Sala lettura, scaffale B2", "Traduzione di The C Programming Language", "Argomenti C",
+                 "Tipi di istruzione Istituto tecnico, Laurea triennale",
+                 "Anni accademici di utilizzo 2019/20–2022/23, 2024/25"):
+        assert item in italian, item
+    assert "Ricerca per testo «kernighan»" in text
+
+
+def test_rf11_1_donatore_e_note(browser):
+    """The data that only some books have are there too."""
+    text = "\n".join(pdf_pages(browser.get("/libri/pdf?q=knuth").data))
+    assert "Autori Knuth, Donald E. (10/01/1938)" in text
+    assert "Donatore Biblioteca del DIBRIS" in text and "Note Prima edizione, copia storica." in text
+
+
+def test_ui_6_senza_campi_vuoti(browser):
+    text = "\n".join(pdf_pages(browser.get("/libri/pdf?q=kernighan&ordine=anno&verso=asc").data))
+    italian = text[text.index("3. Il linguaggio C"):]
+    assert "Donatore" not in italian and "Note" not in italian  # «Il linguaggio C» has neither
+    assert "—" not in text
+    rows = exporting.pdf_rows({"title": "T", "authors": [], "edition": 1, "year": 2000, "isbn": None,
+                               "language": "inglese", "format": "stampa", "publisher_name": "P",
+                               "location_name": "L", "donor_name": None, "original_title": None, "tags": [],
+                               "periods": [], "notes": "  "})
+    assert [label for label, _ in rows] == ["Edizione", "Anno di pubblicazione", "Lingua", "Formato", "Editore",
+                                            "Locazione"]
+
+
+def test_ui_6_titolo_intestazione_e_numeri_di_pagina(browser):
+    pages = pdf_pages(browser.get("/libri/pdf?q=&ordine=anno&verso=asc").data)
+    assert len(pages) > 1
+    assert pages[0].splitlines()[1:6] == ["Libri selezionati", "Tutti i libri del catalogo",
+                                          "14 libri · esportato il 27/10/2026",
+                                          "1. The Art of Computer Programming. Volume 1: Fundamental Algorithms",
+                                          "Donald E. Knuth · Addison-Wesley, 1968"]
+    for number, page in enumerate(pages, start=1):
+        lines = page.splitlines()
+        assert lines[0] == "CLID · Collezione Libri di Informatica per la Didattica"
+        assert lines[-1] == f"Pagina {number} di {len(pages)}"
+
+
+def test_ui_6_dati_brevi_due_per_riga():
+    rows = [("Autori", "A"), ("Edizione", "1"), ("Anno di pubblicazione", "2000"), ("Lingua", "inglese"),
+            ("Argomenti", "Reti"), ("Donatore", "D")]
+    assert exporting.pdf_lines(rows) == [[("Autori", "A")], [("Edizione", "1"), ("Anno di pubblicazione", "2000")],
+                                         [("Lingua", "inglese")], [("Argomenti", "Reti")], [("Donatore", "D")]]
+
+
+def test_ui_6_libro_mai_diviso_tra_due_pagine(browser):
+    """After the first page every page starts with the title of a book: no book goes on from the page before."""
+    pages = pdf_pages(browser.get("/libri/pdf?q=").data)
+    numbers = []
+    for page in pages:
+        numbers += [int(found) for found in re.findall(r"^(\d+)\. ", page, re.M)]
+    assert numbers == list(range(1, 15))
+    for page in pages[1:]:
+        assert re.match(r"\d+\. ", page.splitlines()[1]), page.splitlines()[:2]
+
+
+def test_ui_6_libro_molto_lungo_e_senza_font(app, monkeypatch):
+    """A book longer than a page goes on in the next one; without the fonts of the system the PDF is made anyway."""
+    connection = db.connect(app.config["DATABASE"])
+    try:
+        book = dict(catalog.get_book(connection, 1))
+    finally:
+        connection.close()
+    book["notes"] = "Una nota molto lunga — con «virgolette». " * 400
+    assert len(pdf_pages(exporting.pdf([book, book], "Prova"))) > 3
+    monkeypatch.setattr(exporting, "_FONT_DIRS", [])
+    text = "\n".join(pdf_pages(exporting.pdf([book], "Prova")))
+    assert "Una nota molto lunga - con «virgolette»." in text

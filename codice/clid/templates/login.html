@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import back %}
+{% from "macros.html" import back, password_input %}
 {% block title %}Accedi{% endblock %}
 {% block content %}
 <div class="narrow">
@@ -15,7 +15,7 @@
     </div>
     <div class="field">
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password">
+      {{ password_input('password', 'password', None, 'current-password') }}
     </div>
     <button type="submit" class="btn btn-primary">Accedi</button>
   </form>

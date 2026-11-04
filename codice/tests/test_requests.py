@@ -155,7 +155,8 @@ def test_rf33_1_rifiuta(browser, other_browser, data):
     rust = data.request_id("Rust")
     page = browser.text(f"/richieste?rifiuta={rust}")
     assert "Messaggio per il contributore (facoltativo)" in page
-    assert "Vuoi rifiutare la richiesta? luca.neri vedrà l'esito e il messaggio in «Le mie richieste»." in page
+    assert ("Vuoi rifiutare la richiesta di luca.neri «Aggiunta di un tag: Rust»? luca.neri vedrà l'esito e il "
+            "messaggio in «Le mie richieste».") in page
     page = page_text(browser.post(f"/richieste/{rust}/rifiuta",
                                   {"messaggio": "Nessun libro del catalogo parla ancora di Rust."}))
     assert "Richiesta rifiutata: luca.neri vedrà l'esito in «Le mie richieste»." in page
