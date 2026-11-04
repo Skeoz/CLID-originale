@@ -19,7 +19,7 @@ def _render_form(values, book_id=None, errors=None, alert=None, warning=None, co
     return render_template(
         "book_form.html", values=values, book_id=book_id, errors=errors or {}, alert=alert, warning=warning,
         confirm=confirm, forest=hierarchy.forest(), tag_info=hierarchy.tags,
-        chosen_authors=books.author_options(db, values["authors"]),
+        chosen_authors=books.author_options(db, values["authors"]), new_options=books.new_named_options(values),
         original=original, authors=entities.list_authors(db), book_options=options,
         publishers=entities.list_named(db, "publisher"), donors=entities.list_named(db, "donor"),
         locations=entities.list_named(db, "location"), years=rules.academic_year_choices(),
@@ -57,7 +57,7 @@ def new_book():
 def check_new_author():
     """RF-15: the data of a new author, written in the window «Nuovo autore» of the book form, checked as in
     RF-17; the other new authors of the same book are sent as "altro". The answer (JSON) has the errors, or
-    the warning about similar authors, or the author to add to the book."""
+    the warning about similar authors, or the author to add to the book ("option")."""
     db = get_db()
     others = [author for author in books.parse_authors(request.form.getlist("altro")) if isinstance(author, dict)]
     data, errors = entities.validate_author(db, entities.author_values(request.form), others=others)
@@ -66,7 +66,25 @@ def check_new_author():
     similar = [entities.author_label(a) for a in entities.similar_authors(db, data, others=others)]
     if similar and form_step() != "prosegui":
         return jsonify(warning=similar_warning("Esiste già un autore simile", "Esistono già autori simili", similar))
-    return jsonify(author=books.new_author_option(data))
+    return jsonify(option=books.new_author_option(data))
+
+
+@bp.route("/libri/editore-nuovo", methods=["POST"], defaults={"kind": "publisher"})
+@bp.route("/libri/donatore-nuovo", methods=["POST"], defaults={"kind": "donor"})
+@bp.route("/libri/locazione-nuova", methods=["POST"], defaults={"kind": "location"})
+@role_required("contributore")
+def check_new_named(kind):
+    """RF-15: a new publisher, donor or location, written in its window of the book form, checked as in RF-20,
+    RF-23 and RF-26. The answer (JSON) has the errors, or the warning about similar names, or the item to
+    choose in the book ("option")."""
+    db = get_db()
+    data, errors = entities.validate_named(db, kind, {"name": request.form.get("name", "")})
+    if errors:
+        return jsonify(errors=errors)
+    similar = [row["name"] for row in entities.similar_named(db, kind, data["name"])]
+    if similar and form_step() != "prosegui":
+        return jsonify(warning=similar_warning(*entities.SIMILAR[kind], similar))
+    return jsonify(option=books.new_named_option(kind, data))
 
 
 @bp.route("/libri/<int:book_id>/modifica", methods=["GET", "POST"])

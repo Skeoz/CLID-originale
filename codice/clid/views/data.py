@@ -10,14 +10,12 @@ bp = Blueprint("data", __name__, url_prefix="/dati")
 
 NAMED_PAGES = {
     "editori": {"kind": "publisher", "title": "Editori", "add": "+ Aggiungi un editore", "new": "Nuovo editore",
-                "edit": "Modifica di un editore", "delete": "Eliminazione di un editore",
-                "similar": ("Esiste già un editore con un nome simile", "Esistono già editori con un nome simile")},
+                "edit": "Modifica di un editore", "delete": "Eliminazione di un editore"},
     "donatori": {"kind": "donor", "title": "Donatori", "add": "+ Aggiungi un donatore", "new": "Nuovo donatore",
-                 "edit": "Modifica di un donatore", "delete": "Eliminazione di un donatore",
-                 "similar": ("Esiste già un donatore con un nome simile", "Esistono già donatori con un nome simile")},
+                 "edit": "Modifica di un donatore", "delete": "Eliminazione di un donatore"},
     "locazioni": {"kind": "location", "title": "Locazioni", "add": "+ Aggiungi una locazione",
                   "new": "Nuova locazione", "edit": "Modifica di una locazione",
-                  "delete": "Eliminazione di una locazione", "similar": None},  # RF-26 and RF-27 do not ask it
+                  "delete": "Eliminazione di una locazione"},
 }
 
 
@@ -165,10 +163,8 @@ def _named_form(page, item_id):
     data, errors = entities.validate_named(db, kind, values, item_id)
     if item and not errors and data["name"] == item["name"]:
         return render(alert="Non hai cambiato il nome.")
-    similar = []
-    if info["similar"] and not errors:
-        similar = [row["name"] for row in entities.similar_named(db, kind, data["name"], item_id)]
-    warning = similar_warning(*info["similar"], similar) if similar else None
+    similar = [row["name"] for row in entities.similar_named(db, kind, data["name"], item_id)] if not errors else []
+    warning = similar_warning(*entities.SIMILAR[kind], similar) if similar else None
     operation = "edit" if item else "add"
     name = item["name"] if item else data["name"]
     return _steps(render, errors, warning, change_requests.confirm_question(operation, kind, name),

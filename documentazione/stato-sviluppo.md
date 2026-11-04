@@ -8,8 +8,8 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 | Stato | Requisiti |
 |-------|-----------|
 | Sviluppati e accettati | tutti gli altri: RF-01…RF-12, RF-16…RF-25, RF-28…RF-43, RT-01…RT-04, RNF-01, RNF-02 |
-| In corso | nessuno |
-| Da sviluppare | cambiati nei requisiti: RF-13, RF-14 e RF-15 (anche editore, donatore e locazione nuovi durante l'inserimento o la modifica di un libro), RF-26 e RF-27 (avviso per una locazione con un nome simile) |
+| In corso | sviluppati, da provare e accettare: RF-13, RF-14 e RF-15 (anche editore, donatore e locazione nuovi durante l'inserimento o la modifica di un libro), RF-26 e RF-27 (avviso per una locazione con un nome simile) |
+| Da sviluppare | nessuno |
 
 ## Requisiti sviluppati
 
@@ -18,7 +18,7 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 | Accesso | RF-01 | «Accedi», menu dell'account («Esci») |
 | Consultazione | RF-02…RF-10 | pagina iniziale (con il libro in evidenza scelto a caso), «Tutti i libri», «Ricerca per condizioni», «Libri selezionati», dettaglio del libro |
 | Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati |
-| Libri | RF-13…RF-16 | «+ Inserisci libro»; «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore» nel modulo del libro |
+| Libri | RF-13…RF-16 | «+ Inserisci libro»; «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
 | Autori, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati» |
 | Tag | RT-01 (contributore), RT-02…RT-04 (amministratore) | «Gestione Dati» → «Tag»; «Tag» |
 | Richieste | RF-29…RF-35 | «Le mie richieste» (schede «In attesa» ed «Esiti»); «Richieste in attesa» |

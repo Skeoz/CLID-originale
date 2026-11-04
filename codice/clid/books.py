@@ -1,5 +1,6 @@
 """Books: values of the form, rules of a correct book (section 2.2), possible duplicates, changes.
-The authors of a book are ids of authors in the catalogue or, for new authors (RF-15), their data."""
+The authors, the publisher, the donor and the location of a book are ids of items in the catalogue or,
+for new ones (RF-15), their data."""
 import json
 
 from clid import entities, rules
@@ -13,7 +14,12 @@ FIELDS = [("title", "Titolo"), ("authors", "Autori"), ("edition", "Edizione"),
           ("periods", "Anni accademici di utilizzo"), ("notes", "Note")]
 LABELS = dict(FIELDS)
 
-NEW_AUTHOR = "nuovo:"  # value of a new author in the form: this prefix and its data in JSON
+NEW = "nuovo:"  # value of a new author, publisher, donor or location in the form: this prefix and its data in JSON
+
+# A new publisher, donor or location (RF-15): word in its field, words in the requests, error.
+NEW_NAMED_WORDS = {"publisher": ("nuovo", "editore nuovo", "L'editore nuovo «{}» non è corretto: {}"),
+                   "donor": ("nuovo", "donatore nuovo", "Il donatore nuovo «{}» non è corretto: {}"),
+                   "location": ("nuova", "locazione nuova", "La locazione nuova «{}» non è corretta: {}")}
 
 EMPTY_VALUES = {"title": "", "authors": [], "edition": "", "year": "", "isbn": "", "language": "",
                 "format": "", "publisher": None, "location": None, "donor": None, "original": None,
@@ -28,23 +34,29 @@ def form_values(form):
         "title": form.get("title", ""), "authors": parse_authors(form.getlist("author")),
         "edition": form.get("edition", "").strip(), "year": form.get("year", "").strip(),
         "isbn": form.get("isbn", "").strip(), "language": form.get("language", ""),
-        "format": form.get("format", ""), "publisher": to_int(form.get("publisher")),
-        "location": to_int(form.get("location")), "donor": to_int(form.get("donor")),
+        "format": form.get("format", ""), "publisher": parse_named(form.get("publisher")),
+        "location": parse_named(form.get("location")), "donor": parse_named(form.get("donor")),
         "original": to_int(form.get("original")), "tags": int_list(form.getlist("tag")),
         "periods": periods, "notes": form.get("notes", ""),
     }
+
+
+def _new_data(raw):
+    """The data of a new item sent with the form, or None if they are not valid."""
+    try:
+        values = json.loads(raw[len(NEW):])
+    except ValueError:
+        return None
+    return values if isinstance(values, dict) else None
 
 
 def parse_authors(raw_values):
     """Authors chosen in the form, in order: ids of authors in the catalogue and data of new authors."""
     authors = []
     for raw in raw_values:
-        if raw.startswith(NEW_AUTHOR):
-            try:
-                values = json.loads(raw[len(NEW_AUTHOR):])
-            except ValueError:
-                continue
-            if isinstance(values, dict):
+        if raw.startswith(NEW):
+            values = _new_data(raw)
+            if values is not None:
                 fields = {key: str(values.get(key) or "") for key in ("last_name", "first_name", "birth_date")}
                 authors.append(entities.clean_author(fields)[0])
         elif to_int(raw) is not None:
@@ -52,10 +64,34 @@ def parse_authors(raw_values):
     return authors
 
 
+def parse_named(raw):
+    """Publisher, donor or location chosen in the form: the id of one in the catalogue, the data of a new one,
+    or None if nothing is chosen."""
+    raw = raw or ""
+    if not raw.startswith(NEW):
+        return to_int(raw)
+    name = clean_line(str((_new_data(raw) or {}).get("name") or ""))
+    return {"name": name} if name else None
+
+
+def _new_option(data, label):
+    return {"id": NEW + json.dumps(data, ensure_ascii=False, sort_keys=True), "label": label}
+
+
 def new_author_option(data):
     """A new author as shown in the field of the authors: its data are the value sent with the form."""
-    return {"id": NEW_AUTHOR + json.dumps(data, ensure_ascii=False, sort_keys=True),
-            "label": f"{entities.author_label(data)} · nuovo"}
+    return _new_option(data, f"{entities.author_label(data)} · nuovo")
+
+
+def new_named_option(kind, data):
+    """A new publisher, donor or location as shown in its field: its data are the value sent with the form."""
+    return _new_option(data, f"{data['name']} · {NEW_NAMED_WORDS[kind][0]}")
+
+
+def new_named_options(values):
+    """{kind: option} of the new publisher, donor and location chosen in the form."""
+    return {kind: new_named_option(kind, values[kind]) for kind in entities.NAMED_KINDS
+            if isinstance(values[kind], dict)}
 
 
 def author_options(db, authors):
@@ -92,6 +128,24 @@ def translations_of(db, book_id):
                 found.add(row["id"])
                 to_visit.append(row["id"])
     return found
+
+
+_NOT_FOUND = {"publisher": "Scegli l'editore.", "location": "Scegli la locazione.",
+              "donor": "Il donatore scelto non esiste più."}
+
+
+def _named(db, kind, item, errors):
+    """Publisher, donor or location of a book: the id of one in the catalogue, that must exist, or the data of
+    a new one (RF-15), correct as when it is inserted alone; None if nothing is chosen."""
+    if isinstance(item, dict):
+        data, problems = entities.validate_named(db, kind, item)
+        if problems:
+            errors[kind] = NEW_NAMED_WORDS[kind][2].format(data["name"], " ".join(problems.values()))
+        return data
+    item = to_int(item)
+    if item is not None and entities.get_named(db, kind, item) is None:
+        errors[kind] = _NOT_FOUND[kind]
+    return item
 
 
 def validate(db, values, book_id=None):
@@ -150,14 +204,13 @@ def validate(db, values, book_id=None):
     if book_format not in rules.FORMATS:
         errors["format"] = "Scegli il formato."
 
-    publisher, location = to_int(values.get("publisher")), to_int(values.get("location"))
-    if not _exists(db, "publishers", publisher):
+    publisher = _named(db, "publisher", values.get("publisher"), errors)
+    location = _named(db, "location", values.get("location"), errors)
+    donor = _named(db, "donor", values.get("donor"), errors)
+    if publisher is None:
         errors["publisher"] = "Scegli l'editore."
-    if not _exists(db, "locations", location):
+    if location is None:
         errors["location"] = "Scegli la locazione."
-    donor = to_int(values.get("donor"))
-    if donor is not None and not _exists(db, "donors", donor):
-        errors["donor"] = "Il donatore scelto non esiste più."
 
     original = to_int(values.get("original"))
     if original is not None:
@@ -272,13 +325,22 @@ def _columns(data):
             data["publisher"], data["location"], data["donor"], data["original"], data["notes"])
 
 
+def _insert_new_items(db, data):
+    """The new authors, publisher, donor and location of a request (RF-15) are inserted now, when the request
+    is approved: the data of the book get their ids."""
+    data = dict(data)
+    data["authors"] = [entities.insert_author(db, a) if isinstance(a, dict) else a for a in data["authors"]]
+    for kind in entities.NAMED_KINDS:
+        if isinstance(data[kind], dict):
+            data[kind] = entities.insert_named(db, kind, data[kind])
+    return data
+
+
 def _save_lists(db, book_id, data):
     for table in ("book_authors", "book_tags", "book_periods"):
         db.execute(f"DELETE FROM {table} WHERE book_id = ?", (book_id,))
-    # the new authors of the request (RF-15) are inserted now, when the request is approved
-    authors = [entities.insert_author(db, a) if isinstance(a, dict) else a for a in data["authors"]]
     db.executemany("INSERT INTO book_authors (book_id, author_id, position) VALUES (?, ?, ?)",
-                   [(book_id, author_id, position) for position, author_id in enumerate(authors)])
+                   [(book_id, author_id, position) for position, author_id in enumerate(data["authors"])])
     db.executemany("INSERT INTO book_tags (book_id, tag_id) VALUES (?, ?)",
                    [(book_id, tag_id) for tag_id in data["tags"]])
     db.executemany("INSERT INTO book_periods (book_id, first_year, last_year) VALUES (?, ?, ?)",
@@ -286,6 +348,7 @@ def _save_lists(db, book_id, data):
 
 
 def insert(db, data):
+    data = _insert_new_items(db, data)
     book_id = db.execute(
         "INSERT INTO books (title, edition, year, isbn, language, format, publisher_id, location_id, "
         "donor_id, original_id, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", _columns(data)).lastrowid
@@ -294,6 +357,7 @@ def insert(db, data):
 
 
 def update(db, book_id, data):
+    data = _insert_new_items(db, data)
     db.execute("UPDATE books SET title = ?, edition = ?, year = ?, isbn = ?, language = ?, format = ?, "
                "publisher_id = ?, location_id = ?, donor_id = ?, original_id = ?, notes = ? WHERE id = ?",
                _columns(data) + (book_id,))
@@ -320,6 +384,8 @@ def describe(db, key, value):
             names.append(entities.author_full_name(author) if author else "(autore non più presente)")
         return ", ".join(names)
     if key in ("publisher", "location", "donor"):
+        if isinstance(value, dict):
+            return f"{value['name']} ({NEW_NAMED_WORDS[key][1]})"
         row = entities.get_named(db, key, value)
         return row["name"] if row else "(non più presente)"
     if key == "original":

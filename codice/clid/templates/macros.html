@@ -133,6 +133,32 @@
 </div>
 {% endmacro %}
 
+{# RF-15: the new publisher, location or donor chosen for a book (an option {"id", "label"}, or nothing). #}
+{% macro new_option(option) -%}
+{% if option %}<option value="{{ option.id }}" data-new selected>{{ option.label }}</option>{% endif %}
+{%- endmacro %}
+
+{# RF-15: window of the book form where a new publisher, location or donor is written; the application checks it
+   and it is chosen in the field `target` (a selector), without leaving the form. #}
+{% macro new_named_dialog(id, title, url, target, button) %}
+<dialog class="modal" id="{{ id }}" data-new-data data-url="{{ url }}" data-target="{{ target }}" aria-labelledby="{{ id }}-title">
+  <h2 class="modal-title" id="{{ id }}-title">{{ title }}</h2>
+  <form class="modal-form" novalidate autocomplete="off">
+    <p class="modal-warning" data-warning role="alert" hidden></p>
+    <p class="field-error" data-error="general" hidden></p>
+    <div class="field">
+      <label for="{{ id }}-name">Nome <span class="req">*</span></label>
+      <input id="{{ id }}-name" name="name" autocomplete="off">
+      <p class="field-error" data-error="name" hidden></p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-cancel>Annulla</button>
+      <button type="submit" class="btn btn-primary">{{ button }}</button>
+    </div>
+  </form>
+</dialog>
+{% endmacro %}
+
 {% macro period_row(years, first, last) %}
 <div class="period-row">
   <label>dal <select name="period_first">{% for value, label in years|reverse %}<option value="{{ value }}"{{ ' selected' if value == first }}>{{ label }}</option>{% endfor %}</select></label>

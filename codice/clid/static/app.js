@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-kind-switch]").forEach(initKindSwitch);
   document.querySelectorAll("[data-tag-checks]").forEach(initTagChecks);
   document.querySelectorAll("[data-picker]").forEach(initPicker);
-  document.querySelectorAll("dialog[data-new-author]").forEach(initNewAuthor);
+  document.querySelectorAll("dialog[data-new-data]").forEach(initNewData);
   document.querySelectorAll("[data-periods]").forEach(initPeriods);
   document.querySelectorAll("[data-password-toggle]").forEach(initPasswordToggle);
   document.querySelectorAll("dialog[data-modal]").forEach(initModal);
@@ -232,7 +232,7 @@ function initPicker(picker) {
     updateInput();
     if (!input.hidden) input.focus();
   }
-  picker.choose = choose; // also for the new authors (initNewAuthor)
+  picker.choose = choose; // also for the new authors (initNewData)
 
   input.addEventListener("input", showMatches);
   input.addEventListener("blur", closeList);
@@ -266,16 +266,19 @@ function initPicker(picker) {
   updateInput();
 }
 
-/* --- New author of a book (RF-15): written in a window, checked by the server, added to the authors ---- */
+/* --- New data of a book (RF-15): an author, a publisher, a location or a donor, written in a window,
+   checked by the server and chosen in the form ------------------------------------------------------- */
 
-function initNewAuthor(dialog) {
+function initNewData(dialog) {
   const form = dialog.querySelector("form");
-  const picker = document.querySelector('[data-picker][data-name="author"]');
-  const openButton = document.querySelector("[data-open-new-author]");
+  const target = document.querySelector(dialog.dataset.target); // the field of the authors, or a select
+  const isPicker = target.matches("[data-picker]");
+  const openButton = document.querySelector(`[data-open-new][aria-controls="${dialog.id}"]`);
   const warning = dialog.querySelector("[data-warning]");
   const submit = form.querySelector('button[type="submit"]');
+  const submitText = submit.textContent;
   const csrf = document.querySelector('input[name="csrf_token"]').value;
-  let proceed = false; // the user has seen the warning about similar authors and goes on
+  let proceed = false; // the user has seen the warning about similar data and goes on
 
   function showErrors(errors) {
     form.querySelectorAll("[data-error]").forEach((line) => {
@@ -290,8 +293,22 @@ function initNewAuthor(dialog) {
   function restart() {
     proceed = false;
     warning.hidden = true;
-    submit.textContent = "Aggiungi l'autore";
+    submit.textContent = submitText;
     showErrors({});
+  }
+
+  function choose(option) {
+    if (isPicker) {
+      target.choose(option);
+      return;
+    }
+    // In a select the new item takes the place of the new one chosen before, if there is one.
+    target.querySelectorAll("option[data-new]").forEach((old) => old.remove());
+    const item = element("option", "", option.label);
+    item.value = option.id;
+    item.dataset.new = "";
+    target.append(item);
+    target.value = option.id;
   }
 
   openButton.hidden = false;
@@ -306,19 +323,21 @@ function initNewAuthor(dialog) {
     event.preventDefault();
     const body = new FormData(form);
     body.append("csrf_token", csrf);
-    picker.querySelectorAll('.picker-chosen input[type="hidden"]').forEach((hidden) => {
-      if (hidden.value.startsWith("nuovo:")) body.append("altro", hidden.value);
-    });
+    if (isPicker) { // the other new authors of the book: they are checked together
+      target.querySelectorAll('.picker-chosen input[type="hidden"]').forEach((hidden) => {
+        if (hidden.value.startsWith("nuovo:")) body.append("altro", hidden.value);
+      });
+    }
     if (proceed) body.append("azione", "prosegui");
     let answer;
     try {
       const response = await fetch(dialog.dataset.url, { method: "POST", body, credentials: "same-origin" });
       answer = await response.json();
     } catch (error) {
-      answer = { errors: { general: "Non è stato possibile controllare l'autore: riprova." } };
+      answer = { errors: { general: "Non è stato possibile controllare i dati: riprova." } };
     }
-    if (answer.author) {
-      picker.choose(answer.author);
+    if (answer.option) {
+      choose(answer.option);
       dialog.close();
     } else if (answer.warning) {
       warning.textContent = answer.warning;

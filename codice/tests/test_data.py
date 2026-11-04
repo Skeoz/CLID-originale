@@ -171,9 +171,16 @@ def test_rf26_1_locazione(browser):
             "approverà la richiesta.") in final
     page = page_text(browser.post("/dati/locazioni/nuovo", {"name": "Archivio digitale"}))
     assert "Esiste già una locazione con questo nome." in page
-    # RF-26 does not ask to warn about similar names
-    page = page_text(browser.post("/dati/locazioni/nuovo", {"name": "archivio digitale"}))
-    assert "simile" not in page and "Vuoi chiedere di inserire la locazione «archivio digitale»?" in page
+
+
+def test_rf26_2_locazione_simile(browser):
+    browser.login("giulia.bianchi")
+    form = {"name": "archivio digitale"}
+    page = page_text(browser.post("/dati/locazioni/nuovo", form))
+    assert "Esiste già una locazione con un nome simile: «Archivio digitale». Vuoi proseguire?" in page
+    assert "Torna al modulo" in page and "Vuoi chiedere" not in page
+    page = page_text(browser.post("/dati/locazioni/nuovo", {**form, "azione": "prosegui"}))
+    assert "Vuoi chiedere di inserire la locazione «archivio digitale»?" in page
 
 
 def test_rf27_1_modifica_locazione(browser, data):
@@ -186,6 +193,19 @@ def test_rf27_1_modifica_locazione(browser, data):
     message = "La locazione «non presente al momento» non si può modificare."
     assert message in browser.text(f"/dati/locazioni/{special}/modifica")
     assert message in page_text(browser.post(f"/dati/locazioni/{special}/modifica", {"name": "Altro nome"}))
+
+
+def test_rf27_2_modifica_locazione_simile(browser, data):
+    browser.login("giulia.bianchi")
+    url = f"/dati/locazioni/{data.location('Deposito, armadio 1')}/modifica"
+    form = {"name": "sala riunioni armadio 2"}
+    page = page_text(browser.post(url, form))
+    assert "Esiste già una locazione con un nome simile: «Sala riunioni, armadio 2». Vuoi proseguire?" in page
+    page = page_text(browser.post(url, {**form, "azione": "prosegui"}))
+    assert "Vuoi chiedere di modificare la locazione «Deposito, armadio 1»?" in page
+    # a name similar only to the old name of the same location
+    page = page_text(browser.post(url, {"name": "deposito armadio 1"}))
+    assert "simile" not in page and "Vuoi chiedere di modificare la locazione «Deposito, armadio 1»?" in page
 
 
 def test_rf28_1_elimina_locazione(browser, data):

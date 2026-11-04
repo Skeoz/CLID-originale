@@ -158,7 +158,7 @@ def test_rf15_1_finestra_nuovo_autore(page):
     page.fill("#f-title", "Clean Code")
     window = page.locator("#new-author")
     add = window.locator('button[type="submit"]')
-    page.click("[data-open-new-author]")
+    page.click('[aria-controls="new-author"]')
     assert window.evaluate("dialog => dialog.open && dialog.matches(':modal')")
     add.click()
     error = window.locator('[data-error="last_name"]')
@@ -176,7 +176,7 @@ def test_rf15_1_finestra_nuovo_autore(page):
     assert window.locator("[data-warning]").is_hidden() and add.inner_text() == "Aggiungi l'autore"
     add.click()
     window.wait_for(state="hidden")  # the window closes
-    page.click("[data-open-new-author]")
+    page.click('[aria-controls="new-author"]')
     assert page.input_value("#na-last") == ""  # the window starts empty
     page.fill("#na-last", "Elkner")
     page.keyboard.press("Enter")  # Enter adds the author, it does not send the book
@@ -197,6 +197,88 @@ def test_rf15_1_finestra_nuovo_autore(page):
     page.click('dialog[data-modal] button[value="conferma"]')
     page.wait_for_url("**/richieste/mie")
     assert "Robert C. Martin (autore nuovo), Elkner (autore nuovo)" in page.locator("main").inner_text()
+
+
+def chosen_option(page, select):
+    return page.eval_on_selector(select, "field => field.selectedOptions[0].textContent")
+
+
+def test_rf15_6_finestre_editore_locazione_donatore(page):
+    """RF-15: a new publisher, location and donor written in their windows, without leaving the form of the book."""
+    expect = sync_api.expect
+    login(page, "giulia.bianchi")
+    page.goto(page.site + "/libri/nuovo")
+    page.fill("#f-title", "Programmare in Python")
+
+    window = page.locator("#new-publisher")
+    add, error, warning = (window.locator(selector) for selector in
+                           ('button[type="submit"]', '[data-error="name"]', "[data-warning]"))
+    page.click('[aria-controls="new-publisher"]')
+    assert window.evaluate("dialog => dialog.open && dialog.matches(':modal')")
+    add.click()
+    expect(error).to_have_text("Scrivi il nome.")  # RF-15.7
+    page.fill("#new-publisher-name", "Pearson")
+    add.click()
+    expect(error).to_have_text("Esiste già un editore con questo nome.")
+    page.fill("#new-publisher-name", "oreilly media")
+    add.click()
+    expect(warning).to_have_text("Esiste già un editore con un nome simile: «O'Reilly Media». Vuoi proseguire?")
+    assert add.inner_text() == "Prosegui" and error.is_hidden()  # RF-15.8
+    page.fill("#new-publisher-name", "Hoepli Editore")  # changed data are checked again
+    assert warning.is_hidden() and add.inner_text() == "Aggiungi l'editore"
+    add.click()
+    window.wait_for(state="hidden")  # the window closes
+    assert chosen_option(page, "#f-publisher") == "Hoepli Editore · nuovo"
+    page.click('[aria-controls="new-publisher"]')
+    assert page.input_value("#new-publisher-name") == ""  # the window starts empty
+    page.fill("#new-publisher-name", "Hoepli")
+    page.keyboard.press("Enter")  # Enter adds the publisher, it does not send the book
+    window.wait_for(state="hidden")
+    assert chosen_option(page, "#f-publisher") == "Hoepli · nuovo"  # it takes the place of the other new one
+    assert page.locator("#f-publisher option[data-new]").count() == 1
+
+    window = page.locator("#new-location")
+    page.click('[aria-controls="new-location"]')
+    page.fill("#new-location-name", "archivio digitale")
+    page.keyboard.press("Enter")
+    expect(window.locator("[data-warning]")).to_have_text(
+        "Esiste già una locazione con un nome simile: «Archivio digitale». Vuoi proseguire?")
+    page.fill("#new-location-name", "Sala lettura, scaffale C1")
+    page.keyboard.press("Enter")
+    window.wait_for(state="hidden")
+    assert chosen_option(page, "#f-location") == "Sala lettura, scaffale C1 · nuova"
+
+    window = page.locator("#new-donor")
+    page.click('[aria-controls="new-donor"]')
+    page.fill("#new-donor-name", "Mario Rossi")
+    page.keyboard.press("Enter")
+    expect(window.locator('[data-error="name"]')).to_have_text("Esiste già un donatore con questo nome.")
+    window.locator("[data-cancel]").click()  # «Annulla»: nothing is added
+    window.wait_for(state="hidden")
+    assert chosen_option(page, "#f-donor") == "nessuno"
+    page.click('[aria-controls="new-donor"]')
+    page.fill("#new-donor-name", "Associazione Amici della Biblioteca")
+    window.locator('button[type="submit"]').click()
+    window.wait_for(state="hidden")
+    assert chosen_option(page, "#f-donor") == "Associazione Amici della Biblioteca · nuovo"
+    assert page.input_value("#f-title") == "Programmare in Python" and page.url.endswith("/libri/nuovo")
+
+    choose(page, "#f-authors", "bianchi")
+    page.fill("#f-edition", "1")
+    page.fill("#f-year", "2024")
+    page.select_option("#f-language", "italiano")
+    page.check('input[name="format"][value="stampa"]')
+    row(page, "Programmazione").locator("input").check()
+    page.click('button[name="azione"][value="verifica"]')
+    assert "Vuoi chiedere di inserire il libro «Programmare in Python» (2024)?" in \
+        page.locator("dialog[data-modal]").inner_text()
+    assert chosen_option(page, "#f-publisher") == "Hoepli · nuovo"  # still chosen in the form below
+    page.click('dialog[data-modal] button[value="conferma"]')
+    page.wait_for_url("**/richieste/mie")
+    main = page.locator("main").inner_text()
+    for text in ("Hoepli (editore nuovo)", "Sala lettura, scaffale C1 (locazione nuova)",
+                 "Associazione Amici della Biblioteca (donatore nuovo)"):
+        assert text in main, text
 
 
 def is_modal(page):

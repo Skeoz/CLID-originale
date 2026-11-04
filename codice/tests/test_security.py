@@ -63,6 +63,13 @@ def test_testi_degli_utenti_non_diventano_codice(app, browser, data):
     name = '"><img src=x onerror=alert(1)>'
     response = browser.post("/dati/editori/nuovo", {"name": name})
     assert "<img src=x" not in response.get_data(as_text=True)
+    # also a new publisher of a book (RF-15), shown again in the form and in the requests
+    option = browser.post("/libri/editore-nuovo", {"name": name}).get_json()["option"]
+    form = data.new_book_form(title="Libro di prova", isbn="", publisher=option["id"])
+    html = browser.post("/libri/nuovo", form).get_data(as_text=True)
+    assert "<img src=x" not in html and "&lt;img src=x" in html
+    html = browser.post("/libri/nuovo", {**form, "azione": "conferma"}).get_data(as_text=True)
+    assert "<img src=x" not in html and "&lt;img src=x" in html
     # also in the windows of the questions (UI-5)
     html = browser.get(f"/libri/{data.book('<script>alert(1)</script>')}/elimina").get_data(as_text=True)
     assert "<dialog" in html and "<script>alert(1)</script>" not in html

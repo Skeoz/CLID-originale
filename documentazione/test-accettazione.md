@@ -361,7 +361,7 @@ messaggio).
 - **Risultato atteso:** il messaggio «Non hai cambiato nessun dato del libro.»; nessuna richiesta.
 - **Automatico:** `test_books.py::test_rf14_4_nessun_cambiamento` · **Esito:** superato
 
-### RF-15 Aggiungere un autore nuovo a un libro
+### RF-15 Aggiungere dati nuovi a un libro
 
 #### RF-15.1 · Libro con un autore nuovo, dalla richiesta all'approvazione
 - **Situazione di partenza:** accesso come giulia.bianchi.
@@ -392,6 +392,36 @@ messaggio).
 - **Azioni:** approvare la richiesta di giulia.bianchi; poi quella di luca.neri.
 - **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: …Esiste già un autore con lo stesso nome e cognome…» e resta in attesa; il libro non è inserito.
 - **Automatico:** `test_books.py::test_rf15_5_autore_non_piu_corretto` · **Esito:** superato
+
+#### RF-15.6 · Editore, locazione e donatore nuovi, dalla richiesta all'approvazione
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «+ Inserisci libro»; titolo `Programmare in Python`, autore «Bianchi, Anna», edizione 1, anno 2024, lingua italiano, formato stampa, tag «Python». Sotto l'editore «+ Nuovo editore»: nome `Hoepli`, «Aggiungi l'editore»; sotto la locazione «+ Nuova locazione»: nome `Sala lettura, scaffale C1`, «Aggiungi la locazione»; sotto il donatore «+ Nuovo donatore»: nome `Associazione Amici della Biblioteca`, «Aggiungi il donatore». Poi «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
+- **Risultato atteso:** sotto editore, locazione e donatore c'è solo il bottone, senza testi di spiegazione; ogni bottone apre sopra il modulo una finestra («Nuovo editore», «Nuova locazione», «Nuovo donatore») con il solo nome; dopo «Aggiungi…» la finestra si chiude e il dato nuovo è scelto nel suo campo: «Hoepli · nuovo», «Sala lettura, scaffale C1 · nuova», «Associazione Amici della Biblioteca · nuovo»; tutti gli altri dati scritti restano nel modulo. La richiesta è registrata e in «Le mie richieste» mostra «Hoepli (editore nuovo)», «Sala lettura, scaffale C1 (locazione nuova)» e «Associazione Amici della Biblioteca (donatore nuovo)»; finché la richiesta è in attesa i tre dati non ci sono in «Gestione Dati». Dopo l'approvazione il libro «Programmare in Python» è nel catalogo con questi editore, locazione e donatore, che ora ci sono anche in «Gestione Dati».
+- **Automatico:** `test_books.py::test_rf15_6_editore_locazione_donatore_nuovi` e, nel browser, `test_browser.py::test_rf15_6_finestre_editore_locazione_donatore` (in Edge, Chrome e Firefox) · **Esito:** superato
+
+#### RF-15.7 · Editore, locazione o donatore nuovi non corretti
+- **Situazione di partenza:** il modulo «Inserimento di un libro» con alcuni dati già scritti.
+- **Azioni:** «+ Nuovo editore» e «Aggiungi l'editore» con il nome vuoto; poi con il nome `Pearson`. «+ Nuova locazione» con il nome `Archivio digitale`. «+ Nuovo donatore» con il nome `Mario Rossi`.
+- **Risultato atteso:** la finestra resta aperta con l'errore accanto al nome: «Scrivi il nome.»; «Esiste già un editore con questo nome.»; «Esiste già una locazione con questo nome.»; «Esiste già un donatore con questo nome.». Il dato non viene aggiunto e i dati del libro restano. Anche quando si invia il libro i dati nuovi sono controllati di nuovo.
+- **Automatico:** `test_books.py::test_rf15_7_dati_nuovi_non_corretti` e, nel browser, `test_browser.py::test_rf15_6_finestre_editore_locazione_donatore` · **Esito:** superato
+
+#### RF-15.8 · Editore, locazione o donatore con un nome simile
+- **Situazione di partenza:** il modulo «Inserimento di un libro».
+- **Azioni:** «+ Nuovo editore»: nome `oreilly media`; «Aggiungi l'editore»; poi «Prosegui». Allo stesso modo «+ Nuova locazione» con `archivio digitale` e «+ Nuovo donatore» con `biblioteca del dibris`.
+- **Risultato atteso:** nella finestra «Esiste già un editore con un nome simile: «O'Reilly Media». Vuoi proseguire?» e il bottone diventa «Prosegui»; con «Prosegui» l'editore nuovo è scelto per il libro. Lo stesso per la locazione («Esiste già una locazione con un nome simile: «Archivio digitale».») e per il donatore («Esiste già un donatore con un nome simile: «Biblioteca del DIBRIS».»). Se dopo la segnalazione si cambia il nome, la segnalazione sparisce e il nome è controllato di nuovo.
+- **Automatico:** `test_books.py::test_rf15_8_nomi_simili` e, nel browser, `test_browser.py::test_rf15_6_finestre_editore_locazione_donatore` · **Esito:** superato
+
+#### RF-15.9 · Dati nuovi nella modifica di un libro
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** dettaglio di «Modern Operating Systems» → «Modifica»; «+ Nuovo editore»: `Pearson Italia`; «+ Nuova locazione»: `Sala lettura, scaffale C1`; «Salva le modifiche»; «Chiedi la modifica». Poi accesso come admin: «Approva».
+- **Risultato atteso:** la richiesta di modifica mostra solo le righe Editore (prima «Pearson», dopo «Pearson Italia (editore nuovo)») e Locazione (prima «Sala lettura, scaffale B3», dopo «Sala lettura, scaffale C1 (locazione nuova)»). Dopo l'approvazione «Modern Operating Systems» ha il nuovo editore e la nuova locazione; «Pearson» resta tra gli editori.
+- **Automatico:** `test_books.py::test_rf15_9_dati_nuovi_nella_modifica` · **Esito:** superato
+
+#### RF-15.10 · Dato nuovo non più corretto all'approvazione
+- **Situazione di partenza:** sara.gialli ha chiesto di inserire l'editore «Zanichelli» (richiesta dei dati di esempio); giulia.bianchi ha chiesto di inserire un libro con l'editore nuovo `Zanichelli`; accesso come admin.
+- **Azioni:** approvare la richiesta di sara.gialli; poi quella di giulia.bianchi.
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: L'editore nuovo «Zanichelli» non è corretto: Esiste già un editore con questo nome.» e resta in attesa; il libro non è inserito e c'è un solo editore «Zanichelli».
+- **Automatico:** `test_books.py::test_rf15_10_dato_nuovo_non_piu_corretto` · **Esito:** superato
 
 ### RF-16 Eliminare un libro
 
@@ -534,6 +564,12 @@ Editori, Donatori, Locazioni e Tag.
 - **Risultato atteso:** «Richiesta registrata: la locazione «Sala lettura, scaffale C1» sarà inserita quando l'amministratore approverà la richiesta.»; per `Archivio digitale` «Esiste già una locazione con questo nome.».
 - **Automatico:** `test_data.py::test_rf26_1_locazione` · **Esito:** superato
 
+#### RF-26.2 · Locazione con un nome simile
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «Locazioni» → «+ Aggiungi una locazione»: `archivio digitale`; «Aggiungi»; «Prosegui».
+- **Risultato atteso:** in una finestra in primo piano «Esiste già una locazione con un nome simile: «Archivio digitale». Vuoi proseguire?» con «Torna al modulo» e «Prosegui»; con «Prosegui» la richiesta di conferma «Vuoi chiedere di inserire la locazione «archivio digitale»?…».
+- **Automatico:** `test_data.py::test_rf26_2_locazione_simile` · **Esito:** superato
+
 ### RF-27 Modificare una locazione
 
 #### RF-27.1 · Modifica corretta e locazione speciale
@@ -541,6 +577,12 @@ Editori, Donatori, Locazioni e Tag.
 - **Azioni:** «Modifica» accanto a «Deposito, armadio 1», nome `Deposito, armadio 3`, «Salva le modifiche», «Chiedi la modifica»; poi aprire la modifica di «non presente al momento».
 - **Risultato atteso:** la prima richiesta è registrata; per la locazione speciale non c'è «Modifica» e, aprendo l'indirizzo, «La locazione «non presente al momento» non si può modificare.».
 - **Automatico:** `test_data.py::test_rf27_1_modifica_locazione` · **Esito:** superato
+
+#### RF-27.2 · Modifica con un nome simile
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «Modifica» accanto a «Deposito, armadio 1», nome `sala riunioni armadio 2`; «Salva le modifiche»; «Prosegui». Poi di nuovo «Modifica» accanto a «Deposito, armadio 1», nome `deposito armadio 1`; «Salva le modifiche».
+- **Risultato atteso:** «Esiste già una locazione con un nome simile: «Sala riunioni, armadio 2». Vuoi proseguire?» con «Prosegui»; con «Prosegui» la richiesta di conferma. Nel secondo caso nessuna segnalazione (il nome simile è quello della stessa locazione), subito la richiesta di conferma.
+- **Automatico:** `test_data.py::test_rf27_2_modifica_locazione_simile` · **Esito:** superato
 
 ### RF-28 Eliminare una locazione
 
@@ -820,7 +862,7 @@ menu dell'account.
 #### UI-5 · Richieste di conferma in una finestra in primo piano
 - **Riferimento:** richiesta della professoressa dopo la prova dell'applicazione.
 - **Situazione di partenza:** dati di esempio.
-- **Azioni:** come giulia.bianchi: inserire il libro di RF-13.2 (segnalazione del possibile duplicato, poi richiesta di conferma); «Elimina» nel dettaglio di un libro; «Ritira» in «Le mie richieste»; «Elimina» nella scheda «Esiti» di «Le mie richieste»; «+ Nuovo autore» nel modulo di un libro; eliminare un editore senza libri in «Gestione Dati»; cambiare la password in «Il mio account». Come admin: «Approva» e «Rifiuta» in «Richieste in attesa»; «Disattiva» in «Contributori»; rinominare un tag; «Importa da Excel». In una delle finestre premere il tasto Esc.
+- **Azioni:** come giulia.bianchi: inserire il libro di RF-13.2 (segnalazione del possibile duplicato, poi richiesta di conferma); «Elimina» nel dettaglio di un libro; «Ritira» in «Le mie richieste»; «Elimina» nella scheda «Esiti» di «Le mie richieste»; «+ Nuovo autore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo di un libro; eliminare un editore senza libri in «Gestione Dati»; cambiare la password in «Il mio account». Come admin: «Approva» e «Rifiuta» in «Richieste in attesa»; «Disattiva» in «Contributori»; rinominare un tag; «Importa da Excel». In una delle finestre premere il tasto Esc.
 - **Risultato atteso:** ogni segnalazione che chiede se proseguire e ogni richiesta di conferma compare in una finestra al centro dello schermo, sopra la pagina da cui si arriva: la pagina resta visibile ma più scura e non si può usare finché non si risponde. La finestra ha un titolo (per esempio «Conferma», «Attenzione», «Eliminazione di un libro»), la domanda e i bottoni «Annulla» (o «Torna al modulo») e quello dell'operazione; nel rifiuto di una richiesta c'è anche il messaggio facoltativo per il contributore. «Annulla» e il tasto Esc chiudono la finestra senza fare l'operazione e i dati scritti nel modulo restano. I messaggi di conferma (verdi) e di errore (rossi) restano in alto nella pagina.
 - **Automatico:** `test_interface.py::test_ui_5_conferme_in_finestra` e, nel browser, `test_browser.py::test_ui_5_finestra_in_primo_piano` (in Edge, Chrome e Firefox) · **Esito:** superato
 

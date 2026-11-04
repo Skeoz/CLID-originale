@@ -123,6 +123,10 @@ _BOOK_COLUMNS = {"publisher": "publisher_id", "donor": "donor_id", "location": "
 _EXISTS = {"publisher": "Esiste già un editore con questo nome.",
            "donor": "Esiste già un donatore con questo nome.",
            "location": "Esiste già una locazione con questo nome."}
+# Warning about similar names (RF-20, RF-21, RF-23, RF-24, RF-26, RF-27, RF-15): one name, more names.
+SIMILAR = {"publisher": ("Esiste già un editore con un nome simile", "Esistono già editori con un nome simile"),
+           "donor": ("Esiste già un donatore con un nome simile", "Esistono già donatori con un nome simile"),
+           "location": ("Esiste già una locazione con un nome simile", "Esistono già locazioni con un nome simile")}
 
 
 def list_named(db, kind):

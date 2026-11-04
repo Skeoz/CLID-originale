@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import back, field_error, step_banners, tag_trees, picker, tag_chip, period_row %}
+{% from "macros.html" import back, field_error, step_banners, tag_trees, picker, tag_chip, period_row, new_option, new_named_dialog %}
 {% block title %}{{ 'Modifica di un libro' if book_id else 'Inserimento di un libro' }}{% endblock %}
 {% block content %}
 {{ step_banners('book-form', alert, warning, confirm) }}
@@ -22,7 +22,7 @@
       <div class="field{{ ' has-error' if errors.authors }}">
         <label for="f-authors">Autori <span class="req">*</span></label>
         {{ picker('author', 'f-authors', authors|map('author_option')|list, chosen_authors, multiple=True, ordered=True, placeholder='Scrivi il cognome e scegli un autore') }}
-        <button type="button" class="link-button" data-open-new-author aria-controls="new-author" hidden>+ Nuovo autore</button>
+        <button type="button" class="link-button" data-open-new aria-controls="new-author" hidden>+ Nuovo autore</button>
         {{ field_error(errors, 'authors') }}
       </div>
       <div class="field{{ ' has-error' if errors.edition }}">
@@ -68,7 +68,9 @@
         <select id="f-publisher" name="publisher">
           <option value="">— scegli —</option>
           {% for item in publishers %}<option value="{{ item.id }}"{{ ' selected' if values.publisher == item.id }}>{{ item.name }}</option>{% endfor %}
+          {{ new_option(new_options.publisher) }}
         </select>
+        <button type="button" class="link-button" data-open-new aria-controls="new-publisher" hidden>+ Nuovo editore</button>
         {{ field_error(errors, 'publisher') }}
       </div>
       <div class="field{{ ' has-error' if errors.location }}">
@@ -76,7 +78,9 @@
         <select id="f-location" name="location">
           <option value="">— scegli —</option>
           {% for item in locations %}<option value="{{ item.id }}"{{ ' selected' if values.location == item.id }}>{{ item.name }}</option>{% endfor %}
+          {{ new_option(new_options.location) }}
         </select>
+        <button type="button" class="link-button" data-open-new aria-controls="new-location" hidden>+ Nuova locazione</button>
         {{ field_error(errors, 'location') }}
       </div>
       <div class="field{{ ' has-error' if errors.donor }}">
@@ -84,7 +88,9 @@
         <select id="f-donor" name="donor">
           <option value="">nessuno</option>
           {% for item in donors %}<option value="{{ item.id }}"{{ ' selected' if values.donor == item.id }}>{{ item.name }}</option>{% endfor %}
+          {{ new_option(new_options.donor) }}
         </select>
+        <button type="button" class="link-button" data-open-new aria-controls="new-donor" hidden>+ Nuovo donatore</button>
         {{ field_error(errors, 'donor') }}
       </div>
       <div class="field{{ ' has-error' if errors.original }}">
@@ -128,8 +134,9 @@
   </div>
 </form>
 
-{# RF-15: a new author, checked by the application and added to the authors of the book, without leaving the form. #}
-<dialog class="modal" id="new-author" data-new-author data-url="{{ url_for('books.check_new_author') }}" aria-labelledby="new-author-title">
+{# RF-15: a new author, publisher, location or donor, checked by the application and chosen for the book,
+   without leaving the form. #}
+<dialog class="modal" id="new-author" data-new-data data-url="{{ url_for('books.check_new_author') }}" data-target='[data-picker][data-name="author"]' aria-labelledby="new-author-title">
   <h2 class="modal-title" id="new-author-title">Nuovo autore</h2>
   <p class="modal-text">Un autore che non è ancora presente. Sarà inserito insieme al libro, quando l'amministratore approverà la richiesta.</p>
   <form class="modal-form" novalidate autocomplete="off">
@@ -155,4 +162,7 @@
     </div>
   </form>
 </dialog>
+{{ new_named_dialog('new-publisher', 'Nuovo editore', url_for('books.check_new_named', kind='publisher'), '#f-publisher', "Aggiungi l'editore") }}
+{{ new_named_dialog('new-location', 'Nuova locazione', url_for('books.check_new_named', kind='location'), '#f-location', 'Aggiungi la locazione') }}
+{{ new_named_dialog('new-donor', 'Nuovo donatore', url_for('books.check_new_named', kind='donor'), '#f-donor', 'Aggiungi il donatore') }}
 {% endblock %}
