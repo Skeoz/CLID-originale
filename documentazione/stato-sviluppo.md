@@ -7,9 +7,9 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti: RF-01…RF-43, RT-01…RT-04, RNF-01, RNF-02 |
+| Sviluppati e accettati | tutti gli altri: RF-01…RF-12, RF-16…RF-25, RF-28…RF-43, RT-01…RT-04, RNF-01, RNF-02 |
 | In corso | nessuno |
-| Da sviluppare | nessuno |
+| Da sviluppare | cambiati nei requisiti: RF-13, RF-14 e RF-15 (anche editore, donatore e locazione nuovi durante l'inserimento o la modifica di un libro), RF-26 e RF-27 (avviso per una locazione con un nome simile) |
 
 ## Requisiti sviluppati
 

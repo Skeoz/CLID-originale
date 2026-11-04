@@ -184,13 +184,13 @@ Chiunque può esportare tutti i libri selezionati, nel loro ordine e con tutti i
 ### 3.3 Libri
 
 **RF-13 Inserire un libro**  
-Un contributore può chiedere di inserire un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; gli autori possono essere anche nuovi. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro è un possibile duplicato di un libro presente, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+Un contributore può chiedere di inserire un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; autori, editore, donatore e locazione possono essere anche nuovi. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro è un possibile duplicato di un libro presente, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
 **RF-14 Modificare un libro**  
-Un contributore può chiedere di modificare tutti i dati di un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; gli autori possono essere anche nuovi. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro modificato è un possibile duplicato di un altro libro, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+Un contributore può chiedere di modificare tutti i dati di un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; autori, editore, donatore e locazione possono essere anche nuovi. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro modificato è un possibile duplicato di un altro libro, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-15 Aggiungere un autore nuovo a un libro**  
-Mentre chiede di inserire o modificare un libro, un contributore può aggiungere un autore che non è presente, senza interrompere l'inserimento o la modifica del libro. Se i dati dell'autore sono corretti, l'autore diventa uno degli autori del libro; altrimenti l'applicazione rifiuta l'aggiunta e chiede di correggere i dati. Se esiste un autore simile, l'applicazione lo segnala e chiede se proseguire. L'autore fa parte della stessa richiesta in attesa del libro e viene inserito solo se la richiesta è approvata.
+**RF-15 Aggiungere dati nuovi a un libro**  
+Mentre chiede di inserire o modificare un libro, un contributore può aggiungere un autore, un editore, un donatore o una locazione che non è presente, senza interrompere l'inserimento o la modifica del libro. Se i dati sono corretti, il dato nuovo diventa uno degli autori, l'editore, il donatore o la locazione del libro; altrimenti l'applicazione rifiuta l'aggiunta e chiede di correggere i dati. Se esiste un autore simile, o un editore, un donatore o una locazione con un nome simile, l'applicazione lo segnala e chiede se proseguire. Il dato nuovo fa parte della stessa richiesta in attesa del libro e viene inserito solo se la richiesta è approvata.
 
 **RF-16 Eliminare un libro**  
 Un contributore può chiedere di eliminare un libro. Se nessun altro libro è la traduzione del libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
@@ -231,10 +231,10 @@ Un contributore può chiedere di eliminare un donatore. Se il donatore non ha do
 ### 3.7 Locazioni
 
 **RF-26 Inserire una locazione**  
-Un contributore può chiedere di inserire una locazione. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+Un contributore può chiedere di inserire una locazione. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste una locazione con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
 **RF-27 Modificare una locazione**  
-Un contributore può chiedere di modificare il nome di una locazione. Se la locazione non è la locazione speciale "non presente al momento" e i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati.
+Un contributore può chiedere di modificare il nome di una locazione. Se la locazione non è la locazione speciale "non presente al momento" e i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un'altra locazione con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
 **RF-28 Eliminare una locazione**  
 Un contributore può chiedere di eliminare una locazione. Se la locazione non è la locazione speciale "non presente al momento" e non vi si trova nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.

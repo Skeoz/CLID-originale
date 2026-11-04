@@ -228,7 +228,7 @@ facoltativo per il contributore.
 | RF-12 Esportare in PDF | 03 |
 | RF-13 Inserire un libro | 07 |
 | RF-14 Modificare un libro | — |
-| RF-15 Aggiungere un autore nuovo a un libro | — |
+| RF-15 Aggiungere dati nuovi a un libro | — |
 | RF-16 Eliminare un libro | — |
 | RF-17 Inserire un autore | — |
 | RF-18 Modificare un autore | — |

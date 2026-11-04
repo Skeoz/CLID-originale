@@ -112,10 +112,13 @@ git log --oneline
 Serve un account gratuito su https://www.pythonanywhere.com (piano
 «Beginner»). Il sito sarà all'indirizzo `https://USERNAME.pythonanywhere.com`.
 
-1. Sul computer, dopo il commit, crea lo zip con solo il codice:
+1. Sul computer, dopo il commit, crea lo zip con solo il codice (il comando
+   funziona da qualunque cartella del progetto, anche da `codice`):
    ```powershell
-   git archive --format=zip -o "$([Environment]::GetFolderPath('Desktop'))\CLID-codice.zip" HEAD codice
+   git -C (git rev-parse --show-toplevel) archive --format=zip -o "$([Environment]::GetFolderPath('Desktop'))\CLID-codice.zip" HEAD codice
    ```
+   Controllo: sul Desktop `CLID-codice.zip` deve pesare circa 150 KB. Se pesa
+   0 KB lo zip è vuoto: non caricarlo e rifai il comando.
 2. **Files**: carica `CLID-codice.zip` nella cartella principale.
 3. **Consoles → Bash**, uno alla volta:
    ```bash
