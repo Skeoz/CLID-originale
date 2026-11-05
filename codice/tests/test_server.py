@@ -1,10 +1,11 @@
-"""SRV-1 (automated part): CLID on a server such as PythonAnywhere."""
+"""SRV-1 (automated part): CLID on a server such as PythonAnywhere; SRV-2: update of an existing database."""
+import json
 import shutil
 from datetime import datetime
 
-from clid import clock, create_app, exporting
+from clid import books, clock, create_app, db, exporting
 from clid.views import auth
-from helpers import ADMIN_PASSWORD, Browser, page_text
+from helpers import ADMIN_PASSWORD, Browser, Data, page_text
 import server
 
 
@@ -46,6 +47,37 @@ def test_srv_1_visitatori_dietro_il_proxy(sample_database, tmp_path):
     assert "Accesso effettuato come giulia.bianchi" in page_text(response)
     # the session cookie travels only over HTTPS
     assert "Secure" in app.test_client().get("/accedi").headers["Set-Cookie"]
+
+
+def test_srv_2_aggiornamento_del_database(sample_database, tmp_path):
+    """A database created before the year of writing existed gets the new column at the start; its data stay."""
+    path = tmp_path / "clid.sqlite3"
+    shutil.copy(sample_database, path)
+    old = db.connect(path)
+    try:
+        book = old.execute("SELECT id FROM books WHERE title = 'Il linguaggio C'").fetchone()[0]
+        request = dict(books.load_data(old, book), title="Un libro chiesto prima", isbn=None, original=None)
+        del request["written_year"]  # an addition asked before the year of writing existed
+        old.execute("ALTER TABLE books DROP COLUMN written_year")
+        old.execute("INSERT INTO requests (user_id, created_at, operation, entity, name, data) VALUES "
+                    "((SELECT id FROM users WHERE username = 'luca.neri'), '2026-10-27T10:00:00', 'add', 'book', "
+                    "'Un libro chiesto prima', ?)", (json.dumps(request),))
+    finally:
+        old.close()
+    app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
+    browser = Browser(app)
+    assert "14 libri in totale" in browser.text("/")
+    assert "Anno di pubblicazione 2004 Anno di scrittura — ISBN" in browser.text(f"/libri/{book}")
+    browser.login("admin")
+    assert "Anno di pubblicazione 2004 Anno di scrittura — ISBN —" in browser.text("/richieste")
+    request_id = Data(app).request_id("Un libro chiesto prima")
+    assert "è stato inserito nel catalogo" in page_text(browser.post(f"/richieste/{request_id}/approva"))
+    assert Data(app).book_data(Data(app).book("Un libro chiesto prima"))["written_year"] is None
+    browser.logout()
+    browser.login("giulia.bianchi")
+    form = Data(app).book_form(book, written_year="1988")
+    assert "Anno di scrittura — 1988" in page_text(browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"}))
 
 
 def test_srv_1_orario_italiano(monkeypatch):

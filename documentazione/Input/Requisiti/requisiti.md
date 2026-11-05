@@ -37,6 +37,7 @@ Un libro è **corretto** se:
 
 - l'edizione è maggiore o uguale a 1;
 - l'anno di pubblicazione è maggiore o uguale a 1942 e non successivo all'anno in corso;
+- l'anno di scrittura, se presente, è maggiore o uguale a 1942 e non successivo all'anno di pubblicazione;
 - almeno uno dei suoi tag è di tipo argomento;
 - l'ISBN, se presente, ha 10 o 13 caratteri, esclusi trattini e spazi (nell'ISBN-10 l'ultimo carattere può essere una X), e la cifra di controllo corretta;
 - nessun altro libro ha lo stesso ISBN;
@@ -62,6 +63,7 @@ Un foglio Excel con una riga per libro e, nella prima riga, i nomi di queste col
 - **Autori**: nell'ordine, separati da punto e virgola, ognuno nella forma "Cognome, Nome" oppure "Cognome", seguita, se l'autore ha la data di nascita, dalla data tra parentesi nella forma GG/MM/AAAA;
 - **Edizione**;
 - **Anno di pubblicazione**;
+- **Anno di scrittura**;
 - **Formato**;
 - **Lingua**;
 - **ISBN**;

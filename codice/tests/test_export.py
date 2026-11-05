@@ -7,8 +7,8 @@ from pypdf import PdfReader
 
 from clid import catalog, db, exporting
 
-COLUMNS = ["Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Formato", "Lingua", "ISBN", "Editore",
-           "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di", "Anni accademici di utilizzo",
+COLUMNS = ["Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "Formato", "Lingua", "ISBN",
+           "Editore", "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di", "Anni accademici di utilizzo",
            "Donatore", "Note"]
 
 
@@ -30,7 +30,8 @@ def test_rf11_1_excel(browser):
                                             "Il linguaggio C"]
     italian = dict(zip(COLUMNS, rows[3]))
     assert italian["Autori"] == "Kernighan, Brian W.; Ritchie, Dennis M."
-    assert (italian["Edizione"], italian["Anno di pubblicazione"]) == (2, 2004)
+    assert (italian["Edizione"], italian["Anno di pubblicazione"], italian["Anno di scrittura"]) == (2, 2004, 1988)
+    assert [row[4] for row in rows[1:3]] == [None, None]  # the other two books have no year of writing
     assert (italian["Formato"], italian["Lingua"]) == ("stampa", "italiano")
     assert italian["ISBN"] == "978-88-7192-200-3"
     assert (italian["Editore"], italian["Locazione"]) == ("Pearson", "Sala lettura, scaffale B2")
@@ -50,7 +51,7 @@ def test_rf11_1_tutti_i_libri_selezionati(browser):
 def test_rf11_2_data_nascita(browser):
     rows = sheet_rows(browser.get("/libri/excel?q=knuth"))
     assert rows[1][1] == "Knuth, Donald E. (10/01/1938)"
-    assert rows[1][13] == "Biblioteca del DIBRIS"
+    assert rows[1][14] == "Biblioteca del DIBRIS"
 
 
 def test_rf12_1_pdf(browser):
@@ -64,12 +65,13 @@ def test_rf12_1_pdf(browser):
     assert first < second < third
     italian = text[third:]
     for item in ("Autori Kernighan, Brian W.; Ritchie, Dennis M.", "Edizione 2", "Anno di pubblicazione 2004",
-                 "ISBN 978-88-7192-200-3", "Lingua italiano", "Formato stampa", "Editore Pearson",
+                 "Anno di scrittura 1988", "ISBN 978-88-7192-200-3", "Lingua italiano", "Formato stampa", "Editore Pearson",
                  "Locazione Sala lettura, scaffale B2", "Traduzione di The C Programming Language", "Argomenti C",
                  "Tipi di istruzione Istituto tecnico, Laurea triennale",
                  "Anni accademici di utilizzo 2019/20–2022/23, 2024/25"):
         assert item in italian, item
     assert "Ricerca per testo «kernighan»" in text
+    assert "Anno di scrittura" not in text[:third]  # the other two books have no year of writing
 
 
 def test_rf12_1_donatore_e_note(browser):
@@ -84,8 +86,8 @@ def test_ui_6_senza_campi_vuoti(browser):
     italian = text[text.index("3. Il linguaggio C"):]
     assert "Donatore" not in italian and "Note" not in italian  # «Il linguaggio C» has neither
     assert "—" not in text
-    rows = exporting.pdf_rows({"title": "T", "authors": [], "edition": 1, "year": 2000, "isbn": None,
-                               "language": "inglese", "format": "stampa", "publisher_name": "P",
+    rows = exporting.pdf_rows({"title": "T", "authors": [], "edition": 1, "year": 2000, "written_year": None,
+                               "isbn": None, "language": "inglese", "format": "stampa", "publisher_name": "P",
                                "location_name": "L", "donor_name": None, "original_title": None, "tags": [],
                                "periods": [], "notes": "  "})
     assert [label for label, _ in rows] == ["Edizione", "Anno di pubblicazione", "Lingua", "Formato", "Editore",
@@ -98,11 +100,22 @@ def test_ui_6_titolo_intestazione_e_numeri_di_pagina(browser):
     assert pages[0].splitlines()[1:6] == ["Libri selezionati", "Tutti i libri del catalogo",
                                           "14 libri · esportato il 27/10/2026",
                                           "1. The Art of Computer Programming. Volume 1: Fundamental Algorithms",
-                                          "Donald E. Knuth · Addison-Wesley, 1968"]
+                                          "Autori Knuth, Donald E. (10/01/1938)"]
     for number, page in enumerate(pages, start=1):
         lines = page.splitlines()
         assert lines[0] == "CLID · Collezione Libri di Informatica per la Didattica"
         assert lines[-1] == f"Pagina {number} di {len(pages)}"
+
+
+def test_ui_7_autori_non_ripetuti_nel_pdf(browser):
+    """Under the title there is the table: authors, publisher and year are not repeated in a line of their own."""
+    text = "\n".join(pdf_pages(browser.get("/libri/pdf?q=basi di dati").data))
+    lines = text.splitlines()
+    title = lines.index("1. Basi di dati")
+    assert lines[title + 1] == "Autori Atzeni, Paolo; Ceri, Stefano; Paraboschi, Stefano; Torlone, Riccardo"
+    assert "Paolo Atzeni" not in text and "McGraw Hill, 2018" not in text
+    assert text.count("Atzeni") == 1 and text.count("McGraw Hill") == 1
+    assert text.count("2018") == text.count("Anno di pubblicazione 2018") + text.count("2018/19") == 2
 
 
 def test_ui_6_dati_brevi_due_per_riga():

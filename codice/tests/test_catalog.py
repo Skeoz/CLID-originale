@@ -116,23 +116,32 @@ def test_rf04_1_dettaglio(browser, data):
     browser.get("/libri?q=linguaggio")
     page = browser.text(f"/libri/{data.book('Il linguaggio C')}")
     for item in ("Il linguaggio C", "Brian W. Kernighan, Dennis M. Ritchie", "Edizione 2", "Anno di pubblicazione 2004",
-                 "ISBN 978-88-7192-200-3", "Lingua italiano", "Formato stampa", "Editore Pearson",
+                 "Anno di scrittura 1988", "ISBN 978-88-7192-200-3", "Lingua italiano", "Formato stampa", "Editore Pearson",
                  "Locazione Sala lettura, scaffale B2", "Traduzione di The C Programming Language",
                  "Istituto tecnico", "Laurea triennale", "Anni accademici di utilizzo 2019/20–2022/23, 2024/25",
                  "← Libri selezionati"):
         assert item in page
     # the original shows its translations
     assert "Traduzioni Il linguaggio C" in browser.text(f"/libri/{data.book('The C Programming Language')}")
+    # the year of writing is optional
+    assert "Anno di scrittura —" in browser.text(f"/libri/{data.book('Modern Operating Systems')}")
 
 
 def test_rf04_2_dettaglio_in_evidenza(browser, data, monkeypatch):
     show_featured(monkeypatch, data, TAOCP)
+    browser.get("/libri?q=python")  # a search before going back to the home page
     html = browser.get("/").get_data(as_text=True)
     assert f'<a class="btn btn-primary" href="/libri/{data.book(TAOCP)}">Vedi il dettaglio</a>' in html
     page = browser.text(f"/libri/{data.book(TAOCP)}")
     for item in (TAOCP, "Donald E. Knuth (10/01/1938)", "Donatore Biblioteca del DIBRIS",
                  "Note Prima edizione, copia storica."):
         assert item in page
+    # the button goes back to the home page, where the book was opened, not to the search made before
+    html = browser.get(f"/libri/{data.book(TAOCP)}").get_data(as_text=True)
+    assert '<p class="back-link"><a href="/">← Pagina iniziale</a></p>' in html
+    browser.get("/libri?q=python")  # a book opened from the selected books goes back to them
+    html = browser.get(f"/libri/{data.book('Think Python')}").get_data(as_text=True)
+    assert '<p class="back-link"><a href="/libri?q=python">← Libri selezionati</a></p>' in html
 
 
 def test_rf05_1_tutti_i_libri(browser, data):

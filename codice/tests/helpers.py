@@ -111,7 +111,7 @@ class Data:
         """The fields of the book form, filled with the data of a saved book."""
         data = self.book_data(book_id)
         form = {"title": data["title"], "author": data["authors"], "edition": str(data["edition"]),
-                "year": str(data["year"]), "isbn": data["isbn"] or "", "language": data["language"],
+                "year": str(data["year"]), "written_year": str(data["written_year"] or ""), "isbn": data["isbn"] or "", "language": data["language"],
                 "format": data["format"], "publisher": data["publisher"], "location": data["location"],
                 "donor": data["donor"] or "", "original": data["original"] or "", "tag": data["tags"],
                 "period_first": [first for first, _ in data["periods"]],
@@ -122,7 +122,7 @@ class Data:
     def new_book_form(self, **changes):
         """The example of the mockups: «Python Crash Course», already in the catalogue without ISBN."""
         form = {"title": "Python Crash Course", "author": [self.author("Matthes", "Eric")], "edition": "3",
-                "year": "2023", "isbn": "978-1-7185-0270-3", "language": "inglese", "format": "stampa",
+                "year": "2023", "written_year": "", "isbn": "978-1-7185-0270-3", "language": "inglese", "format": "stampa",
                 "publisher": self.publisher("No Starch Press"), "location": self.location("Sala lettura, scaffale A2"),
                 "donor": "", "original": "",
                 "tag": [self.tag("Python"), self.tag("Liceo scientifico"), self.tag("Laurea triennale")],

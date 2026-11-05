@@ -19,9 +19,7 @@
 <form method="post" enctype="multipart/form-data" class="card form" autocomplete="off">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <ul class="hint-list">
-    <li>Una riga per libro e, nella prima riga, queste colonne in quest'ordine: Titolo, Autori, Edizione, Anno di
-      pubblicazione, Formato, Lingua, ISBN, Editore, Locazione, Argomenti, Tipi di istruzione, Traduzione di, Anni
-      accademici di utilizzo, Donatore, Note.</li>
+    <li>Una riga per libro e, nella prima riga, queste colonne in quest'ordine: {{ columns|join(', ') }}.</li>
     <li>Autori: «Cognome, Nome» oppure «Cognome», con la data di nascita tra parentesi se c'è, per esempio «Knuth, Donald E.
       (10/01/1938)»; più autori separati da punto e virgola.</li>
     <li>Argomenti e tipi di istruzione: separati da punto e virgola. Anni accademici: «2019/20» oppure «2019/20-2022/23»,

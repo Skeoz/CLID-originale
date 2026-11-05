@@ -144,4 +144,5 @@ Il piano gratuito spegne il sito se non viene rinnovato: almeno una volta al
 mese, in **Web**, premi il pulsante per prolungarlo («Run until 1 month from
 today»). Per pubblicare una nuova versione del codice: rifai lo zip, caricalo,
 nella console `unzip -o CLID-codice.zip` e poi **Reload** (il database in
-`codice/instance` resta).
+`codice/instance` resta; se la nuova versione ha dati nuovi, per esempio
+l'anno di scrittura dei libri, il database si aggiorna da solo all'avvio).

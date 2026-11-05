@@ -5,13 +5,13 @@
 {% if back_url %}{{ back(back_url, 'Libri selezionati') }}{% else %}{{ back(url_for('public.home'), 'Pagina iniziale') }}{% endif %}
 <article class="card book-detail">
   <h1 class="book-title">{{ book.title }}</h1>
-  <p class="featured-authors">{{ book.authors|authors_text }}</p>
   <dl class="fields-grid">
     <div class="wide"><dt>Autori</dt><dd>
       {%- for author in book.authors %}{{ author_full_name(author) }}{% if author.birth_date %} ({{ author.birth_date|date_it }}){% endif %}{{ ', ' if not loop.last }}{% endfor -%}
     </dd></div>
     <div><dt>Edizione</dt><dd>{{ book.edition }}</dd></div>
     <div><dt>Anno di pubblicazione</dt><dd>{{ book.year }}</dd></div>
+    <div><dt>Anno di scrittura</dt><dd>{{ book.written_year or '—' }}</dd></div>
     <div><dt>ISBN</dt><dd>{{ book.isbn or '—' }}</dd></div>
     <div><dt>Lingua</dt><dd>{{ book.language }}</dd></div>
     <div><dt>Formato</dt><dd>{{ book.format }}</dd></div>

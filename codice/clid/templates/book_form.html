@@ -35,6 +35,11 @@
         <input id="f-year" name="year" type="number" min="1942" value="{{ values.year }}" autocomplete="off">
         {{ field_error(errors, 'year') }}
       </div>
+      <div class="field{{ ' has-error' if errors.written_year }}">
+        <label for="f-written-year">Anno di scrittura</label>
+        <input id="f-written-year" name="written_year" type="number" min="1942" value="{{ values.written_year }}" autocomplete="off">
+        {{ field_error(errors, 'written_year') }}
+      </div>
       <div class="field{{ ' has-error' if errors.isbn }}">
         <label for="f-isbn">ISBN</label>
         <input id="f-isbn" name="isbn" value="{{ values.isbn }}" autocomplete="off">

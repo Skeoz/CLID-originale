@@ -56,6 +56,7 @@ CREATE TABLE books (
     title        TEXT    NOT NULL CHECK (title <> ''),
     edition      INTEGER NOT NULL CHECK (edition >= 1),
     year         INTEGER NOT NULL CHECK (year >= 1942),
+    written_year INTEGER CHECK (written_year >= 1942 AND written_year <= year),  -- optional
     isbn         TEXT,               -- ISBN-13, with the hyphens written by the user
     language     TEXT    NOT NULL CHECK (language IN ('italiano', 'inglese', 'francese', 'tedesco', 'spagnolo')),
     format       TEXT    NOT NULL CHECK (format IN ('stampa', 'digitale')),

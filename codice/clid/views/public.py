@@ -21,6 +21,7 @@ def home():
     forbidden = [tag for tag in int_list(request.args.getlist("vietato"))
                  if tag in hierarchy.tags and tag not in required]
     featured, reasons = catalog.featured_book(db)
+    session.pop("last_search", None)  # a book opened from here (the featured book) goes back here
     return render_template("home.html", stats=catalog.stats(db), featured=featured, reasons=reasons,
                            forest=hierarchy.forest(), tag_names={i: t["name"] for i, t in hierarchy.tags.items()},
                            required=required, forbidden=forbidden, text=request.args.get("q", ""))
@@ -63,7 +64,7 @@ def selected_books():
     page = min(max(to_int(request.args.get("pagina")) or 1, 1), pages)
     query = request.query_string.decode("ascii", "replace")
     if len(query) < 1500:
-        session["last_search"] = query  # for the link back from the detail of a book
+        session["last_search"] = query  # the detail of a book opened from here goes back here
     order = request.args.get("ordine") if request.args.get("ordine") in catalog.SORT_ORDERS else "titolo"
     return render_template(
         "books.html", books=found[(page - 1) * per_page: page * per_page], total=len(found), page=page,

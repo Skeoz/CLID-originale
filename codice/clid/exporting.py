@@ -11,12 +11,12 @@ from openpyxl.styles import Font
 from clid import clock, entities, rules
 from clid.text import format_date
 
-COLUMNS = ["Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Formato", "Lingua", "ISBN", "Editore",
-           "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di", "Anni accademici di utilizzo",
+COLUMNS = ["Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "Formato", "Lingua", "ISBN",
+           "Editore", "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di", "Anni accademici di utilizzo",
            "Donatore", "Note"]
 logging.getLogger("fontTools").setLevel(logging.ERROR)  # font subsetting notes are not errors
 
-WIDTHS = [40, 35, 10, 12, 10, 10, 20, 20, 25, 25, 25, 20, 25, 20, 30]
+WIDTHS = [40, 35, 10, 12, 12, 10, 10, 20, 20, 25, 25, 25, 20, 25, 20, 30]
 
 
 def authors_cell(authors):
@@ -40,8 +40,8 @@ def periods_cell(periods):
 
 
 def excel_row(book):
-    return [book["title"], authors_cell(book["authors"]), book["edition"], book["year"], book["format"],
-            book["language"], book["isbn"], book["publisher_name"], book["location_name"],
+    return [book["title"], authors_cell(book["authors"]), book["edition"], book["year"], book["written_year"],
+            book["format"], book["language"], book["isbn"], book["publisher_name"], book["location_name"],
             tags_cell(book, "argomento"), tags_cell(book, "tipo di istruzione"), book["original_isbn"],
             periods_cell(book["periods"]), book["donor_name"], book["notes"]]
 
@@ -90,7 +90,8 @@ _BORDER = (221, 213, 201)
 _LABEL_WIDTH = 42  # mm, names of the data in the table of a book
 _LINE = 4.6  # mm, height of a line of text in the table
 _PAD = 1.3  # mm, space above and below the text of a line of the table
-_PAIRED = {"Edizione", "Anno di pubblicazione", "ISBN", "Lingua", "Formato", "Editore", "Locazione", "Donatore"}
+_PAIRED = {"Edizione", "Anno di pubblicazione", "Anno di scrittura", "ISBN", "Lingua", "Formato", "Editore",
+           "Locazione", "Donatore"}
 
 
 class _Pdf(FPDF):
@@ -148,17 +149,11 @@ class _Pdf(FPDF):
         self.ln(4)
 
     def _heading(self, number, book, dry_run=False):
-        """Number and title, then the authors as on the cover with publisher and year; returns the height."""
-        authors = ", ".join(entities.author_full_name(author) for author in book["authors"])
-        byline = f"{authors} · {book['publisher_name']}, {book['year']}"
-        height = 0
-        for style, size, line, text, colour in (("B", 12.5, 6.5, f"{number}. {book['title']}", _BLUE),
-                                                ("", 9.5, 5, byline, _MUTED)):
-            self.set_font(self.body_font, style, size)
-            self.set_text_color(*colour)
-            height += self.multi_cell(0, line, self.safe(text), align="L", new_x="LMARGIN", new_y="NEXT",
-                                      dry_run=dry_run, output="HEIGHT")
-        return height
+        """Number and title (authors, publisher and year are in the table, only once); returns the height."""
+        self.set_font(self.body_font, "B", 12.5)
+        self.set_text_color(*_BLUE)
+        return self.multi_cell(0, 6.5, self.safe(f"{number}. {book['title']}"), align="L", new_x="LMARGIN",
+                               new_y="NEXT", dry_run=dry_run, output="HEIGHT")
 
     def _texts(self, line):
         """Each field of a line of the table: name, value, where it starts and how wide its value is."""
@@ -216,7 +211,8 @@ def pdf_rows(book):
     """Names and values of the data of a book, without the empty ones."""
     rows = [("Autori", "; ".join(entities.author_label(a) for a in book["authors"])),
             ("Edizione", book["edition"]), ("Anno di pubblicazione", book["year"]),
-            ("ISBN", book["isbn"]), ("Lingua", book["language"]), ("Formato", book["format"]),
+            ("Anno di scrittura", book["written_year"]), ("ISBN", book["isbn"]), ("Lingua", book["language"]),
+            ("Formato", book["format"]),
             ("Editore", book["publisher_name"]), ("Locazione", book["location_name"]),
             ("Donatore", book["donor_name"]), ("Traduzione di", book["original_title"]),
             ("Argomenti", tags_cell(book, "argomento").replace("; ", ", ")),

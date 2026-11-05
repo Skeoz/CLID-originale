@@ -8,8 +8,8 @@ from clid.text import clean_line, clean_text, int_list, sort_key, title_key, to_
 
 # Data of a book, in the order used to show it. The title is the heading of a request.
 FIELDS = [("title", "Titolo"), ("authors", "Autori"), ("edition", "Edizione"),
-          ("year", "Anno di pubblicazione"), ("isbn", "ISBN"), ("language", "Lingua"),
-          ("format", "Formato"), ("publisher", "Editore"), ("location", "Locazione"),
+          ("year", "Anno di pubblicazione"), ("written_year", "Anno di scrittura"), ("isbn", "ISBN"),
+          ("language", "Lingua"), ("format", "Formato"), ("publisher", "Editore"), ("location", "Locazione"),
           ("donor", "Donatore"), ("original", "Traduzione di"), ("tags", "Tag"),
           ("periods", "Anni accademici di utilizzo"), ("notes", "Note")]
 LABELS = dict(FIELDS)
@@ -21,8 +21,8 @@ NEW_NAMED_WORDS = {"publisher": ("nuovo", "editore nuovo", "L'editore nuovo «{}
                    "donor": ("nuovo", "donatore nuovo", "Il donatore nuovo «{}» non è corretto: {}"),
                    "location": ("nuova", "locazione nuova", "La locazione nuova «{}» non è corretta: {}")}
 
-EMPTY_VALUES = {"title": "", "authors": [], "edition": "", "year": "", "isbn": "", "language": "",
-                "format": "", "publisher": None, "location": None, "donor": None, "original": None,
+EMPTY_VALUES = {"title": "", "authors": [], "edition": "", "year": "", "written_year": "", "isbn": "",
+                "language": "", "format": "", "publisher": None, "location": None, "donor": None, "original": None,
                 "tags": [], "periods": [], "notes": ""}
 
 
@@ -33,9 +33,10 @@ def form_values(form):
     return {
         "title": form.get("title", ""), "authors": parse_authors(form.getlist("author")),
         "edition": form.get("edition", "").strip(), "year": form.get("year", "").strip(),
-        "isbn": form.get("isbn", "").strip(), "language": form.get("language", ""),
-        "format": form.get("format", ""), "publisher": parse_named(form.get("publisher")),
-        "location": parse_named(form.get("location")), "donor": parse_named(form.get("donor")),
+        "written_year": form.get("written_year", "").strip(), "isbn": form.get("isbn", "").strip(),
+        "language": form.get("language", ""), "format": form.get("format", ""),
+        "publisher": parse_named(form.get("publisher")), "location": parse_named(form.get("location")),
+        "donor": parse_named(form.get("donor")),
         "original": to_int(form.get("original")), "tags": int_list(form.getlist("tag")),
         "periods": periods, "notes": form.get("notes", ""),
     }
@@ -110,6 +111,7 @@ def values_from_data(data):
     values = dict(data)
     for key in ("edition", "year"):
         values[key] = str(data[key])
+    values["written_year"] = "" if data["written_year"] is None else str(data["written_year"])
     values["isbn"] = data["isbn"] or ""
     values["notes"] = data["notes"] or ""
     return values
@@ -185,6 +187,18 @@ def validate(db, values, book_id=None):
         errors["year"] = ("L'anno di pubblicazione non può essere successivo all'anno in corso "
                           f"({rules.current_year()}).")
 
+    written_year = None  # optional: it can be missing (empty field, or data saved before it existed)
+    if clean_line(values.get("written_year")):
+        written_year = to_int(values.get("written_year"))
+        if written_year is None:
+            errors["written_year"] = ("Scrivi l'anno di scrittura con un numero intero, oppure lascia vuota "
+                                      "la casella.")
+        elif written_year < rules.MIN_YEAR:
+            errors["written_year"] = f"L'anno di scrittura non può essere precedente al {rules.MIN_YEAR}."
+        elif "year" not in errors and written_year > year:
+            errors["written_year"] = ("L'anno di scrittura non può essere successivo all'anno di pubblicazione "
+                                      f"({year}).")
+
     isbn = clean_line(values.get("isbn")) or None
     if isbn:
         problem = rules.isbn_error(isbn)
@@ -245,8 +259,8 @@ def validate(db, values, book_id=None):
             errors["periods"] = " ".join(problems)
     periods.sort()
 
-    data = {"title": title, "authors": authors, "edition": edition, "year": year, "isbn": isbn,
-            "language": language, "format": book_format, "publisher": publisher, "location": location,
+    data = {"title": title, "authors": authors, "edition": edition, "year": year, "written_year": written_year,
+            "isbn": isbn, "language": language, "format": book_format, "publisher": publisher, "location": location,
             "donor": donor, "original": original, "tags": tags, "periods": periods,
             "notes": clean_text(values.get("notes")) or None}
     return data, errors
@@ -292,8 +306,9 @@ def load_data(db, book_id):
         return None
     return {
         "title": row["title"], "authors": [a["id"] for a in book_authors(db, book_id)],
-        "edition": row["edition"], "year": row["year"], "isbn": row["isbn"], "language": row["language"],
-        "format": row["format"], "publisher": row["publisher_id"], "location": row["location_id"],
+        "edition": row["edition"], "year": row["year"], "written_year": row["written_year"], "isbn": row["isbn"],
+        "language": row["language"], "format": row["format"], "publisher": row["publisher_id"],
+        "location": row["location_id"],
         "donor": row["donor_id"], "original": row["original_id"],
         "tags": sorted(r["tag_id"] for r in db.execute("SELECT tag_id FROM book_tags WHERE book_id = ?", (book_id,))),
         "periods": sorted([r["first_year"], r["last_year"]] for r in db.execute(
@@ -321,8 +336,8 @@ def delete_error(db, book_id):
 # --- Saving ---------------------------------------------------------------------------
 
 def _columns(data):
-    return (data["title"], data["edition"], data["year"], data["isbn"], data["language"], data["format"],
-            data["publisher"], data["location"], data["donor"], data["original"], data["notes"])
+    return (data["title"], data["edition"], data["year"], data["written_year"], data["isbn"], data["language"],
+            data["format"], data["publisher"], data["location"], data["donor"], data["original"], data["notes"])
 
 
 def _insert_new_items(db, data):
@@ -350,16 +365,16 @@ def _save_lists(db, book_id, data):
 def insert(db, data):
     data = _insert_new_items(db, data)
     book_id = db.execute(
-        "INSERT INTO books (title, edition, year, isbn, language, format, publisher_id, location_id, "
-        "donor_id, original_id, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", _columns(data)).lastrowid
+        "INSERT INTO books (title, edition, year, written_year, isbn, language, format, publisher_id, location_id, "
+        "donor_id, original_id, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", _columns(data)).lastrowid
     _save_lists(db, book_id, data)
     return book_id
 
 
 def update(db, book_id, data):
     data = _insert_new_items(db, data)
-    db.execute("UPDATE books SET title = ?, edition = ?, year = ?, isbn = ?, language = ?, format = ?, "
-               "publisher_id = ?, location_id = ?, donor_id = ?, original_id = ?, notes = ? WHERE id = ?",
+    db.execute("UPDATE books SET title = ?, edition = ?, year = ?, written_year = ?, isbn = ?, language = ?, "
+               "format = ?, publisher_id = ?, location_id = ?, donor_id = ?, original_id = ?, notes = ? WHERE id = ?",
                _columns(data) + (book_id,))
     _save_lists(db, book_id, data)
 

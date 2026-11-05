@@ -167,8 +167,8 @@ def import_row(db, row):
     donor_name = _text(row["Donatore"])
     values = {
         "title": _text(row["Titolo"]), "authors": author_ids, "edition": to_int(_text(row["Edizione"])),
-        "year": to_int(_text(row["Anno di pubblicazione"])), "isbn": _text(row["ISBN"]),
-        "language": language, "format": book_format,
+        "year": to_int(_text(row["Anno di pubblicazione"])), "written_year": _text(row["Anno di scrittura"]),
+        "isbn": _text(row["ISBN"]), "language": language, "format": book_format,
         "publisher": _named_id(db, "publisher", publisher_name, reasons),
         "location": _named_id(db, "location", location_name, reasons),
         "donor": _named_id(db, "donor", donor_name, reasons) if donor_name else None,

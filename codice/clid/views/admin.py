@@ -117,34 +117,39 @@ def _uploaded_file():
     return path if path.exists() else None
 
 
+def _import_page(**context):
+    """The page «Importa da Excel», which lists the columns of the Excel sheet of the books."""
+    return render_template("admin/import.html", columns=importing.COLUMNS, **context)
+
+
 @bp.route("/importa", methods=["GET", "POST"])
 @role_required("amministratore")
 def import_books():
     """RF-36: load the file -> confirmation -> import -> report."""
     if request.method == "GET":
-        return render_template("admin/import.html")
+        return _import_page()
     step = request.form.get("azione")
     if step == "carica":
         upload = request.files.get("file")
         if upload is None or not upload.filename:
-            return render_template("admin/import.html", error="Scegli il file da importare.")
+            return _import_page(error="Scegli il file da importare.")
         if not upload.filename.lower().endswith(".xlsx"):
-            return render_template("admin/import.html", error="Il file deve essere un foglio Excel (.xlsx).")
+            return _import_page(error="Il file deve essere un foglio Excel (.xlsx).")
         token = secrets.token_hex(16)
         path = _upload_folder() / f"{token}.xlsx"
         upload.save(path)
         rows, problem = importing.read_sheet(path)
         if problem:
             path.unlink(missing_ok=True)
-            return render_template("admin/import.html", error=problem)
+            return _import_page(error=problem)
         if not rows:
             path.unlink(missing_ok=True)
-            return render_template("admin/import.html", error="Il foglio non contiene righe di libri.")
+            return _import_page(error="Il foglio non contiene righe di libri.")
         session["import_token"] = token
         count = f"{len(rows)} {'riga' if len(rows) == 1 else 'righe'}"
         question = (f"Vuoi importare {'la' if len(rows) == 1 else 'le'} {count} del file «{upload.filename}»? "
                     "I libri delle righe corrette saranno aggiunti subito al catalogo, senza richieste in attesa.")
-        return render_template("admin/import.html", confirm=confirm_box(question, "Importa"), token=token)
+        return _import_page(confirm=confirm_box(question, "Importa"), token=token)
     path = _uploaded_file()
     if step == "annulla":
         if path:
@@ -154,13 +159,14 @@ def import_books():
     if step != "conferma":
         abort(400)
     if path is None:
-        return render_template("admin/import.html", error="Il file non è più disponibile: caricalo di nuovo.")
+        return _import_page(error="Il file non è più disponibile: caricalo di nuovo.")
     rows, problem = importing.read_sheet(path)
     path.unlink(missing_ok=True)
     session.pop("import_token", None)
     if problem:
-        return render_template("admin/import.html", error=problem)
+        return _import_page(error=problem)
     report = importing.import_rows(get_db(), rows)
+    session.pop("last_search", None)  # the books opened from the report go back to the home page, not to a search
     return render_template("admin/import_report.html", report=report)
 
 

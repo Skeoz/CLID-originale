@@ -39,6 +39,7 @@ def create_app(config=None):
         # take the visitor's address (used by the login limit) and protocol from its headers.
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
         app.config["SESSION_COOKIE_SECURE"] = True
+    database.upgrade_database(app.config["DATABASE"])
     app.teardown_appcontext(database.close_db)
     _add_security(app)
     _add_template_helpers(app)

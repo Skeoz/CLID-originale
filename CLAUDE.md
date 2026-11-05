@@ -16,8 +16,8 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Se mi dai comandi da terminale, dammeli per Windows (PowerShell).
 
 ## Il dominio (riassunto — i dettagli sono in `documentazione/Input/Requisiti/requisiti.md`)
-- Un libro ha: titolo, autore/i, edizione, anno di pubblicazione, editore, tag
-  (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
+- Un libro ha: titolo, autore/i, edizione, anno di pubblicazione, anno di
+  scrittura (facoltativo), editore, tag (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
   che scuola si può usare), locazione (dove si trova), traduzione di (un altro
   libro), anni accademici di utilizzo, donatore (chi lo ha donato alla biblioteca).
 - Il catalogo si consulta **senza login**: il **visitatore** (non ha un account)

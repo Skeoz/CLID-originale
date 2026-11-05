@@ -1,0 +1,179 @@
+# Sessione 05/11/2026 12:51 — Anno di scrittura dei libri
+
+- **ID sessione:** `d3acc497-b8f2-4873-8e34-109dd20abe35`
+- **Durata:** 12:51 → 13:18 (27 min)
+- **Prompt:** 2
+- **Modello:** claude-opus-5-5
+- **Token totali:** 16.884.625 (input 152, cache write 274.669, cache read 16.533.281, output 76.523)
+
+| # | Ora | Durata | Modello | Input | Cache write | Cache read | Output | Totale |
+|---|-----|--------|---------|------:|------------:|-----------:|-------:|-------:|
+| 1 | 12:51:20 | 832s | claude-opus-5-5 | 116 | 240.172 | 11.580.762 | 56.342 | 11.877.392 |
+| 2 | 13:12:54 | 346s | claude-opus-5-5 | 36 | 34.497 | 4.952.519 | 20.181 | 5.007.233 |
+
+## Prompt 1 — 12:51:20 · claude-opus-5-5
+
+```text
+Ci sono altre modifiche da fare. La prima è aggiungere l'anno di scrittura di un libro all'interno della applicazione. Ho cambiato i requisiti e il class diagram quindi rileggili. Assicurati di incorporarlo in maniera corretta all'interno di tutte le funzionalità della applicazione.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\MEMORY.md` (+1 / -1 righe)
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\clid-implementazione.md` (+3 / -1 righe)
+- `README.md` (+3 / -2 righe)
+- `codice\clid\__init__.py` (+2 / -1 righe)
+- `codice\clid\books.py` (+3 / -2 righe)
+- `codice\clid\db.py` (+23 / -1 righe)
+- `codice\clid\schema.sql` (+3 / -2 righe)
+- `codice\clid\templates\book_detail.html` (+2 / -1 righe)
+- `codice\clid\templates\book_form.html` (+8 / -3 righe)
+- `codice\tests\test_books.py` (+87 / -3 righe)
+- `codice\tests\test_import.py` (+2 / -4 righe)
+- `codice\tests\test_server.py` (+44 / -12 righe)
+- `documentazione\stato-sviluppo.md` (+3 / -3 righe)
+- `documentazione\test-accettazione.md` (+55 / -27 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Leggo i requisiti, il class diagram e lo stato del codice.
+
+Ora leggo il codice che riguarda i libri.
+
+Test di accettazione scritti. Ora il codice, partendo dal database.
+
+Sistemo l'impaginazione di due righe e passo al resto (richieste, modulo, dettaglio).
+
+Ora il modulo del libro e il dettaglio.
+
+Il codice principale è aggiornato (database, controlli, modulo, dettaglio, richieste, Excel, PDF, import, dati di esempio). Ora aggiorno e aggiungo i test automatici.
+
+Sto scrivendo i test automatici nuovi (inserimento, modifica, approvazione e aggiornamento di un database già esistente, come quello del sito pubblicato).
+
+Tutti i 182 test (senza quelli del browser) passano. Ora eseguo anche i test nel browser (Edge, Chrome, Firefox).
+
+Tutti i 206 test passano, compresi quelli nel browser. Ora rileggo le modifiche per errori e sicurezza (regola 6) e controllo il README.
+
+Tre piccole sistemazioni di impaginazione nel codice (nessun cambiamento di comportamento).
+
+Il database del sito pubblicato non è dentro lo zip, quindi non viene toccato. Aggiorno gli esiti in test-accettazione.md, visto che i test automatici passano.
+
+Rieseguo tutti i test dopo le ultime sistemazioni.
+
+Tutti i 206 test passano. Aggiorno la memoria del progetto con lo stato di questa modifica.
+
+L'anno di scrittura ora fa parte dell'applicazione. Tutti i 206 test automatici passano, compresi quelli nei browser Edge, Chrome e Firefox.
+
+## Cosa fa adesso l'applicazione
+- **Modulo del libro** (inserimento e modifica): c'è la casella «Anno di scrittura», accanto all'anno di pubblicazione. È facoltativa, quindi non ha l'asterisco. L'applicazione rifiuta un anno precedente al 1942, un anno successivo all'anno di pubblicazione e un testo che non è un numero. Un anno uguale a quello di pubblicazione va bene.
+- **Approvazione delle richieste**: il controllo viene ripetuto quando l'amministratore approva. Per esempio, se nel frattempo un'altra richiesta ha anticipato l'anno di pubblicazione, la richiesta non si approva e resta in attesa.
+- **Dettaglio del libro**: compare la riga «Anno di scrittura», con «—» se manca.
+- **Richieste**: l'anno di scrittura compare tra i dati delle richieste e nella tabella Prima/Dopo delle modifiche.
+- **Excel**: c'è la nuova colonna «Anno di scrittura», subito dopo «Anno di pubblicazione».
+- **PDF**: c'è la riga «Anno di scrittura» solo per i libri che ce l'hanno.
+- **Importa da Excel**: legge la nuova colonna e la controlla come nel modulo. La pagina elenca le colonne compresa quella nuova.
+- **Dati di esempio**: hanno l'anno di scrittura solo «Il linguaggio C» (1988) e «Reti di calcolatori» (2010). Il file `codice/esempi/libri-da-importare.xlsx` ha una 7ª riga, rifiutata perché l'anno di scrittura è successivo a quello di pubblicazione.
+- **Database già esistenti** (quello sul tuo computer e quello di PythonAnywhere): all'avvio ricevono da soli il nuovo dato, senza perdere libri, utenti o richieste.
+
+**Requisiti coperti:** le definizioni «Libro corretto» e «Foglio Excel dei libri», quindi RF-04, RF-11, RF-12, RF-13, RF-14 e RF-36.
+
+## Come provarla
+1. Test automatici, nel terminale di VS Code:
+   ```powershell
+   cd codice
+   python -m pytest
+   ```
+   Alla fine deve comparire «206 passed».
+2. Test a mano. Bisogna ricaricare i dati di esempio, perché quelli che hai adesso non hanno gli anni di scrittura. Alla domanda sul database rispondi `SI`: quello di prima viene salvato in una copia. Poi rispondi `s` per caricare i dati di esempio.
+   ```powershell
+   cd codice
+   python initialize.py
+   python start.py
+   ```
+   Poi segui in `documentazione/test-accettazione.md` i test nuovi o cambiati: RF-04.1, RF-11.1, RF-12.1, RF-13.8, RF-14.5, RF-14.6, RF-36.1, RF-36.2, UI-6 e SRV-2.
+3. Sito pubblicato: dopo il commit, rifai lo zip e caricalo come dice il README, poi premi **Reload**. Il database del sito si aggiorna da solo (test SRV-2). I libri già presenti sul sito non hanno l'anno di scrittura, quindi lì RF-04.1 mostra «—» invece di 1988.
+
+## Scelte che ho fatto (dimmi se vanno bene)
+- L'anno di scrittura non è nella ricerca per testo, nella ricerca per condizioni, nell'ordinamento e nel riquadro del libro in evidenza, perché i requisiti non lo elencano lì.
+- Un foglio Excel senza la colonna «Anno di scrittura», per esempio uno esportato prima di oggi, viene rifiutato all'import con l'elenco delle colonne giuste. Per importarlo bisogna aggiungere la colonna, anche vuota.
+
+## Cosa manca
+- Sul sito pubblicato l'aggiornamento va verificato a mano dopo averlo ricaricato.
+- In `stato-sviluppo.md` la modifica è segnata «in corso» finché non la accetti.
+
+Non ho fatto commit né push.
+
+</details>
+
+---
+
+## Prompt 2 — 13:12:54 · claude-opus-5-5
+
+```text
+[immagine allegata]
+[immagine allegata]
+accetto la modifica. Ora ti chiedo di modificare questo. Sia nel dettaglio del libro che nell'export pdf avviene una ripetizione degli autori(nel pdf si ripete anche l'anno). Rimuovi la scritta sotto il titolo siccome non serve in entrambe le parti. Inoltre se apro il dettaglio del libro in evidenza e poi torno indietro, mi porta ai libri selezionati e non alla home. Aggiusta anche questo.
+```
+
+**File modificati da Claude:**
+- `codice\tests\test_export.py` (+3 / -3 righe)
+- `documentazione\stato-sviluppo.md` (+1 / -1 righe)
+- `documentazione\test-accettazione.md` (+18 / -9 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Bene, segno come accettato l'anno di scrittura e poi passo alle due correzioni. Prima guardo dove compaiono la riga sotto il titolo e il bottone «←» del dettaglio.
+
+Prima consolido la modifica accettata (regola 9): aggiorno `stato-sviluppo.md`.
+
+Ora scrivo i test di accettazione per le due correzioni, prima del codice.
+
+Ora il codice: tolgo la riga sotto il titolo nel dettaglio e nel PDF.
+
+Ora il bottone «←» del dettaglio: aprendo la pagina iniziale (o il resoconto dell'import) l'applicazione dimentica l'ultima ricerca come «pagina da cui si arriva».
+
+Ora i test automatici per le due correzioni.
+
+Il test sbagliava a contare: «2018» compare anche nell'anno accademico «2018/19». Lo correggo.
+
+Tutti i 209 test passano. Aggiorno gli esiti in test-accettazione.md.
+
+Aggiorno la memoria con quello che ho imparato da questa correzione.
+
+Ho fatto le due correzioni: gli autori non si ripetono più sotto il titolo e dal libro in evidenza il bottone «←» riporta alla pagina iniziale. Tutti i 209 test automatici passano, compresi quelli nei browser. Prima ho segnato l'anno di scrittura come accettato in `documentazione/stato-sviluppo.md`, insieme alle scelte che avevo fatto.
+
+## Cosa ho cambiato
+- **Autori ripetuti**:
+  - Nel dettaglio del libro ho tolto la riga con gli autori sotto il titolo: ora gli autori compaiono solo nella riga «Autori».
+  - Nel PDF ho tolto la riga «autori · editore, anno»: sotto il titolo c'è subito la tabella, dove autori, editore e anno compaiono una sola volta.
+  - Nel riquadro del libro in evidenza della pagina iniziale la riga con gli autori resta, perché lì non si ripetono.
+  - Quella riga del PDF faceva parte del PDF chiesto dalla professoressa (test UI-6): ho aggiornato anche la descrizione di UI-6.
+- **Bottone «←» del libro in evidenza**: ora porta alla pagina iniziale anche se prima avevi fatto una ricerca. Ho corretto anche un caso simile: un libro aperto dal resoconto di «Importa da Excel» ora riporta alla pagina iniziale. Un libro aperto dall'elenco dei libri selezionati continua a riportare all'elenco.
+
+## Come provarle
+1. Test automatici:
+   ```powershell
+   cd codice
+   python -m pytest
+   ```
+   Alla fine deve comparire «209 passed».
+2. A mano: avvia l'applicazione.
+   ```powershell
+   cd codice
+   python start.py
+   ```
+   Poi segui in `documentazione/test-accettazione.md` i test **UI-7** (dettaglio e PDF di «Basi di dati») e **RF-04.2** (una ricerca, poi la pagina iniziale, poi «Vedi il dettaglio» e il bottone «←»).
+3. Per vederle sul sito pubblicato bisogna caricare di nuovo il codice, come dice il README.
+
+Non manca niente. Non ho fatto commit né push.
+
+## Regole da aggiungere a CLAUDE.md (regola 9)
+Da quello che si è imparato con l'anno di scrittura e con queste correzioni, propongo:
+1. «Quando cambiano i dati di un libro (requisiti o class diagram), il nuovo dato va portato in tutte le funzioni: modulo, controlli (anche quando l'amministratore approva), dettaglio, richieste, Excel, PDF, import e dati di esempio. Il database già esistente, anche quello del sito pubblicato, si aggiorna da solo senza perdere dati.»
+2. «Nelle schermate e nel PDF ogni dato compare una sola volta.»
+3. «Il bottone «← …» riporta alla pagina da cui si è arrivati davvero (per esempio dal libro in evidenza alla pagina iniziale).»
+
+Le aggiungo solo se mi dai l'OK.
+
+</details>
+
+---

@@ -240,7 +240,8 @@ def view(db, request):
     if entity == "book":
         current = books.load_data(db, target) if target else None
         if operation == "add":
-            shown["fields"] = [(label, books.describe(db, key, data[key])) for key, label in books.FIELDS[1:]]
+            # data.get: a request made before a datum existed (the year of writing) does not have it
+            shown["fields"] = [(label, books.describe(db, key, data.get(key))) for key, label in books.FIELDS[1:]]
         elif current is None:
             shown["note"] = "Il libro non esiste più."
         elif operation == "edit":

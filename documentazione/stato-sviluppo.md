@@ -7,8 +7,8 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti gli altri: RF-01…RF-12, RF-16…RF-25, RF-28…RF-43, RT-01…RT-04, RNF-01, RNF-02 |
-| In corso | sviluppati, da provare e accettare: RF-13, RF-14 e RF-15 (anche editore, donatore e locazione nuovi durante l'inserimento o la modifica di un libro), RF-26 e RF-27 (avviso per una locazione con un nome simile) |
+| Sviluppati e accettati | tutti: RF-01…RF-43, RT-01…RT-04, RNF-01, RNF-02 (compreso l'anno di scrittura facoltativo del libro) |
+| In corso | nessun requisito; correzioni dell'interfaccia sviluppate, da provare e accettare: autori non ripetuti sotto il titolo nel dettaglio e nel PDF (UI-7), «← Pagina iniziale» dal dettaglio del libro in evidenza (RF-04.2, UI-2) |
 | Da sviluppare | nessuno |
 
 ## Requisiti sviluppati
@@ -92,7 +92,22 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
 - gli autori nuovi di un libro sono controllati anche tra loro (non si
   possono aggiungere due omonimi senza data di nascita) e di nuovo quando
   l'amministratore approva la richiesta: se nel frattempo non sono più
-  corretti, la richiesta non si approva e resta in attesa.
+  corretti, la richiesta non si approva e resta in attesa;
+- allo stesso modo l'editore, la locazione e il donatore nuovi di un libro
+  sono controllati di nuovo quando l'amministratore approva la richiesta (per
+  esempio se nel frattempo è stato inserito un editore con lo stesso nome);
+  ogni libro ha al massimo un editore, una locazione e un donatore nuovi: se
+  se ne aggiunge un altro, prende il posto di quello aggiunto prima;
+- le finestre «Nuovo editore», «Nuova locazione» e «Nuovo donatore» hanno solo
+  il titolo, il nome e i bottoni, senza frasi di spiegazione;
+- l'anno di scrittura non si usa nella ricerca per testo, nella ricerca per
+  condizioni, nell'ordinamento e nel riquadro del libro in evidenza, perché i
+  requisiti non lo elencano lì;
+- un foglio Excel senza la colonna «Anno di scrittura» (per esempio uno
+  esportato prima che ci fosse) non si importa: l'applicazione elenca le
+  colonne giuste;
+- un database creato prima dell'anno di scrittura (anche quello del sito
+  pubblicato) riceve il nuovo dato da solo all'avvio, senza perdere niente.
 
 ## Limiti noti
 

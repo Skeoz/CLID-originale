@@ -70,6 +70,9 @@ contributori `giulia.bianchi`, `luca.neri`, `sara.gialli` e `marco.verdi`
 | Java. Fondamenti di programmazione | Deitel P., Deitel H. | 3 | 2011 | Apogeo | Sala lettura, scaffale B2 | Java, Istituto tecnico |
 | Reti di calcolatori | Tanenbaum, Wetherall | 5 | 2011 | Pearson | Sala lettura, scaffale B3 | Reti, Laurea triennale |
 
+**Anno di scrittura** — ce l'hanno solo «Il linguaggio C» (1988) e «Reti di
+calcolatori» (2010); gli altri libri non ce l'hanno.
+
 **Senza libri**: gli autori «Bianchi, Anna» e due omonimi «Rossi, Mario»
 (nati il 12/03/1960 e il 05/07/1975); gli editori «Green Tea Press» e
 «Jackson Libri»; il donatore «Mario Rossi»; le locazioni «Sala riunioni,
@@ -162,14 +165,14 @@ messaggio).
 #### RF-04.1 · Dettaglio di un libro selezionato
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** ricerca per testo `linguaggio`; clic sul titolo «Il linguaggio C».
-- **Risultato atteso:** tutti i dati: autori Brian W. Kernighan e Dennis M. Ritchie, edizione 2, anno 2004, ISBN 978-88-7192-200-3, lingua italiano, formato stampa, editore Pearson, locazione Sala lettura, scaffale B2, traduzione di «The C Programming Language», tag C, Istituto tecnico, Laurea triennale, anni accademici di utilizzo 2019/20–2022/23, 2024/25; in alto il bottone «← Libri selezionati».
+- **Risultato atteso:** tutti i dati: autori Brian W. Kernighan e Dennis M. Ritchie, edizione 2, anno di pubblicazione 2004, anno di scrittura 1988, ISBN 978-88-7192-200-3, lingua italiano, formato stampa, editore Pearson, locazione Sala lettura, scaffale B2, traduzione di «The C Programming Language», tag C, Istituto tecnico, Laurea triennale, anni accademici di utilizzo 2019/20–2022/23, 2024/25; in alto il bottone «← Libri selezionati». Nel dettaglio di un libro senza anno di scrittura (per esempio «Modern Operating Systems») accanto ad «Anno di scrittura» c'è «—».
 - **Automatico:** `test_catalog.py::test_rf04_1_dettaglio` · **Esito:** superato
 
 #### RF-04.2 · Dettaglio del libro in evidenza
-- **Situazione di partenza:** dati di esempio; nella pagina iniziale il libro in evidenza è «The Art of Computer Programming. Volume 1: Fundamental Algorithms» (se è un altro, ricaricare la pagina finché compare).
-- **Azioni:** «Vedi il dettaglio».
-- **Risultato atteso:** il dettaglio di quel libro, con l'autore «Donald E. Knuth (10/01/1938)», il donatore «Biblioteca del DIBRIS» e le note. Nel dettaglio non c'è più il bottone «Metti in evidenza» (il libro in evidenza non lo sceglie più l'amministratore).
-- **Automatico:** `test_catalog.py::test_rf04_2_dettaglio_in_evidenza` e `test_catalog.py::test_libro_in_evidenza_non_si_sceglie` · **Esito:** superato
+- **Situazione di partenza:** dati di esempio; prima è stata fatta una ricerca (per esempio per testo `python`) e poi si è tornati alla pagina iniziale; nella pagina iniziale il libro in evidenza è «The Art of Computer Programming. Volume 1: Fundamental Algorithms» (se è un altro, ricaricare la pagina finché compare).
+- **Azioni:** «Vedi il dettaglio»; poi il bottone «←» in alto.
+- **Risultato atteso:** il dettaglio di quel libro, con l'autore «Donald E. Knuth (10/01/1938)», il donatore «Biblioteca del DIBRIS» e le note. Nel dettaglio non c'è più il bottone «Metti in evidenza» (il libro in evidenza non lo sceglie più l'amministratore). In alto il bottone è «← Pagina iniziale» e riporta alla pagina iniziale, non ai libri selezionati della ricerca fatta prima.
+- **Automatico:** `test_catalog.py::test_rf04_2_dettaglio_in_evidenza` e `test_catalog.py::test_libro_in_evidenza_non_si_sceglie` · **Esito:** superato (corretto dopo la segnalazione dell'utente: dopo una ricerca il bottone riportava ai libri selezionati invece che alla pagina iniziale)
 
 ### RF-05 Vedere tutti i libri
 
@@ -272,7 +275,7 @@ messaggio).
 #### RF-11.1 · Foglio Excel dei libri selezionati
 - **Situazione di partenza:** ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in Excel» e aprire il file.
-- **Risultato atteso:** prima riga con le colonne Titolo, Autori, Edizione, Anno di pubblicazione, Formato, Lingua, ISBN, Editore, Locazione, Argomenti, Tipi di istruzione, Traduzione di, Anni accademici di utilizzo, Donatore, Note; poi i 3 libri nell'ordine 1984, 1988, 2004. Per «Il linguaggio C»: Autori «Kernighan, Brian W.; Ritchie, Dennis M.», Traduzione di «978-0-13-110362-7», Anni accademici «2019/20-2022/23; 2024/25». Tutti i libri selezionati, non solo quelli della pagina.
+- **Risultato atteso:** prima riga con le colonne Titolo, Autori, Edizione, Anno di pubblicazione, Anno di scrittura, Formato, Lingua, ISBN, Editore, Locazione, Argomenti, Tipi di istruzione, Traduzione di, Anni accademici di utilizzo, Donatore, Note; poi i 3 libri nell'ordine 1984, 1988, 2004. Per «Il linguaggio C»: Autori «Kernighan, Brian W.; Ritchie, Dennis M.», Anno di scrittura 1988, Traduzione di «978-0-13-110362-7», Anni accademici «2019/20-2022/23; 2024/25». Per gli altri due libri la casella «Anno di scrittura» è vuota. Tutti i libri selezionati, non solo quelli della pagina.
 - **Automatico:** `test_export.py::test_rf11_1_excel` · **Esito:** superato
 
 #### RF-11.2 · Data di nascita degli autori
@@ -286,7 +289,7 @@ messaggio).
 #### RF-12.1 · PDF dei libri selezionati
 - **Situazione di partenza:** ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in PDF» e aprire il file.
-- **Risultato atteso:** un PDF con i 3 libri nell'ordine 1984, 1988, 2004, ognuno con tutti i suoi dati che non sono vuoti (autori, edizione, anno, editore, ISBN, lingua, formato, locazione, donatore, traduzione di, argomenti, tipi di istruzione, anni accademici, note). Come il PDF deve apparire: UI-6.
+- **Risultato atteso:** un PDF con i 3 libri nell'ordine 1984, 1988, 2004, ognuno con tutti i suoi dati che non sono vuoti (autori, edizione, anno di pubblicazione, anno di scrittura, editore, ISBN, lingua, formato, locazione, donatore, traduzione di, argomenti, tipi di istruzione, anni accademici, note). «Il linguaggio C» ha la riga «Anno di scrittura 1988»; gli altri due libri non hanno l'anno di scrittura e quindi non hanno quella riga. Come il PDF deve apparire: UI-6.
 - **Automatico:** `test_export.py::test_rf12_1_pdf` e `test_export.py::test_rf12_1_donatore_e_note` (donatore, note e data di nascita degli autori, per i libri che li hanno) · **Esito:** superato
 
 ## Libri
@@ -335,6 +338,12 @@ messaggio).
 - **Risultato atteso:** gli autori compaiono numerati nell'ordine scelto; «Tag scelti» si aggiorna a ogni casella; i periodi si aggiungono e si tolgono; il libro scelto compare nel campo.
 - **Automatico:** `test_browser.py::test_rf13_7_scelte_nel_modulo` (in Edge, Chrome e Firefox) · **Esito:** superato
 
+#### RF-13.8 · Anno di scrittura
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «+ Inserisci libro» con i dati di RF-13.6 (anno di pubblicazione 2020). Nella casella «Anno di scrittura», accanto all'anno di pubblicazione, scrivere uno alla volta `1941`, `2021` e `duemila`, ogni volta con «Inserisci». Poi scrivere `2019`, «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
+- **Risultato atteso:** la casella «Anno di scrittura» non ha l'asterisco: è facoltativa (in RF-13.6 è vuota e il libro è corretto). Con `1941` l'errore «L'anno di scrittura non può essere precedente al 1942.»; con `2021` «L'anno di scrittura non può essere successivo all'anno di pubblicazione (2020).»; con `duemila` «Scrivi l'anno di scrittura con un numero intero, oppure lascia vuota la casella.». In questi casi il modulo resta aperto con i dati scritti e nessuna richiesta è registrata. Con `2019` la richiesta è registrata e in «Le mie richieste» mostra «Anno di scrittura 2019»; un anno di scrittura uguale all'anno di pubblicazione va bene. Dopo l'approvazione il dettaglio di «Algoritmi e programmazione» mostra «Anno di scrittura 2019».
+- **Automatico:** `test_books.py::test_rf13_8_anno_di_scrittura` · **Esito:** superato
+
 ### RF-14 Modificare un libro
 
 #### RF-14.1 · Modifica registrata come richiesta
@@ -360,6 +369,18 @@ messaggio).
 - **Azioni:** «Modifica» su un libro e subito «Salva le modifiche».
 - **Risultato atteso:** il messaggio «Non hai cambiato nessun dato del libro.»; nessuna richiesta.
 - **Automatico:** `test_books.py::test_rf14_4_nessun_cambiamento` · **Esito:** superato
+
+#### RF-14.5 · Anno di scrittura nella modifica
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** dettaglio di «Modern Operating Systems» → «Modifica»; Anno di scrittura `2013`; «Salva le modifiche»; «Chiedi la modifica». Poi dettaglio di «Il linguaggio C» → «Modifica»: il modulo mostra l'anno di scrittura 1988; anno di pubblicazione `1985`; «Salva le modifiche». Poi, nello stesso modulo, rimettere l'anno di pubblicazione `2004` e svuotare la casella Anno di scrittura; «Salva le modifiche»; «Chiedi la modifica».
+- **Risultato atteso:** la prima richiesta mostra solo la riga Anno di scrittura: prima «—», dopo «2013». Con l'anno di pubblicazione 1985 l'errore «L'anno di scrittura non può essere successivo all'anno di pubblicazione (1985).» e nessuna richiesta. La terza richiesta mostra solo la riga Anno di scrittura: prima «1988», dopo «—».
+- **Automatico:** `test_books.py::test_rf14_5_anno_di_scrittura` · **Esito:** superato
+
+#### RF-14.6 · Anno di scrittura non più corretto all'approvazione
+- **Situazione di partenza:** giulia.bianchi ha chiesto di cambiare l'anno di scrittura di «Modern Operating Systems» (anno di pubblicazione 2014) in `2013`; luca.neri ha chiesto di cambiare l'anno di pubblicazione dello stesso libro in `2012`; accesso come admin.
+- **Azioni:** approvare la richiesta di luca.neri; poi quella di giulia.bianchi.
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: L'anno di scrittura non può essere successivo all'anno di pubblicazione (2012).…» e resta in attesa; il libro non ha l'anno di scrittura.
+- **Automatico:** `test_books.py::test_rf14_6_anno_di_scrittura_non_piu_corretto` · **Esito:** superato
 
 ### RF-15 Aggiungere dati nuovi a un libro
 
@@ -719,15 +740,15 @@ Editori, Donatori, Locazioni e Tag.
 ### RF-36 Importare libri da Excel
 
 #### RF-36.1 · Importazione con resoconto
-- **Situazione di partenza:** accesso come admin; il file di esempio `codice/esempi/libri-da-importare.xlsx` (6 righe di libri).
+- **Situazione di partenza:** accesso come admin; il file di esempio `codice/esempi/libri-da-importare.xlsx` (7 righe di libri, con la colonna «Anno di scrittura» dopo «Anno di pubblicazione»).
 - **Azioni:** «Importa da Excel»; scegliere il file; «Carica il file»; «Importa» nella richiesta di conferma.
-- **Risultato atteso:** il resoconto: importati 3 libri («Programmare in Python», «Python Crash Course», «Basi di dati: esercizi»); non importate 3 righe con il motivo (riga 3: anno successivo all'anno in corso; riga 5: il libro indicato in «Traduzione di» non è nel catalogo; riga 6: il tag «Università» della colonna Argomenti è un tipo di istruzione); possibile duplicato: «Python Crash Course». Sono stati aggiunti l'autore «Verdi, Lucia», l'editore «Hoepli», la locazione «Sala lettura, scaffale C1», il donatore «Associazione Amici della Biblioteca» e l'argomento «Didattica dell'informatica»; niente della riga 3 (per esempio l'autore «Rossi, Paolo»). Nessuna richiesta in attesa nuova.
+- **Risultato atteso:** la pagina «Importa da Excel» elenca le colonne del foglio, compresa «Anno di scrittura». Il resoconto: importati 3 libri («Programmare in Python», «Python Crash Course», «Basi di dati: esercizi»); non importate 4 righe con il motivo (riga 3: anno successivo all'anno in corso; riga 5: il libro indicato in «Traduzione di» non è nel catalogo; riga 6: il tag «Università» della colonna Argomenti è un tipo di istruzione; riga 8: l'anno di scrittura (2017) è successivo all'anno di pubblicazione (2015)); possibile duplicato: «Python Crash Course». Sono stati aggiunti l'autore «Verdi, Lucia», l'editore «Hoepli», la locazione «Sala lettura, scaffale C1», il donatore «Associazione Amici della Biblioteca» e l'argomento «Didattica dell'informatica»; niente della riga 3 (per esempio l'autore «Rossi, Paolo»). «Programmare in Python» ha l'anno di scrittura 2020; gli altri libri importati non lo hanno. Nessuna richiesta in attesa nuova.
 - **Automatico:** `test_import.py::test_rf36_1_importazione` · **Esito:** superato
 
 #### RF-36.2 · File sbagliato
 - **Situazione di partenza:** accesso come admin.
-- **Azioni:** caricare un file che non è un foglio Excel dei libri (per esempio un'immagine o un foglio con altre colonne).
-- **Risultato atteso:** un messaggio di errore che spiega il problema; nessun libro importato.
+- **Azioni:** caricare un file che non è un foglio Excel dei libri (per esempio un'immagine, un foglio con altre colonne o un foglio con le colonne di prima, senza «Anno di scrittura»).
+- **Risultato atteso:** un messaggio di errore che spiega il problema (per il foglio con altre colonne o senza «Anno di scrittura»: «Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne …», con l'elenco delle colonne); nessun libro importato.
 - **Automatico:** `test_import.py::test_rf36_2_file_sbagliato` · **Esito:** superato
 
 #### RF-36.3 · Esportare e reimportare
@@ -840,8 +861,8 @@ menu dell'account.
 - **Riferimento:** richiesta dell'utente dopo la prova dell'applicazione.
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** aprire le schermate del visitatore, del contributore e dell'amministratore.
-- **Risultato atteso:** in cima a ogni schermata, tranne la pagina iniziale, c'è un bottone «← …» che porta alla pagina da cui si arriva: per esempio «← Pagina iniziale» da «Accedi», «Tutti i libri», «Le mie richieste» (tutte e due le schede), «Gestione Dati» o «Contributori»; «← Dettaglio del libro» dalla modifica di un libro; «← Editori» da «Nuovo editore»; «← Contributori» da «Nuovo contributore»; «← Tutti i tag» dalla pagina di un tag; «← Libri selezionati» dal dettaglio di un libro trovato con una ricerca.
-- **Automatico:** `test_interface.py` (tutti i test `test_ui_2_…`) · **Esito:** superato
+- **Risultato atteso:** in cima a ogni schermata, tranne la pagina iniziale, c'è un bottone «← …» che porta alla pagina da cui si arriva: per esempio «← Pagina iniziale» da «Accedi», «Tutti i libri», «Le mie richieste» (tutte e due le schede), «Gestione Dati» o «Contributori»; «← Dettaglio del libro» dalla modifica di un libro; «← Editori» da «Nuovo editore»; «← Contributori» da «Nuovo contributore»; «← Tutti i tag» dalla pagina di un tag; «← Libri selezionati» dal dettaglio di un libro trovato con una ricerca; «← Pagina iniziale» dal dettaglio del libro in evidenza e da quello di un libro aperto dal resoconto di «Importa da Excel», anche se prima era stata fatta una ricerca.
+- **Automatico:** `test_interface.py` (tutti i test `test_ui_2_…`) e `test_catalog.py::test_rf04_2_dettaglio_in_evidenza` · **Esito:** superato (corretto il ritorno dal dettaglio del libro in evidenza, segnalato dall'utente)
 
 #### UI-3 · Niente suggerimenti del browser nelle caselle di testo
 - **Riferimento:** richiesta dell'utente dopo la prova dell'applicazione.
@@ -870,8 +891,17 @@ menu dell'account.
 - **Riferimento:** richiesta della professoressa dopo la prova dell'applicazione.
 - **Situazione di partenza:** dati di esempio; ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in PDF» e aprire il file.
-- **Risultato atteso:** in cima alla prima pagina il titolo «Libri selezionati», la ricerca fatta, il numero dei libri e la data. Ogni libro inizia con il numero e il titolo in evidenza, poi gli autori come sulla copertina e l'editore con l'anno; sotto, una tabella a righe alternate con i dati del libro, dove i dati brevi (edizione, anno, ISBN, lingua, formato, editore, locazione, donatore) stanno due per riga. I dati vuoti non compaiono: «Il linguaggio C» non ha donatore né note, quindi nel suo riquadro non ci sono le righe «Donatore» e «Note», e in tutto il PDF non c'è nessun trattino «—» al posto di un dato. Un libro non è mai diviso tra due pagine. In ogni pagina c'è in alto il nome dell'applicazione e in fondo «Pagina N di M».
+- **Risultato atteso:** in cima alla prima pagina il titolo «Libri selezionati», la ricerca fatta, il numero dei libri e la data. Ogni libro inizia con il numero e il titolo in evidenza; sotto, senza altre righe in mezzo (UI-7), una tabella a righe alternate con i dati del libro, dove i dati brevi (edizione, anno di pubblicazione, anno di scrittura, ISBN, lingua, formato, editore, locazione, donatore) stanno due per riga. I dati vuoti non compaiono: «Il linguaggio C» non ha donatore né note, quindi nel suo riquadro non ci sono le righe «Donatore» e «Note», e in tutto il PDF non c'è nessun trattino «—» al posto di un dato. Un libro non è mai diviso tra due pagine. In ogni pagina c'è in alto il nome dell'applicazione e in fondo «Pagina N di M».
 - **Automatico:** `test_export.py` (i test `test_ui_6_…`) · **Esito:** superato
+
+## Interfaccia (correzioni chieste dopo la prova dell'anno di scrittura)
+
+#### UI-7 · Autori non ripetuti sotto il titolo
+- **Riferimento:** richiesta dell'utente: gli autori (e nel PDF l'editore e l'anno) comparivano due volte.
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** aprire il dettaglio di «Basi di dati»; poi cercare `basi di dati`, «Esporta in PDF» e aprire il file.
+- **Risultato atteso:** nel dettaglio, sotto il titolo non c'è più la riga con gli autori: gli autori compaiono una sola volta, nella riga «Autori» (Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone). Nel PDF, sotto «1. Basi di dati» non c'è più la riga «Paolo Atzeni, … · McGraw Hill, 2018»: subito dopo il titolo c'è la tabella, dove autori, editore e anno di pubblicazione compaiono una sola volta. La riga con gli autori resta solo nel riquadro del libro in evidenza della pagina iniziale, dove gli autori non sono ripetuti.
+- **Automatico:** `test_interface.py::test_ui_7_autori_non_ripetuti_nel_dettaglio` e `test_export.py::test_ui_7_autori_non_ripetuti_nel_pdf` · **Esito:** superato
 
 ## Pubblicazione su un server
 
@@ -881,6 +911,13 @@ menu dell'account.
 - **Azioni:** aprire l'indirizzo pubblico del sito da un altro computer; fare il login come admin con la password scelta all'inizializzazione sul server e come giulia.bianchi; inserire una richiesta e approvarla; ricaricare il sito dal pannello «Web» di PythonAnywhere e riaprirlo.
 - **Risultato atteso:** il sito funziona come sul computer; date e ore delle richieste sono quelle italiane; dopo il riavvio i dati ci sono ancora.
 - **Automatico:** in parte, `test_server.py` (avvio dal server, dati salvati nella cartella scelta, orario italiano, indirizzo dei visitatori dietro il server) · **Esito:** superato (verificato a mano sul sito pubblicato)
+
+#### SRV-2 · Il database esistente si aggiorna da solo
+- **Riferimento:** aggiunta dell'anno di scrittura; il sito pubblicato ha già un database con libri, utenti e richieste.
+- **Situazione di partenza:** un database creato prima dell'aggiunta dell'anno di scrittura (per esempio quello del sito pubblicato o quello sul computer), con una richiesta in attesa di inserimento di un libro fatta prima dell'aggiornamento.
+- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire un libro, la richiesta in attesa e la modifica di un libro.
+- **Risultato atteso:** libri, utenti e richieste ci sono ancora; i libri non hanno l'anno di scrittura («—» nel dettaglio) e lo si può aggiungere con «Modifica»; la richiesta fatta prima dell'aggiornamento mostra «Anno di scrittura —» e si può approvare.
+- **Automatico:** `test_server.py::test_srv_2_aggiornamento_del_database` · **Esito:** superato (il test automatico; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
 
 ## Controlli di sicurezza (automatici)
 

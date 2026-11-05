@@ -75,6 +75,28 @@ def test_ui_2_bottone_indietro_amministratore(browser, data):
     assert_back(report.get_data(as_text=True), "/importa", "Importa da Excel")
 
 
+def test_ui_2_dettaglio_dal_resoconto_dell_importazione(browser, data):
+    """A book opened from the report of the import goes back to the home page, also after a search."""
+    browser.login("admin")
+    browser.get("/libri?q=python")
+    response = browser.post("/importa", {"azione": "carica", "file": (EXAMPLE.open("rb"), "libri.xlsx")},
+                            content_type="multipart/form-data")
+    token = re.search(r'name="token" value="([0-9a-f]{32})"', response.get_data(as_text=True)).group(1)
+    report = browser.post("/importa", {"azione": "conferma", "token": token}).get_data(as_text=True)
+    book = data.book("Programmare in Python")
+    assert f'<a href="/libri/{book}">Programmare in Python</a>' in report
+    assert_back(browser.get(f"/libri/{book}").get_data(as_text=True), "/", "Pagina iniziale")
+
+
+def test_ui_7_autori_non_ripetuti_nel_dettaglio(browser, data):
+    """The authors are shown once, in the row «Autori», not also under the title."""
+    response = browser.get(f"/libri/{data.book('Basi di dati')}")
+    page = page_text(response)
+    assert "Basi di dati Autori Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone Edizione 5" in page
+    assert page.count("Paolo Atzeni") == 1
+    assert "featured-authors" not in response.get_data(as_text=True)
+
+
 NOT_TEXT = {"hidden", "checkbox", "radio", "file"}
 
 
@@ -194,7 +216,7 @@ def test_ui_5_conferme_in_finestra(browser, other_browser, data):
         (other_browser.post(f"/tag/{data.tag('Unix e Linux')}", {"operazione": "rinomina", "name": "Unix e GNU/Linux"}),
          'id="rename-form"', "Conferma Vuoi rinominare il tag «Unix e Linux» in «Unix e GNU/Linux»?"),
         (other_browser.post("/importa", upload, content_type="multipart/form-data"), "Importa da Excel",
-         "Importazione da Excel Vuoi importare le 6 righe del file «libri-da-importare.xlsx»?"),
+         "Importazione da Excel Vuoi importare le 7 righe del file «libri-da-importare.xlsx»?"),
     ]
     for response, page_below, question in cases:
         html = response.get_data(as_text=True)

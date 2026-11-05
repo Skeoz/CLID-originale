@@ -150,6 +150,90 @@ def test_rf14_4_nessun_cambiamento(browser, data):
     assert data.count("requests") == 7
 
 
+# --- Year of writing (optional, from 1942, not after the year of publication) -----------------------------
+
+def test_rf13_8_anno_di_scrittura(browser, other_browser, data):
+    browser.login("giulia.bianchi")
+    html = browser.get("/libri/nuovo").get_data(as_text=True)
+    assert '<label for="f-written-year">Anno di scrittura</label>' in html  # optional: no asterisk
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+                              edition="1", year="2020", isbn="", language="italiano", format="digitale",
+                              publisher=data.publisher("Apogeo"), location=data.location("Archivio digitale"),
+                              donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
+                              tag=[data.tag("Algoritmi e strutture dati"), data.tag("Istituto tecnico")])
+    for written, message in (
+            ("1941", "L'anno di scrittura non può essere precedente al 1942."),
+            ("2021", "L'anno di scrittura non può essere successivo all'anno di pubblicazione (2020)."),
+            ("duemila", "Scrivi l'anno di scrittura con un numero intero, oppure lascia vuota la casella.")):
+        response = browser.post("/libri/nuovo", {**form, "written_year": written, "azione": "conferma"})
+        page = page_text(response)
+        assert "Il libro non è corretto: correggi i dati segnalati." in page and message in page, written
+        assert f'name="written_year" type="number" min="1942" value="{written}"' in response.get_data(as_text=True)
+    assert data.count("requests") == 7
+    page = page_text(browser.post("/libri/nuovo", {**form, "written_year": "2020"}))  # same year: correct
+    assert "Vuoi chiedere di inserire il libro «Algoritmi e programmazione» (2020)?" in page
+    page = page_text(browser.post("/libri/nuovo", {**form, "written_year": "2019", "azione": "conferma"}))
+    assert "Richiesta registrata: il libro «Algoritmi e programmazione» sarà inserito" in page
+    assert "Anno di pubblicazione 2020 Anno di scrittura 2019 ISBN —" in page
+    request_id = data.request_id("Algoritmi e programmazione")
+    assert data.request_data(request_id)["written_year"] == 2019
+    other_browser.login("admin")
+    assert "Anno di scrittura 2019" in other_browser.text("/richieste")
+    other_browser.post(f"/richieste/{request_id}/approva")
+    book = data.book("Algoritmi e programmazione")
+    assert data.book_data(book)["written_year"] == 2019
+    assert "Anno di pubblicazione 2020 Anno di scrittura 2019" in browser.text(f"/libri/{book}")
+
+
+def test_rf13_8_senza_anno_di_scrittura(browser, data):
+    """The year of writing is optional (RF-13.6 leaves it empty)."""
+    browser.login("giulia.bianchi")
+    form = data.new_book_form(title="Un libro senza anno di scrittura", isbn="", period_first=[], period_last=[])
+    page = page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
+    assert "Richiesta registrata" in page and "Anno di scrittura — ISBN —" in page
+    assert data.request_data(data.request_id("Un libro senza anno di scrittura"))["written_year"] is None
+
+
+def test_rf14_5_anno_di_scrittura(browser, data):
+    browser.login("giulia.bianchi")
+    book = data.book("Modern Operating Systems")
+    page = page_text(browser.post(f"/libri/{book}/modifica",
+                                  {**data.book_form(book, written_year="2013"), "azione": "conferma"}))
+    assert "Richiesta registrata: il libro «Modern Operating Systems» sarà modificato" in page
+    assert "Dato Prima Dopo Anno di scrittura — 2013 Gli altri dati" in page
+    assert data.request_data(data.request_id("Modern Operating Systems")) == {"written_year": 2013}
+    italian = data.book("Il linguaggio C")
+    html = browser.get(f"/libri/{italian}/modifica").get_data(as_text=True)
+    assert 'name="written_year" type="number" min="1942" value="1988"' in html
+    page = page_text(browser.post(f"/libri/{italian}/modifica", data.book_form(italian, year="1985")))
+    assert "L'anno di scrittura non può essere successivo all'anno di pubblicazione (1985)." in page
+    assert data.count("requests") == 8
+    page = page_text(browser.post(f"/libri/{italian}/modifica",
+                                  {**data.book_form(italian, written_year=""), "azione": "conferma"}))
+    assert "Dato Prima Dopo Anno di scrittura 1988 — Gli altri dati" in page
+    assert data.request_data(data.request_id("Il linguaggio C")) == {"written_year": None}
+
+
+def test_rf14_6_anno_di_scrittura_non_piu_corretto(browser, other_browser, data):
+    book = data.book("Modern Operating Systems")
+    browser.login("giulia.bianchi")
+    browser.post(f"/libri/{book}/modifica", {**data.book_form(book, written_year="2013"), "azione": "conferma"})
+    first = data.request_id("Modern Operating Systems")
+    browser.logout()
+    browser.login("luca.neri")
+    browser.post(f"/libri/{book}/modifica", {**data.book_form(book, year="2012"), "azione": "conferma"})
+    second = data.request_id("Modern Operating Systems")
+    assert first != second
+    other_browser.login("admin")
+    assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{second}/approva"))
+    page = page_text(other_browser.post(f"/richieste/{first}/approva"))
+    assert ("La richiesta non può essere approvata perché i dati non sono più corretti: L'anno di scrittura non "
+            "può essere successivo all'anno di pubblicazione (2012).") in page
+    assert data.value("SELECT status FROM requests WHERE id = ?", first) == "pending"
+    saved = data.book_data(book)
+    assert (saved["year"], saved["written_year"]) == (2012, None)
+
+
 def test_rf16_1_eliminazione(browser, data):
     browser.login("giulia.bianchi")
     book = data.book("The UNIX Programming Environment")

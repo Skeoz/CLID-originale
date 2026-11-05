@@ -52,6 +52,28 @@ def transaction(db):
     db.execute("COMMIT")
 
 
+# Columns added to schema.sql after the first installations: (table, column, definition as in schema.sql).
+ADDED_COLUMNS = [
+    ("books", "written_year", "INTEGER CHECK (written_year >= 1942 AND written_year <= year)"),
+]
+
+
+def upgrade_database(path):
+    """A database created by an older version gets the columns added since then; its data do not change."""
+    if not Path(path).exists():
+        return
+    db = connect(path)
+    try:
+        with transaction(db):
+            tables = {row["name"] for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            for table, column, definition in ADDED_COLUMNS:
+                columns = {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+                if table in tables and column not in columns:
+                    db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+    finally:
+        db.close()
+
+
 def create_database(path, admin_password):
     """Create the database with what exists at installation: tags, special location, administrator."""
     db = connect(path)

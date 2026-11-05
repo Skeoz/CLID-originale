@@ -13,6 +13,7 @@
 
 - L'edizione è un numero intero da 1 in su.
 - L'anno di pubblicazione va dal 1942 all'anno in corso.
+- L'anno di scrittura, se presente, non è successivo all'anno di pubblicazione.
 - L'ISBN, se presente, è valido (10 o 13 caratteri, cifra di controllo
   corretta) ed è salvato nella forma ISBN-13. Due libri non hanno lo stesso
   ISBN.

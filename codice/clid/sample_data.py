@@ -46,7 +46,7 @@ SUB_TAGS = [  # name, kind, super-tags (the tags without super-tags exist from t
 
 
 def _book(title, authors, edition, year, isbn, language, book_format, publisher, location, tags,
-          periods=(), donor=None, original=None, notes=None):
+          periods=(), donor=None, original=None, notes=None, written_year=None):
     return locals()
 
 
@@ -61,7 +61,7 @@ BOOKS = [
     _book("Il linguaggio C", [("Kernighan", "Brian W."), ("Ritchie", "Dennis M.")], 2, 2004,
           "978-88-7192-200-3", "italiano", "stampa", "Pearson", "Sala lettura, scaffale B2",
           ["C", "Istituto tecnico", "Laurea triennale"], periods=[(2019, 2022), (2024, 2024)],
-          original="The C Programming Language"),
+          original="The C Programming Language", written_year=1988),
     _book("Introduction to Algorithms", [("Cormen", "Thomas H."), ("Leiserson", "Charles E."),
                                          ("Rivest", "Ronald L."), ("Stein", "Clifford")], 3, 2009,
           "978-0-262-03384-8", "inglese", "stampa", "MIT Press", "Sala lettura, scaffale A3",
@@ -94,7 +94,7 @@ BOOKS = [
           ["Java", "Istituto tecnico"], periods=[(2022, 2024)]),
     _book("Reti di calcolatori", [("Tanenbaum", "Andrew S."), ("Wetherall", "David J.")], 5, 2011,
           "978-88-7192-640-7", "italiano", "stampa", "Pearson", "Sala lettura, scaffale B3",
-          ["Reti", "Laurea triennale"], periods=[(2012, 2016), (2019, 2019)]),
+          ["Reti", "Laurea triennale"], periods=[(2012, 2016), (2019, 2019)], written_year=2010),
 ]
 
 
@@ -126,8 +126,8 @@ def load(db):
         book_ids = {}
         for book in BOOKS:
             values = {"title": book["title"], "authors": [author_ids[a] for a in book["authors"]],
-                      "edition": book["edition"], "year": book["year"], "isbn": book["isbn"],
-                      "language": book["language"], "format": book["book_format"],
+                      "edition": book["edition"], "year": book["year"], "written_year": book["written_year"],
+                      "isbn": book["isbn"], "language": book["language"], "format": book["book_format"],
                       "publisher": publishers[book["publisher"]], "location": locations[book["location"]],
                       "donor": donors.get(book["donor"]), "original": book_ids.get(book["original"]),
                       "tags": [tag_ids[name] for name in book["tags"]],
@@ -168,20 +168,22 @@ def _requests(db, user_ids, book_ids, tag_ids, publishers, donors, locations):
 
 # --- Example file for the import (acceptance test RF-36.1) -------------------------------------
 
-IMPORT_EXAMPLE_ROWS = [
-    ["Programmare in Python", "Verdi, Lucia", 1, 2021, "stampa", "italiano", "978-88-04-12345-3", "Hoepli",
+IMPORT_EXAMPLE_ROWS = [  # in the order of COLUMNS
+    ["Programmare in Python", "Verdi, Lucia", 1, 2021, 2020, "stampa", "italiano", "978-88-04-12345-3", "Hoepli",
      "Sala lettura, scaffale C1", "Python; Didattica dell'informatica", "Liceo scientifico", None,
      "2022/23-2024/25", "Associazione Amici della Biblioteca", "Importato dal foglio di esempio."],
-    ["Libro del futuro", "Rossi, Paolo", 1, 2050, "stampa", "italiano", None, "Hoepli", "Sala lettura, scaffale A2",
-     "Programmazione", "Università", None, None, None, None],
-    ["Python Crash Course", "Matthes, Eric", 3, 2023, "stampa", "inglese", None, "No Starch Press",
+    ["Libro del futuro", "Rossi, Paolo", 1, 2050, None, "stampa", "italiano", None, "Hoepli",
+     "Sala lettura, scaffale A2", "Programmazione", "Università", None, None, None, None],
+    ["Python Crash Course", "Matthes, Eric", 3, 2023, None, "stampa", "inglese", None, "No Starch Press",
      "Sala lettura, scaffale A2", "Python", "Laurea triennale", None, None, None, "Seconda copia."],
-    ["Il linguaggio C (ristampa)", "Kernighan, Brian W.; Ritchie, Dennis M.", 2, 2010, "stampa", "italiano", None,
-     "Pearson", "Sala lettura, scaffale B2", "C", "Istituto tecnico", "978-88-386-5123-6", None, None, None],
-    ["Algoritmi", "Bianchi, Anna", 1, 2020, "digitale", "italiano", None, "Apogeo", "Archivio digitale",
+    ["Il linguaggio C (ristampa)", "Kernighan, Brian W.; Ritchie, Dennis M.", 2, 2010, None, "stampa", "italiano",
+     None, "Pearson", "Sala lettura, scaffale B2", "C", "Istituto tecnico", "978-88-386-5123-6", None, None, None],
+    ["Algoritmi", "Bianchi, Anna", 1, 2020, None, "digitale", "italiano", None, "Apogeo", "Archivio digitale",
      "Università", None, None, None, None, None],
-    ["Basi di dati: esercizi", "Atzeni, Paolo", 1, 2019, "stampa", "italiano", None, "McGraw Hill",
+    ["Basi di dati: esercizi", "Atzeni, Paolo", 1, 2019, None, "stampa", "italiano", None, "McGraw Hill",
      "Sala lettura, scaffale B3", "SQL", "Laurea triennale", None, "2019/20", None, None],
+    ["Reti: appunti di laboratorio", "Bianchi, Anna", 1, 2015, 2017, "stampa", "italiano", None, "Apogeo",
+     "Sala lettura, scaffale B3", "Reti", "Laurea triennale", None, None, None, None],
 ]
 
 
