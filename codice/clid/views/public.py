@@ -119,12 +119,16 @@ def book_detail(book_id):
     if book is None:
         abort(404)
     translations = db.execute("SELECT id, title FROM books WHERE original_id = ? ORDER BY title", (book_id,)).fetchall()
-    back_url = None
-    if "last_search" in session:
-        back_url = url_for("public.selected_books")
-        if session["last_search"]:
-            back_url += "?" + session["last_search"]
-    return render_template("book_detail.html", book=book, translations=translations, back_url=back_url)
+    return render_template("book_detail.html", book=book, translations=translations, back_url=selected_books_url())
+
+
+def selected_books_url():
+    """The selected books the detail of a book was opened from (same search, order and page), or None if it was
+    opened from the home page (the featured book)."""
+    if "last_search" not in session:
+        return None
+    url = url_for("public.selected_books")
+    return f"{url}?{session['last_search']}" if session["last_search"] else url
 
 
 def _export_description(search, db):

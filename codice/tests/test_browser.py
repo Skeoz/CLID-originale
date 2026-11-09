@@ -128,7 +128,7 @@ def test_rf13_7_scelte_nel_modulo(page):
 def test_rf13_2_inserimento_dal_browser(page):
     """The whole insertion of the mockups, as a user does it."""
     login(page, "giulia.bianchi")
-    page.click("text=+ Inserisci libro")
+    page.click(".menu-items >> text=Inserisci libro")
     page.fill("#f-title", "Python Crash Course")
     choose(page, "#f-authors", "matth")
     page.fill("#f-edition", "3")
@@ -147,8 +147,9 @@ def test_rf13_2_inserimento_dal_browser(page):
     question = page.locator("dialog[data-modal]").inner_text()
     assert is_modal(page) and "Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?" in question
     page.click('dialog[data-modal] button[value="conferma"]')
-    page.wait_for_url("**/richieste/mie")
+    page.wait_for_selector(".alert-success")  # the contributor stays on the (empty) form of the insertion
     assert "Richiesta registrata" in page.locator(".alert-success").inner_text()
+    assert page.url == page.site + "/libri/nuovo" and page.input_value("#f-title") == ""
 
 
 def test_rf15_1_finestra_nuovo_autore(page):
@@ -195,7 +196,8 @@ def test_rf15_1_finestra_nuovo_autore(page):
     page.click('button[name="azione"][value="verifica"]')
     assert "Vuoi chiedere di inserire il libro «Clean Code» (2008)?" in page.locator("dialog[data-modal]").inner_text()
     page.click('dialog[data-modal] button[value="conferma"]')
-    page.wait_for_url("**/richieste/mie")
+    page.wait_for_selector(".alert-success")
+    page.goto(page.site + "/richieste/mie")
     assert "Robert C. Martin (autore nuovo), Elkner (autore nuovo)" in page.locator("main").inner_text()
 
 
@@ -274,7 +276,8 @@ def test_rf15_6_finestre_editore_locazione_donatore(page):
         page.locator("dialog[data-modal]").inner_text()
     assert chosen_option(page, "#f-publisher") == "Hoepli · nuovo"  # still chosen in the form below
     page.click('dialog[data-modal] button[value="conferma"]')
-    page.wait_for_url("**/richieste/mie")
+    page.wait_for_selector(".alert-success")
+    page.goto(page.site + "/richieste/mie")
     main = page.locator("main").inner_text()
     for text in ("Hoepli (editore nuovo)", "Sala lettura, scaffale C1 (locazione nuova)",
                  "Associazione Amici della Biblioteca (donatore nuovo)"):
@@ -340,7 +343,7 @@ def test_ui_5_finestra_in_primo_piano(page, data):
 
     page.click(".book-detail >> text=Elimina")
     window.locator("button[type=submit]").click()
-    page.wait_for_url("**/richieste/mie")
+    page.wait_for_url(page.site + "/")  # the detail was opened after the home page: back there (RF-16.4)
     assert "Richiesta registrata" in page.locator(".alert-success").inner_text()
 
     page.goto(page.site + "/dati/autori/nuovo")
@@ -382,3 +385,17 @@ def test_ui_1_finestre_centrate(page, data):
     user = data.user("luca.neri")
     for url in ("/account", "/contributori/nuovo", f"/contributori/{user}/email", f"/contributori/{user}/password"):
         assert centered(url), url
+
+
+def test_ui_9_menu_inserisci_libro(page):
+    """«Inserisci libro» looks like the other items of the menu (white text on the blue menu)."""
+    login(page, "giulia.bianchi")
+
+    def look(name):
+        item = page.locator(".menu-items a", has_text=name)
+        return item.evaluate("a => [getComputedStyle(a).color, getComputedStyle(a).backgroundColor]")
+
+    assert look("Inserisci libro") == look("Gestione Dati") == look("Le mie richieste")
+    page.click(".menu-items >> text=Inserisci libro")
+    page.wait_for_url("**/libri/nuovo")
+    assert look("Inserisci libro") != look("Gestione Dati")  # its own page: highlighted like the active items

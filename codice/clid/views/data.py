@@ -32,12 +32,14 @@ def _steps(render, errors, warning, question, button, register):
     return register()
 
 
-def _register(operation, entity, target_id, name, data):
+def _register(operation, entity, target_id, name, data, list_url):
+    """The request is registered; the contributor stays in the list of the data (`list_url`), with the message,
+    to go on working there (the request can be seen in «Le mie richieste»)."""
     db = get_db()
     with transaction(db):
         change_requests.create(db, g.user["id"], operation, entity, target_id, name, data)
     flash(change_requests.registered_message(operation, entity, name), "success")
-    return redirect(url_for("requests.mine"))
+    return redirect(list_url)
 
 
 @bp.route("/")
@@ -93,7 +95,7 @@ def _author_form(author_id):
     name = entities.author_name(author) if author else entities.author_name(data)
     return _steps(render, errors, warning, change_requests.confirm_question(operation, "author", name),
                   change_requests.confirm_button(operation, "author"),
-                  lambda: _register(operation, "author", author_id, name, changes))
+                  lambda: _register(operation, "author", author_id, name, changes, url_for("data.authors")))
 
 
 @bp.route("/autori/<int:author_id>/elimina", methods=["GET", "POST"])
@@ -110,7 +112,7 @@ def delete_author(author_id):
         return redirect(url_for("data.authors"))
     name = entities.author_name(author)
     if request.method == "POST":
-        return _register("delete", "author", author_id, name, {})
+        return _register("delete", "author", author_id, name, {}, url_for("data.authors"))
     ask("Eliminazione di un autore", change_requests.confirm_question("delete", "author", name),
         change_requests.confirm_button("delete", "author"), url_for("data.authors"))
     return authors()
@@ -169,7 +171,7 @@ def _named_form(page, item_id):
     name = item["name"] if item else data["name"]
     return _steps(render, errors, warning, change_requests.confirm_question(operation, kind, name),
                   change_requests.confirm_button(operation, kind),
-                  lambda: _register(operation, kind, item_id, name, data))
+                  lambda: _register(operation, kind, item_id, name, data, url_for("data.named_list", page=page)))
 
 
 @bp.route("/<any(editori, donatori, locazioni):page>/<int:item_id>/elimina", methods=["GET", "POST"])
@@ -186,7 +188,7 @@ def delete_named(page, item_id):
         flash(problem, "error")
         return redirect(url_for("data.named_list", page=page))
     if request.method == "POST":
-        return _register("delete", kind, item_id, item["name"], {})
+        return _register("delete", kind, item_id, item["name"], {}, url_for("data.named_list", page=page))
     ask(info["delete"], change_requests.confirm_question("delete", kind, item["name"]),
         change_requests.confirm_button("delete", kind), url_for("data.named_list", page=page))
     return named_list(page)
@@ -220,4 +222,4 @@ def new_tag():
     data, errors = tags.validate_new(db, values)
     return _steps(render, errors, None, change_requests.confirm_question("add", "tag", data["name"]),
                   change_requests.confirm_button("add", "tag"),
-                  lambda: _register("add", "tag", None, data["name"], data))
+                  lambda: _register("add", "tag", None, data["name"], data, url_for("data.tag_list")))

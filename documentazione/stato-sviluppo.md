@@ -7,8 +7,8 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti: RF-01…RF-43, RT-01…RT-04, RNF-01, RNF-02 (compreso l'anno di scrittura facoltativo del libro) |
-| In corso | nessun requisito; correzioni dell'interfaccia sviluppate, da provare e accettare: autori non ripetuti sotto il titolo nel dettaglio e nel PDF (UI-7), «← Pagina iniziale» dal dettaglio del libro in evidenza (RF-04.2, UI-2) |
+| Sviluppati e accettati | tutti: RF-01…RF-43, RT-01…RT-04, RNF-01, RNF-02, compresi l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «non presente al momento») |
+| In corso | nessuno |
 | Da sviluppare | nessuno |
 
 ## Requisiti sviluppati
@@ -18,8 +18,8 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 | Accesso | RF-01 | «Accedi», menu dell'account («Esci») |
 | Consultazione | RF-02…RF-10 | pagina iniziale (con il libro in evidenza scelto a caso), «Tutti i libri», «Ricerca per condizioni», «Libri selezionati», dettaglio del libro |
 | Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati |
-| Libri | RF-13…RF-16 | «+ Inserisci libro»; «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
-| Autori, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati» |
+| Libri | RF-13…RF-16 | «Inserisci libro»; «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
+| Autori, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati» (le locazioni speciali «non presente al momento» e «Archivio digitale» non hanno «Modifica» né «Elimina») |
 | Tag | RT-01 (contributore), RT-02…RT-04 (amministratore) | «Gestione Dati» → «Tag»; «Tag» |
 | Richieste | RF-29…RF-35 | «Le mie richieste» (schede «In attesa» ed «Esiti»); «Richieste in attesa» |
 | Import da Excel | RF-36 | «Importa da Excel» |
@@ -60,6 +60,27 @@ RF-29, RF-31):
   richieste», divisa in due schede, «In attesa» ed «Esiti», come «Gestione
   Dati». Nel mockup 10 le richieste in attesa e quelle concluse sono invece
   nella stessa pagina.
+
+Chieste dall'utente dopo la prova dell'anno di scrittura:
+
+- Gli autori compaiono una sola volta nel dettaglio del libro e nel PDF
+  (test UI-7); dal dettaglio del libro in evidenza si torna alla pagina
+  iniziale (test RF-04.2).
+
+Chieste dall'utente insieme ai nuovi controlli sui duplicati e sulle locazioni:
+
+- «Cerca per testo» e «Cerca per tag» diventano «Ricerca per testo» e
+  «Ricerca per tag», come «Ricerca per condizioni» (test UI-8, UI-10).
+- «Inserisci libro» ha lo stesso aspetto delle altre voci del menu, senza
+  riquadro bianco e senza «+»; è evidenziata solo nella sua pagina (test
+  UI-9). Nei mockup la voce è evidenziata.
+- Dopo una richiesta il contributore non va a «Le mie richieste» ma resta
+  dove stava lavorando, con il messaggio «Richiesta registrata: …»: il modulo
+  vuoto di «Inserisci libro»; il dettaglio del libro modificato; l'elenco dei
+  libri da cui ha aperto il libro eliminato (o la pagina iniziale, se era il
+  libro in evidenza); l'elenco della scheda di «Gestione Dati» in cui stava
+  lavorando (test UI-11, RF-16.1, RF-16.4). Nel mockup 07 dopo l'inserimento
+  si va a «Le mie richieste».
 
 ## Pubblicazione
 
@@ -107,7 +128,19 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
   esportato prima che ci fosse) non si importa: l'applicazione elenca le
   colonne giuste;
 - un database creato prima dell'anno di scrittura (anche quello del sito
-  pubblicato) riceve il nuovo dato da solo all'avvio, senza perdere niente.
+  pubblicato) riceve il nuovo dato da solo all'avvio, senza perdere niente;
+- l'avviso di possibile duplicato mostra, per ogni libro simile, editore,
+  edizione, anno, lingua, formato e ISBN e dice per cosa è diverso (per
+  esempio «diverso solo per l'edizione e l'anno di pubblicazione»);
+- nel secondo caso di possibile duplicato («stesso titolo, senza distinguere
+  maiuscole e minuscole») accenti e punteggiatura contano; un autore o un
+  editore nuovo (aggiunto nel modulo del libro) conta come dato diverso;
+- un database creato prima dell'«Archivio digitale» (anche quello del sito
+  pubblicato) lo riceve da solo all'avvio come locazione speciale; i libri che
+  vi si trovavano restano lì;
+- i libri già salvati che non rispettano i nuovi controlli su formato e
+  locazione restano come sono; per modificarli bisogna prima correggere la
+  locazione.
 
 ## Limiti noti
 

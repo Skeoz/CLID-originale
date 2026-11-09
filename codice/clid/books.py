@@ -150,6 +150,19 @@ def _named(db, kind, item, errors):
     return item
 
 
+def _location_error(db, book_format, location):
+    """Rules of section 2.2 on the location of a printed or digital book: a printed book is not in "Archivio
+    digitale"; a digital book is only in "Archivio digitale" or "non presente al momento". `location` is the id of
+    a location in the catalogue or a new one (RF-15), that is never special."""
+    special = None if isinstance(location, dict) else entities.special_location_name(db, location)
+    if book_format == "stampa" and special == entities.DIGITAL_ARCHIVE:
+        return f"Un libro a stampa non può avere come locazione «{entities.DIGITAL_ARCHIVE}»."
+    if book_format == "digitale" and special is None:
+        return (f"Un libro digitale può avere come locazione solo «{entities.DIGITAL_ARCHIVE}» o "
+                f"«{entities.NOT_PRESENT}».")
+    return None
+
+
 def validate(db, values, book_id=None):
     """(data, errors) of a book: correct if it respects all the rules of section 2.2.
     `values` can be the form values or saved data; `book_id` is the book being changed."""
@@ -225,6 +238,8 @@ def validate(db, values, book_id=None):
         errors["publisher"] = "Scegli l'editore."
     if location is None:
         errors["location"] = "Scegli la locazione."
+    elif "location" not in errors and (problem := _location_error(db, book_format, location)):
+        errors["location"] = problem
 
     original = to_int(values.get("original"))
     if original is not None:
@@ -266,20 +281,45 @@ def validate(db, values, book_id=None):
     return data, errors
 
 
+# Data compared to find possible duplicates (section 2.2), with their names in the warning.
+DUPLICATE_FIELDS = [("authors", "gli autori"), ("publisher", "l'editore"), ("edition", "l'edizione"),
+                    ("year", "l'anno di pubblicazione"), ("language", "la lingua"), ("format", "il formato")]
+_DUPLICATE_NAMES = dict(DUPLICATE_FIELDS)
+
+
+def _compared(data):
+    """The data compared to find possible duplicates. The order of the authors does not matter; a new author or
+    a new publisher (RF-15) is different from all those in the catalogue."""
+    authors = frozenset(a if isinstance(a, int) else NEW + json.dumps(a, sort_keys=True) for a in data["authors"])
+    return {**{key: data[key] for key, _ in DUPLICATE_FIELDS}, "authors": authors}
+
+
 def possible_duplicates(db, data, book_id=None):
-    """Other books with the same title, authors, edition and year, if one of the two has no ISBN."""
-    if any(isinstance(author, dict) for author in data["authors"]):
-        return []  # a new author is not an author of any book yet
-    key, authors = title_key(data["title"]), set(data["authors"])
+    """Other books that may be the same book (section 2.2), each with the names of the compared data that are
+    different ("different"). A book is a possible duplicate of another if:
+    - same title (ignoring case, accents and punctuation), authors, edition and year, and one of the two has
+      no ISBN;
+    - or same title (ignoring only case) and at most two different data among authors, publisher, edition,
+      year, language and format."""
+    key, folded, mine = title_key(data["title"]), data["title"].casefold(), _compared(data)
     duplicates = []
-    for row in db.execute("SELECT id, title, edition, year, isbn FROM books "
-                          "WHERE edition = ? AND year = ? AND id IS NOT ?", (data["edition"], data["year"], book_id)):
-        if title_key(row["title"]) != key or (row["isbn"] and data["isbn"]):
+    for row in db.execute("SELECT * FROM books WHERE id IS NOT ? ORDER BY title, id", (book_id,)):
+        same_title_key, same_title = title_key(row["title"]) == key, row["title"].casefold() == folded
+        if not same_title_key and not same_title:
             continue
-        if {r["author_id"] for r in db.execute("SELECT author_id FROM book_authors WHERE book_id = ?",
-                                               (row["id"],))} == authors:
-            duplicates.append(row)
+        theirs = _compared(load_data(db, row["id"]))
+        changed = [field for field, _ in DUPLICATE_FIELDS if mine[field] != theirs[field]]
+        first_case = (same_title_key and not {"authors", "edition", "year"} & set(changed)
+                      and not (row["isbn"] and data["isbn"]))
+        second_case = same_title and len(changed) <= 2
+        if first_case or second_case:
+            duplicates.append({**dict(row), "different": [_DUPLICATE_NAMES[field] for field in changed]})
     return duplicates
+
+
+def _join(words):
+    """["a", "b", "c"] -> "a, b e c"."""
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} e {words[-1]}"
 
 
 def duplicate_message(db, duplicates, action):
@@ -287,11 +327,17 @@ def duplicate_message(db, duplicates, action):
     described = []
     for book in duplicates:
         authors = ", ".join(entities.author_full_name(a) for a in book_authors(db, book["id"]))
+        publisher = entities.get_named(db, "publisher", book["publisher_id"])["name"]
+        book_format = "a stampa" if book["format"] == "stampa" else book["format"]
         isbn = f"con ISBN {book['isbn']}" if book["isbn"] else "senza ISBN"
-        described.append(f"«{book['title']}» di {authors}, edizione {book['edition']}, {book['year']}, {isbn}")
+        text = (f"«{book['title']}» di {authors} ({publisher}, edizione {book['edition']}, {book['year']}, "
+                f"{book['language']}, {book_format}, {isbn})")
+        if book["different"]:
+            only = "solo " if len(book["different"]) <= 2 else ""
+            text += f", diverso {only}per {_join(book['different'])}"
+        described.append(text)
     there = "c'è già" if len(described) == 1 else "ci sono già"
-    return (f"Possibile duplicato: nel catalogo {there} {'; '.join(described)}, con lo stesso titolo, gli stessi "
-            f"autori, la stessa edizione e lo stesso anno. Vuoi proseguire con {action}?")
+    return f"Possibile duplicato: nel catalogo {there} {'; '.join(described)}. Vuoi proseguire con {action}?"
 
 
 def book_authors(db, book_id):

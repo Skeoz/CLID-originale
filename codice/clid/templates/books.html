@@ -30,7 +30,7 @@
     {% endif %}
   </section>
   <section class="card text-search">
-    <h2>Cerca per testo</h2>
+    <h2>Ricerca per testo</h2>
     <form action="{{ url_for('public.selected_books') }}" method="get" class="inline-form" role="search" autocomplete="off">
       <input type="search" name="q" value="{{ summary.text or '' }}" placeholder="Testo da cercare..." aria-label="Testo da cercare" autocomplete="off">
       <button type="submit" class="btn btn-primary">Cerca</button>

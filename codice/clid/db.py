@@ -6,11 +6,10 @@ from pathlib import Path
 
 from flask import current_app, g
 
-from clid import users
+from clid import entities, users
 
 SCHEMA = Path(__file__).with_name("schema.sql")
 ADMIN_USERNAME = "admin"
-SPECIAL_LOCATION = "non presente al momento"
 INITIAL_TAGS = {
     "argomento": ["Programmazione", "Basi di dati", "Reti", "Sistemi operativi",
                   "Architettura degli elaboratori"],
@@ -59,7 +58,8 @@ ADDED_COLUMNS = [
 
 
 def upgrade_database(path):
-    """A database created by an older version gets the columns added since then; its data do not change."""
+    """A database created by an older version gets the columns and the special locations added since then;
+    the other data do not change."""
     if not Path(path).exists():
         return
     db = connect(path)
@@ -70,17 +70,19 @@ def upgrade_database(path):
                 columns = {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
                 if table in tables and column not in columns:
                     db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+            if "locations" in tables:
+                entities.add_special_locations(db)
     finally:
         db.close()
 
 
 def create_database(path, admin_password):
-    """Create the database with what exists at installation: tags, special location, administrator."""
+    """Create the database with what exists at installation: tags, special locations, administrator."""
     db = connect(path)
     try:
         db.executescript(SCHEMA.read_text(encoding="utf-8"))
         with transaction(db):
-            db.execute("INSERT INTO locations (name, special) VALUES (?, 1)", (SPECIAL_LOCATION,))
+            entities.add_special_locations(db)
             for kind, names in INITIAL_TAGS.items():
                 for name in names:
                     db.execute("INSERT INTO tags (name, kind) VALUES (?, ?)", (name, kind))

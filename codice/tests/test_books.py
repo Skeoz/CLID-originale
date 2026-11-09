@@ -23,18 +23,21 @@ def test_rf13_2_duplicato_conferma_richiesta(browser, data):
     browser.login("giulia.bianchi")
     form = data.new_book_form()
     page = page_text(browser.post("/libri/nuovo", form))
-    assert ("Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes, edizione 3, 2023, "
-            "senza ISBN, con lo stesso titolo, gli stessi autori, la stessa edizione e lo stesso anno. "
-            "Vuoi proseguire con l'inserimento?") in page
+    assert ("Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes (No Starch Press, "
+            "edizione 3, 2023, inglese, a stampa, senza ISBN). Vuoi proseguire con l'inserimento?") in page
     assert "Torna al modulo" in page and "Prosegui" in page
     page = page_text(browser.post("/libri/nuovo", {**form, "azione": "prosegui"}))
     assert ("Vuoi chiedere di inserire il libro «Python Crash Course» (2023)? Il libro sarà inserito quando "
             "l'amministratore approverà la richiesta.") in page
     assert "Chiedi l'inserimento" in page
-    page = page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
+    response = browser.post("/libri/nuovo", {**form, "azione": "conferma"}, follow=False)
+    assert response.status_code == 302 and response.location == "/libri/nuovo"  # stays where it is
+    response = browser.get(response.location)
+    page = page_text(response)
     assert ("Richiesta registrata: il libro «Python Crash Course» sarà inserito quando l'amministratore approverà "
             "la richiesta.") in page
-    pending = page.split("Richieste concluse")[0]
+    assert "Inserimento di un libro" in page and 'value="Python Crash Course"' not in response.get_data(as_text=True)
+    pending = browser.text("/richieste/mie")
     assert pending.index("Sala riunioni, armadio 2") < pending.index("Aggiunta di un libro Python Crash Course")
     assert data.count("books") == 14
     request = data.request_data(data.request_id("Python Crash Course"))
@@ -109,9 +112,13 @@ def test_rf14_1_modifica(browser, data):
     page = page_text(browser.post(f"/libri/{book}/modifica", form))
     assert ("Vuoi chiedere di modificare il libro «Modern Operating Systems» (2014)? Il libro sarà modificato quando "
             "l'amministratore approverà la richiesta.") in page
-    page = page_text(browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"}))
+    response = browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"}, follow=False)
+    assert response.status_code == 302 and response.location == f"/libri/{book}"  # the detail of the book
+    page = page_text(browser.get(response.location))
     assert ("Richiesta registrata: il libro «Modern Operating Systems» sarà modificato quando l'amministratore "
             "approverà la richiesta.") in page
+    assert "Locazione Sala lettura, scaffale B3" in page  # the book does not change until it is approved
+    page = browser.text("/richieste/mie")  # the request is in «Le mie richieste»
     assert "Dato Prima Dopo Locazione Sala lettura, scaffale B3 Sala lettura, scaffale A3 Note — Copia con dedica" in page
     assert data.request_data(data.request_id("Modern Operating Systems")) == {
         "location": data.location("Sala lettura, scaffale A3"), "notes": "Copia con dedica"}
@@ -174,6 +181,7 @@ def test_rf13_8_anno_di_scrittura(browser, other_browser, data):
     assert "Vuoi chiedere di inserire il libro «Algoritmi e programmazione» (2020)?" in page
     page = page_text(browser.post("/libri/nuovo", {**form, "written_year": "2019", "azione": "conferma"}))
     assert "Richiesta registrata: il libro «Algoritmi e programmazione» sarà inserito" in page
+    page = browser.text("/richieste/mie")  # the request is in «Le mie richieste»
     assert "Anno di pubblicazione 2020 Anno di scrittura 2019 ISBN —" in page
     request_id = data.request_id("Algoritmi e programmazione")
     assert data.request_data(request_id)["written_year"] == 2019
@@ -190,7 +198,8 @@ def test_rf13_8_senza_anno_di_scrittura(browser, data):
     browser.login("giulia.bianchi")
     form = data.new_book_form(title="Un libro senza anno di scrittura", isbn="", period_first=[], period_last=[])
     page = page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
-    assert "Richiesta registrata" in page and "Anno di scrittura — ISBN —" in page
+    assert "Richiesta registrata" in page
+    assert "Anno di scrittura — ISBN —" in browser.text("/richieste/mie")
     assert data.request_data(data.request_id("Un libro senza anno di scrittura"))["written_year"] is None
 
 
@@ -200,7 +209,7 @@ def test_rf14_5_anno_di_scrittura(browser, data):
     page = page_text(browser.post(f"/libri/{book}/modifica",
                                   {**data.book_form(book, written_year="2013"), "azione": "conferma"}))
     assert "Richiesta registrata: il libro «Modern Operating Systems» sarà modificato" in page
-    assert "Dato Prima Dopo Anno di scrittura — 2013 Gli altri dati" in page
+    assert "Dato Prima Dopo Anno di scrittura — 2013 Gli altri dati" in browser.text("/richieste/mie")
     assert data.request_data(data.request_id("Modern Operating Systems")) == {"written_year": 2013}
     italian = data.book("Il linguaggio C")
     html = browser.get(f"/libri/{italian}/modifica").get_data(as_text=True)
@@ -208,9 +217,8 @@ def test_rf14_5_anno_di_scrittura(browser, data):
     page = page_text(browser.post(f"/libri/{italian}/modifica", data.book_form(italian, year="1985")))
     assert "L'anno di scrittura non può essere successivo all'anno di pubblicazione (1985)." in page
     assert data.count("requests") == 8
-    page = page_text(browser.post(f"/libri/{italian}/modifica",
-                                  {**data.book_form(italian, written_year=""), "azione": "conferma"}))
-    assert "Dato Prima Dopo Anno di scrittura 1988 — Gli altri dati" in page
+    browser.post(f"/libri/{italian}/modifica", {**data.book_form(italian, written_year=""), "azione": "conferma"})
+    assert "Dato Prima Dopo Anno di scrittura 1988 — Gli altri dati" in browser.text("/richieste/mie")
     assert data.request_data(data.request_id("Il linguaggio C")) == {"written_year": None}
 
 
@@ -234,16 +242,201 @@ def test_rf14_6_anno_di_scrittura_non_piu_corretto(browser, other_browser, data)
     assert (saved["year"], saved["written_year"]) == (2012, None)
 
 
-def test_rf16_1_eliminazione(browser, data):
+# --- Possible duplicate with at most two different data -------------------------------------------------
+
+def c_language_form(data, **changes):
+    """The first edition of «The C Programming Language»: same title as the book in the catalogue (2nd edition,
+    1988, with ISBN), except for the case; same authors, in the other order."""
+    return data.new_book_form(title="the c programming language",
+                              author=[data.author("Ritchie", "Dennis M."), data.author("Kernighan", "Brian W.")],
+                              edition="1", year="1978", isbn="978-0-13-110163-0",
+                              publisher=data.publisher("Prentice Hall"), tag=[data.tag("C")],
+                              period_first=[], period_last=[], **changes)
+
+
+def test_rf13_9_duplicato_con_due_dati_diversi(browser, data):
+    browser.login("giulia.bianchi")
+    form = c_language_form(data)
+    page = page_text(browser.post("/libri/nuovo", form))
+    assert ("Possibile duplicato: nel catalogo c'è già «The C Programming Language» di Brian W. Kernighan, "
+            "Dennis M. Ritchie (Prentice Hall, edizione 2, 1988, inglese, a stampa, con ISBN 978-0-13-110362-7), "
+            "diverso solo per l'edizione e l'anno di pubblicazione. Vuoi proseguire con l'inserimento?") in page
+    assert "Torna al modulo" in page and "Prosegui" in page and "Vuoi chiedere" not in page
+    page = page_text(browser.post("/libri/nuovo", {**form, "azione": "prosegui"}))
+    assert "Vuoi chiedere di inserire il libro «the c programming language» (1978)?" in page
+    # three different data (edition, year, language): no warning
+    page = page_text(browser.post("/libri/nuovo", {**form, "language": "italiano"}))
+    assert "Possibile duplicato" not in page and "Vuoi chiedere di inserire il libro" in page
+    # the title must be the same except for the case: punctuation counts (and edition and year are different)
+    page = page_text(browser.post("/libri/nuovo", {**form, "title": "The C Programming Language!"}))
+    assert "Possibile duplicato" not in page and "Vuoi chiedere di inserire il libro" in page
+    assert data.count("requests") == 7
+
+
+def test_rf13_9_dati_nuovi_sono_diversi(browser, data):
+    """A new author or publisher (RF-15) is different from those of every book in the catalogue."""
+    browser.login("giulia.bianchi")
+    author = new_author(browser, last_name="Matthes", first_name="E.")["option"]["id"]
+    publisher = new_named(browser, "/libri/editore-nuovo", "No Starch")["option"]["id"]
+    page = page_text(browser.post("/libri/nuovo", data.new_book_form(author=[author])))
+    assert ("«Python Crash Course» di Eric Matthes (No Starch Press, edizione 3, 2023, inglese, a stampa, "
+            "senza ISBN), diverso solo per gli autori.") in page
+    page = page_text(browser.post("/libri/nuovo", data.new_book_form(author=[author], publisher=publisher)))
+    assert "diverso solo per gli autori e l'editore." in page
+    page = page_text(browser.post("/libri/nuovo", data.new_book_form(author=[author], publisher=publisher,
+                                                                    language="italiano")))
+    assert "Possibile duplicato" not in page
+
+
+def test_rf13_9_primo_caso_con_tre_dati_diversi(browser, data):
+    """Same title ignoring accents and punctuation, same authors, edition and year, one without ISBN: a possible
+    duplicate even if publisher, language and format are different."""
+    browser.login("giulia.bianchi")
+    form = data.new_book_form(title="Python: crash course", language="italiano", format="digitale",
+                              publisher=data.publisher("Apogeo"), location=data.location("Archivio digitale"))
+    page = page_text(browser.post("/libri/nuovo", form))
+    assert ("Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes (No Starch Press, "
+            "edizione 3, 2023, inglese, a stampa, senza ISBN), diverso per l'editore, la lingua e il formato.") in page
+
+
+def test_rf13_10_libro_a_stampa_in_archivio_digitale(browser, data):
+    browser.login("giulia.bianchi")
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+                              edition="1", year="2020", isbn="", language="italiano", format="stampa",
+                              publisher=data.publisher("Apogeo"), location=data.location("Archivio digitale"),
+                              donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
+                              tag=[data.tag("Algoritmi e strutture dati"), data.tag("Istituto tecnico")])
+    response = browser.post("/libri/nuovo", {**form, "azione": "conferma"})
+    page = page_text(response)
+    assert "Il libro non è corretto: correggi i dati segnalati." in page
+    assert "Un libro a stampa non può avere come locazione «Archivio digitale»." in page
+    assert 'value="Algoritmi e programmazione"' in response.get_data(as_text=True)
+    assert data.count("requests") == 7
+    page = page_text(browser.post("/libri/nuovo", {**form, "format": "digitale"}))
+    assert "Vuoi chiedere di inserire il libro «Algoritmi e programmazione» (2020)?" in page
+
+
+def test_rf14_7_libro_a_stampa_in_archivio_digitale(browser, data):
+    browser.login("giulia.bianchi")
+    book = data.book("Think Python")
+    page = page_text(browser.post(f"/libri/{book}/modifica", data.book_form(book, format="stampa")))
+    assert "Un libro a stampa non può avere come locazione «Archivio digitale»." in page
+    assert data.count("requests") == 7
+    form = data.book_form(book, format="stampa", location=data.location("Sala lettura, scaffale A2"))
+    assert "Richiesta registrata" in page_text(browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"}))
+    page = browser.text("/richieste/mie")
+    assert ("Dato Prima Dopo Formato digitale stampa Locazione Archivio digitale Sala lettura, scaffale A2 "
+            "Gli altri dati del libro non cambiano.") in page
+
+
+def ask_change(browser, data, book, username, **changes):
+    """`username` asks to change the data of a book; the id of the request."""
+    browser.login(username)
+    browser.post(f"/libri/{book}/modifica", {**data.book_form(book, **changes), "azione": "conferma"})
+    browser.logout()
+    return data.request_id(data.book_data(book)["title"])
+
+
+def test_rf14_8_archivio_digitale_all_approvazione(browser, other_browser, data):
+    book = data.book("JavaScript: The Good Parts")
+    away, archive = data.location("non presente al momento"), data.location("Archivio digitale")
+    other_browser.login("admin")
+    other_browser.post(f"/richieste/{ask_change(browser, data, book, 'giulia.bianchi', location=away)}/approva")
+    assert data.book_data(book)["location"] == away
+    to_print = ask_change(browser, data, book, "luca.neri", format="stampa")
+    to_archive = ask_change(browser, data, book, "giulia.bianchi", location=archive)
+    assert to_print != to_archive
+    assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{to_print}/approva"))
+    page = page_text(other_browser.post(f"/richieste/{to_archive}/approva"))
+    assert ("La richiesta non può essere approvata perché i dati non sono più corretti: Un libro a stampa non può "
+            "avere come locazione «Archivio digitale».") in page
+    assert data.value("SELECT status FROM requests WHERE id = ?", to_archive) == "pending"
+    saved = data.book_data(book)
+    assert (saved["format"], saved["location"]) == ("stampa", away)
+
+
+DIGITAL_LOCATIONS = "Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento»."
+
+
+def test_rf13_11_libro_digitale_fuori_dall_archivio(browser, data):
+    browser.login("giulia.bianchi")
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+                              edition="1", year="2020", isbn="", language="italiano", format="digitale",
+                              publisher=data.publisher("Apogeo"), location=data.location("Sala lettura, scaffale A2"),
+                              donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
+                              tag=[data.tag("Algoritmi e strutture dati"), data.tag("Istituto tecnico")])
+    new_location = new_named(browser, "/libri/locazione-nuova", "Server del dipartimento")["option"]["id"]
+    for location in (form["location"], new_location):
+        response = browser.post("/libri/nuovo", {**form, "location": location, "azione": "conferma"})
+        page = page_text(response)
+        assert "Il libro non è corretto: correggi i dati segnalati." in page and DIGITAL_LOCATIONS in page
+        assert 'value="Algoritmi e programmazione"' in response.get_data(as_text=True)
+    assert data.count("requests") == 7
+    for name in ("non presente al momento", "Archivio digitale"):
+        page = page_text(browser.post("/libri/nuovo", {**form, "location": data.location(name)}))
+        assert "Vuoi chiedere di inserire il libro «Algoritmi e programmazione» (2020)?" in page, name
+
+
+def test_rf14_9_libro_digitale_fuori_dall_archivio(browser, data):
     browser.login("giulia.bianchi")
     book = data.book("The UNIX Programming Environment")
-    page = browser.text(f"/libri/{book}/elimina")
-    assert ("Vuoi chiedere di eliminare il libro «The UNIX Programming Environment» (1984)? Il libro sarà eliminato "
-            "quando l'amministratore approverà la richiesta.") in page
-    page = page_text(browser.post(f"/libri/{book}/elimina"))
-    assert ("Richiesta registrata: il libro «The UNIX Programming Environment» sarà eliminato quando "
-            "l'amministratore approverà la richiesta.") in page
+    page = page_text(browser.post(f"/libri/{book}/modifica", data.book_form(book, format="digitale")))
+    assert DIGITAL_LOCATIONS in page
+    assert data.count("requests") == 7
+    form = data.book_form(book, format="digitale", location=data.location("Archivio digitale"))
+    assert "Richiesta registrata" in page_text(browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"}))
+    page = browser.text("/richieste/mie")
+    assert ("Dato Prima Dopo Formato stampa digitale Locazione Sala lettura, scaffale A2 Archivio digitale "
+            "Gli altri dati del libro non cambiano.") in page
+
+
+def test_rf14_10_libro_digitale_all_approvazione(browser, other_browser, data):
+    book = data.book("Computer Organization and Design")
+    away = data.location("non presente al momento")
+    assert data.book_data(book)["location"] == away
+    to_digital = ask_change(browser, data, book, "luca.neri", format="digitale")
+    to_shelf = ask_change(browser, data, book, "giulia.bianchi", location=data.location("Sala lettura, scaffale B2"))
+    assert to_digital != to_shelf
+    other_browser.login("admin")
+    assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{to_digital}/approva"))
+    page = page_text(other_browser.post(f"/richieste/{to_shelf}/approva"))
+    assert f"La richiesta non può essere approvata perché i dati non sono più corretti: {DIGITAL_LOCATIONS}" in page
+    assert data.value("SELECT status FROM requests WHERE id = ?", to_shelf) == "pending"
+    saved = data.book_data(book)
+    assert (saved["format"], saved["location"]) == ("digitale", away)
+
+
+def test_rf16_1_eliminazione(browser, data):
+    browser.login("giulia.bianchi")
+    browser.get("/libri?ordine=anno&verso=asc")  # the list of the books, sorted by year
+    for title, year in (("The UNIX Programming Environment", 1984), ("Think Python", 2015)):
+        book = data.book(title)
+        browser.get(f"/libri/{book}")
+        page = browser.text(f"/libri/{book}/elimina")
+        assert (f"Vuoi chiedere di eliminare il libro «{title}» ({year})? Il libro sarà eliminato quando "
+                "l'amministratore approverà la richiesta.") in page
+        response = browser.post(f"/libri/{book}/elimina", follow=False)
+        assert response.status_code == 302 and response.location == "/libri?ordine=anno&verso=asc"
+        response = browser.get(response.location)
+        page = page_text(response)
+        assert (f"Richiesta registrata: il libro «{title}» sarà eliminato quando l'amministratore approverà la "
+                "richiesta.") in page
+        assert "Libri selezionati" in page and title in page  # still in the list until it is approved
     assert data.count("books") == 14
+    page = browser.text("/richieste/mie")
+    assert ("Eliminazione di un libro The UNIX Programming Environment" in page
+            and "Eliminazione di un libro Think Python" in page)
+
+
+def test_rf16_4_eliminazione_dalla_pagina_iniziale(browser, data):
+    browser.login("giulia.bianchi")
+    browser.get("/libri?q=python")
+    browser.get("/")  # the featured book is opened from the home page
+    book = data.book("Think Python")
+    response = browser.post(f"/libri/{book}/elimina", follow=False)
+    assert response.status_code == 302 and response.location == "/"
+    page = page_text(browser.get("/"))
+    assert "Richiesta registrata: il libro «Think Python» sarà eliminato" in page and "La collezione" in page
 
 
 def test_rf16_2_libro_con_traduzione(browser, data):
@@ -291,7 +484,7 @@ def test_rf15_1_autore_nuovo(browser, other_browser, data):
     assert "Martin, Robert C. (05/12/1952) · nuovo" in page  # still among the authors of the form
     page = page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
     assert "Richiesta registrata: il libro «Clean Code» sarà inserito" in page
-    assert "Autori Robert C. Martin (autore nuovo)" in page
+    assert "Autori Robert C. Martin (autore nuovo)" in browser.text("/richieste/mie")
     assert data.author("Martin", "Robert C.") is None  # only in the request, for now
     assert "Martin" not in browser.text("/dati/autori")
     other_browser.login("admin")
@@ -338,7 +531,8 @@ def test_rf15_4_autore_nuovo_nella_modifica(browser, other_browser, data):
     form = data.book_form(book, author=[downey, elkner])
     assert "Vuoi chiedere di modificare il libro «Think Python» (2015)?" in page_text(
         browser.post(f"/libri/{book}/modifica", form))
-    page = page_text(browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"}))
+    browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"})
+    page = browser.text("/richieste/mie")
     assert ("Dato Prima Dopo Autori Allen B. Downey Allen B. Downey, Jeffrey Elkner (autore nuovo) "
             "Gli altri dati del libro non cambiano.") in page
     other_browser.login("admin")
@@ -408,6 +602,7 @@ def test_rf15_6_editore_locazione_donatore_nuovi(browser, other_browser, data):
         assert f"data-new selected>{option['label']}</option>" in html, option
     page = page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
     assert "Richiesta registrata: il libro «Programmare in Python» sarà inserito" in page
+    page = browser.text("/richieste/mie")
     assert ("Editore Hoepli (editore nuovo) Locazione Sala lettura, scaffale C1 (locazione nuova) "
             "Donatore Associazione Amici della Biblioteca (donatore nuovo)") in page
     request = data.request_data(data.request_id("Programmare in Python"))
@@ -472,7 +667,8 @@ def test_rf15_9_dati_nuovi_nella_modifica(browser, other_browser, data):
     form = data.book_form(book, publisher=publisher, location=location)
     assert "Vuoi chiedere di modificare il libro «Modern Operating Systems» (2014)?" in page_text(
         browser.post(f"/libri/{book}/modifica", form))
-    page = page_text(browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"}))
+    browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"})
+    page = browser.text("/richieste/mie")
     assert ("Dato Prima Dopo Editore Pearson Pearson Italia (editore nuovo) Locazione Sala lettura, scaffale B3 "
             "Sala lettura, scaffale C1 (locazione nuova) Gli altri dati del libro non cambiano.") in page
     other_browser.login("admin")

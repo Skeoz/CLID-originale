@@ -5,7 +5,7 @@ from helpers import page_text
 def test_rf01_1_login_contributore(browser):
     page = page_text(browser.login("giulia.bianchi"))
     assert "Accesso effettuato come giulia.bianchi (contributore)." in page
-    for item in ("Ricerca per condizioni", "+ Inserisci libro", "Gestione Dati", "Le mie richieste",
+    for item in ("Ricerca per condizioni", "Inserisci libro", "Gestione Dati", "Le mie richieste",
                  "giulia.bianchi · contributore", "Il mio account", "Esci"):
         assert item in page
 
@@ -15,7 +15,7 @@ def test_rf01_2_login_amministratore(browser):
     assert "Accesso effettuato come admin (amministratore)." in page
     for item in ("Ricerca per condizioni", "Tag", "Richieste in attesa", "Importa da Excel", "Contributori"):
         assert item in page
-    assert "+ Inserisci libro" not in page
+    assert "Inserisci libro" not in page
 
 
 def test_rf01_3_password_sbagliata(browser):

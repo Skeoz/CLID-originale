@@ -1,0 +1,401 @@
+# Sessione 09/11/2026 14:34 — Ricerca per testo e duplicati libri
+
+- **ID sessione:** `bb477842-69d9-4a23-9072-9b4e3f0d2f2d`
+- **Durata:** 14:34 → 15:49 (74 min)
+- **Prompt:** 5
+- **Modello:** claude-opus-5-5
+- **Token totali:** 24.194.199 (input 192, cache write 330.556, cache read 23.748.386, output 115.065)
+
+| # | Ora | Durata | Modello | Input | Cache write | Cache read | Output | Totale |
+|---|-----|--------|---------|------:|------------:|-----------:|-------:|-------:|
+| 1 | 14:34:34 | 855s | claude-opus-5-5 | 94 | 234.086 | 9.242.398 | 63.626 | 9.540.204 |
+| 2 | 14:50:42 | 144s | claude-opus-5-5 | 12 | 5.554 | 1.337.197 | 3.113 | 1.345.876 |
+| 3 | 15:04:17 | 247s | claude-opus-5-5 | 22 | 22.029 | 3.110.745 | 14.227 | 3.147.023 |
+| 4 | 15:29:47 | 413s | claude-opus-5-5 | 22 | 19.387 | 3.333.696 | 8.843 | 3.361.948 |
+| 5 | 15:41:59 | 435s | claude-opus-5-5 | 42 | 49.500 | 6.724.350 | 25.256 | 6.799.148 |
+
+## Prompt 1 — 14:34:34 · claude-opus-5-5
+
+```text
+Realizza le ultime modifiche. Sono stati aggiornati i requisiti per la modifica 3 e 4 quindi rileggili.
+
+1. La voce "Cerca per testo" diventa "Ricerca per testo", come "Ricerca
+   per condizioni".
+2. Nel menù del contributore "Inserisci libro" non è evidenziato: ha lo
+   stesso aspetto delle altre voci.
+
+3. il nuovo caso di possibile duplicato (stesso titolo e al massimo due
+   valori diversi);
+4. la locazione speciale "Archivio digitale" e il controllo sui libri a
+   stampa.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\MEMORY.md` (+1 / -1 righe)
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\clid-implementazione.md` (+1 / -1 righe)
+- `codice\clid\books.py` (+78 / -44 righe)
+- `codice\clid\db.py` (+32 / -30 righe)
+- `codice\clid\entities.py` (+20 / -4 righe)
+- `codice\clid\sample_data.py` (+3 / -2 righe)
+- `codice\clid\schema.sql` (+1 / -1 righe)
+- `codice\clid\static\style.css` (+0 / -2 righe)
+- `codice\clid\templates\base.html` (+1 / -1 righe)
+- `codice\clid\templates\books.html` (+1 / -1 righe)
+- `codice\tests\test_books.py` (+114 / -4 righe)
+- `codice\tests\test_data.py` (+33 / -7 righe)
+- `codice\tests\test_import.py` (+28 / -1 righe)
+- `codice\tests\test_install.py` (+7 / -4 righe)
+- `codice\tests\test_server.py` (+79 / -42 righe)
+- `documentazione\stato-sviluppo.md` (+3 / -3 righe)
+- `documentazione\test-accettazione.md` (+77 / -21 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Inizio rileggendo i requisiti aggiornati, le memorie e la struttura del codice.
+
+Sto leggendo il codice e i requisiti aggiornati per capire dove intervenire (duplicati, locazioni speciali, menu, ricerca per testo). Continuo.
+
+Ho chiaro il quadro. Guardo ancora i test esistenti su installazione, aggiornamento del database, import e locazioni, poi scrivo i test di accettazione.
+
+Scrivo prima i test di accettazione in `test-accettazione.md` (regola 4), poi il codice.
+
+Ora aggiorno il documento dei test di accettazione.
+
+Ora le sezioni finali: interfaccia e aggiornamento del database.
+
+Test di accettazione scritti. Passo al codice: prima le locazioni speciali.
+
+Ora la regola del libro a stampa e il nuovo controllo dei possibili duplicati in `books.py`.
+
+Semplifico un po' la funzione appena scritta, per renderla più leggibile.
+
+Ora le due modifiche all'interfaccia: «Ricerca per testo» e la voce di menu.
+
+Aggiorno i test automatici esistenti per il nuovo nome della voce di menu e il nuovo testo dell'avviso.
+
+Aggiungo ora i nuovi test automatici in `test_books.py`.
+
+Ora i test per le locazioni speciali (RF-27, RF-28), l'installazione, l'aggiornamento del database e l'import.
+
+Quel test mi è venuto confuso: lo riscrivo in modo più pulito.
+
+Aggiungo i test per UI-8 e UI-9 (anche nel browser, per controllare i colori reali della voce di menu).
+
+Ora eseguo i test (prima quelli senza browser).
+
+Tutti i 196 test senza browser passano. Ora i test nel browser (Edge, Chrome, Firefox).
+
+Tutti i test passano: 196 senza browser + 27 nei tre browser. Ora rileggo il codice cambiato cercando errori e problemi di sicurezza.
+
+Tutti i 223 test passano. Aggiorno la memoria del progetto con quanto fatto oggi.
+
+Ho fatto tutte e quattro le modifiche. Tutti i 223 test automatici passano, compresi quelli nel browser (Edge, Chrome e Firefox).
+
+## Cosa ho fatto
+
+1. **«Ricerca per testo»**: nella pagina dei libri selezionati il riquadro a destra non si chiama più «Cerca per testo» ma «Ricerca per testo». Il bottone resta «Cerca».
+2. **«Inserisci libro» nel menu**: ora è scritto in bianco sul blu, senza il riquadro bianco, come le altre voci. È evidenziato solo quando sei nella sua pagina, come succede alle altre voci. Ho tolto anche il «+» davanti, così l'aspetto è proprio uguale alle altre voci. Se preferisci tenere il «+», dimmelo.
+3. **Nuovo caso di possibile duplicato**: ora l'avviso compare anche quando due libri hanno lo stesso titolo (maiuscole e minuscole non contano) e al massimo due dati diversi tra autori, editore, edizione, anno di pubblicazione, lingua e formato. In questo caso l'ISBN non conta. L'avviso mostra i dati del libro già presente e dice cosa cambia, per esempio: «…con ISBN 978-0-13-110362-7), diverso solo per l'edizione e l'anno di pubblicazione». Vale per l'inserimento, la modifica e l'import da Excel.
+4. **Locazione speciale «Archivio digitale»**: c'è dall'installazione e non si può rinominare né eliminare, come «non presente al momento». Se un libro a stampa ha come locazione «Archivio digitale», l'applicazione lo rifiuta con il messaggio «Un libro a stampa non può avere come locazione «Archivio digitale».». Il controllo vale nell'inserimento, nella modifica, nell'approvazione delle richieste e nell'import da Excel.
+
+**Requisiti coperti:** RF-13, RF-14, RF-27, RF-28 e RF-36 (con le definizioni di «possibile duplicato» e «libro corretto»).
+
+Nuovi test in [test-accettazione.md](documentazione/test-accettazione.md):
+- **duplicati:** RF-13.9
+- **«Archivio digitale»:** RF-13.10, RF-14.7, RF-14.8
+- **import:** RF-36.4 (controlla tutte e due le cose)
+- **interfaccia:** UI-8, UI-9
+- **database già esistente:** SRV-3
+
+Ho ampliato anche RF-27.1 e RF-28.1. Le parti nuove sono segnate «In corso» in [stato-sviluppo.md](documentazione/stato-sviluppo.md), finché non le accetti.
+
+## Come provare
+
+Test automatici, nel terminale di VS Code:
+```powershell
+cd codice
+python -m pytest
+```
+Alla fine deve comparire «223 passed».
+
+Per provare a mano (alla domanda sui dati di esempio rispondi `s`):
+```powershell
+cd codice
+python initialize.py
+python start.py
+```
+Poi apri http://127.0.0.1:5000 e segui i test elencati sopra.
+
+## Cosa sapere ancora
+
+- **Sito pubblicato:** va caricato di nuovo con il nuovo codice (istruzioni nel README). Al riavvio l'applicazione rende speciale «Archivio digitale» da sola, senza perdere dati: va poi controllato a mano (SRV-3).
+- **Libri a stampa già nell'«Archivio digitale»:** se nel database del sito ce ne fossero, restano dove sono, ma per modificarli bisognerà cambiare la locazione. Nei dati di esempio non ce ne sono.
+- **Titoli diversi per la punteggiatura:** nel nuovo caso di duplicato contano solo le maiuscole e minuscole, come dicono i requisiti. Accenti e punteggiatura invece contano: «The C Programming Language!» con edizione e anno diversi non dà l'avviso.
+- **«Cerca per tag»:** nella pagina iniziale c'è ancora questo titolo. Non l'ho toccato perché non era richiesto. Se vuoi, lo cambio in «Ricerca per tag» per uniformità.
+
+</details>
+
+---
+
+## Prompt 2 — 14:50:42 · claude-opus-5-5
+
+```text
+Si cambialo in "Ricerca per Tag".
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\clid-implementazione.md` (+1 / -1 righe)
+- `codice\clid\templates\home.html` (+1 / -1 righe)
+- `codice\tests\test_catalog.py` (+1 / -1 righe)
+- `codice\tests\test_interface.py` (+8 / -1 righe)
+- `documentazione\stato-sviluppo.md` (+1 / -1 righe)
+- `documentazione\test-accettazione.md` (+8 / -1 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Fatto: nella pagina iniziale il riquadro con gli alberi dei tag ora si chiama «Ricerca per tag». Il bottone resta «Cerca».
+
+Ho scritto «tag» con la t minuscola, come in «Ricerca per testo», «Ricerca per condizioni» e nel riepilogo «Ricerca per tag» della pagina dei libri selezionati. Se lo preferisci con la T maiuscola, lo cambio.
+
+Ho aggiunto il test di accettazione **UI-10** in [test-accettazione.md](documentazione/test-accettazione.md), con il suo test automatico, e l'ho inserito tra le parti «In corso» di [stato-sviluppo.md](documentazione/stato-sviluppo.md). Tutti i 224 test passano.
+
+Per controllare:
+```powershell
+cd codice
+python -m pytest
+```
+Alla fine deve comparire «224 passed». Per vederlo a mano:
+```powershell
+cd codice
+python start.py
+```
+Poi apri http://127.0.0.1:5000.
+
+Anche per questa modifica il sito pubblicato va caricato di nuovo.
+
+</details>
+
+---
+
+## Prompt 3 — 15:04:17 · claude-opus-5-5
+
+```text
+Ho modificato ancora i requisiti. Aggiungi questo controllo: "Un libro digitale può avere come locazione solo l’archivio digitale o «non presente al momento».
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\clid-implementazione.md` (+1 / -1 righe)
+- `codice\clid\books.py` (+16 / -4 righe)
+- `codice\clid\entities.py` (+7 / -6 righe)
+- `codice\tests\test_books.py` (+74 / -23 righe)
+- `codice\tests\test_import.py` (+11 / -6 righe)
+- `documentazione\stato-sviluppo.md` (+1 / -1 righe)
+- `documentazione\test-accettazione.md` (+28 / -10 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Ora il codice: sostituisco il controllo di prima con uno unico che copre le due regole (stampa e digitale).
+
+Ora i test automatici: aggiorno RF-14.8 e aggiungo RF-13.11, RF-14.9, RF-14.10 e la nuova riga di RF-36.4.
+
+I 200 test senza browser passano. Eseguo anche quelli nel browser.
+
+Tutti i 227 test passano. Aggiorno lo stato dello sviluppo e la memoria.
+
+Ho aggiunto il controllo: un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento». Tutti i 227 test automatici passano, compresi quelli nel browser.
+
+## Cosa ho fatto
+
+Se un libro digitale ha un'altra locazione, l'applicazione lo rifiuta. Accanto alla locazione compare il messaggio «Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento».».
+
+Il controllo vale:
+- **nell'inserimento** di un libro, anche quando la locazione è nuova (con «+ Nuova locazione»);
+- **nella modifica**, per esempio se un libro a stampa diventa digitale ma resta sullo scaffale;
+- **nell'approvazione** di una richiesta: se nel frattempo un'altra richiesta ha cambiato il formato e i dati non sono più corretti, la richiesta resta in attesa con la spiegazione;
+- **nell'import da Excel**: la riga non viene importata e non aggiunge niente, nemmeno la locazione nuova.
+
+**Requisito coperto:** RF-13, RF-14 e RF-36, tramite la definizione di «libro corretto».
+
+**Test nuovi** in [test-accettazione.md](documentazione/test-accettazione.md): RF-13.11, RF-14.9 e RF-14.10. Ho aggiunto una riga all'import di RF-36.4. Ho cambiato anche RF-14.8: prima spostava un libro digitale su uno scaffale, cosa che ora non è più permessa, quindi adesso usa «non presente al momento». Tutto è segnato «In corso» in [stato-sviluppo.md](documentazione/stato-sviluppo.md).
+
+## Come provare
+
+```powershell
+cd codice
+python -m pytest
+```
+Alla fine deve comparire «227 passed».
+
+Per provare a mano, prima ricarica i dati di esempio (alla domanda rispondi `s`) e poi avvia:
+```powershell
+cd codice
+python initialize.py
+python start.py
+```
+Apri http://127.0.0.1:5000 e segui RF-13.11 e RF-14.9.
+
+## Da sapere
+
+- **Libri già salvati:** se nel sito pubblicato ci fossero libri digitali su uno scaffale, restano dove sono. Per modificarli, però, bisognerà spostarli nell'«Archivio digitale» o in «non presente al momento». Nei dati di esempio i due libri digitali sono già nell'«Archivio digitale».
+- **Class diagram:** la nuova regola è solo in `requisiti.md`. Tra i vincoli del class diagram c'è la regola sui libri a stampa ma non questa. Non l'ho aggiunta perché i documenti in `Input/` li modifichi tu.
+- **Sito pubblicato:** va caricato di nuovo con il nuovo codice.
+
+</details>
+
+---
+
+## Prompt 4 — 15:29:47 · claude-opus-5-5
+
+```text
+Un altra modifica da fare: quando un contributore è sull'elenco dei libri e decide di eliminarne uno, non dvorebbe essere rimandato alla schermata delle sue richieste. è scomodo perchè se ne volesse eliminare un altro dovrebbere manualmente tornare all'elenco. il messaggio che la richiesta è stata registrata deve apparire lo stesso però.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\ui-indietro-e-centrato.md` (+3 / -1 righe)
+- `codice\clid\views\books.py` (+10 / -8 righe)
+- `codice\clid\views\public.py` (+11 / -7 righe)
+- `codice\tests\test_books.py` (+31 / -10 righe)
+- `codice\tests\test_browser.py` (+5 / -5 righe)
+- `documentazione\stato-sviluppo.md` (+1 / -1 righe)
+- `documentazione\test-accettazione.md` (+11 / -5 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Guardo come funziona oggi l'eliminazione di un libro e dove porta il bottone «←» del dettaglio.
+
+Prima aggiorno il test di accettazione RF-16.1.
+
+Ora il codice.
+
+Un test nel browser si aspettava ancora di finire in «Le mie richieste» dopo l'eliminazione. Lo guardo.
+
+Tutti i 228 test passano. Aggiorno lo stato dello sviluppo e la memoria.
+
+Fatto: dopo aver chiesto di eliminare un libro, il contributore non finisce più in «Le mie richieste». Tutti i 228 test automatici passano.
+
+## Cosa succede adesso
+
+Dall'elenco dei libri il contributore apre il dettaglio di un libro, preme «Elimina» e poi «Chiedi l'eliminazione». A quel punto torna all'elenco da cui era partito, con la stessa ricerca, lo stesso ordinamento e la stessa pagina. In alto compare il messaggio verde «Richiesta registrata: il libro «…» sarà eliminato quando l'amministratore approverà la richiesta.». Così può eliminare subito un altro libro.
+
+- **Il libro resta nell'elenco** finché l'amministratore non approva la richiesta, perché per ora è solo una richiesta in attesa.
+- **Libro in evidenza:** se il dettaglio era stato aperto dalla pagina iniziale, si torna alla pagina iniziale. È la stessa pagina a cui porta il bottone «←» del dettaglio.
+- **Le richieste** si vedono comunque in «Le mie richieste».
+
+In [test-accettazione.md](documentazione/test-accettazione.md) ho aggiornato RF-16.1 (due eliminazioni di fila dallo stesso elenco) e aggiunto RF-16.4 (eliminazione del libro in evidenza).
+
+## Come provare
+
+```powershell
+cd codice
+python -m pytest
+```
+Alla fine deve comparire «228 passed».
+
+A mano, dopo aver avviato l'applicazione:
+```powershell
+cd codice
+python start.py
+```
+Apri http://127.0.0.1:5000, accedi come `giulia.bianchi` (password `Prova.2026`) e segui RF-16.1.
+
+## Da sapere
+
+Ho cambiato solo l'eliminazione dei libri. L'inserimento e la modifica di un libro portano ancora a «Le mie richieste». Ci portano ancora anche le operazioni di «Gestione Dati» (autori, editori, donatori, locazioni, tag), comprese le eliminazioni fatte dai loro elenchi. Se vuoi, faccio tornare all'elenco anche le eliminazioni di «Gestione Dati».
+
+</details>
+
+---
+
+## Prompt 5 — 15:41:59 · claude-opus-5-5
+
+```text
+Applica la modifica che ti ho fatto fare a tutte le istanze che mi hai elencato. Nessuna deve portare alla schermata delle richieste ma lasciare l'utente li dov'è. Fatto ciò aggiorna stato sviluppo e proponi le regole da aggiungere a CLAUDE.md.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\MEMORY.md` (+2 / -2 righe)
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\clid-implementazione.md` (+1 / -1 righe)
+- `C:\Users\andre\.claude\projects\c--Users-andre-OneDrive-Desktop-CollezioneLibri-Tirocinio\memory\ui-indietro-e-centrato.md` (+1 / -1 righe)
+- `codice\clid\views\books.py` (+8 / -8 righe)
+- `documentazione\stato-sviluppo.md` (+42 / -9 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Leggo tutte le pagine che oggi portano a «Le mie richieste» dopo la conferma.
+
+Applico la stessa logica a tutte le richieste: dopo la conferma l'utente resta dove stava lavorando, con il messaggio verde. Prima il codice di «Gestione Dati».
+
+Ora inserimento e modifica di un libro.
+
+Ora i test nel browser che aspettavano ancora «Le mie richieste».
+
+Aggiungo un test complessivo (UI-11) che controlla, per ogni tipo di richiesta, la pagina in cui resta il contributore.
+
+Tutti i 229 test passano. Ora aggiorno i test di accettazione che dicevano «poi «Le mie richieste» con …».
+
+Controllo che i file modificati con lo script abbiano mantenuto i fine riga originali.
+
+I fine riga sono rimasti quelli originali (CRLF). Ora aggiorno `stato-sviluppo.md`.
+
+Aggiorno la memoria: la nota di prima diceva che le altre richieste portavano ancora a «Le mie richieste».
+
+Ho applicato la modifica a tutte le richieste del contributore. Dopo la conferma nessuna porta più a «Le mie richieste»: l'utente resta dove sta lavorando e in alto compare il messaggio verde «Richiesta registrata: …». Tutti i 229 test automatici passano, compresi quelli nei tre browser.
+
+## Dove resta il contributore dopo una richiesta
+
+| Richiesta | Dove resta |
+|---|---|
+| Inserire un libro | nel modulo «Inserimento di un libro», vuoto, pronto per un altro libro |
+| Modificare un libro | nel dettaglio del libro, da cui aveva aperto la modifica |
+| Eliminare un libro | nell'elenco dei libri da cui era partito (o nella pagina iniziale, se era il libro in evidenza) |
+| Gestione Dati: inserire, modificare o eliminare autori, editori, donatori, locazioni; aggiungere un tag | nell'elenco della scheda in cui stava lavorando (Autori, Editori, …) |
+
+Per l'inserimento di un libro ho scelto il modulo vuoto, perché «Inserisci libro» è una voce del menu e così si può inserire subito un altro libro. Le richieste restano comunque tutte visibili in «Le mie richieste».
+
+Ho aggiunto il test di accettazione **UI-11**, che prova tutti i casi della tabella. Ho anche corretto i test di accettazione che dicevano «poi «Le mie richieste» con …».
+
+Per controllare:
+```powershell
+cd codice
+python -m pytest
+```
+Alla fine deve comparire «229 passed».
+
+## Stato dello sviluppo
+
+Ho aggiornato [stato-sviluppo.md](documentazione/stato-sviluppo.md):
+- **Requisiti:** tutti sviluppati e accettati, nulla in corso. Ho considerato accettato il lavoro di oggi perché mi hai chiesto questo passaggio. Se prima vuoi provarlo, lo rimetto «In corso».
+- **Richieste sull'interfaccia:** ho aggiunto quelle di oggi (Ricerca per testo/tag, voce di menu, si resta dove si è).
+- **Scelte confermate:** ho aggiunto le scelte che ho fatto io e che i requisiti non stabiliscono. Per esempio: come è scritto l'avviso di duplicato, cosa conta nel confronto dei titoli, cosa succede ai database e ai libri già salvati. Se una di queste non ti va bene, dimmelo.
+
+Ricorda di caricare di nuovo il codice sul sito pubblicato.
+
+## Regole proposte per CLAUDE.md
+
+Le aggiungo in fondo a «Regole per lo sviluppo» solo dopo il tuo OK:
+
+```markdown
+12. Requisiti cambiati: quando l'utente dice di aver modificato i requisiti,
+    Claude legge le differenze di requisiti.md e del class diagram e sviluppa
+    solo ciò che è cambiato. Se una regola è nei requisiti ma non nel class
+    diagram (o il contrario), lo segnala senza modificare i documenti di Input.
+13. Dati esistenti: ogni modifica al database o alle regole dei dati deve
+    funzionare anche sul database già in uso (sito pubblicato), che si
+    aggiorna da solo all'avvio senza perdere dati, con un test automatico.
+    I dati già salvati non vengono cambiati senza dirlo all'utente.
+14. Dopo un'operazione l'utente resta dove sta lavorando (modulo vuoto dopo
+    un inserimento, dettaglio dopo una modifica, elenco dopo un'eliminazione)
+    con il messaggio di conferma in alto; non viene portato in altre pagine,
+    per esempio «Le mie richieste».
+15. Coerenza dell'interfaccia: quando l'utente chiede di cambiare un testo o
+    un comportamento in un punto, Claude cerca tutti i punti simili, li
+    cambia allo stesso modo e li elenca nel riepilogo. Le ricerche si
+    chiamano «Ricerca per …»; tutte le voci del menu hanno lo stesso aspetto
+    ed è evidenziata solo quella della pagina aperta.
+```
+
+Le regole 12 e 13 vengono dalle due modifiche ai requisiti di oggi. La 14 e la 15 vengono dalle tue correzioni sull'interfaccia (il ritorno dopo le richieste, «Ricerca per …», la voce «Inserisci libro»).
+
+</details>
+
+---

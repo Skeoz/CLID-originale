@@ -1,4 +1,4 @@
-"""SRV-1 (automated part): CLID on a server such as PythonAnywhere; SRV-2: update of an existing database."""
+"""SRV-1 (automated part): CLID on a server such as PythonAnywhere; SRV-2, SRV-3: update of an existing database."""
 import json
 import shutil
 from datetime import datetime
@@ -77,7 +77,45 @@ def test_srv_2_aggiornamento_del_database(sample_database, tmp_path):
     browser.logout()
     browser.login("giulia.bianchi")
     form = Data(app).book_form(book, written_year="1988")
-    assert "Anno di scrittura — 1988" in page_text(browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"}))
+    browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"})
+    assert "Anno di scrittura — 1988" in browser.text("/richieste/mie")
+
+
+def old_database(sample_database, folder, *changes):
+    """A copy of the sample database, changed to look like one created before «Archivio digitale» was special."""
+    folder.mkdir(exist_ok=True)
+    path = folder / "clid.sqlite3"
+    shutil.copy(sample_database, path)
+    old = db.connect(path)
+    try:
+        for change in changes:
+            old.execute(change)
+    finally:
+        old.close()
+    return path
+
+
+def test_srv_3_locazioni_speciali_nel_database_esistente(sample_database, tmp_path):
+    # «Archivio digitale» was an ordinary location, with two books
+    path = old_database(sample_database, tmp_path / "ordinaria",
+                        "UPDATE locations SET special = 0 WHERE name = 'Archivio digitale'")
+    data = Data(create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True}))
+    create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
+    assert [tuple(row) for row in data.all("SELECT name FROM locations WHERE special = 1 ORDER BY name")] == [
+        ("Archivio digitale",), ("non presente al momento",)]
+    assert data.count("locations") == 8 and data.count("books") == 14
+    assert data.count("books", "location_id = ?", data.location("Archivio digitale")) == 2
+    # «Archivio digitale» did not exist (its books were somewhere else)
+    path = old_database(sample_database, tmp_path / "mancante",
+                        "UPDATE books SET location_id = (SELECT id FROM locations WHERE name = 'Deposito, armadio 1') "
+                        "WHERE location_id = (SELECT id FROM locations WHERE name = 'Archivio digitale')",
+                        "DELETE FROM locations WHERE name = 'Archivio digitale'")
+    app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    assert Data(app).value("SELECT special FROM locations WHERE name = 'Archivio digitale'") == 1
+    assert Data(app).count("books", "location_id = ?", Data(app).location("Deposito, armadio 1")) == 2
+    browser = Browser(app)
+    browser.login("giulia.bianchi")
+    assert browser.text("/dati/locazioni").count("locazione speciale: non si modifica e non si elimina") == 2
 
 
 def test_srv_1_orario_italiano(monkeypatch):

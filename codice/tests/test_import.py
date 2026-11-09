@@ -96,6 +96,38 @@ def test_rf36_3_reimportazione(browser, data):
     assert data.count("books") == 14
 
 
+def sheet(*rows):
+    """The content of an Excel sheet of the books with these rows (in the order of COLUMNS)."""
+    workbook = Workbook()
+    workbook.active.append(COLUMNS)
+    for values in rows:
+        workbook.active.append(values)
+    content = io.BytesIO()
+    workbook.save(content)
+    return content.getvalue()
+
+
+def test_rf36_4_archivio_digitale_e_duplicato(browser, data):
+    browser.login("admin")
+    content = sheet(
+        ["Manuale di laboratorio", "Bianchi, Anna", 1, 2020, None, "stampa", "italiano", None, "Apogeo",
+         "Archivio digitale", "Programmazione", None, None, None, None, None],
+        ["the c programming language", "Kernighan, Brian W.; Ritchie, Dennis M.", 1, 1978, None, "stampa", "inglese",
+         "978-0-13-110163-0", "Prentice Hall", "Sala lettura, scaffale A2", "C", None, None, None, None, None],
+        ["Dispense di reti", "Bianchi, Anna", 1, 2021, None, "digitale", "italiano", None, "Apogeo",
+         "Server del dipartimento", "Reti", None, None, None, None, None])
+    page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
+    assert "Importazione conclusa: 1 libro importato, 2 righe non importate." in page
+    assert ("Riga 2 («Manuale di laboratorio»): Un libro a stampa non può avere come locazione «Archivio digitale»."
+            in page)
+    assert ("Riga 4 («Dispense di reti»): Un libro digitale può avere come locazione solo «Archivio digitale» o "
+            "«non presente al momento».") in page
+    assert data.location("Server del dipartimento") is None  # a row that is not correct adds nothing
+    assert ("Riga 3: the c programming language — possibile duplicato di «The C Programming Language»"
+            in page.split("Libri importati che sono un possibile duplicato")[1])
+    assert data.book("Manuale di laboratorio") is None and data.book("the c programming language") is not None
+
+
 def test_rf36_annulla(browser, data):
     browser.login("admin")
     response = upload(browser, EXAMPLE.read_bytes(), "libri-da-importare.xlsx")

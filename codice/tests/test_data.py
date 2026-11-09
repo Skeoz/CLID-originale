@@ -3,10 +3,12 @@ from helpers import page_text
 
 
 def ask(browser, url, form):
-    """Send a form and confirm it: returns the page of the question and the final page."""
+    """Send a form and confirm it: returns the page of the question and the final page. After the confirmation
+    the contributor stays in the list of the same data (for example /dati/autori), not in «Le mie richieste»."""
     question = page_text(browser.post(url, form))
-    final = page_text(browser.post(url, {**form, "azione": "conferma"}))
-    return question, final
+    response = browser.post(url, {**form, "azione": "conferma"}, follow=False)
+    assert response.status_code == 302 and response.location == "/".join(url.split("/")[:3]), response.location
+    return question, page_text(browser.get(response.location))
 
 
 # --- Authors ----------------------------------------------------------------------------
@@ -64,7 +66,8 @@ def test_rf18_1_modifica_autore(browser, data):
     assert "Vuoi chiedere di modificare l'autore «Downey, Allen B.»?" in question
     assert ("Richiesta registrata: l'autore «Downey, Allen B.» sarà modificato quando l'amministratore approverà la "
             "richiesta.") in final
-    assert "Data di nascita — 01/01/1967" in final
+    assert "Gestione Dati Autori" in final
+    assert "Data di nascita — 01/01/1967" in browser.text("/richieste/mie")
     assert data.request_data(data.request_id("Downey, Allen B.")) == {"birth_date": "1967-01-01"}
 
 
@@ -188,11 +191,13 @@ def test_rf27_1_modifica_locazione(browser, data):
     _question, final = ask(browser, f"/dati/locazioni/{data.location('Deposito, armadio 1')}/modifica",
                            {"name": "Deposito, armadio 3"})
     assert "Richiesta registrata: la locazione «Deposito, armadio 1» sarà modificata" in final
-    special = data.location("non presente al momento")
-    assert f"/dati/locazioni/{special}/modifica" not in browser.get("/dati/locazioni").get_data(as_text=True)
-    message = "La locazione «non presente al momento» non si può modificare."
-    assert message in browser.text(f"/dati/locazioni/{special}/modifica")
-    assert message in page_text(browser.post(f"/dati/locazioni/{special}/modifica", {"name": "Altro nome"}))
+    for name in ("non presente al momento", "Archivio digitale"):
+        special = data.location(name)
+        assert f"/dati/locazioni/{special}/modifica" not in browser.get("/dati/locazioni").get_data(as_text=True)
+        message = f"La locazione «{name}» non si può modificare."
+        assert message in browser.text(f"/dati/locazioni/{special}/modifica")
+        assert message in page_text(browser.post(f"/dati/locazioni/{special}/modifica", {"name": "Altro nome"}))
+    assert data.count("requests") == 8 and data.location("Altro nome") is None
 
 
 def test_rf27_2_modifica_locazione_simile(browser, data):
@@ -214,8 +219,32 @@ def test_rf28_1_elimina_locazione(browser, data):
     assert "Richiesta registrata: la locazione «Deposito, armadio 1» sarà eliminata" in page
     page = browser.text(f"/dati/locazioni/{data.location('Sala lettura, scaffale A2')}/elimina")
     assert "La locazione «Sala lettura, scaffale A2» non può essere eliminata: vi si trovano 3 libri." in page
-    page = page_text(browser.post(f"/dati/locazioni/{data.location('non presente al momento')}/elimina"))
-    assert "La locazione «non presente al momento» non si può eliminare." in page
+    for name in ("non presente al momento", "Archivio digitale"):
+        special = data.location(name)
+        assert f"/dati/locazioni/{special}/elimina" not in browser.get("/dati/locazioni").get_data(as_text=True)
+        page = page_text(browser.post(f"/dati/locazioni/{special}/elimina"))
+        assert f"La locazione «{name}» non si può eliminare." in page
+    assert data.count("requests") == 8 and data.location("Archivio digitale") is not None
+
+
+def test_rf28_locazioni_speciali_all_approvazione(browser, data):
+    """A pending request to rename or delete a special location (for example made on a database where
+    «Archivio digitale» was not special yet) cannot be approved."""
+    archive = data.location("Archivio digitale")
+    data.all("INSERT INTO requests (user_id, created_at, operation, entity, target_id, name, data) VALUES "
+             "(?, '2026-10-27T10:00:00', 'edit', 'location', ?, 'Archivio digitale', '{\"name\": \"Archivio\"}')",
+             data.user("luca.neri"), archive)
+    data.all("INSERT INTO requests (user_id, created_at, operation, entity, target_id, name, data) VALUES "
+             "(?, '2026-10-27T10:00:00', 'delete', 'location', ?, 'Archivio digitale', '{}')",
+             data.user("luca.neri"), archive)
+    browser.login("admin")
+    for request_id, verb in [(row[0], row[1]) for row in data.all(
+            "SELECT id, operation FROM requests WHERE name = 'Archivio digitale'")]:
+        page = page_text(browser.post(f"/richieste/{request_id}/approva"))
+        word = "modificare" if verb == "edit" else "eliminare"
+        assert f"La locazione «Archivio digitale» non si può {word}." in page
+    assert data.count("requests", "name = 'Archivio digitale' AND status = 'pending'") == 2
+    assert data.location("Archivio digitale") == archive
 
 
 def test_gestione_dati_solo_contributori(browser):

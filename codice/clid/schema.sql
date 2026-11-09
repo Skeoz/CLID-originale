@@ -36,7 +36,7 @@ CREATE TABLE donors (
 CREATE TABLE locations (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     name    TEXT    NOT NULL UNIQUE CHECK (name <> ''),
-    special INTEGER NOT NULL DEFAULT 0  -- 1 only for "non presente al momento"
+    special INTEGER NOT NULL DEFAULT 0  -- 1 only for "non presente al momento" and "Archivio digitale"
 );
 
 CREATE TABLE tags (

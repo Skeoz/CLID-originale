@@ -73,6 +73,9 @@ contributori `giulia.bianchi`, `luca.neri`, `sara.gialli` e `marco.verdi`
 **Anno di scrittura** — ce l'hanno solo «Il linguaggio C» (1988) e «Reti di
 calcolatori» (2010); gli altri libri non ce l'hanno.
 
+**Locazioni speciali** — «non presente al momento» e «Archivio digitale» ci
+sono dall'installazione e non si possono rinominare né eliminare.
+
 **Senza libri**: gli autori «Bianchi, Anna» e due omonimi «Rossi, Mario»
 (nati il 12/03/1960 e il 05/07/1975); gli editori «Green Tea Press» e
 «Jackson Libri»; il donatore «Mario Rossi»; le locazioni «Sala riunioni,
@@ -103,7 +106,7 @@ messaggio).
 #### RF-01.1 · Login di un contributore
 - **Situazione di partenza:** nessun accesso effettuato.
 - **Azioni:** «Accedi»; username `giulia.bianchi`, password `Prova.2026`; «Accedi».
-- **Risultato atteso:** la pagina iniziale con il messaggio «Accesso effettuato come giulia.bianchi (contributore).»; nell'intestazione Tutti i libri, Ricerca per condizioni, + Inserisci libro, Gestione Dati, Le mie richieste e il menu «giulia.bianchi · contributore».
+- **Risultato atteso:** la pagina iniziale con il messaggio «Accesso effettuato come giulia.bianchi (contributore).»; nell'intestazione Tutti i libri, Ricerca per condizioni, Inserisci libro, Gestione Dati, Le mie richieste e il menu «giulia.bianchi · contributore».
 - **Automatico:** `test_access.py::test_rf01_1_login_contributore` · **Esito:** superato
 
 #### RF-01.2 · Login dell'amministratore
@@ -204,7 +207,7 @@ messaggio).
 
 #### RF-06.3 · Nuova ricerca dalla pagina dei libri selezionati
 - **Situazione di partenza:** la pagina dei libri selezionati dopo una ricerca qualsiasi.
-- **Azioni:** nella casella «Cerca per testo» a destra scrivere `python` e «Cerca».
+- **Azioni:** nel riquadro «Ricerca per testo» a destra scrivere `python` e «Cerca».
 - **Risultato atteso:** i libri selezionati diventano Python Crash Course e Think Python.
 - **Automatico:** `test_catalog.py::test_rf06_3_nuova_ricerca` · **Esito:** superato
 
@@ -298,14 +301,14 @@ messaggio).
 
 #### RF-13.1 · Libro non corretto
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «+ Inserisci libro»; titolo `Python Crash Course`, autore «Matthes, Eric», edizione 3, anno 2033, ISBN `978-1-7185-0270-4`, lingua inglese, formato stampa, editore No Starch Press, locazione Sala lettura, scaffale A2; tag «Liceo scientifico» e «Laurea triennale» (nessun argomento); un periodo dal 2025/26 al 2024/25; «Inserisci».
+- **Azioni:** «Inserisci libro»; titolo `Python Crash Course`, autore «Matthes, Eric», edizione 3, anno 2033, ISBN `978-1-7185-0270-4`, lingua inglese, formato stampa, editore No Starch Press, locazione Sala lettura, scaffale A2; tag «Liceo scientifico» e «Laurea triennale» (nessun argomento); un periodo dal 2025/26 al 2024/25; «Inserisci».
 - **Risultato atteso:** in alto «Il libro non è corretto: correggi i dati segnalati.»; accanto ai dati: l'anno non può essere successivo all'anno in corso; l'ISBN non è valido perché la cifra di controllo non è corretta; serve almeno un tag tra gli argomenti; nel periodo il primo anno accademico non può essere successivo all'ultimo. I dati scritti restano nel modulo; nessuna richiesta registrata.
 - **Automatico:** `test_books.py::test_rf13_1_libro_non_corretto` · **Esito:** superato
 
 #### RF-13.2 · Possibile duplicato, conferma e richiesta registrata
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** come RF-13.1 ma con anno 2023, ISBN `978-1-7185-0270-3`, tag Python, Liceo scientifico e Laurea triennale, periodo dal 2024/25 al 2025/26; «Inserisci»; «Prosegui»; «Chiedi l'inserimento».
-- **Risultato atteso:** prima, in una finestra in primo piano sopra il modulo (UI-5), il messaggio «Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes, edizione 3, 2023, senza ISBN…» con «Torna al modulo» e «Prosegui»; poi, nella stessa finestra, la richiesta di conferma «Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?…» con «Annulla» e «Chiedi l'inserimento»; infine «Le mie richieste» con «Richiesta registrata: il libro «Python Crash Course» sarà inserito quando l'amministratore approverà la richiesta.» e la nuova richiesta per ultima tra quelle in attesa. Il libro non è ancora nel catalogo.
+- **Risultato atteso:** prima, in una finestra in primo piano sopra il modulo (UI-5), il messaggio «Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes (No Starch Press, edizione 3, 2023, inglese, a stampa, senza ISBN). Vuoi proseguire con l'inserimento?» con «Torna al modulo» e «Prosegui»; poi, nella stessa finestra, la richiesta di conferma «Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?…» con «Annulla» e «Chiedi l'inserimento»; infine si resta nella pagina «Inserimento di un libro», con il modulo vuoto per inserire un altro libro e in alto «Richiesta registrata: il libro «Python Crash Course» sarà inserito quando l'amministratore approverà la richiesta.» (non si va a «Le mie richieste», UI-11); in «Le mie richieste» la nuova richiesta è l'ultima tra quelle in attesa. Il libro non è ancora nel catalogo.
 - **Automatico:** `test_books.py::test_rf13_2_duplicato_conferma_richiesta` e, nel browser, `test_browser.py::test_rf13_2_inserimento_dal_browser` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 #### RF-13.3 · Annulla e Torna al modulo
@@ -329,7 +332,7 @@ messaggio).
 #### RF-13.6 · Libro corretto senza duplicati
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** titolo `Algoritmi e programmazione`, autore «Bianchi, Anna», edizione 1, anno 2020, lingua italiano, formato digitale, editore Apogeo, locazione Archivio digitale, donatore Mario Rossi, tag «Algoritmi e strutture dati» e «Istituto tecnico»; «Inserisci»; «Chiedi l'inserimento».
-- **Risultato atteso:** nessuna segnalazione di duplicato; la richiesta di conferma; poi «Le mie richieste» con il messaggio di conferma.
+- **Risultato atteso:** nessuna segnalazione di duplicato; la richiesta di conferma; poi il modulo vuoto con il messaggio «Richiesta registrata: …».
 - **Automatico:** `test_books.py::test_rf13_6_libro_corretto` · **Esito:** superato
 
 #### RF-13.7 · Scelte nel modulo (browser)
@@ -340,16 +343,34 @@ messaggio).
 
 #### RF-13.8 · Anno di scrittura
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «+ Inserisci libro» con i dati di RF-13.6 (anno di pubblicazione 2020). Nella casella «Anno di scrittura», accanto all'anno di pubblicazione, scrivere uno alla volta `1941`, `2021` e `duemila`, ogni volta con «Inserisci». Poi scrivere `2019`, «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
+- **Azioni:** «Inserisci libro» con i dati di RF-13.6 (anno di pubblicazione 2020). Nella casella «Anno di scrittura», accanto all'anno di pubblicazione, scrivere uno alla volta `1941`, `2021` e `duemila`, ogni volta con «Inserisci». Poi scrivere `2019`, «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
 - **Risultato atteso:** la casella «Anno di scrittura» non ha l'asterisco: è facoltativa (in RF-13.6 è vuota e il libro è corretto). Con `1941` l'errore «L'anno di scrittura non può essere precedente al 1942.»; con `2021` «L'anno di scrittura non può essere successivo all'anno di pubblicazione (2020).»; con `duemila` «Scrivi l'anno di scrittura con un numero intero, oppure lascia vuota la casella.». In questi casi il modulo resta aperto con i dati scritti e nessuna richiesta è registrata. Con `2019` la richiesta è registrata e in «Le mie richieste» mostra «Anno di scrittura 2019»; un anno di scrittura uguale all'anno di pubblicazione va bene. Dopo l'approvazione il dettaglio di «Algoritmi e programmazione» mostra «Anno di scrittura 2019».
 - **Automatico:** `test_books.py::test_rf13_8_anno_di_scrittura` · **Esito:** superato
+
+#### RF-13.9 · Possibile duplicato con al massimo due dati diversi
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «Inserisci libro»; titolo `the c programming language` (tutto minuscolo), autori «Ritchie, Dennis M.» e poi «Kernighan, Brian W.» (in ordine inverso rispetto al libro del catalogo), edizione 1, anno 1978, ISBN `978-0-13-110163-0`, lingua inglese, formato stampa, editore Prentice Hall, locazione Sala lettura, scaffale A2, tag «C»; «Inserisci». Poi «Torna al modulo», cambiare la lingua in italiano e «Inserisci».
+- **Risultato atteso:** la prima volta, in una finestra in primo piano, «Possibile duplicato: nel catalogo c'è già «The C Programming Language» di Brian W. Kernighan, Dennis M. Ritchie (Prentice Hall, edizione 2, 1988, inglese, a stampa, con ISBN 978-0-13-110362-7), diverso solo per l'edizione e l'anno di pubblicazione. Vuoi proseguire con l'inserimento?» con «Torna al modulo» e «Prosegui»: i due libri hanno lo stesso titolo (maiuscole e minuscole non contano), gli stessi autori (l'ordine non conta) e solo due dati diversi, anche se tutti e due hanno l'ISBN. La seconda volta i dati diversi sono tre (edizione, anno di pubblicazione e lingua): nessuna segnalazione, subito la richiesta di conferma. Un titolo che è diverso anche per la punteggiatura (per esempio `The C Programming Language!`) non dà la segnalazione, perché edizione e anno sono diversi.
+- **Automatico:** `test_books.py::test_rf13_9_duplicato_con_due_dati_diversi` · **Esito:** superato
+
+#### RF-13.10 · Libro a stampa nell'«Archivio digitale»
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «Inserisci libro» con i dati di RF-13.6 (locazione Archivio digitale) ma con formato stampa; «Inserisci». Poi scegliere il formato digitale e «Inserisci».
+- **Risultato atteso:** la prima volta in alto «Il libro non è corretto: correggi i dati segnalati.» e accanto alla locazione «Un libro a stampa non può avere come locazione «Archivio digitale».»; i dati scritti restano nel modulo e nessuna richiesta è registrata. Con il formato digitale il libro è corretto: la richiesta di conferma.
+- **Automatico:** `test_books.py::test_rf13_10_libro_a_stampa_in_archivio_digitale` · **Esito:** superato
+
+#### RF-13.11 · Libro digitale fuori dall'«Archivio digitale»
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «Inserisci libro» con i dati di RF-13.6 (formato digitale) ma con locazione «Sala lettura, scaffale A2»; «Inserisci». Poi con «+ Nuova locazione»: nome `Server del dipartimento`, «Aggiungi la locazione»; «Inserisci». Poi locazione «non presente al momento»; «Inserisci». Infine locazione «Archivio digitale»; «Inserisci».
+- **Risultato atteso:** le prime due volte in alto «Il libro non è corretto: correggi i dati segnalati.» e accanto alla locazione «Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento».»; i dati scritti restano nel modulo e nessuna richiesta è registrata. Con «non presente al momento» e con «Archivio digitale» il libro è corretto: la richiesta di conferma.
+- **Automatico:** `test_books.py::test_rf13_11_libro_digitale_fuori_dall_archivio` · **Esito:** superato
 
 ### RF-14 Modificare un libro
 
 #### RF-14.1 · Modifica registrata come richiesta
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** dettaglio di «Modern Operating Systems» → «Modifica»; locazione «Sala lettura, scaffale A3», note `Copia con dedica`; «Salva le modifiche»; «Chiedi la modifica».
-- **Risultato atteso:** la richiesta di conferma «Vuoi chiedere di modificare il libro «Modern Operating Systems» (2014)?…»; poi «Le mie richieste» con «Richiesta registrata: il libro «Modern Operating Systems» sarà modificato quando l'amministratore approverà la richiesta.»; la richiesta mostra la tabella Dato / Prima / Dopo con solo Locazione e Note. Il libro nel catalogo non cambia finché la richiesta non è approvata.
+- **Risultato atteso:** la richiesta di conferma «Vuoi chiedere di modificare il libro «Modern Operating Systems» (2014)?…»; poi si torna al dettaglio del libro, da cui si era aperta la modifica, con «Richiesta registrata: il libro «Modern Operating Systems» sarà modificato quando l'amministratore approverà la richiesta.»; in «Le mie richieste» la richiesta mostra la tabella Dato / Prima / Dopo con solo Locazione e Note. Il libro nel catalogo non cambia finché la richiesta non è approvata.
 - **Automatico:** `test_books.py::test_rf14_1_modifica` · **Esito:** superato
 
 #### RF-14.2 · Traduzione circolare
@@ -382,11 +403,35 @@ messaggio).
 - **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: L'anno di scrittura non può essere successivo all'anno di pubblicazione (2012).…» e resta in attesa; il libro non ha l'anno di scrittura.
 - **Automatico:** `test_books.py::test_rf14_6_anno_di_scrittura_non_piu_corretto` · **Esito:** superato
 
+#### RF-14.7 · Libro dell'«Archivio digitale» che diventa a stampa
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** dettaglio di «Think Python» (digitale, nell'Archivio digitale) → «Modifica»; formato stampa; «Salva le modifiche». Poi, nello stesso modulo, locazione «Sala lettura, scaffale A2»; «Salva le modifiche»; «Chiedi la modifica».
+- **Risultato atteso:** la prima volta l'errore accanto alla locazione «Un libro a stampa non può avere come locazione «Archivio digitale».» e nessuna richiesta. La seconda volta la richiesta è registrata e mostra solo le righe Formato (prima «digitale», dopo «stampa») e Locazione (prima «Archivio digitale», dopo «Sala lettura, scaffale A2»).
+- **Automatico:** `test_books.py::test_rf14_7_libro_a_stampa_in_archivio_digitale` · **Esito:** superato
+
+#### RF-14.8 · Libro a stampa nell'«Archivio digitale» all'approvazione
+- **Situazione di partenza:** «JavaScript: The Good Parts» (digitale) è stato spostato in «non presente al momento» con una richiesta approvata; poi luca.neri ha chiesto di cambiarne il formato in stampa e giulia.bianchi di riportarlo nell'«Archivio digitale» (ognuna delle due richieste, da sola, va bene); accesso come admin.
+- **Azioni:** approvare la richiesta di luca.neri; poi quella di giulia.bianchi.
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Un libro a stampa non può avere come locazione «Archivio digitale».…» e resta in attesa; il libro resta in «non presente al momento».
+- **Automatico:** `test_books.py::test_rf14_8_archivio_digitale_all_approvazione` · **Esito:** superato
+
+#### RF-14.9 · Libro a stampa che diventa digitale
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** dettaglio di «The UNIX Programming Environment» (a stampa, Sala lettura, scaffale A2) → «Modifica»; formato digitale; «Salva le modifiche». Poi, nello stesso modulo, locazione «Archivio digitale»; «Salva le modifiche»; «Chiedi la modifica».
+- **Risultato atteso:** la prima volta l'errore accanto alla locazione «Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento».» e nessuna richiesta. La seconda volta la richiesta è registrata e mostra solo le righe Formato (prima «stampa», dopo «digitale») e Locazione (prima «Sala lettura, scaffale A2», dopo «Archivio digitale»).
+- **Automatico:** `test_books.py::test_rf14_9_libro_digitale_fuori_dall_archivio` · **Esito:** superato
+
+#### RF-14.10 · Libro digitale fuori dall'«Archivio digitale» all'approvazione
+- **Situazione di partenza:** «Computer Organization and Design» è a stampa e «non presente al momento»; luca.neri ha chiesto di cambiarne il formato in digitale e giulia.bianchi di spostarlo in «Sala lettura, scaffale B2» (ognuna delle due richieste, da sola, va bene); accesso come admin.
+- **Azioni:** approvare la richiesta di luca.neri; poi quella di giulia.bianchi.
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento».…» e resta in attesa; il libro è digitale e resta in «non presente al momento».
+- **Automatico:** `test_books.py::test_rf14_10_libro_digitale_all_approvazione` · **Esito:** superato
+
 ### RF-15 Aggiungere dati nuovi a un libro
 
 #### RF-15.1 · Libro con un autore nuovo, dalla richiesta all'approvazione
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «+ Inserisci libro»; titolo `Clean Code`, edizione 1, anno 2008, ISBN `978-0-13-235088-4`, lingua inglese, formato stampa, editore Prentice Hall, locazione Sala lettura, scaffale A2, tag «Programmazione» e «Laurea triennale». Negli autori «+ Nuovo autore»: cognome `Martin`, nome `Robert C.`, data di nascita 05/12/1952; «Aggiungi l'autore». Poi «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
+- **Azioni:** «Inserisci libro»; titolo `Clean Code`, edizione 1, anno 2008, ISBN `978-0-13-235088-4`, lingua inglese, formato stampa, editore Prentice Hall, locazione Sala lettura, scaffale A2, tag «Programmazione» e «Laurea triennale». Negli autori «+ Nuovo autore»: cognome `Martin`, nome `Robert C.`, data di nascita 05/12/1952; «Aggiungi l'autore». Poi «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
 - **Risultato atteso:** sotto gli autori c'è solo «+ Nuovo autore», senza testi di spiegazione; si apre una finestra «Nuovo autore» sopra il modulo; dopo «Aggiungi l'autore» la finestra si chiude e negli autori compare «Martin, Robert C. (05/12/1952) · nuovo», mentre tutti gli altri dati scritti restano nel modulo. La richiesta è registrata e in «Le mie richieste» mostra negli autori «Robert C. Martin (autore nuovo)»; finché la richiesta è in attesa l'autore non c'è in «Gestione Dati» → «Autori». Dopo l'approvazione il libro «Clean Code» è nel catalogo con l'autore Robert C. Martin, che ora c'è anche tra gli autori.
 - **Automatico:** `test_books.py::test_rf15_1_autore_nuovo` e, nel browser, `test_browser.py::test_rf15_1_finestra_nuovo_autore` (in Edge, Chrome e Firefox) · **Esito:** superato
 
@@ -416,7 +461,7 @@ messaggio).
 
 #### RF-15.6 · Editore, locazione e donatore nuovi, dalla richiesta all'approvazione
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «+ Inserisci libro»; titolo `Programmare in Python`, autore «Bianchi, Anna», edizione 1, anno 2024, lingua italiano, formato stampa, tag «Python». Sotto l'editore «+ Nuovo editore»: nome `Hoepli`, «Aggiungi l'editore»; sotto la locazione «+ Nuova locazione»: nome `Sala lettura, scaffale C1`, «Aggiungi la locazione»; sotto il donatore «+ Nuovo donatore»: nome `Associazione Amici della Biblioteca`, «Aggiungi il donatore». Poi «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
+- **Azioni:** «Inserisci libro»; titolo `Programmare in Python`, autore «Bianchi, Anna», edizione 1, anno 2024, lingua italiano, formato stampa, tag «Python». Sotto l'editore «+ Nuovo editore»: nome `Hoepli`, «Aggiungi l'editore»; sotto la locazione «+ Nuova locazione»: nome `Sala lettura, scaffale C1`, «Aggiungi la locazione»; sotto il donatore «+ Nuovo donatore»: nome `Associazione Amici della Biblioteca`, «Aggiungi il donatore». Poi «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
 - **Risultato atteso:** sotto editore, locazione e donatore c'è solo il bottone, senza testi di spiegazione; ogni bottone apre sopra il modulo una finestra («Nuovo editore», «Nuova locazione», «Nuovo donatore») con il solo nome; dopo «Aggiungi…» la finestra si chiude e il dato nuovo è scelto nel suo campo: «Hoepli · nuovo», «Sala lettura, scaffale C1 · nuova», «Associazione Amici della Biblioteca · nuovo»; tutti gli altri dati scritti restano nel modulo. La richiesta è registrata e in «Le mie richieste» mostra «Hoepli (editore nuovo)», «Sala lettura, scaffale C1 (locazione nuova)» e «Associazione Amici della Biblioteca (donatore nuovo)»; finché la richiesta è in attesa i tre dati non ci sono in «Gestione Dati». Dopo l'approvazione il libro «Programmare in Python» è nel catalogo con questi editore, locazione e donatore, che ora ci sono anche in «Gestione Dati».
 - **Automatico:** `test_books.py::test_rf15_6_editore_locazione_donatore_nuovi` e, nel browser, `test_browser.py::test_rf15_6_finestre_editore_locazione_donatore` (in Edge, Chrome e Firefox) · **Esito:** superato
 
@@ -448,9 +493,15 @@ messaggio).
 
 #### RF-16.1 · Eliminazione registrata come richiesta
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** dettaglio di «The UNIX Programming Environment» → «Elimina»; «Chiedi l'eliminazione».
-- **Risultato atteso:** la richiesta di conferma; poi «Le mie richieste» con «Richiesta registrata: il libro «The UNIX Programming Environment» sarà eliminato quando l'amministratore approverà la richiesta.».
+- **Azioni:** «Tutti i libri», ordinati per anno; dettaglio di «The UNIX Programming Environment» → «Elimina»; «Chiedi l'eliminazione». Poi, dallo stesso elenco, dettaglio di «Think Python» → «Elimina»; «Chiedi l'eliminazione». Infine «Le mie richieste».
+- **Risultato atteso:** ogni volta la richiesta di conferma; dopo la conferma si torna all'elenco dei libri da cui si era partiti (la stessa ricerca, lo stesso ordine), non a «Le mie richieste», con in alto «Richiesta registrata: il libro «The UNIX Programming Environment» sarà eliminato quando l'amministratore approverà la richiesta.» (e poi lo stesso per «Think Python»). I libri restano nell'elenco finché l'amministratore non approva. In «Le mie richieste» ci sono le due richieste di eliminazione.
 - **Automatico:** `test_books.py::test_rf16_1_eliminazione` · **Esito:** superato
+
+#### RF-16.4 · Eliminazione del libro in evidenza
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** nella pagina iniziale «Vedi il dettaglio» del libro in evidenza → «Elimina»; «Chiedi l'eliminazione».
+- **Risultato atteso:** si torna alla pagina iniziale, dove porta anche il bottone «← Pagina iniziale» del dettaglio, con il messaggio «Richiesta registrata: …».
+- **Automatico:** `test_books.py::test_rf16_4_eliminazione_dalla_pagina_iniziale` · **Esito:** superato
 
 #### RF-16.2 · Libro che ha una traduzione
 - **Situazione di partenza:** accesso come giulia.bianchi.
@@ -467,14 +518,17 @@ messaggio).
 ## Autori, editori, donatori e locazioni
 
 Si raggiungono da «Gestione Dati» (contributore), con le schede Autori,
-Editori, Donatori, Locazioni e Tag.
+Editori, Donatori, Locazioni e Tag. Dopo ogni richiesta (inserimento, modifica
+o eliminazione) si resta nell'elenco della stessa scheda, con il messaggio
+«Richiesta registrata: …» in alto; la richiesta si vede in «Le mie richieste»
+(UI-11).
 
 ### RF-17 Inserire un autore
 
 #### RF-17.1 · Autore corretto
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Gestione Dati» → «Autori» → «+ Aggiungi un autore»; cognome `Hopper`, nome `Grace`, data di nascita 09/12/1906; «Aggiungi»; «Chiedi l'inserimento».
-- **Risultato atteso:** la richiesta di conferma; poi «Le mie richieste» con «Richiesta registrata: l'autore «Hopper, Grace» sarà inserito quando l'amministratore approverà la richiesta.».
+- **Risultato atteso:** la richiesta di conferma; poi l'elenco degli autori con «Richiesta registrata: l'autore «Hopper, Grace» sarà inserito quando l'amministratore approverà la richiesta.».
 - **Automatico:** `test_data.py::test_rf17_1_autore_corretto` · **Esito:** superato
 
 #### RF-17.2 · Autore simile
@@ -593,10 +647,10 @@ Editori, Donatori, Locazioni e Tag.
 
 ### RF-27 Modificare una locazione
 
-#### RF-27.1 · Modifica corretta e locazione speciale
+#### RF-27.1 · Modifica corretta e locazioni speciali
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «Modifica» accanto a «Deposito, armadio 1», nome `Deposito, armadio 3`, «Salva le modifiche», «Chiedi la modifica»; poi aprire la modifica di «non presente al momento».
-- **Risultato atteso:** la prima richiesta è registrata; per la locazione speciale non c'è «Modifica» e, aprendo l'indirizzo, «La locazione «non presente al momento» non si può modificare.».
+- **Azioni:** «Modifica» accanto a «Deposito, armadio 1», nome `Deposito, armadio 3`, «Salva le modifiche», «Chiedi la modifica»; poi aprire la modifica di «non presente al momento» e quella di «Archivio digitale».
+- **Risultato atteso:** la prima richiesta è registrata; per le due locazioni speciali non c'è «Modifica» e, aprendo l'indirizzo, «La locazione «non presente al momento» non si può modificare.» e «La locazione «Archivio digitale» non si può modificare.».
 - **Automatico:** `test_data.py::test_rf27_1_modifica_locazione` · **Esito:** superato
 
 #### RF-27.2 · Modifica con un nome simile
@@ -609,8 +663,8 @@ Editori, Donatori, Locazioni e Tag.
 
 #### RF-28.1 · Locazione vuota, con libri, speciale
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «Elimina» accanto a «Deposito, armadio 1» e «Chiedi l'eliminazione»; poi «Elimina» accanto a «Sala lettura, scaffale A2»; poi l'eliminazione di «non presente al momento».
-- **Risultato atteso:** la prima richiesta è registrata; «La locazione «Sala lettura, scaffale A2» non può essere eliminata: vi si trovano 3 libri.»; «La locazione «non presente al momento» non si può eliminare.».
+- **Azioni:** «Elimina» accanto a «Deposito, armadio 1» e «Chiedi l'eliminazione»; poi «Elimina» accanto a «Sala lettura, scaffale A2»; poi l'eliminazione di «non presente al momento» e quella di «Archivio digitale».
+- **Risultato atteso:** la prima richiesta è registrata; «La locazione «Sala lettura, scaffale A2» non può essere eliminata: vi si trovano 3 libri.»; «La locazione «non presente al momento» non si può eliminare.»; «La locazione «Archivio digitale» non si può eliminare.». Nell'elenco delle locazioni le due locazioni speciali non hanno «Modifica» né «Elimina».
 - **Automatico:** `test_data.py::test_rf28_1_elimina_locazione` · **Esito:** superato
 
 ## Tag
@@ -756,6 +810,12 @@ Editori, Donatori, Locazioni e Tag.
 - **Azioni:** esportare in Excel la ricerca `kernighan`; importare il file ottenuto.
 - **Risultato atteso:** nessuna riga importata: ognuna è rifiutata perché un altro libro ha già lo stesso ISBN.
 - **Automatico:** `test_import.py::test_rf36_3_reimportazione` · **Esito:** superato
+
+#### RF-36.4 · Formato e locazione, possibile duplicato con due dati diversi
+- **Situazione di partenza:** accesso come admin; un foglio Excel dei libri con tre righe: «Manuale di laboratorio» (Bianchi, Anna; edizione 1, 2020, italiano, Apogeo, argomento Programmazione) a stampa con locazione «Archivio digitale»; «the c programming language» (Kernighan, Brian W.; Ritchie, Dennis M.; edizione 1, 1978, inglese, a stampa, ISBN 978-0-13-110163-0, Prentice Hall, Sala lettura, scaffale A2, argomento C); «Dispense di reti» (Bianchi, Anna; edizione 1, 2021, italiano, Apogeo, argomento Reti) digitale con locazione nuova «Server del dipartimento».
+- **Azioni:** «Importa da Excel»; caricare il foglio; «Importa».
+- **Risultato atteso:** «Importazione conclusa: 1 libro importato, 2 righe non importate.»; riga 2 non importata con il motivo «Un libro a stampa non può avere come locazione «Archivio digitale».»; riga 4 non importata con il motivo «Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento».», e la locazione «Server del dipartimento» non è stata aggiunta; la riga 3 è importata ed è elencata tra i possibili duplicati: «possibile duplicato di «The C Programming Language»».
+- **Automatico:** `test_import.py::test_rf36_4_archivio_digitale_e_duplicato` · **Esito:** superato
 
 ## Utenti e password
 
@@ -903,6 +963,36 @@ menu dell'account.
 - **Risultato atteso:** nel dettaglio, sotto il titolo non c'è più la riga con gli autori: gli autori compaiono una sola volta, nella riga «Autori» (Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone). Nel PDF, sotto «1. Basi di dati» non c'è più la riga «Paolo Atzeni, … · McGraw Hill, 2018»: subito dopo il titolo c'è la tabella, dove autori, editore e anno di pubblicazione compaiono una sola volta. La riga con gli autori resta solo nel riquadro del libro in evidenza della pagina iniziale, dove gli autori non sono ripetuti.
 - **Automatico:** `test_interface.py::test_ui_7_autori_non_ripetuti_nel_dettaglio` e `test_export.py::test_ui_7_autori_non_ripetuti_nel_pdf` · **Esito:** superato
 
+## Interfaccia (ultime modifiche)
+
+#### UI-8 · «Ricerca per testo» nei libri selezionati
+- **Riferimento:** richiesta dell'utente: «Cerca per testo» diventa «Ricerca per testo», come «Ricerca per condizioni».
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** «Tutti i libri»; poi, nel riquadro a destra, cercare `python`.
+- **Risultato atteso:** il riquadro a destra con la casella per cercare un testo si chiama «Ricerca per testo»; la scritta «Cerca per testo» non c'è più in nessuna pagina. Il bottone per avviare la ricerca resta «Cerca».
+- **Automatico:** `test_interface.py::test_ui_8_ricerca_per_testo` · **Esito:** superato
+
+#### UI-9 · «Inserisci libro» come le altre voci del menu
+- **Riferimento:** richiesta dell'utente: nel menu del contributore «Inserisci libro» non è evidenziato e ha lo stesso aspetto delle altre voci.
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** guardare il menu nella pagina iniziale; poi «Inserisci libro».
+- **Risultato atteso:** nella pagina iniziale «Inserisci libro» è scritto in bianco sul blu del menu, senza il riquadro bianco e senza il «+», come «Tutti i libri», «Gestione Dati» e le altre voci. Nella pagina «Inserimento di un libro» la voce è evidenziata come lo sono le altre voci quando si è nella loro pagina.
+- **Automatico:** `test_interface.py::test_ui_9_inserisci_libro_come_le_altre_voci` e, nel browser, `test_browser.py::test_ui_9_menu_inserisci_libro` (in Edge, Chrome e Firefox) · **Esito:** superato
+
+#### UI-10 · «Ricerca per tag» nella pagina iniziale
+- **Riferimento:** richiesta dell'utente: «Cerca per tag» diventa «Ricerca per tag», come le altre ricerche.
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** aprire la pagina iniziale.
+- **Risultato atteso:** il riquadro con gli alberi dei tag si chiama «Ricerca per tag»; la scritta «Cerca per tag» non c'è più. Il bottone per avviare la ricerca resta «Cerca».
+- **Automatico:** `test_interface.py::test_ui_10_ricerca_per_tag` · **Esito:** superato
+
+#### UI-11 · Dopo una richiesta si resta dove si è
+- **Riferimento:** richiesta dell'utente: dopo una richiesta il contributore non deve essere portato a «Le mie richieste», ma restare dove sta lavorando, con il messaggio che la richiesta è stata registrata.
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** fare e confermare una richiesta di ogni tipo: inserire un libro; modificare un libro dal suo dettaglio; eliminare un libro dal suo dettaglio; in «Gestione Dati» inserire, modificare ed eliminare un autore, un editore, un donatore e una locazione, e aggiungere un tag. Infine «Le mie richieste».
+- **Risultato atteso:** dopo ogni conferma compare in alto il messaggio verde «Richiesta registrata: …» e si resta: nel modulo «Inserimento di un libro», vuoto, per inserirne un altro; nel dettaglio del libro modificato; nell'elenco dei libri da cui si era aperto il libro eliminato (o nella pagina iniziale, RF-16.4); in «Gestione Dati», nell'elenco della scheda in cui si stava lavorando (Autori, Editori, Donatori, Locazioni o Tag). In nessun caso si va a «Le mie richieste», dove però ci sono tutte le richieste fatte.
+- **Automatico:** `test_interface.py::test_ui_11_dopo_una_richiesta_si_resta_dove_si_e`, i test di RF-13…RF-28 e RT-01 e, nel browser, `test_browser.py::test_rf13_2_inserimento_dal_browser` (in Edge, Chrome e Firefox) · **Esito:** superato
+
 ## Pubblicazione su un server
 
 #### SRV-1 · Sito raggiungibile da internet
@@ -918,6 +1008,13 @@ menu dell'account.
 - **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire un libro, la richiesta in attesa e la modifica di un libro.
 - **Risultato atteso:** libri, utenti e richieste ci sono ancora; i libri non hanno l'anno di scrittura («—» nel dettaglio) e lo si può aggiungere con «Modifica»; la richiesta fatta prima dell'aggiornamento mostra «Anno di scrittura —» e si può approvare.
 - **Automatico:** `test_server.py::test_srv_2_aggiornamento_del_database` · **Esito:** superato (il test automatico; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
+
+#### SRV-3 · Le locazioni speciali nel database esistente
+- **Riferimento:** nuova locazione speciale «Archivio digitale»; il sito pubblicato ha già un database.
+- **Situazione di partenza:** un database creato prima di questa modifica, dove «Archivio digitale» è una locazione normale (come nei dati di esempio di prima) oppure non c'è.
+- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; come giulia.bianchi aprire «Gestione Dati» → «Locazioni».
+- **Risultato atteso:** «Archivio digitale» c'è ed è una locazione speciale, come «non presente al momento»: non ha «Modifica» né «Elimina». I libri che vi si trovavano sono ancora lì e gli altri dati non cambiano.
+- **Automatico:** `test_server.py::test_srv_3_locazioni_speciali_nel_database_esistente` · **Esito:** superato (il test automatico; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
 
 ## Controlli di sicurezza (automatici)
 

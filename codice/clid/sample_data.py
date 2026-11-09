@@ -26,7 +26,8 @@ PUBLISHERS = ["Addison-Wesley", "Prentice Hall", "Pearson", "MIT Press", "O'Reil
               "McGraw Hill", "Morgan Kaufmann", "Apogeo", "Green Tea Press", "Jackson Libri"]
 DONORS = ["Biblioteca del DIBRIS", "Prof. Giovanni Verdi", "Mario Rossi"]
 LOCATIONS = ["Sala lettura, scaffale A2", "Sala lettura, scaffale A3", "Sala lettura, scaffale B2",
-             "Sala lettura, scaffale B3", "Archivio digitale", "Sala riunioni, armadio 2", "Deposito, armadio 1"]
+             "Sala lettura, scaffale B3", "Sala riunioni, armadio 2", "Deposito, armadio 1"]
+# The special locations ("non presente al momento", "Archivio digitale") exist from the installation.
 SUB_TAGS = [  # name, kind, super-tags (the tags without super-tags exist from the installation)
     ("SQL", "argomento", ["Basi di dati"]),
     ("Algoritmi e strutture dati", "argomento", ["Programmazione"]),

@@ -68,7 +68,8 @@ def test_testi_degli_utenti_non_diventano_codice(app, browser, data):
     form = data.new_book_form(title="Libro di prova", isbn="", publisher=option["id"])
     html = browser.post("/libri/nuovo", form).get_data(as_text=True)
     assert "<img src=x" not in html and "&lt;img src=x" in html
-    html = browser.post("/libri/nuovo", {**form, "azione": "conferma"}).get_data(as_text=True)
+    browser.post("/libri/nuovo", {**form, "azione": "conferma"})
+    html = browser.get("/richieste/mie").get_data(as_text=True)
     assert "<img src=x" not in html and "&lt;img src=x" in html
     # also in the windows of the questions (UI-5)
     html = browser.get(f"/libri/{data.book('<script>alert(1)</script>')}/elimina").get_data(as_text=True)

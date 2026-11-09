@@ -68,8 +68,6 @@ a:hover { color: var(--blue-hover); }
 .menu-items { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; padding-bottom: 8px; }
 .menu-items a { color: var(--white); text-decoration: none; font-weight: 600; padding: 7px 12px; border-radius: 3px; }
 .menu-items a:hover, .menu-items a.active { background: rgba(255, 255, 255, 0.14); color: var(--white); }
-.menu-items a.menu-cta { background: var(--white); color: var(--blue); }
-.menu-items a.menu-cta:hover { background: #e9eef2; color: var(--blue); }
 .account-menu { position: relative; }
 .account-menu summary { list-style: none; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.75); border-radius: 3px; padding: 6px 14px; font-size: 0.95rem; }
 .account-menu summary::-webkit-details-marker { display: none; }

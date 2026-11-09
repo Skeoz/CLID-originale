@@ -4,7 +4,7 @@ from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template
 from clid import books, catalog, change_requests, entities, rules, tags
 from clid.db import get_db, transaction
 from clid.views.helpers import ask, confirm_box, form_step, role_required, similar_warning
-from clid.views.public import book_detail, book_options
+from clid.views.public import book_detail, book_options, selected_books_url
 
 bp = Blueprint("books", __name__)
 
@@ -49,7 +49,7 @@ def new_book():
     with transaction(db):
         change_requests.create(db, g.user["id"], "add", "book", None, data["title"], data)
     flash(change_requests.registered_message("add", "book", data["title"]), "success")
-    return redirect(url_for("requests.mine"))
+    return redirect(url_for("books.new_book"))  # an empty form, to insert another book
 
 
 @bp.route("/libri/autore-nuovo", methods=["POST"])
@@ -117,13 +117,14 @@ def edit_book(book_id):
     with transaction(db):
         change_requests.create(db, g.user["id"], "edit", "book", book_id, current["title"], changes)
     flash(change_requests.registered_message("edit", "book", current["title"]), "success")
-    return redirect(url_for("requests.mine"))
+    return redirect(url_for("public.book_detail", book_id=book_id))  # the page the form was opened from
 
 
 @bp.route("/libri/<int:book_id>/elimina", methods=["GET", "POST"])
 @role_required("contributore")
 def delete_book(book_id):
-    """RF-16: refused if another book is its translation."""
+    """RF-16: refused if another book is its translation. After the request the contributor goes back to the
+    selected books (or to the home page), not to the page of the requests."""
     db = get_db()
     book = catalog.get_book(db, book_id)
     if book is None:
@@ -136,7 +137,8 @@ def delete_book(book_id):
         with transaction(db):
             change_requests.create(db, g.user["id"], "delete", "book", book_id, book["title"], {})
         flash(change_requests.registered_message("delete", "book", book["title"]), "success")
-        return redirect(url_for("requests.mine"))
+        # back where the detail was opened from, to go on with other books
+        return redirect(selected_books_url() or url_for("public.home"))
     ask("Eliminazione di un libro",
         change_requests.confirm_question("delete", "book", book["title"], f" ({book['year']})"),
         change_requests.confirm_button("delete", "book"), url_for("public.book_detail", book_id=book_id))

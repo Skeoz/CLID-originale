@@ -39,7 +39,7 @@ def test_rf02_1_pagina_iniziale(browser, data, monkeypatch):
                  f"Libro in evidenza Il libro più vecchio della collezione (1968). {TAOCP} Donald E. Knuth",
                  "Edizione 1", "Anno di pubblicazione 1968",
                  "Editore Addison-Wesley", "Lingua inglese", "Formato stampa", "Locazione Sala lettura, scaffale A3",
-                 "Algoritmi e strutture dati", "Vedi il dettaglio", "Cerca per tag", "Argomenti", "Tipi di istruzione"):
+                 "Algoritmi e strutture dati", "Vedi il dettaglio", "Ricerca per tag", "Argomenti", "Tipi di istruzione"):
         assert item in page
 
 

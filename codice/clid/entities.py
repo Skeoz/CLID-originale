@@ -118,6 +118,10 @@ def delete_author(db, author_id):
 # --- Publishers, donors and locations (things that have only a name) -------------------
 
 NAMED_KINDS = ["publisher", "donor", "location"]
+# Special locations: they exist from the installation and can be neither renamed nor deleted (RF-27, RF-28).
+NOT_PRESENT = "non presente al momento"
+DIGITAL_ARCHIVE = "Archivio digitale"
+SPECIAL_LOCATIONS = [NOT_PRESENT, DIGITAL_ARCHIVE]
 _TABLES = {"publisher": "publishers", "donor": "donors", "location": "locations"}
 _BOOK_COLUMNS = {"publisher": "publisher_id", "donor": "donor_id", "location": "location_id"}
 _EXISTS = {"publisher": "Esiste già un editore con questo nome.",
@@ -144,8 +148,21 @@ def find_named(db, kind, name):
 
 
 def is_special(item):
-    """The location "non presente al momento" can be neither renamed nor deleted."""
+    """The special locations ("non presente al momento", "Archivio digitale") can be neither renamed nor deleted."""
     return "special" in item.keys() and bool(item["special"])
+
+
+def special_location_name(db, location_id):
+    """The name of the location if it is one of the special locations, otherwise None."""
+    row = db.execute("SELECT name FROM locations WHERE id = ? AND special = 1", (location_id,)).fetchone()
+    return row["name"] if row else None
+
+
+def add_special_locations(db):
+    """Make sure the special locations exist and are marked as special (installation and older databases)."""
+    for name in SPECIAL_LOCATIONS:
+        if db.execute("UPDATE locations SET special = 1 WHERE name = ?", (name,)).rowcount == 0:
+            db.execute("INSERT INTO locations (name, special) VALUES (?, 1)", (name,))
 
 
 def validate_named(db, kind, values, item_id=None):

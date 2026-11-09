@@ -9,9 +9,11 @@ def test_rt01_1_tag_corretto(browser, data):
     page = page_text(browser.post("/dati/tag/nuovo", form))
     assert ("Vuoi chiedere di aggiungere il tag «Go»? Il tag sarà aggiunto quando l'amministratore approverà la "
             "richiesta.") in page
-    page = page_text(browser.post("/dati/tag/nuovo", {**form, "azione": "conferma"}))
+    response = browser.post("/dati/tag/nuovo", {**form, "azione": "conferma"}, follow=False)
+    assert response.status_code == 302 and response.location == "/dati/tag"  # stays in the list of the tags
+    page = page_text(browser.get(response.location))
     assert "Richiesta registrata: il tag «Go» sarà aggiunto quando l'amministratore approverà la richiesta." in page
-    assert "Nome Go Tipo argomento Super-tag Linguaggi di programmazione" in page
+    assert "Nome Go Tipo argomento Super-tag Linguaggi di programmazione" in browser.text("/richieste/mie")
     assert data.tag("Go") is None
 
 

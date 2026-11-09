@@ -231,3 +231,64 @@ def test_ui_5_conferme_in_finestra(browser, other_browser, data):
     assert 'class="alert alert-success"' in page and "<dialog" not in page
     page = browser.post("/dati/editori/nuovo", {"name": "Pearson"}).get_data(as_text=True)
     assert "Esiste già un editore con questo nome." in page and "<dialog" not in page
+
+
+# --- Last changes asked by the user ------------------------------------------------------------------------
+
+def test_ui_8_ricerca_per_testo(browser, data):
+    """The box to search a text in the selected books is called «Ricerca per testo», like «Ricerca per condizioni»."""
+    browser.login("giulia.bianchi")  # the contributor sees every page of a visitor and more
+    for url in ("/libri", "/libri?q=python", "/"):
+        assert "Cerca per testo" not in browser.text(url), url
+    page = browser.text("/libri?q=python")
+    assert "Ricerca per testo «python» Modifica la ricerca Ricerca per testo Cerca" in page
+    assert "Ricerca per testo Cerca" in browser.text("/libri")
+
+
+def test_ui_10_ricerca_per_tag(browser):
+    """The search by tags on the home page is called «Ricerca per tag», like the other searches."""
+    page = browser.text("/")
+    assert "Cerca per tag" not in page
+    assert "Ricerca per tag Accanto a ogni tag scegli + se è richiesto" in page
+
+
+def test_ui_9_inserisci_libro_come_le_altre_voci(browser):
+    """«Inserisci libro» is a menu item like the others: no special style, highlighted only on its own page."""
+    browser.login("giulia.bianchi")
+    html = browser.get("/").get_data(as_text=True)
+    assert '<a href="/libri/nuovo" class="">Inserisci libro</a>' in html
+    assert "menu-cta" not in html and "+ Inserisci libro" not in html
+    assert '<a href="/libri/nuovo" class="active">Inserisci libro</a>' in browser.get("/libri/nuovo").get_data(
+        as_text=True)
+
+
+def test_ui_11_dopo_una_richiesta_si_resta_dove_si_e(browser, data):
+    """After every request the contributor stays where they were working, with the message of the request;
+    the requests are in «Le mie richieste» (asked by the user: never sent to the page of the requests)."""
+    browser.login("giulia.bianchi")
+    book = data.book("Modern Operating Systems")
+    cases = [  # address, form, where the contributor stays
+        ("/libri/nuovo", data.new_book_form(title="Un libro nuovo", isbn=""), "/libri/nuovo"),
+        (f"/libri/{book}/modifica", data.book_form(book, notes="Copia con dedica"), f"/libri/{book}"),
+        ("/dati/autori/nuovo", {"last_name": "Hopper", "first_name": "Grace", "birth_date": ""}, "/dati/autori"),
+        (f"/dati/autori/{data.author('Bianchi', 'Anna')}/modifica",
+         {"last_name": "Bianchi", "first_name": "Anna Maria", "birth_date": ""}, "/dati/autori"),
+        (f"/dati/autori/{data.author('Bianchi', 'Anna')}/elimina", {}, "/dati/autori"),
+        ("/dati/editori/nuovo", {"name": "Hoepli"}, "/dati/editori"),
+        (f"/dati/editori/{data.publisher('Jackson Libri')}/modifica", {"name": "Jackson"}, "/dati/editori"),
+        (f"/dati/editori/{data.publisher('Green Tea Press')}/elimina", {}, "/dati/editori"),
+        ("/dati/donatori/nuovo", {"name": "Anna Verdi"}, "/dati/donatori"),
+        (f"/dati/donatori/{data.donor('Mario Rossi')}/modifica", {"name": "Mario Rossi jr"}, "/dati/donatori"),
+        (f"/dati/donatori/{data.donor('Mario Rossi')}/elimina", {}, "/dati/donatori"),
+        ("/dati/locazioni/nuovo", {"name": "Sala lettura, scaffale C1"}, "/dati/locazioni"),
+        (f"/dati/locazioni/{data.location('Deposito, armadio 1')}/modifica", {"name": "Deposito, armadio 3"},
+         "/dati/locazioni"),
+        (f"/dati/locazioni/{data.location('Deposito, armadio 1')}/elimina", {}, "/dati/locazioni"),
+        ("/dati/tag/nuovo", {"name": "Go", "kind": "argomento", "parent": [data.tag("Programmazione")]}, "/dati/tag"),
+    ]
+    for count, (url, form, place) in enumerate(cases, start=8):
+        response = browser.post(url, {**form, "azione": "conferma"}, follow=False)
+        assert response.status_code == 302 and response.location == place, (url, response.location)
+        assert "Richiesta registrata:" in page_text(browser.get(place)), url
+        assert data.count("requests") == count, url
+    assert browser.text("/richieste/mie").count("Ritira") == 2 + len(cases)

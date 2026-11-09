@@ -18,6 +18,7 @@
   corretta) ed è salvato nella forma ISBN-13. Due libri non hanno lo stesso
   ISBN.
 - Ogni libro ha almeno un tag di tipo argomento.
+- Un libro a stampa non ha come locazione "Archivio digitale".
 - Un libro non è traduzione di sé stesso, né di un libro che è, direttamente o
   attraverso altre traduzioni, una sua traduzione.
 - Periodi di utilizzo di un libro:
@@ -40,8 +41,8 @@
   nascita, e le due date sono diverse.
 - Tutti i donatori hanno nomi diversi.
 - Tutte le locazioni hanno nomi diversi.
-- Tra le locazioni c'è sempre la locazione speciale "non presente al
-  momento", che non si può rinominare né eliminare.
+- Tra le locazioni ci sono sempre le locazioni speciali "non presente al
+  momento" e "Archivio digitale", che non si possono rinominare né eliminare.
 - Tutti gli utenti hanno username diversi, senza distinguere maiuscole e
   minuscole.
 - Esattamente un utente ha il ruolo di amministratore, ed è sempre attivo.
