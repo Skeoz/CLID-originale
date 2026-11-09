@@ -19,6 +19,8 @@
   ISBN.
 - Ogni libro ha almeno un tag di tipo argomento.
 - Un libro a stampa non ha come locazione "Archivio digitale".
+- Un libro digitale ha come locazione "Archivio digitale" oppure "non
+  presente al momento".
 - Un libro non è traduzione di sé stesso, né di un libro che è, direttamente o
   attraverso altre traduzioni, una sua traduzione.
 - Periodi di utilizzo di un libro:

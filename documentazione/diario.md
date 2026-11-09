@@ -1,0 +1,485 @@
+# CLID — Diario dello sviluppo
+
+Diario ricostruito a posteriori da tre fonti:
+
+- la storia di git dal commit `5a204ba` (29/10/2026) al commit `cbae49f`
+  (09/11/2026);
+- il registro dei prompt in `documentazione/registro-prompt/` (5 sessioni,
+  27 prompt);
+- le differenze di `documentazione/Input/Requisiti/requisiti.md` tra il tag
+  `v0-inizio-sviluppo` («Requisiti prima dello sviluppo», posto sul commit
+  `5a204ba`) e la versione attuale.
+
+Le modifiche fatte il 09/11 dopo il commit `cbae49f` vengono dalla sessione in
+cui è stato scritto questo diario, che il registratore non ha registrato.
+
+Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
+
+- il registratore dei prompt è stato sospeso in alcuni periodi (file
+  `.claude/settings.json` rinominato in `settings.sospeso.json`): il lavoro
+  della sera del 30/10 e del 02/11 risulta solo da git;
+- le modifiche ai requisiti fatte dall'utente prima delle sessioni del 04/11,
+  05/11 e 09/11 risultano dai commit e da quanto scritto nei prompt, ma il
+  loro motivo non è sempre scritto. Quando il motivo è ricavato e non scritto
+  nelle fonti, è indicato con «(ricavato)».
+
+## Riepilogo
+
+| Giornata | Sessioni registrate | Prompt | Commit | Test automatici a fine giornata |
+|----------|---------------------|-------:|--------|--------------------------------:|
+| 29/10/2026 | nessuna | — | `5a204ba` | — |
+| 30/10/2026 | `8eeb14ba` | 7 | `73e9df0`, `993af86`, `e17f024` | 158 |
+| 02/11/2026 | nessuna | — | `7e476df` | — |
+| 04/11/2026 | `07191c6c`, `5f00e885` | 13 | `5c6f96d`, `f694df4`, `223c93e`, `7c4bd36` | 201 |
+| 05/11/2026 | `d3acc497` | 2 | `daf1eaa` | 209 |
+| 09/11/2026 | `bb477842` | 5 | `cbae49f` e modifiche successive non ancora salvate in un commit | 229 |
+
+---
+
+## 29 ottobre 2026 — Nuovo metodo di sviluppo
+
+**Fonti:** commit `5a204ba` (file aggiunti all'archivio e nuova metodologia
+di sviluppo in `CLAUDE.md`). Nessuna sessione registrata.
+
+**Cosa è stato fatto**
+- In `CLAUDE.md` sono state riscritte le regole per lo sviluppo. Le vecchie
+  otto regole (piano diviso in passi in `piano-sviluppo.md`, decisioni
+  tecniche registrate in `decisioni-tecniche.md`, domande in caso di fonti
+  ambigue) sono state sostituite dalle undici regole attuali: fonti che non si
+  modificano, decisioni tecniche lasciate a Claude, sviluppo per iterazioni
+  scelte dall'utente, test di accettazione scritti prima del codice in
+  `test-accettazione.md`, test automatici, controllo di sicurezza a fine
+  richiesta, resoconto finale in parole semplici, correzione degli errori
+  segnalati, consolidamento in `stato-sviluppo.md` con proposta di nuove regole,
+  commit fatti solo dall'utente, prudenza.
+- Da `CLAUDE.md` sono state tolte anche le regole della professoressa per
+  scrivere `requisiti.md` e la sezione «Come lavorare».
+- Il vecchio PDF dei requisiti è stato spostato da `Input/Requisiti/` in
+  `documentazione/archivio/`; un'immagine dei vecchi mockup HTML è stata
+  spostata all'interno dell'archivio.
+- La descrizione del progetto è diventata «i libri di informatica della
+  biblioteca universitaria» (prima «di una biblioteca»).
+- Su questo commit è stato messo il tag `v0-inizio-sviluppo`: è la versione
+  dei requisiti da cui parte lo sviluppo.
+
+**Errori e correzioni:** nessuno; è una giornata di preparazione.
+
+---
+
+## 30 ottobre 2026 — Prima versione completa dell'applicazione
+
+**Fonti:** sessione `2026-10-30_1045_8eeb14ba` «Sito web collezione libri di
+informatica» (10:45 → 18:07, 7 prompt); commit `73e9df0`, `993af86`,
+`e17f024`.
+
+**Cosa ho chiesto**
+1. **(10:45)** Realizzare il sito completo partendo da requisiti, class
+   diagram e mockup. Claude ha scritto prima 87 test di accettazione, poi
+   l'applicazione in `codice/` con i dati di esempio dei mockup. Le schermate
+   senza mockup (dettaglio del libro, Gestione Dati, Tag, Importa da Excel,
+   Contributori, Il mio account) sono state fatte nello stesso stile. Alla
+   fine i requisiti erano tutti coperti (RF-01…RF-41, RT-01…RT-04, RNF-01,
+   RNF-02) e passavano 144 test automatici, compresi quelli nel browser Edge.
+   Claude ha elencato sette scelte sue da confermare, per esempio cosa
+   succede se si approva una richiesta con dati non più corretti, «stesso
+   nome» inteso come nome identico, il blocco dopo 10 login sbagliati.
+2. **(13:07)** Con due screenshot: le scelte vanno bene, ma alcune pagine non
+   hanno il modulo centrato e in molte schermate manca un bottone per tornare
+   indietro. Claude ha centrato i moduli piccoli e messo il bottone «← …» in
+   ogni schermata tranne la pagina iniziale (test UI-1 e UI-2; 149 test).
+3. **(13:21)** Usare l'email come username dei contributori ed eseguire i
+   test anche su Chrome e Firefox. Claude l'ha fatto (157 test, i test nel
+   browser passano in tutti e tre i browser).
+4. **(13:40)** Tornare a username ed email separati e togliere i suggerimenti
+   del browser dalle caselle di testo (test UI-3; 158 test).
+5. **(13:48 e 18:06)** Accettazione del lavoro. Claude ha creato
+   `stato-sviluppo.md` e ha proposto sei regole per `CLAUDE.md`.
+
+**Commit della giornata**
+- `73e9df0` (13:51, durante la pausa della sessione): primo commit del codice
+  e dei test di accettazione.
+- `993af86` (18:27): stato dello sviluppo; il codice è stato mandato alla
+  professoressa per la revisione. Il registratore dei prompt viene sospeso.
+- `e17f024` (19:07, solo da git): preparazione della pubblicazione su
+  Railway. Il test
+  SRV-1 dice il motivo: «richiesta della professoressa di provare il sito su un
+  server». Per il server sono stati aggiunti: l'avvio senza domande, l'ora
+  italiana per date e orari delle richieste (un server può essere in un altro
+  fuso orario), la sostituzione dei caratteri tipografici nel PDF quando manca
+  un carattere Unicode, e le librerie dei test separate da quelle
+  dell'applicazione.
+
+**Errori e correzioni**
+- *Trovati da Claude durante il lavoro:* due esempi del documento dei test di
+  accettazione non davano il risultato scritto con i dati di esempio e sono
+  stati corretti prima di scrivere il codice; un test falliva perché si
+  aspettava i testi in un ordine diverso (era sbagliato il test); uno script ha
+  scritto un carattere sbagliato in un test; sul telefono mancava spazio sotto
+  l'intestazione.
+- *Controllo di sicurezza (regola 6):* Claude ha trovato e corretto tre
+  problemi: una richiesta in attesa poteva finire sul libro sbagliato se un
+  altro libro veniva eliminato; un controllo anti-attacco andava in errore con
+  certi caratteri; i link della pagina dei risultati potevano essere alterati
+  dall'indirizzo.
+- *Moduli non centrati e bottone «indietro» mancante (segnalati da me):* molte
+  schermate non hanno un mockup e il bottone per tornare indietro compariva solo
+  in alcuni mockup (per esempio «← Tutte le richieste» nel mockup 10). Claude
+  ha reso uniformi tutte le schermate e ha aggiunto due test di interfaccia.
+- *Email come username, poi annullata:* dopo la modifica Claude ha fatto notare
+  che `requisiti.md` (RF-35, RF-36 e la definizione di «username corretto»),
+  il class diagram e i mockup prevedono username ed email separati, e che non
+  poteva modificarli. Venti minuti dopo ho chiesto di tornare come prima: il
+  prompt non scrive il motivo. I requisiti non sono cambiati.
+- *Suggerimenti del browser:* tolti da tutte le caselle di testo. Limite
+  dichiarato: le password salvate dal browser possono ancora comparire, perché
+  dipendono dal gestore delle password del browser.
+- *Password nel documento dei test:* avevo scritto nel documento dei test di
+  accettazione la password dell'amministratore. Claude l'ha segnalato come
+  rischio, perché il documento finisce in git; ho risposto che l'avrei tolta
+  io. È stata tolta dal documento il 09/11, dopo il commit `cbae49f`; resta
+  nella storia di git e nel registro della sessione del 30/10.
+- *Interruzione:* alle 13:48 è stato raggiunto il limite di utilizzo di 5 ore;
+  l'accettazione è stata ripetuta alle 18:06.
+
+---
+
+## 2 novembre 2026 — Pubblicazione su PythonAnywhere
+
+**Fonti:** commit `7e476df` (Railway non funziona, sito preparato per la
+pubblicazione su PythonAnywhere). Nessuna sessione registrata.
+
+**Cosa è stato fatto**
+- Tolti i file di configurazione di Railway e aggiunto il punto di avvio per
+  PythonAnywhere (`codice/wsgi.py`).
+- Nel README le istruzioni di Railway sono state sostituite da quelle di
+  PythonAnywhere: zip del codice, caricamento, installazione, configurazione
+  del sito, HTTPS obbligatorio, rinnovo mensile del piano gratuito.
+- Il test SRV-1 è stato riscritto per PythonAnywhere.
+
+**Errori e correzioni**
+- *Railway non funziona:* lo dice il messaggio del commit; perché non
+  funzionasse non è scritto nelle fonti. La soluzione è stata cambiare
+  servizio.
+- Il 04/11 Claude ha registrato che il sito pubblicato era stato provato da un
+  altro computer (SRV-1 superato) e che la professoressa l'aveva usato per le
+  sue correzioni.
+
+---
+
+## 4 novembre 2026 — Correzioni della professoressa e dati nuovi nel modulo del libro
+
+**Fonti:** sessione `2026-11-04_1154_07191c6c` «Modifiche interfaccia:
+password, conferme, PDF» (11:54 → 16:22, 11 prompt); sessione
+`2026-11-04_1624_5f00e885` «Dati nuovi nel modulo libro» (16:24 → 16:48, 2
+prompt); commit `5c6f96d`, `f694df4`, `223c93e`, `7c4bd36`.
+
+**Cosa ho chiesto**
+1. **(11:54)** Tre modifiche all'interfaccia chieste dalla professoressa dopo
+   aver provato l'applicazione:
+   - un modo per vedere la password che si scrive: bottone «Mostra» /
+     «Nascondi» (test UI-4). Claude l'ha messo anche in «Reimposta password»,
+     che non era nell'elenco;
+   - le richieste di conferma in una finestra in primo piano sopra la pagina
+     (test UI-5), anche per gli avvisi «Possibile duplicato» e «nome simile»;
+   - un PDF più bello e leggibile, senza campi vuoti (test UI-6).
+
+   178 test. Commit `5c6f96d` alle 12:27, accettazione alle 12:28.
+2. **(tra le 12:28 e le 12:46, fuori dal registro)** `requisiti.md` è stato
+   cambiato per le nuove correzioni della professoressa e i numeri dei
+   requisiti sono stati aggiornati anche nel codice, nei test, in `LEGGIMI.md`
+   dei mockup, in `test-accettazione.md` e in `stato-sviluppo.md`. Queste
+   modifiche non compaiono nel registro dei prompt: Claude le ha trovate
+   rileggendo i file all'inizio del prompt successivo.
+3. **(12:46)** Quattro modifiche, con i requisiti cambiati: catalogo completo
+   per tutti (RF-05); libro in evidenza scelto a caso tra il più vecchio,
+   quello con l'edizione più alta e quello usato per più anni accademici;
+   autore nuovo aggiunto senza uscire dal modulo del libro (RF-15); esiti delle
+   richieste separati da quelle in attesa (RF-29, RF-31). Claude ha anche tolto
+   «Metti in evidenza», perché il requisito che lo chiedeva (vecchio RF-27) era
+   stato eliminato. 191 test.
+4. **(13:23)** Con tre screenshot, correzioni alle nuove funzioni: togliere le
+   scritte di spiegazione sotto «+ Nuovo autore»; sotto il libro in evidenza
+   scrivere solo il motivo (per esempio «Il libro più vecchio della collezione
+   (1968).»); togliere il bottone «Vedi tutti i libri», che ripete la voce
+   «Tutti i libri» del menu; mettere le richieste in un'unica voce del menu con
+   due schede, come «Gestione Dati». Accettato alle 13:32 (commit `f694df4`,
+   13:35).
+5. **(13:39 e 13:40)** Istruzioni passo passo per aggiornare il sito su
+   PythonAnywhere, poi uno screenshot dell'errore ricevuto.
+6. **(16:13)** Aggiungere, come per gli autori, editori, donatori e locazioni
+   nuovi durante l'inserimento di un libro, chiedendo prima se andavano
+   cambiati i requisiti. Claude ha risposto di sì (RF-13 e RF-14 dicevano
+   «scelti tra quelli presenti») e ha proposto il testo, senza modificare
+   `requisiti.md` per la regola 1.
+7. **(16:15)** Ho dato a Claude il consenso a modificare i requisiti e a
+   rigenerare il PDF (KISS, solo testo), con l'avviso «nome simile» anche per
+   le locazioni, senza sviluppare ancora. Claude ha modificato RF-13, RF-14,
+   RF-15 e RF-26 e ha rigenerato il PDF.
+8. **(16:20 e 16:21)** Sì alla modifica della tabella dei mockup (nome di
+   RF-15) e alla modifica di RF-27; Claude ha preparato il prompt per la nuova
+   chat registrata (commit `223c93e`, 16:23).
+9. **(16:24, nuova sessione)** Con il prompt preparato da Claude: «+ Nuovo
+   editore», «+ Nuova locazione», «+ Nuovo donatore» nel modulo del libro e
+   avviso per le locazioni con nome simile (RF-26, RF-27). 201 test. Accettato
+   alle 16:47 (commit `7c4bd36`).
+
+**Errori e correzioni**
+- *PDF troppo lungo:* la prima versione del nuovo PDF stava a 2 libri per
+  pagina. Claude se n'è accorto guardando l'anteprima, cosa che i test da soli
+  non avrebbero notato, e l'ha reso più compatto (3 libri per pagina, da 7 a 5
+  pagine con i dati di esempio).
+- *Interfaccia ridondante (segnalata da me):* Claude aveva aggiunto testi di
+  spiegazione e un bottone che ripeteva una voce del menu. Per gli esiti, la
+  richiesta parlava di «una pagina separata» e Claude ne aveva fatto una voce
+  di menu a sé; io volevo una sola voce con due schede. Corretto come al
+  punto 4.
+- *Zip vuoto su PythonAnywhere:* lo zip caricato pesava 0 byte, perché il
+  comando del README, lanciato dalla cartella `codice`, non trova niente da
+  mettere nello zip. Il sito non è stato toccato (l'estrazione si è fermata
+  subito). Claude ha corretto il comando nel README, che ora funziona da
+  qualunque cartella e dice di controllare la dimensione dello zip.
+- *Differenze volute dai mockup:* le finestre di conferma e le due schede di
+  «Le mie richieste» sono diverse dai mockup; Claude non ha toccato i mockup e
+  ha scritto le differenze in `stato-sviluppo.md`.
+- *Finestra «Nuovo autore»:* Claude ha fatto notare che, a differenza delle
+  tre finestre nuove, ha ancora la sua frase di spiegazione, e ha chiesto se
+  toglierla. Nel registro non c'è una risposta.
+- *Problemi tecnici risolti durante il lavoro:* una barra rovesciata
+  trasformata dalla shell in un carattere di controllo; le regole di sicurezza
+  della pagina che bloccavano una funzione usata solo da un test; un test che
+  cercava un testo spezzato tra più parti della pagina; 11 test vecchi falliti
+  perché controllavano comportamenti cambiati dai nuovi requisiti.
+- *Regole per CLAUDE.md:* Claude ha proposto nuove regole tre volte (alle
+  12:28, 13:32 e 16:47). Allora non sono state aggiunte: sono entrate in
+  `CLAUDE.md` il 09/11, insieme a tutte le altre proposte.
+
+---
+
+## 5 novembre 2026 — Anno di scrittura
+
+**Fonti:** sessione `2026-11-05_1251_d3acc497` «Anno di scrittura dei libri»
+(12:51 → 13:18, 2 prompt); commit `daf1eaa`.
+
+**Prima della sessione:** ho modificato `requisiti.md` (anno di scrittura
+nella definizione di «libro corretto» e nel foglio Excel), il class diagram
+(attributo facoltativo e vincolo) e il riassunto del dominio in `CLAUDE.md`.
+
+**Cosa ho chiesto**
+1. **(12:51)** Aggiungere l'anno di scrittura in tutte le funzioni
+   dell'applicazione. Claude l'ha portato nel modulo del libro (facoltativo,
+   non prima del 1942, non dopo l'anno di pubblicazione), nel controllo
+   all'approvazione, nel dettaglio, nelle richieste, in Excel, nel PDF,
+   nell'import e nei dati di esempio. I database già esistenti, compreso quello
+   del sito pubblicato, ricevono il nuovo dato da soli all'avvio. 206 test.
+   Scelte di Claude: l'anno di scrittura non entra in ricerche, ordinamento e
+   libro in evidenza; un foglio Excel senza la nuova colonna non si importa.
+2. **(13:12)** Accettazione, poi due correzioni con screenshot: gli autori
+   ripetuti nel dettaglio del libro e nel PDF (nel PDF anche l'anno), e il
+   bottone «←» del libro in evidenza che portava ai libri selezionati invece
+   che alla pagina iniziale. 209 test (test UI-7 e RF-04.2).
+
+**Errori e correzioni**
+- *Autori ripetuti:* nel dettaglio la riga sotto il titolo ripeteva la riga
+  «Autori»; nel PDF la riga «autori · editore, anno» era stata aggiunta da
+  Claude il 04/11, nel rifacimento del PDF (UI-6), e ripeteva dati già nella
+  tabella. Tolta in entrambi.
+- *Bottone «←» sbagliato:* l'applicazione ricordava l'ultima ricerca come
+  «pagina da cui si arriva» anche dopo l'apertura della pagina iniziale.
+  Corretto anche un caso simile non segnalato: il libro aperto dal resoconto di
+  «Importa da Excel».
+- *Errore in un test:* contava «2018» anche dentro l'anno accademico
+  «2018/19»; corretto.
+- *Regole per CLAUDE.md:* Claude ne ha proposte tre (anno di scrittura in
+  tutte le funzioni, ogni dato una sola volta, «←» verso la pagina da cui si è
+  arrivati davvero). Allora non sono state aggiunte: sono entrate in
+  `CLAUDE.md` il 09/11.
+
+---
+
+## 9 novembre 2026 — Duplicati, «Archivio digitale», diciture e ritorno dopo le richieste
+
+**Fonti:** sessione `2026-11-09_1434_bb477842` «Ricerca per testo e duplicati
+libri» (14:34 → 15:49, 5 prompt); commit `cbae49f` (16:03), che sospende di
+nuovo il registratore.
+
+**Prima della sessione:** ho modificato `requisiti.md` (secondo caso di
+possibile duplicato; locazione speciale «Archivio digitale»; libro a stampa
+non nell'«Archivio digitale»; RF-27 e RF-28 con due locazioni speciali) e il
+class diagram.
+
+**Cosa ho chiesto**
+1. **(14:34)** Quattro modifiche: «Cerca per testo» diventa «Ricerca per
+   testo»; nel menu del contributore «Inserisci libro» non deve essere
+   evidenziato; il nuovo caso di possibile duplicato (stesso titolo e al
+   massimo due dati diversi); la locazione speciale «Archivio digitale» con il
+   controllo sui libri a stampa. 223 test. Claude ha tolto di sua iniziativa
+   anche il «+» davanti a «Inserisci libro», dicendolo, e ha segnalato che nella
+   pagina iniziale restava «Cerca per tag».
+2. **(14:50)** Cambiare «Cerca per tag» in «Ricerca per Tag». Claude ha
+   scritto «tag» minuscolo, come nelle altre diciture, e l'ha detto (UI-10;
+   224 test).
+3. **(15:04)** Ho modificato di nuovo i requisiti: un libro digitale può avere
+   come locazione solo l'«Archivio digitale» o «non presente al momento». 227
+   test.
+4. **(15:29)** Dopo aver chiesto di eliminare un libro dall'elenco, il
+   contributore non deve finire in «Le mie richieste»: è scomodo se vuole
+   eliminarne un altro. Il messaggio di conferma deve restare. 228 test.
+5. **(15:41)** Applicare la stessa modifica a tutti i casi elencati da Claude:
+   nessuna richiesta deve portare a «Le mie richieste», l'utente resta dove
+   sta lavorando (UI-11). Poi aggiornare lo stato dello sviluppo e proporre le
+   regole per `CLAUDE.md`. 229 test.
+
+**Errori e correzioni**
+- *Diciture non uniformi:* «Cerca per testo» e «Cerca per tag» accanto a
+  «Ricerca per condizioni». Corrette entrambe; la seconda su proposta di
+  Claude.
+- *Voce di menu evidenziata:* «Inserisci libro» era evidenziata come nei
+  mockup; ora ha lo stesso aspetto delle altre voci.
+- *Ritorno a «Le mie richieste»:* era il comportamento dei mockup (nel mockup
+  07, dopo l'inserimento, si va a «Le mie richieste»), ma è risultato scomodo.
+  La prima correzione ha riguardato solo l'eliminazione dei libri, il caso
+  descritto nel prompt; Claude ha elencato gli altri casi uguali e al prompt
+  successivo li ha corretti tutti.
+- *Test da cambiare per la nuova regola:* il test RF-14.8 spostava un libro
+  digitale su uno scaffale, cosa che ora non è più permessa; è stato
+  riscritto con «non presente al momento».
+- *Requisiti e class diagram non allineati:* Claude ha segnalato che il class
+  diagram contiene la regola sui libri a stampa ma non quella sui libri
+  digitali. Non l'ha aggiunta perché i documenti in `Input/` li modifico io. La
+  regola è stata aggiunta più tardi, lo stesso giorno (vedi sotto).
+- *Dati già salvati:* i libri che non rispettano i nuovi controlli su formato e
+  locazione restano come sono; per modificarli bisogna prima correggere la
+  locazione.
+- *Accettazione:* Claude ha segnato il lavoro come accettato in
+  `stato-sviluppo.md` perché gli ho chiesto di aggiornarlo, e l'ha detto
+  esplicitamente. Le regole proposte per `CLAUDE.md` sono state aggiunte più
+  tardi, lo stesso giorno (vedi sotto).
+
+### Dopo il commit `cbae49f`
+
+**Fonti:** la sessione in cui è stato scritto questo diario (non registrata).
+
+**Cosa ho chiesto**
+1. Ricostruire questo diario dalla storia di git, dal registro dei prompt e
+   dalle differenze dei requisiti.
+2. Aggiungere al class diagram la regola sui libri digitali, che il diario
+   aveva segnalato come mancante, e togliere la password dell'amministratore
+   dal documento dei test di accettazione. Claude ha aggiunto la regola ai
+   vincoli del Libro e ha rigenerato il PDF del class diagram con lo stesso
+   procedimento usato prima: la pagina del diagramma è rimasta identica,
+   l'immagine e il file Mermaid non sono cambiati.
+3. Aggiungere a `CLAUDE.md` tutte le regole proposte da Claude nelle sessioni
+   precedenti (30/10, tre volte il 04/11, 05/11 e 09/11). Le regole che si
+   ripetevano tra una proposta e l'altra sono state unite. Ne sono venute una
+   nuova sezione «Interfaccia» e le regole per lo sviluppo 12–20.
+
+**Errori e correzioni**
+- *Password ancora presente altrove:* resta nella storia di git e nel registro
+  della sessione del 30/10. Toglierla dalla storia di git vorrebbe dire
+  riscriverla, un'operazione difficile da annullare; Claude ha consigliato
+  invece di cambiare la password.
+- *Regole per CLAUDE.md:* la regola sui requisiti cambiati proposta il 09/11
+  chiedeva di segnalare ogni regola presente nei requisiti e non nel class
+  diagram. È stata precisata, perché la descrizione dei dati sta di proposito
+  solo nel class diagram, e le regole di inserimento e la password solo nei
+  requisiti, come avevo deciso a ottobre.
+
+---
+
+## Correzioni ai requisiti nate durante lo sviluppo
+
+Confronto tra `requisiti.md` al tag `v0-inizio-sviluppo` e la versione
+attuale, in ordine di data.
+
+### 4 novembre 2026, mattina (commit `f694df4`)
+
+Il messaggio del commit le attribuisce alle correzioni della professoressa
+(«Correzioni della prof: catalogo, libro in evidenza, contributori»).
+
+1. **Libro in evidenza (definizione).** Prima: scelto dall'amministratore
+   oppure, se non ne ha scelto nessuno, uno dei libri più vecchi. Ora: scelto
+   a caso a ogni visita della pagina iniziale tra i libri più vecchi, quelli
+   con l'edizione più alta e quelli usati per più anni accademici.
+   *Motivo:* richiesta della professoressa; il libro in evidenza cambia da solo
+   e mostra libri con valori interessanti.
+2. **RF-27 «Scegliere il libro in evidenza» eliminato** (con la sua sezione
+   3.9). *Motivo:* conseguenza del punto 1, l'amministratore non sceglie più il
+   libro in evidenza.
+3. **RF-05 «Vedere tutti i libri» (nuovo).** *Motivo:* richiesta della
+   professoressa: ogni utente deve poter vedere tutti i libri della collezione
+   con le stesse funzioni dei libri selezionati (ordinamento, pagine,
+   esportazione, dettaglio).
+4. **RF-15 «Aggiungere un autore nuovo a un libro» (nuovo)** e in RF-13 e
+   RF-14 «gli autori possono essere anche nuovi». *Motivo:* il contributore
+   deve poter aggiungere un autore mancante senza uscire dal modulo del libro;
+   l'autore fa parte della stessa richiesta del libro.
+5. **Vecchio RF-28 diviso in RF-29 «Vedere le proprie richieste in attesa» e
+   RF-31 «Vedere gli esiti delle proprie richieste».** *Motivo:* le richieste
+   concluse, con l'esito e il messaggio, vanno separate da quelle in attesa.
+6. **Rinumerazione.** *Motivo:* conseguenza dei punti 2–5; i requisiti passano
+   da RF-01…RF-41 a RF-01…RF-43 e le sezioni 3.10–3.12 diventano 3.9–3.11.
+
+   | Prima | Ora |
+   |-------|-----|
+   | RF-01…RF-04 | invariati |
+   | — | RF-05 (nuovo) |
+   | RF-05…RF-13 | RF-06…RF-14 |
+   | — | RF-15 (nuovo) |
+   | RF-14…RF-26 | RF-16…RF-28 |
+   | RF-27 | eliminato |
+   | RF-28 | RF-29 e RF-31 |
+   | RF-29 | RF-30 |
+   | RF-30…RF-41 | RF-32…RF-43 |
+
+### 4 novembre 2026, pomeriggio (commit `223c93e`)
+
+Modifiche scritte da Claude con il mio consenso esplicito (prompt delle
+16:15 e 16:21).
+
+7. **RF-13, RF-14 e RF-15 estesi a editore, donatore e locazione.** RF-15
+   diventa «Aggiungere dati nuovi a un libro». *Motivo:* ho chiesto di poter
+   aggiungere editori, donatori e locazioni nuovi dal modulo del libro, come
+   per gli autori. Il testo precedente («scelti tra quelli presenti») lo
+   avrebbe impedito.
+8. **RF-26 «Inserire una locazione»: avviso se esiste una locazione con un
+   nome simile.** *Motivo:* ho chiesto l'avviso anche per le locazioni, come per
+   editori e donatori.
+9. **RF-27 «Modificare una locazione»: stesso avviso quando si cambia il
+   nome.** *Motivo:* coerenza con la modifica di editori e donatori; proposta
+   da Claude e approvata da me.
+
+### 5 novembre 2026 (commit `daf1eaa`)
+
+10. **Anno di scrittura:** nuova condizione di «libro corretto» (se presente,
+    non prima del 1942 e non dopo l'anno di pubblicazione) e nuova colonna del
+    foglio Excel dei libri. *Motivo:* aggiungere al libro un dato facoltativo,
+    l'anno in cui è stato scritto, distinto dall'anno di pubblicazione
+    dell'edizione (ricavato: il prompt chiede solo di aggiungerlo). Modificato
+    anche il class diagram.
+
+### 9 novembre 2026 (commit `cbae49f`)
+
+11. **Secondo caso di possibile duplicato:** stesso titolo, senza distinguere
+    maiuscole e minuscole, e al massimo due dati diversi tra autori, editore,
+    edizione, anno di pubblicazione, lingua e formato; l'ISBN non conta.
+    *Motivo (ricavato):* il primo caso segnala solo libri con stessi autori,
+    edizione e anno e almeno uno senza ISBN. Non coglie, per esempio, un libro
+    già presente in un'altra edizione o in un altro formato.
+12. **Locazione speciale «Archivio digitale»** in RF-27 e RF-28 (non si
+    rinomina e non si elimina, come «non presente al momento») e nuova
+    condizione di «libro corretto»: un libro a stampa non ha come locazione
+    l'«Archivio digitale». *Motivo (ricavato):* serve un posto fisso per i libri
+    digitali, e un libro a stampa non può trovarsi lì. Modificato anche il
+    class diagram.
+13. **Un libro digitale ha come locazione solo l'«Archivio digitale» o «non
+    presente al momento»** (aggiunta durante la sessione, alle 15:04).
+    *Motivo (ricavato):* un libro digitale non si trova su uno scaffale; è la
+    regola complementare a quella del punto 12. In un primo momento non era nel
+    class diagram; è stata aggiunta ai suoi vincoli il 09/11, dopo il commit
+    `cbae49f`.
+
+### Proposta non diventata una correzione
+
+- **Email come username dei contributori (30/10).** È stata sviluppata e poi
+  annullata dopo venti minuti. RF-37 (allora RF-35), RF-38 (allora RF-36) e il
+  class diagram sono rimasti con username ed email separati.

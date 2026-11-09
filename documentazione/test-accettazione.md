@@ -46,7 +46,7 @@ appena caricati: se un test precedente li ha cambiati, si ripete
 
 ## Dati di esempio
 
-**Utenti** — `admin` (amministratore, password scelta all'inizializzazione: Admin2026@);
+**Utenti** — `admin` (amministratore, password scelta all'inizializzazione);
 contributori `giulia.bianchi`, `luca.neri`, `sara.gialli` e `marco.verdi`
 (disattivato), tutti con password `Prova.2026` e con email del tipo
 `giulia.bianchi@example.it`.

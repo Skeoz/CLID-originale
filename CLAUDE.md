@@ -39,6 +39,32 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - `.claude/registratore/registratore.py` — il registratore dei prompt, sospeso: non modificarlo se non te lo chiedo
 - `codice/` — il codice dell'applicazione
 
+## Interfaccia (regole accettate dopo le prove)
+- Ogni schermata, tranne la pagina iniziale, ha in alto il bottone «← …»,
+  che riporta alla pagina da cui si è arrivati davvero (per esempio dal libro
+  in evidenza alla pagina iniziale).
+- I moduli piccoli (accesso, account, contributori) sono centrati nella
+  pagina, con il titolo e il bottone «← …»; i moduli grandi occupano tutta la
+  larghezza.
+- Le caselle di testo non mostrano i suggerimenti del browser.
+- Ogni casella della password ha il bottone «Mostra».
+- Ogni richiesta di conferma, e ogni avviso che chiede se proseguire, compare
+  in una finestra in primo piano (pop-up) sopra la pagina da cui si arriva;
+  il tasto Esc equivale ad «Annulla». I messaggi di esito (verdi e rossi)
+  restano in alto nella pagina.
+- Dopo un'operazione l'utente resta dove sta lavorando (modulo vuoto dopo un
+  inserimento, dettaglio dopo una modifica, elenco dopo un'eliminazione), con
+  il messaggio di conferma in alto; non viene portato in altre pagine, per
+  esempio «Le mie richieste».
+- Schermate essenziali: niente testi di spiegazione sotto campi e bottoni,
+  niente bottoni doppi per cose già raggiungibili dal menu.
+- Nelle schermate e nelle esportazioni ogni dato compare una sola volta; nel
+  PDF i dati vuoti non compaiono.
+- Le pagine collegate stanno sotto un'unica voce del menu, divise in schede
+  (come «Gestione Dati» e «Le mie richieste»).
+- Tutte le voci del menu hanno lo stesso aspetto ed è evidenziata solo quella
+  della pagina aperta. Le ricerche si chiamano «Ricerca per …».
+
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
 informatiche: non guarda il codice e non sa correggerlo. Tutta la
@@ -82,3 +108,47 @@ Regole:
 11. Prudenza: Claude non cancella dati o file importanti e non fa
     operazioni difficili da annullare senza chiedere prima, spiegando cosa
     succede.
+12. Scelte confermate: le scelte elencate in documentazione/stato-sviluppo.md
+    (per esempio: i contributori hanno username ed email separati e accedono
+    con lo username) restano così; si cambiano solo se lo chiede l'utente.
+13. Documenti modificati dall'utente: se l'utente ha modificato un documento
+    (per esempio test-accettazione.md), Claude conserva le sue modifiche
+    quando lo aggiorna.
+14. Requisiti cambiati: quando l'utente dice di aver modificato i requisiti,
+    Claude rilegge requisiti.md per intero e lo confronta con la versione
+    precedente (git), insieme al class diagram, per trovare anche i requisiti
+    tolti o rinumerati. Sviluppa solo ciò che è cambiato, aggiorna i test di
+    accettazione e toglie dal codice le funzioni che i requisiti non chiedono
+    più. Se un vincolo è nei requisiti ma non nel class diagram (o il
+    contrario), lo segnala senza modificare i documenti di Input. Non sono
+    differenze da segnalare la descrizione dei dati, che sta solo nel class
+    diagram, e le regole di inserimento e la password, che stanno solo nei
+    requisiti.
+15. Modifiche chieste dopo le prove: quando l'utente o la professoressa
+    chiedono di cambiare l'interfaccia, Claude applica la modifica anche se è
+    diversa dai mockup, senza modificare i mockup; la scrive come test UI-n in
+    test-accettazione.md, indicando chi l'ha chiesta, e annota in
+    stato-sviluppo.md le differenze dai mockup.
+16. Coerenza: quando l'utente chiede di cambiare un testo o un comportamento
+    in un punto, Claude cerca tutti i punti simili, li cambia allo stesso modo
+    e li elenca nel riepilogo. Una funzione nuova simile a una già presente
+    (per esempio «+ Nuovo editore» come «+ Nuovo autore») si realizza allo
+    stesso modo, con lo stesso aspetto, gli stessi messaggi e gli stessi
+    controlli.
+17. Dati nuovi e dati esistenti: un dato nuovo del libro va portato in tutte
+    le funzioni (modulo, controlli anche quando l'amministratore approva,
+    dettaglio, richieste, Excel, PDF, import, dati di esempio). Ogni modifica
+    al database o alle regole dei dati funziona anche sul database già in uso,
+    compreso quello del sito pubblicato, che si aggiorna da solo all'avvio
+    senza perdere dati, con un test automatico. I dati già salvati non vengono
+    cambiati senza dirlo all'utente.
+18. Browser: i test che provano le pagine nel browser girano in Edge, Chrome
+    e Firefox; una modifica è finita solo se passano in tutti e tre.
+19. Controllo visivo: per le modifiche che si vedono (schermate, PDF, Excel),
+    oltre ai test automatici Claude guarda il risultato (immagini delle
+    pagine, anteprima del PDF) prima di dire che il lavoro è finito.
+20. Comandi e sito pubblicato: alla fine di ogni richiesta Claude ricorda i
+    comandi, sempre gli stessi, dalla cartella codice (python start.py,
+    python initialize.py, python -m pytest), e ricorda che il sito su
+    PythonAnywhere non si aggiorna da solo, con i passi per caricare la nuova
+    versione.
