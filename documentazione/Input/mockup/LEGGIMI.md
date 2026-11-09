@@ -8,9 +8,13 @@ selezionati, inserimento di un libro, richieste in attesa.
 I mockup sono le immagini PNG nella cartella `screenshot/`, una per ogni
 variante di una schermata.
 
-I mockup **non** sono l'applicazione: servono a decidere cosa c'è in ogni
-schermata e dove si trova. I dati di esempio rispettano le definizioni di
-`requisiti.md`.
+I mockup **non** sono l'applicazione e su alcuni aspetti le immagini sono
+superate (per esempio come compaiono le richieste di conferma, alcune
+diciture e alcune voci del menu): dove serve, questo documento dice com'è
+invece l'applicazione. Servono soprattutto a impostare i colori e lo stile
+dell'interfaccia. Quando sono diversi dai requisiti, dal class diagram o da
+`CLAUDE.md`, hanno la priorità questi ultimi. I dati di esempio rispettano le
+definizioni di `requisiti.md`.
 
 ## Regole dei mockup
 
@@ -62,11 +66,17 @@ Compare in cima a ogni schermata. A sinistra «CLID» con sotto il nome esteso
 «Collezione Libri di Informatica per la Didattica»; porta alla pagina
 iniziale. Cambia secondo chi usa l'applicazione:
 
-- **Visitatore**: Ricerca per condizioni; a destra «Accedi».
-- **Contributore**: Ricerca per condizioni (02), + Inserisci libro (07),
-  Gestione Dati, Le mie richieste (10); a destra il menu dell'account.
-- **Amministratore**: Ricerca per condizioni, Tag, Richieste in attesa (11),
-  Importa da Excel, Contributori; a destra il menu dell'account.
+- **Visitatore**: Tutti i libri, Ricerca per condizioni; a destra «Accedi».
+- **Contributore**: Tutti i libri, Ricerca per condizioni (02), Inserisci
+  libro (07), Gestione Dati, Le mie richieste (10); a destra il menu
+  dell'account.
+- **Amministratore**: Tutti i libri, Ricerca per condizioni, Tag, Richieste
+  in attesa (11), Importa da Excel, Contributori; a destra il menu
+  dell'account.
+
+Tutte le voci del menu hanno lo stesso aspetto ed è evidenziata solo quella
+della pagina aperta (nelle immagini «+ Inserisci libro» è evidenziata e ha il
+«+», e manca «Tutti i libri»).
 
 Il menu dell'account è un menu a tendina che mostra «username · ruolo ▾»
 (per esempio «giulia.bianchi · contributore ▾»); aperto, ha le voci «Il mio
@@ -74,8 +84,10 @@ account» ed «Esci» (pagina iniziale del visitatore).
 
 Le voci senza numero portano a schermate che non sono tra i mockup.
 
-I messaggi di conferma e di errore e le richieste di conferma compaiono in
-un riquadro colorato sotto l'intestazione.
+I messaggi di conferma e di errore compaiono in un riquadro colorato sotto
+l'intestazione. Le richieste di conferma, e gli avvisi che chiedono se
+proseguire, compaiono in una finestra in primo piano sopra la pagina (nelle
+immagini sono nel riquadro colorato sotto l'intestazione).
 
 ## Elenco delle schermate
 
@@ -86,7 +98,7 @@ V = visitatore, C = contributore, A = amministratore.
 | 01 | Pagina iniziale | V, C, A | RF-01, RF-02, RF-06, RF-07, RNF-02 | 02, 03, 07, 10, 11 |
 | 02 | Ricerca per condizioni | C | RF-08 | 03 |
 | 03 | Libri selezionati | V, C, A | RF-03, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-12 | 01, 02 |
-| 07 | Inserimento di un libro | C | RF-13, RF-29, RNF-02 | 10 |
+| 07 | Inserimento di un libro | C | RF-13, RF-29, RNF-02 | — |
 | 10 | Richieste di un contributore | C, A | RF-29, RF-30, RF-31, RF-32, RF-33, RF-34, RF-35 | 11 |
 | 11 | Richieste in attesa | A | RF-33, RF-34, RF-35, RNF-02 | 10 |
 
@@ -97,9 +109,12 @@ Tutte le schermate coprono anche RNF-01 (interfaccia in italiano).
 ### 01 · Pagina iniziale
 
 Dati sulla collezione (libri in totale, a stampa e digitali, numero di
-argomenti e di tipi di istruzione), libro in evidenza, ricerca per testo,
-ricerca per tag con la riga «Selezione: +tag −tag» e i due blocchi
-«Argomenti» e «Tipi di istruzione», con i pulsanti + e − accanto a ogni tag.
+argomenti e di tipi di istruzione), libro in evidenza con il motivo per cui
+è stato scelto, ricerca per testo, ricerca per tag con la riga «Selezione:
++tag −tag» e i due blocchi «Argomenti» e «Tipi di istruzione», con i
+pulsanti + e − accanto a ogni tag. Nelle immagini manca il motivo del libro
+in evidenza e il riquadro della ricerca per tag si chiama «Cerca per tag»
+invece di «Ricerca per tag».
 
 - `01-pagina-iniziale-visitatore.png` — come la vede il visitatore, con
   «Accedi». Requisiti: RF-02, RF-06, RF-07.
@@ -121,9 +136,10 @@ sotto il campo.
 
 ### 03 · Libri selezionati
 
-Riepilogo della ricerca, ricerca per testo, tabella (titolo, autori, anno,
-editore, tag), ordinamento crescente o decrescente sulle colonne, libri per
-pagina, paginazione, esportazione in Excel e PDF, link alla pagina iniziale.
+Riepilogo della ricerca (oppure «Tutti i libri»), ricerca per testo,
+tabella (titolo, autori, anno, editore, tag), ordinamento crescente o
+decrescente sulle colonne, libri per pagina, paginazione, esportazione in
+Excel e PDF, bottone «← Pagina iniziale».
 
 - `03-libri-selezionati-ricerca-tag.png` — i risultati di una ricerca per
   tag. Requisiti: RF-03, RF-06, RF-07, RF-09, RF-10, RF-11, RF-12.
@@ -137,9 +153,14 @@ pagina, paginazione, esportazione in Excel e PDF, link alla pagina iniziale.
 
 ### 07 · Inserimento di un libro
 
-Titolo, autori ordinati, edizione, anno, ISBN, lingua, formato; editore,
-locazione, donatore e libro di cui è la traduzione scelti tra quelli
-presenti; tag scelti sugli alberi dei due blocchi; periodi di utilizzo; note.
+Titolo, autori ordinati, edizione, anno di pubblicazione, anno di scrittura
+(facoltativo), ISBN, lingua, formato; editore, locazione, donatore e libro
+di cui è la traduzione scelti tra quelli presenti; tag scelti sugli alberi
+dei due blocchi; periodi di utilizzo; note. Un autore, un editore, una
+locazione o un donatore che non c'è ancora si aggiunge con «+ Nuovo autore»,
+«+ Nuovo editore», «+ Nuova locazione» o «+ Nuovo donatore», in una finestra
+sopra il modulo. Nelle immagini mancano l'anno di scrittura e questi
+bottoni.
 
 - `07-inserimento.png` — il modulo vuoto. Requisiti: RF-13.
 - `07-inserimento-errori.png` — il modulo con i dati di un libro non
@@ -150,7 +171,8 @@ presenti; tag scelti sugli alberi dei due blocchi; periodi di utilizzo; note.
   registrare la richiesta. Requisiti: RF-13.
 - `07-inserimento-richiesta-registrata.png` — «Le mie richieste» con il
   messaggio di conferma; la nuova richiesta è l'ultima di quelle in attesa.
-  Requisiti: RF-13, RF-29, RNF-02.
+  Nell'applicazione invece si resta nel modulo, vuoto, con il messaggio di
+  conferma in alto. Requisiti: RF-13, RF-29, RNF-02.
 
 ### 10 · Richieste di un contributore
 
@@ -162,8 +184,9 @@ modifica).
   le richieste in attesa, con «Ritira»; sotto, la sezione «Richieste
   concluse», dalla più recente, ognuna con il tipo, il nome, l'esito con la
   data, il messaggio dell'amministratore se è rifiutata e ne ha uno, ed
-  «Elimina»; in cima anche la legenda degli esiti. Requisiti: RF-29, RF-30,
-  RF-31, RF-32.
+  «Elimina»; in cima anche la legenda degli esiti. Nell'applicazione le
+  richieste in attesa e quelle concluse sono in due schede di «Le mie
+  richieste», «In attesa» ed «Esiti». Requisiti: RF-29, RF-30, RF-31, RF-32.
 - `10-richieste-contributore-vista-amministratore.png` — «Richieste di
   giulia.bianchi»: le sole richieste in attesa di un contributore, con il
   link «← Tutte le richieste» e «Approva» e «Rifiuta». Requisiti: RF-33,
@@ -189,16 +212,18 @@ facoltativo per il contributore.
 
 ## Percorsi
 
+- **Tutti i libri**: «Tutti i libri» nel menu → 03 con tutti i libri.
 - **Ricerca per tag**: 01 → + e − accanto ai tag → «Cerca» → 03.
 - **Ricerca per testo**: 01 → «Cerca» nella casella di testo → 03.
 - **Ricerca per condizioni**: «Ricerca per condizioni» → 02 → «Cerca» → 03
   → «Modifica la ricerca» → 02.
-- **Inserimento di un libro**: «+ Inserisci libro» → 07 → «Inserisci» →
+- **Inserimento di un libro**: «Inserisci libro» → 07 → «Inserisci» →
   libro non corretto → «Inserisci» → possibile duplicato → «Prosegui» →
-  richiesta di conferma → «Chiedi l'inserimento» → «Le mie richieste» con il
-  messaggio di conferma.
+  richiesta di conferma → «Chiedi l'inserimento» → 07, con il modulo vuoto e
+  il messaggio di conferma.
 - **Le mie richieste**: «Le mie richieste» → 10 (vista dal contributore):
-  richieste in attesa e, sotto, richieste concluse.
+  scheda «In attesa» con le richieste in attesa e scheda «Esiti» con le
+  richieste concluse.
 - **Approvazione**: «Richieste in attesa» → 11 → «Approva» su «Python Crash
   Course» → richiesta di conferma → «Approva» → messaggio di conferma.
 - **Rifiuto**: 11 → «Rifiuta» su «Rust» → messaggio per il contributore e
@@ -283,10 +308,11 @@ facoltativo per il contributore.
   − vietato); il riepilogo della ricerca in 03 usa la stessa forma.
 - **Tag di un libro**: nel modulo di inserimento i tag si scelgono sugli
   stessi alberi della pagina iniziale, con una casella accanto a ogni tag.
-- **Dopo una richiesta del contributore**: si va a «Le mie richieste» con il
-  messaggio di conferma.
+- **Dopo una richiesta del contributore**: si resta dove si sta lavorando
+  (modulo vuoto dopo un inserimento, dettaglio dopo una modifica, elenco dopo
+  un'eliminazione), con il messaggio di conferma in alto.
 - **Esito delle richieste**: niente email. Il contributore vede l'esito in
-  «Le mie richieste», nella sezione «Richieste concluse», con un'etichetta
+  «Le mie richieste», nella scheda «Esiti», con un'etichetta
   colorata (verde «Approvata», rossa «Rifiutata»), la data e, per una
   richiesta rifiutata, il messaggio dell'amministratore se c'è. L'elenco
   dell'amministratore (11 e 10 vista dall'amministratore) ha solo le
@@ -301,7 +327,8 @@ facoltativo per il contributore.
   sul suo nome sotto una richiesta. Sono le stesse richieste in attesa di
   RF-33, solo quelle di un contributore, con gli stessi comandi.
 - **Gestione Dati**: per il contributore autori, editori, donatori,
-  locazioni e tag stanno sotto un'unica voce del menu, «Gestione Dati». Per
+  locazioni e tag stanno sotto un'unica voce del menu, «Gestione Dati»,
+  divisa in schede. Per
   l'amministratore, che tra questi elenchi gestisce solo i tag, «Tag» resta
   una voce a sé.
 - **Menu dell'account**: username, ruolo, «Il mio account» ed «Esci» stanno
@@ -310,8 +337,10 @@ facoltativo per il contributore.
 - **Login di un contributore disattivato**: il messaggio «Il tuo account è
   disattivato. Contatta l'amministratore.» compare solo se username e
   password sono corretti; altrimenti «Username o password sbagliati.».
-- **Approvazione di una richiesta i cui dati non sono più corretti**: non è
-  mostrata nei mockup (domanda aperta per la professoressa).
+- **Approvazione di una richiesta i cui dati non sono più corretti**: non si
+  può approvare; l'applicazione lo spiega e la richiesta resta in attesa,
+  così l'amministratore può rifiutarla con un messaggio. Non è mostrata nei
+  mockup.
 
 ## Note sui mockup (non valgono per l'applicazione)
 

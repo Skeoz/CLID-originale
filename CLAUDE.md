@@ -33,13 +33,14 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 ## Dove si trovano le cose
 - `documentazione/Input/Requisiti/requisiti.md` — i requisiti (il riferimento principale); nella stessa cartella il PDF
 - `documentazione/Input/ClassDiagram/class-diagram-concettuale.md` (immagine `.png` e vincoli; codice Mermaid in `.mmd`; PDF in `.pdf`) — i concetti del dominio e i loro legami (class diagram UML)
-- `documentazione/Input/mockup/screenshot/` — i mockup delle schermate (immagini PNG): le schermate vanno realizzate seguendo questi
+- `documentazione/Input/mockup/screenshot/` — i mockup delle schermate (immagini PNG): servono soprattutto per i colori e lo stile; dove sono diversi dai requisiti, dal class diagram o da questo file, valgono questi ultimi
 - `documentazione/Input/mockup/LEGGIMI.md` — per ogni schermata le immagini PNG, cosa mostrano e i requisiti che coprono
 - `documentazione/archivio/` — materiale archiviato (per esempio il vecchio codice HTML dei mockup): non usarlo e non modificarlo
 - `.claude/registratore/registratore.py` — il registratore dei prompt, sospeso: non modificarlo se non te lo chiedo
 - `codice/` — il codice dell'applicazione
 
 ## Interfaccia (regole accettate dopo le prove)
+Valgono anche dove i mockup mostrano altro.
 - Ogni schermata, tranne la pagina iniziale, ha in alto il bottone «← …»,
   che riporta alla pagina da cui si è arrivati davvero (per esempio dal libro
   in evidenza alla pagina iniziale).
@@ -53,17 +54,25 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
   il tasto Esc equivale ad «Annulla». I messaggi di esito (verdi e rossi)
   restano in alto nella pagina.
 - Dopo un'operazione l'utente resta dove sta lavorando (modulo vuoto dopo un
-  inserimento, dettaglio dopo una modifica, elenco dopo un'eliminazione), con
-  il messaggio di conferma in alto; non viene portato in altre pagine, per
-  esempio «Le mie richieste».
+  inserimento, dettaglio dopo una modifica, elenco dopo un'eliminazione, o
+  pagina iniziale se si è eliminato il libro in evidenza), con il messaggio
+  di conferma in alto; non viene portato in altre pagine, per esempio «Le mie
+  richieste».
 - Schermate essenziali: niente testi di spiegazione sotto campi e bottoni,
   niente bottoni doppi per cose già raggiungibili dal menu.
+- Sotto «Libro in evidenza» c'è solo il motivo per cui è stato scelto, per
+  esempio «Il libro più vecchio della collezione (1968).».
 - Nelle schermate e nelle esportazioni ogni dato compare una sola volta; nel
   PDF i dati vuoti non compaiono.
+- Nel PDF ogni libro ha il titolo in evidenza e sotto una tabella con i suoi
+  dati; un libro non è mai diviso tra due pagine; ogni pagina ha in alto il
+  nome dell'applicazione e in fondo «Pagina N di M».
 - Le pagine collegate stanno sotto un'unica voce del menu, divise in schede
-  (come «Gestione Dati» e «Le mie richieste»).
-- Tutte le voci del menu hanno lo stesso aspetto ed è evidenziata solo quella
-  della pagina aperta. Le ricerche si chiamano «Ricerca per …».
+  (come «Gestione Dati», e «Le mie richieste» con le schede «In attesa» ed
+  «Esiti»).
+- Tutte le voci del menu hanno lo stesso aspetto, anche «Inserisci libro»
+  (senza «+»), ed è evidenziata solo quella della pagina aperta. Le ricerche
+  si chiamano «Ricerca per …».
 
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
