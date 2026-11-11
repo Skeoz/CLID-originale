@@ -64,6 +64,10 @@ mockup mostrano altro.
 - Tutte le voci del menu hanno lo stesso aspetto, anche «Inserisci libro»
   (senza «+»), ed è evidenziata solo quella della pagina aperta. Le ricerche
   si chiamano «Ricerca per …».
+- Nei libri selezionati, dopo una ricerca con un testo, «Ricerca per testo»
+  compare una sola volta: il riepilogo a sinistra, a tutta larghezza. Il
+  riquadro a destra per cercare un testo c'è solo dopo una ricerca per tag,
+  per condizioni o «Tutti i libri».
 
 ## Scelte confermate
 Punti che i documenti di input non stabiliscono, già decisi con l'utente.
@@ -155,12 +159,21 @@ Regole:
     dettaglio, richieste, Excel, PDF, import, dati di esempio). Ogni modifica
     ai dati o alle loro regole funziona anche con i dati già salvati, che si
     aggiornano da soli senza perdere niente, con un test automatico. I dati
-    già salvati non vengono cambiati senza dirlo all'utente.
+    già salvati non vengono cambiati senza dirlo all'utente. Se il dato nuovo
+    è obbligatorio, i dati già salvati lo ricevono da soli all'aggiornamento,
+    con una regola semplice (per esempio in ordine di inserimento), e Claude
+    dice all'utente quale regola ha usato.
 18. Browser: i test che provano le pagine nel browser girano in Edge, Chrome
     e Firefox; una modifica è finita solo se passano in tutti e tre.
 19. Controllo visivo: per le modifiche che si vedono (schermate, PDF, Excel),
     oltre ai test automatici Claude guarda il risultato (immagini delle
-    pagine, anteprima del PDF) prima di dire che il lavoro è finito.
+    pagine, anteprima del PDF) prima di dire che il lavoro è finito. Guarda
+    anche che nessun titolo, riquadro o dato compaia due volte nella stessa
+    schermata, in tutti i casi possibili (per esempio dopo ogni tipo di
+    ricerca).
 20. Comandi: i comandi per installare, avviare e provare l'applicazione
     restano gli stessi da una richiesta all'altra, e Claude li ricorda alla
     fine di ogni richiesta.
+21. Valori proposti dall'applicazione: quando l'applicazione propone un valore
+    che deve essere unico (per esempio la targa), tiene conto anche delle
+    richieste in attesa, così due richieste non ricevono lo stesso valore.

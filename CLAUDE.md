@@ -16,7 +16,7 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Se mi dai comandi da terminale, dammeli per Windows (PowerShell).
 
 ## Il dominio (riassunto — i dettagli sono in `documentazione/Input/Requisiti/requisiti.md`)
-- Un libro ha: titolo, autore/i, edizione, anno di pubblicazione, anno di
+- Un libro ha: targa (unica, per esempio A001), titolo, autore/i, edizione, anno di pubblicazione, anno di
   scrittura (facoltativo), editore, tag (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
   che scuola si può usare), locazione (dove si trova), traduzione di (un altro
   libro), anni accademici di utilizzo, donatore (chi lo ha donato alla biblioteca).
@@ -73,6 +73,10 @@ Valgono anche dove i mockup mostrano altro.
 - Tutte le voci del menu hanno lo stesso aspetto, anche «Inserisci libro»
   (senza «+»), ed è evidenziata solo quella della pagina aperta. Le ricerche
   si chiamano «Ricerca per …».
+- Nei libri selezionati, dopo una ricerca con un testo, «Ricerca per testo»
+  compare una sola volta: il riepilogo a sinistra, a tutta larghezza. Il
+  riquadro a destra per cercare un testo c'è solo dopo una ricerca per tag,
+  per condizioni o «Tutti i libri».
 
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
@@ -150,14 +154,23 @@ Regole:
     al database o alle regole dei dati funziona anche sul database già in uso,
     compreso quello del sito pubblicato, che si aggiorna da solo all'avvio
     senza perdere dati, con un test automatico. I dati già salvati non vengono
-    cambiati senza dirlo all'utente.
+    cambiati senza dirlo all'utente. Se il dato nuovo è obbligatorio, i dati
+    già salvati lo ricevono da soli all'aggiornamento, con una regola semplice
+    (per esempio in ordine di inserimento), e Claude dice all'utente quale
+    regola ha usato.
 18. Browser: i test che provano le pagine nel browser girano in Edge, Chrome
     e Firefox; una modifica è finita solo se passano in tutti e tre.
 19. Controllo visivo: per le modifiche che si vedono (schermate, PDF, Excel),
     oltre ai test automatici Claude guarda il risultato (immagini delle
-    pagine, anteprima del PDF) prima di dire che il lavoro è finito.
+    pagine, anteprima del PDF) prima di dire che il lavoro è finito. Guarda
+    anche che nessun titolo, riquadro o dato compaia due volte nella stessa
+    schermata, in tutti i casi possibili (per esempio dopo ogni tipo di
+    ricerca).
 20. Comandi e sito pubblicato: alla fine di ogni richiesta Claude ricorda i
     comandi, sempre gli stessi, dalla cartella codice (python start.py,
     python initialize.py, python -m pytest), e ricorda che il sito su
     PythonAnywhere non si aggiorna da solo, con i passi per caricare la nuova
     versione.
+21. Valori proposti dall'applicazione: quando l'applicazione propone un valore
+    che deve essere unico (per esempio la targa), tiene conto anche delle
+    richieste in attesa, così due richieste non ricevono lo stesso valore.

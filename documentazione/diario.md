@@ -2,16 +2,17 @@
 
 Diario ricostruito a posteriori da tre fonti:
 
-- la storia di git dal commit `5a204ba` (29/10/2026) al commit `cbae49f`
-  (09/11/2026);
-- il registro dei prompt in `documentazione/registro-prompt/` (5 sessioni,
-  27 prompt);
+- la storia di git dal commit `5a204ba` (29/10/2026) al commit `cce61ef`
+  (11/11/2026);
+- il registro dei prompt in `documentazione/registro-prompt/` (6 sessioni,
+  32 prompt);
 - le differenze di `documentazione/Input/Requisiti/requisiti.md` tra il tag
   `v0-inizio-sviluppo` («Requisiti prima dello sviluppo», posto sul commit
   `5a204ba`) e la versione attuale.
 
-Le modifiche fatte il 09/11 dopo il commit `cbae49f` vengono dalla sessione in
-cui è stato scritto questo diario, che il registratore non ha registrato.
+Le modifiche fatte il 09/11 dopo il commit `cbae49f` e l'11/11 dopo il commit
+`cce61ef` vengono dalle sessioni in cui è stato scritto e aggiornato questo
+diario, che il registratore non ha registrato.
 
 Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
 
@@ -19,7 +20,7 @@ Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
   `.claude/settings.json` rinominato in `settings.sospeso.json`): il lavoro
   della sera del 30/10 e del 02/11 risulta solo da git;
 - le modifiche ai requisiti fatte dall'utente prima delle sessioni del 04/11,
-  05/11 e 09/11 risultano dai commit e da quanto scritto nei prompt, ma il
+  05/11, 09/11 e 11/11 risultano dai commit e da quanto scritto nei prompt, ma il
   loro motivo non è sempre scritto. Quando il motivo è ricavato e non scritto
   nelle fonti, è indicato con «(ricavato)».
 
@@ -32,7 +33,8 @@ Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
 | 02/11/2026 | nessuna | — | `7e476df` | — |
 | 04/11/2026 | `07191c6c`, `5f00e885` | 13 | `5c6f96d`, `f694df4`, `223c93e`, `7c4bd36` | 201 |
 | 05/11/2026 | `d3acc497` | 2 | `daf1eaa` | 209 |
-| 09/11/2026 | `bb477842` | 5 | `cbae49f` e modifiche successive non ancora salvate in un commit | 229 |
+| 09/11/2026 | `bb477842` | 5 | `cbae49f`, `72835d8`, `4c31790` | 229 |
+| 11/11/2026 | `ce8f990c` | 5 | `1942a5e`, `cce61ef` e modifiche successive non ancora salvate in un commit | 239 |
 
 ---
 
@@ -273,6 +275,8 @@ nella definizione di «libro corretto» e nel foglio Excel), il class diagram
    del sito pubblicato, ricevono il nuovo dato da soli all'avvio. 206 test.
    Scelte di Claude: l'anno di scrittura non entra in ricerche, ordinamento e
    libro in evidenza; un foglio Excel senza la nuova colonna non si importa.
+   L'11/11 i requisiti sono stati corretti e l'anno di scrittura è entrato
+   nelle ricerche.
 2. **(13:12)** Accettazione, poi due correzioni con screenshot: gli autori
    ripetuti nel dettaglio del libro e nel PDF (nel PDF anche l'anno), e il
    bottone «←» del libro in evidenza che portava ai libri selezionati invece
@@ -357,7 +361,8 @@ class diagram.
 
 ### Dopo il commit `cbae49f`
 
-**Fonti:** la sessione in cui è stato scritto questo diario (non registrata).
+**Fonti:** la sessione in cui è stato scritto questo diario (non registrata);
+commit `72835d8` (16:44) e `4c31790` (17:10).
 
 **Cosa ho chiesto**
 1. Ricostruire questo diario dalla storia di git, dal registro dei prompt e
@@ -371,7 +376,17 @@ class diagram.
 3. Aggiungere a `CLAUDE.md` tutte le regole proposte da Claude nelle sessioni
    precedenti (30/10, tre volte il 04/11, 05/11 e 09/11). Le regole che si
    ripetevano tra una proposta e l'altra sono state unite. Ne sono venute una
-   nuova sezione «Interfaccia» e le regole per lo sviluppo 12–20.
+   nuova sezione «Interfaccia» e le regole per lo sviluppo 12–20 (commit
+   `72835d8`).
+4. Preparare `documentazione/CLAUDE-prove.md`, la versione di `CLAUDE.md` da
+   copiare nelle tre prove in cui l'applicazione sarà rigenerata da zero: con
+   la metodologia e le regole su come deve essere l'applicazione, senza
+   tecnologie, file del codice, stato dello sviluppo e pubblicazione, e con le
+   fonti in una sezione «Documenti di input».
+5. Correggere `LEGGIMI.md` dei mockup dove era superato, scrivendo che i
+   mockup servono soprattutto per i colori e lo stile e che hanno la priorità
+   requisiti, class diagram e `CLAUDE.md`; portare in `CLAUDE.md` le regole
+   sull'interfaccia aggiunte in `CLAUDE-prove.md` (commit `4c31790`).
 
 **Errori e correzioni**
 - *Password ancora presente altrove:* resta nella storia di git e nel registro
@@ -383,6 +398,95 @@ class diagram.
   diagram. È stata precisata, perché la descrizione dei dati sta di proposito
   solo nel class diagram, e le regole di inserimento e la password solo nei
   requisiti, come avevo deciso a ottobre.
+- *Regole ripetute in `CLAUDE-prove.md`:* la prima versione elencava anche
+  scelte che si ricavano dai requisiti corretti (per esempio l'anno di
+  scrittura escluso dalle ricerche, i libri a pari merito per il libro in
+  evidenza). Le ho fatte togliere: nelle prove si useranno i requisiti
+  corretti, quindi `CLAUDE.md` non deve ripeterli.
+- *Mockup superati:* `LEGGIMI.md` diceva ancora, per esempio, che le richieste
+  di conferma compaiono in un riquadro colorato e che dopo un inserimento si
+  va a «Le mie richieste». Le immagini restano come sono; `LEGGIMI.md` ora dice
+  dove l'applicazione è diversa.
+- *Testo di spiegazione rimasto:* Claude ha notato che nell'applicazione,
+  sotto «Ricerca per tag», c'è ancora una frase di spiegazione, contraria alla
+  regola «schermate essenziali». Non è stata tolta.
+
+---
+
+## 11 novembre 2026 — Targa dei libri e ricerche
+
+**Fonti:** sessione `2026-11-11_1221_ce8f990c` «Targa identificativa libro e
+anno di scrittura» (12:21 → 13:09, 5 prompt); commit `1942a5e` (12:13,
+requisiti e class diagram) e `cce61ef` (13:10, codice e documenti).
+
+**Prima della sessione:** ho modificato `requisiti.md` (targa nella
+definizione di «libro corretto», nel foglio Excel, nella ricerca per testo e
+per condizioni e, in RF-13, la targa suggerita; anno di scrittura nella
+ricerca per testo e per condizioni) e il class diagram (attributo targa e il
+suo vincolo).
+
+**Cosa ho chiesto**
+1. **(12:21)** Dare a ogni libro una targa identificativa unica, proposta
+   quando si aggiunge un libro, cercabile nella ricerca per testo e per
+   condizioni, con una colonna in più nell'import e nell'export Excel; e
+   aggiungere alle ricerche l'anno di scrittura, «che era stato dimenticato».
+   Claude ha messo nel modulo la casella «Targa», obbligatoria e già compilata
+   con la prima targa libera (A015 con i dati di esempio), e ha portato la
+   targa nel dettaglio, nel PDF, nelle richieste, nelle ricerche e come prima
+   colonna in Excel. I dati di esempio hanno le targhe A001–A014; i database
+   già in uso le ricevono da soli all'avvio, in ordine di inserimento. 238
+   test. Il confronto tra requisiti e class diagram non ha trovato differenze.
+   Claude ha chiesto di confermare sei scelte: la targa proposta salta quelle
+   già usate nelle richieste in attesa; le minuscole diventano maiuscole; una
+   targa liberata può essere proposta di nuovo; nell'import una riga senza
+   targa non si importa; la targa non è nell'elenco dei libri, nell'ordinamento
+   e nel libro in evidenza; nella ricerca per condizioni la scelta del
+   confronto sta sopra i due valori.
+2. **(12:55)** Ho confermato le scelte e accettato il lavoro. Claude ha
+   proposto tre regole per `CLAUDE.md`.
+3. **(12:58 e 12:59)** Con uno screenshot: dopo una ricerca per testo, nella
+   pagina dei libri selezionati «Ricerca per testo» compare due volte; va tolto
+   il riquadro di destra, che invece resta dopo una ricerca per tag o per
+   condizioni. Il primo prompt diceva per errore «di sinistra»: l'ho corretto e
+   rimandato dopo mezzo minuto, prima che Claude rispondesse. Test UI-12; 239
+   test.
+4. **(13:09)** Ho accettato il lavoro e chiesto le regole per questo passo,
+   senza aggiungere ancora le tre di prima. Claude ne ha proposte altre due.
+
+**Errori e correzioni**
+- *Anno di scrittura assente dalle ricerche:* il 05/11 Claude l'aveva lasciato
+  fuori perché i requisiti non lo elencavano. Ora i requisiti sono stati
+  corretti.
+- *Controllo visivo:* Claude ha visto che nella ricerca per condizioni la
+  tendina «compreso tra» dell'anno di scrittura era troppo stretta e che sul
+  telefono la «e» finiva da sola su una riga; ha spostato la scelta del
+  confronto sopra i due valori.
+- *Suggerimento della casella di ricerca:* rileggendo il proprio lavoro,
+  Claude ha aggiunto la targa all'elenco dei dati in cui si cerca, scritto
+  nella casella della pagina iniziale.
+- *«Ricerca per testo» due volte:* violava già la regola «ogni dato compare
+  una sola volta», ma nel controllo visivo Claude aveva guardato la pagina
+  solo dopo alcuni tipi di ricerca. È una differenza dal mockup 03, annotata in
+  `stato-sviluppo.md`.
+- *Targhe date da sole ai libri già salvati:* possono non corrispondere a
+  etichette reali sui libri; vanno corrette con «Modifica».
+- *Registratore:* Claude ha segnalato in git il file del registratore
+  rinominato (registratore riattivato), che non aveva toccato.
+- *Regole per CLAUDE.md:* cinque proposte in tutto, aggiunte dopo la sessione
+  (vedi sotto).
+
+### Dopo il commit `cce61ef`
+
+**Fonti:** la sessione in cui è stato aggiornato questo diario (non
+registrata).
+
+- Ho chiesto di aggiornare il diario e di aggiungere a `CLAUDE.md` le cinque
+  regole proposte l'11/11: la targa nel riassunto del dominio; «Ricerca per
+  testo» una sola volta nei libri selezionati (sezione «Interfaccia»); i valori
+  unici proposti tengono conto delle richieste in attesa (nuova regola 21); un
+  dato obbligatorio nuovo arriva da solo ai dati già salvati con una regola
+  semplice (regola 17); il controllo visivo cerca doppioni in tutti i casi
+  possibili (regola 19).
 
 ---
 
@@ -477,6 +581,21 @@ Modifiche scritte da Claude con il mio consenso esplicito (prompt delle
     regola complementare a quella del punto 12. In un primo momento non era nel
     class diagram; è stata aggiunta ai suoi vincoli il 09/11, dopo il commit
     `cbae49f`.
+
+### 11 novembre 2026 (commit `1942a5e`)
+
+14. **Targa (nuova):** nuova condizione di «libro corretto» (una lettera
+    maiuscola da A a Z seguita da tre cifre, per esempio A001; nessun altro
+    libro ha la stessa targa), nuova colonna «Targa» del foglio Excel dei
+    libri, targa nella ricerca per testo (RF-06) e per condizioni (RF-08) e, in
+    RF-13, la targa suggerita: la prima libera nell'ordine A001…Z999.
+    Modificato anche il class diagram. *Motivo:* ogni libro deve avere una
+    targa identificativa unica (prompt delle 12:21); a cosa serva in pratica
+    nella biblioteca non è scritto nelle fonti.
+15. **Anno di scrittura nelle ricerche** per testo (RF-06) e per condizioni
+    (RF-08). *Motivo:* «era stato dimenticato nelle ricerche» (prompt delle
+    12:21); il 05/11 era rimasto fuori proprio perché i requisiti non lo
+    elencavano.
 
 ### Proposta non diventata una correzione
 
