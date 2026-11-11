@@ -11,6 +11,8 @@
 
 **Libro**
 
+- La targa è una lettera maiuscola da A a Z seguita da tre cifre (es. A001).
+  Due libri non hanno la stessa targa.
 - L'edizione è un numero intero da 1 in su.
 - L'anno di pubblicazione va dal 1942 all'anno in corso.
 - L'anno di scrittura, se presente, non è successivo all'anno di pubblicazione.
