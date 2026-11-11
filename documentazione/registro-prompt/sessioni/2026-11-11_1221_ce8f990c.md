@@ -1,0 +1,262 @@
+# Sessione 11/11/2026 12:21 — Targa identificativa libro e anno di scrittura
+
+- **ID sessione:** `ce8f990c-bfcf-4298-88e2-94826991209b`
+- **Durata:** 12:21 → 13:09 (47 min)
+- **Prompt:** 5
+- **Modello:** claude-opus-5-5
+- **Token totali:** 26.487.071 (input 226, cache write 323.303, cache read 26.052.590, output 110.952)
+
+| # | Ora | Durata | Modello | Input | Cache write | Cache read | Output | Totale |
+|---|-----|--------|---------|------:|------------:|-----------:|-------:|-------:|
+| 1 | 12:21:30 | 1574s | claude-opus-5-5 | 188 | 300.402 | 20.595.208 | 98.180 | 20.993.978 |
+| 2 | 12:55:07 | 31s | claude-opus-5-5 | 8 | 5.282 | 991.859 | 3.345 | 1.000.494 |
+| 3 | 12:58:45 | 6s | claude-opus-5-5 | 4 | 2.129 | 333.686 | 502 | 336.321 |
+| 4 | 12:59:16 | 238s | claude-opus-5-5 | 20 | 13.642 | 3.432.099 | 7.581 | 3.453.342 |
+| 5 | 13:09:06 | 15s | claude-opus-5-5 | 6 | 1.848 | 699.738 | 1.344 | 702.936 |
+
+## Prompt 1 — 12:21:30 · claude-opus-5-5
+
+```text
+Ho riscritto i requisiti e modificato il class diagram per accettare una nuova funzionalità. voglio che la implementi. rileggiti entrambi i documenti. ogni libro deve avere una targa identificativa univoca e deve essere proposta al momento di aggiunta di un libro. Può essere cercata sia nella ricerca per testo che nella ricerca per condizioni. lo stesso per l'anno di scrittura che era stato dimenticato nelle ricerche. deve esserci una colonna in più nell'import da excel e deve comparire ovviamente anche nell'export. implementalo nel sito.ù
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\AppData\Local\Temp\claude\4fede41e8bff1846\ce8f990c-bfcf-4298-88e2-94826991209b\scratchpad\add_tests.py` (+182 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\4fede41e8bff1846\ce8f990c-bfcf-4298-88e2-94826991209b\scratchpad\screens.py` (+63 / -0 righe)
+- `codice\tests\test_catalog.py` (+2 / -2 righe)
+- `documentazione\stato-sviluppo.md` (+38 / -7 righe)
+- `documentazione\test-accettazione.md` (+71 / -19 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Inizio rileggendo i requisiti e il class diagram e confrontandoli con la versione precedente.
+
+Sto leggendo il codice dell'applicazione per capire dove aggiungere la targa (database, modulo del libro, ricerche, Excel, PDF). Poi scriverò i test di accettazione e il codice.
+
+Sto ancora studiando i test di accettazione esistenti per scrivere quelli nuovi nello stesso stile. Poi passo ai test e al codice.
+
+Ho finito di leggere il codice. Ora scrivo i test di accettazione in `test-accettazione.md` (prima del codice, come da regola 4), poi implemento la targa e le ricerche.
+
+Ora aggiorno `test-accettazione.md`: dati di esempio con le targhe, i test che cambiano (dettaglio, Excel, PDF, import) e i test nuovi.
+
+Sto finendo di scrivere i test di accettazione (parte import da Excel e aggiornamento del database del sito); subito dopo passo al codice.
+
+Test di accettazione scritti. Ora il codice: database, regole della targa, modulo, ricerche, Excel, PDF.
+
+Sto modificando il codice: la targa è già nel database (anche per i database esistenti, che la ricevono all'avvio) e nelle regole del libro; ora passo al modulo, alle ricerche, a Excel e PDF.
+
+Ricerche, Excel, PDF e import sono aggiornati. Ora i dati di esempio (targhe A001–A014) e il file di esempio per l'import.
+
+Ora aggiorno gli strumenti dei test automatici e lancio tutti i test per vedere cosa va adattato.
+
+Tutti i test esistenti passano (203). Ora scrivo i test automatici nuovi per la targa e l'anno di scrittura nelle ricerche.
+
+Sto scrivendo i test automatici della targa; uso un file di appoggio per inserirli.
+
+Tutti i 211 test passano. Ora lancio i test nel browser (Edge, Chrome, Firefox).
+
+I test nel browser passano in tutti e tre i browser. Ora faccio il controllo visivo: immagini delle pagine cambiate (modulo, dettaglio, ricerca per condizioni) e anteprima del PDF.
+
+Il modulo e il dettaglio vanno bene. Nella ricerca per condizioni la tendina «compreso tra» dell'anno di scrittura è troppo stretta e il testo si taglia: la sistemo.
+
+Sul computer ora la ricerca è leggibile. Sul telefono «e» finisce su una riga da sola: tengo i due valori affiancati anche lì.
+
+La ricerca va bene sia sul computer sia sul telefono. Ora guardo l'anteprima del PDF e il foglio Excel.
+
+PDF ed Excel sono a posto (targa nella tabella di ogni libro e prima colonna del foglio). Controllo la pagina «Importa da Excel».
+
+Il controllo visivo è a posto. Rilancio tutti i test (anche nei tre browser) dopo la piccola modifica allo stile della ricerca.
+
+Tutti i 238 test passano, nessuno saltato (compresi Edge, Chrome e Firefox). Aggiorno gli esiti in `test-accettazione.md`, lo stato dello sviluppo e il README.
+
+Nota: in git risulta anche `.claude/settings.sospeso.json` rinominato in `settings.json` (registratore riattivato): non l'ho toccato io. Ora aggiorno `stato-sviluppo.md` e il README.
+
+Ultimo passo: rileggo tutte le mie modifiche al codice cercando errori e problemi di sicurezza.
+
+Nella pagina iniziale il suggerimento della casella di ricerca elenca dove si cerca: aggiungo la targa e ricontrollo l'aspetto.
+
+Aggiungo al test RF-06.4 anche il controllo del nuovo suggerimento nella pagina iniziale.
+
+Tutti i 238 test passano. Aggiorno la memoria del progetto con le scelte fatte oggi.
+
+La targa è nel sito: ogni libro ne ha una e l'applicazione la propone quando si inserisce un libro. Ho aggiunto anche la ricerca per targa e per anno di scrittura, e la colonna «Targa» in Excel. Tutti i 238 test automatici passano, anche in Edge, Chrome e Firefox.
+
+Ho riletto requisiti e class diagram e li ho confrontati con la versione precedente: i due documenti dicono le stesse cose sulla targa, quindi non c'è nessuna differenza da segnalare.
+
+## Cosa cambia nel sito
+- **Inserisci libro:** la prima casella è «Targa», obbligatoria, e contiene già la prima targa libera (con i dati di esempio è A015). Si può cambiare. Una targa scritta male («A15», «AB12») o già usata da un altro libro viene rifiutata con un messaggio accanto alla casella.
+- **Modifica:** il modulo mostra la targa del libro, che si può cambiare.
+- **Dettaglio, PDF e richieste:** la targa compare subito dopo gli autori.
+- **Ricerca per testo:** trova anche la targa e l'anno di scrittura. Per esempio `1988` trova «The C Programming Language» (pubblicato nel 1988) e «Il linguaggio C» (scritto nel 1988).
+- **Ricerca per condizioni:** ci sono «La targa contiene» e «L'anno di scrittura è» (uguale, maggiore, minore, compreso tra).
+- **Excel:** «Targa» è la prima colonna, sia nell'esportazione sia nell'import. Un foglio senza questa colonna non si importa.
+- **Dati di esempio:** i 14 libri hanno le targhe da A001 a A014.
+- **Database già in uso** (il tuo e quello del sito pubblicato): all'avvio ogni libro riceve da solo una targa, nell'ordine in cui è stato inserito (A001, A002, …). Gli altri dati non cambiano.
+
+Requisiti coperti: la nuova regola del «libro corretto», RF-04, RF-06, RF-08, RF-11, RF-12, RF-13, RF-14 e RF-36.
+
+## Scelte da confermare
+I requisiti non stabiliscono questi punti. Sono elencati anche in `documentazione/stato-sviluppo.md`, sotto «In corso».
+1. La targa proposta salta anche quelle già scritte in una richiesta in attesa. Senza questa scelta, chi inserisce più libri prima dell'approvazione riceverebbe sempre la stessa targa.
+2. Una targa scritta minuscola (`b001`) viene salvata maiuscola (B001).
+3. Una targa che si libera (libro eliminato o targa cambiata) viene proposta di nuovo se è la prima libera.
+4. Nell'import da Excel una riga senza targa non viene importata: l'applicazione non la inventa.
+5. La targa non compare nell'elenco dei libri selezionati, nell'ordinamento e nel riquadro del libro in evidenza, perché i requisiti non la mettono lì.
+6. Nella ricerca per condizioni ho spostato la scelta («uguale a», «compreso tra»…) sopra i due valori. Con tre condizioni affiancate il testo si tagliava.
+
+## Come provare (dalla cartella `codice`, in PowerShell)
+```powershell
+cd codice
+python initialize.py
+python start.py
+```
+Rispondi `s` per caricare i dati di esempio, poi apri http://127.0.0.1:5000. Per i test automatici:
+```powershell
+python -m pytest
+```
+In `documentazione/test-accettazione.md` i test nuovi da provare a mano sono RF-06.4, RF-08.5, RF-13.12, RF-13.13, RF-13.14, RF-14.11, RF-36.5 e SRV-4. Ho aggiornato anche RF-04.1, RF-11.1, RF-12.1, RF-36.1…RF-36.4 e UI-6. Il file di esempio per l'import ora ha 8 righe.
+
+## Sito pubblicato
+PythonAnywhere non si aggiorna da solo:
+1. Fai il commit.
+2. Crea lo zip con il comando del README.
+3. Caricalo in **Files**.
+4. Nella console Bash scrivi `unzip -o CLID-codice.zip`.
+5. Premi **Reload** in **Web**.
+
+Non serve `initialize.py`: le targhe vengono assegnate all'avvio. Poi va controllato a mano il test SRV-4.
+
+## Ancora da fare
+- Il lavoro non è ancora accettato: quando mi dai l'OK aggiorno `stato-sviluppo.md` e ti propongo le regole per CLAUDE.md, per esempio aggiungere la targa al riassunto del dominio.
+- Le targhe date da sole ai libri già salvati non corrispondono a eventuali etichette reali sui libri: vanno corrette con «Modifica».
+- In git vedrai `.claude/settings.sospeso.json` rinominato in `settings.json`: non l'ho fatto io (sembra il registratore dei prompt riattivato) e non l'ho toccato.
+
+</details>
+
+---
+
+## Prompt 2 — 12:55:07 · claude-opus-5-5
+
+```text
+confermo le scelte e accetto il lavoro.
+```
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Aggiorno `stato-sviluppo.md`: la targa e le nuove ricerche passano tra i requisiti accettati e le scelte tra quelle confermate.
+
+Ho segnato tutto come accettato in `documentazione/stato-sviluppo.md`. La targa e le nuove ricerche sono tra i requisiti sviluppati e accettati, e le sei scelte sono sotto «Scelte confermate». Non ho toccato altri file.
+
+## Regole che propongo per CLAUDE.md
+Le aggiungo solo se mi dai l'OK, anche solo per alcune.
+
+**1. Riassunto del dominio:** aggiungere la targa all'inizio dell'elenco dei dati del libro.
+> Un libro ha: targa (unica, per esempio A001), titolo, autore/i, edizione, …
+
+**2. Valori proposti dall'applicazione** (nuova regola in «Regole per lo sviluppo»):
+> Quando l'applicazione propone un valore che deve essere unico (per esempio la targa), tiene conto anche delle richieste in attesa, così due richieste non ricevono lo stesso valore.
+
+**3. Dati obbligatori nuovi** (da aggiungere alla regola 17):
+> Se il dato nuovo è obbligatorio, i dati già salvati lo ricevono da soli all'aggiornamento, con una regola semplice (per esempio in ordine di inserimento). Claude dice all'utente quale regola ha usato.
+
+## Per il sito pubblicato
+PythonAnywhere non si aggiorna da solo:
+1. Fai il commit.
+2. Crea lo zip con il comando del README.
+3. Caricalo in **Files**.
+4. Nella console Bash scrivi `unzip -o CLID-codice.zip`.
+5. Premi **Reload** in **Web**.
+
+Poi prova a mano il test SRV-4: i libri devono avere ricevuto le targhe da soli.
+
+I comandi restano gli stessi, dalla cartella `codice`: `python start.py`, `python initialize.py`, `python -m pytest`.
+
+</details>
+
+---
+
+## Prompt 3 — 12:58:45 · claude-opus-5-5
+
+```text
+[immagine allegata]
+C'è un'altra cosa da modificare.quando un utente fa una ricerca per testo, compare a schermo due volte la ricerca per testo. Non va bene, rimuovi in questa istanza la ricerca di sinistra. se invece un'utente fa una ricerca per condizioni o per tag va bene che ci sia.
+```
+
+---
+
+## Prompt 4 — 12:59:16 · claude-opus-5-5
+
+```text
+[immagine allegata]
+C'è un'altra cosa da modificare.quando un utente fa una ricerca per testo, compare a schermo due volte la ricerca per testo. Non va bene, rimuovi in questa istanza la ricerca di destra. se invece un'utente fa una ricerca per condizioni o per tag va bene che ci sia.
+```
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Tolgo il riquadro di destra quando la ricerca contiene un testo; con la ricerca per tag, per condizioni o con «Tutti i libri» resta. Prima controllo quali test usano quel riquadro.
+
+Scrivo prima il test di accettazione UI-12 e adeguo RF-06.3 e UI-8, che parlano del riquadro di destra.
+
+Ora il codice e il test automatico.
+
+Test passati. Ora il controllo visivo (computer e telefono) e i test nei tre browser.
+
+La pagina va bene: dopo una ricerca per testo resta solo il riepilogo, a tutta larghezza; con le condizioni il riquadro di destra c'è ancora. Lancio tutti i test, compresi i tre browser.
+
+Ho tolto il doppione: dopo una ricerca per testo, nella pagina «Libri selezionati» «Ricerca per testo» compare una sola volta. Resta il riquadro di sinistra, ora largo tutta la pagina, con il testo cercato e «Modifica la ricerca»; il riquadro di destra non c'è più. Tutti i 239 test passano, anche in Edge, Chrome e Firefox, e ho guardato la pagina sia sul computer sia sul telefono.
+
+- **Ricerca con un testo** (anche testo più tag dalla pagina iniziale): niente riquadro di destra. Per cercare un altro testo si usa «Modifica la ricerca».
+- **Ricerca per tag, per condizioni o «Tutti i libri»:** il riquadro di destra resta, come prima.
+- **Altri punti simili:** non ce ne sono. Nella pagina iniziale e nella ricerca per condizioni la ricerca per testo compare già una sola volta.
+
+**Documenti aggiornati:**
+- In `documentazione/test-accettazione.md` c'è il nuovo test UI-12 (superato). Ho adattato anche RF-06.3 e UI-8, che parlavano del riquadro di destra.
+- In `documentazione/stato-sviluppo.md` la modifica risulta «In corso, da accettare». Ho annotato che è diversa dal mockup 03, dove il riquadro di destra c'è sempre.
+
+**Per provarla**, dalla cartella `codice`:
+```powershell
+cd codice
+python start.py
+```
+Apri http://127.0.0.1:5000, cerca `p` dalla pagina iniziale, poi prova anche una ricerca per condizioni. Per i test automatici: `python -m pytest`.
+
+**Sito pubblicato:** non si aggiorna da solo.
+1. Fai il commit.
+2. Crea lo zip con il comando del README.
+3. Caricalo in **Files**.
+4. Nella console Bash scrivi `unzip -o CLID-codice.zip`.
+5. Premi **Reload** in **Web**.
+
+Restano in sospeso le tre regole per CLAUDE.md che ti ho proposto prima: le aggiungo solo con il tuo OK. Quando accetti questa modifica, la segno come accettata.
+
+</details>
+
+---
+
+## Prompt 5 — 13:09:06 · claude-opus-5-5
+
+```text
+Accetto il lavoro. Proponi le regole per questo step. Non aggiungere ancora le tre di prima.
+```
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Ho segnato la modifica come accettata in `documentazione/stato-sviluppo.md`: non c'è più niente «In corso». Non ho toccato CLAUDE.md.
+
+## Regole proposte per questa modifica
+
+**1. Nella sezione «Interfaccia», dopo «Ricerca per …»:**
+> Nei libri selezionati, dopo una ricerca con un testo, «Ricerca per testo» compare una sola volta: il riepilogo a sinistra, a tutta larghezza. Il riquadro a destra per cercare un testo c'è solo dopo una ricerca per tag, per condizioni o «Tutti i libri».
+
+È il comportamento che mi hai chiesto: scritto in CLAUDE.md, resta così anche se le pagine vengono rifatte da zero.
+
+**2. Da aggiungere alla regola 19 (controllo visivo):**
+> Nel controllo visivo Claude guarda anche che nessun titolo, riquadro o dato compaia due volte nella stessa schermata, in tutti i casi possibili (per esempio dopo ogni tipo di ricerca).
+
+Il doppione violava già la regola «ogni dato compare una sola volta», ma io non l'avevo notato perché avevo guardato la pagina solo dopo alcuni tipi di ricerca. Questa regola serve a evitare che succeda di nuovo.
+
+Dimmi quali regole aggiungere: per ora restano solo proposte, come le tre di prima.
+
+</details>
+
+---

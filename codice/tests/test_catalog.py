@@ -206,6 +206,20 @@ def test_rf06_3_nuova_ricerca(browser):
     assert set(titles(browser.get("/libri?q=python"))) == {"Python Crash Course", "Think Python"}
 
 
+FROM_A010 = ["Basi di dati", "Computer Organization and Design", "Java. Fondamenti di programmazione",
+             "Modern Operating Systems", "Reti di calcolatori"]  # plates A010..A014, in order of title
+
+
+def test_rf06_4_targa_e_anno_di_scrittura(browser):
+    html = browser.get("/").get_data(as_text=True)
+    assert "placeholder=\"Cerca nella targa, nel titolo, negli autori, nell'editore, nell'ISBN, nelle note...\"" in html
+    assert titles(browser.get("/libri?q=a003")) == ["Il linguaggio C"]
+    assert titles(browser.get("/libri?q=A01&per_pagina=50")) == FROM_A010
+    # «Il linguaggio C» was written in 1988, the year «The C Programming Language» was published
+    assert titles(browser.get("/libri?q=1988")) == ["Il linguaggio C", "The C Programming Language"]
+    assert titles(browser.get("/libri?q=2010")) == ["Reti di calcolatori"]
+
+
 def test_rf07_1_tag_richiesti_vietati(browser, data):
     url = (f"/libri?richiesto={data.tag('Programmazione')}&richiesto={data.tag('Università')}"
            f"&vietato={data.tag('Java')}")
@@ -285,6 +299,29 @@ def test_rf08_4_condizione_incompleta(browser):
     assert "Scegli «uguale a», «maggiore di», «minore di» o «compreso tra»." in page
     page = page_text(browser.get("/libri?edizione_op=tra&edizione=5&edizione_a=2"))
     assert "Il primo valore non può essere maggiore del secondo." in page
+
+
+def test_rf08_5_targa_e_anno_di_scrittura(browser):
+    def found(query):
+        return titles(browser.get(f"/libri?{query}&per_pagina=50"))
+
+    assert found("targa=a01") == FROM_A010
+    assert found("anno_scrittura_op=minore&anno_scrittura=2000") == ["Il linguaggio C"]
+    assert found("anno_scrittura_op=tra&anno_scrittura=1980&anno_scrittura_a=2020") == ["Il linguaggio C",
+                                                                                       "Reti di calcolatori"]
+    assert found("anno_scrittura_op=uguale&anno_scrittura=1988") == ["Il linguaggio C"]
+    # the books without the year of writing satisfy no condition on it
+    assert found("anno_scrittura_op=maggiore&anno_scrittura=1942") == ["Il linguaggio C", "Reti di calcolatori"]
+    query = "targa=a01&anno_scrittura_op=tra&anno_scrittura=1980&anno_scrittura_a=2020"
+    response = browser.get(f"/libri?{query}")
+    assert titles(response) == ["Reti di calcolatori"]
+    page = page_text(response)
+    assert "La targa contiene «a01»" in page and "L'anno di scrittura è compreso tra 1980 e 2020" in page
+    form = browser.get(f"/ricerca?{query}").get_data(as_text=True)
+    assert 'name="targa" value="a01"' in form
+    assert 'name="anno_scrittura" value="1980"' in form and 'name="anno_scrittura_a" value="2020"' in form
+    page = page_text(browser.get("/libri?anno_scrittura_op=tra&anno_scrittura=1980&anno_scrittura_a="))
+    assert "Ricerca per condizioni" in page and "Scrivi entrambi i valori dell'intervallo" in page
 
 
 def test_rf09_1_pagina_iniziale(browser):

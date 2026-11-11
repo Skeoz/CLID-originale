@@ -6,7 +6,7 @@ from pathlib import Path
 
 from flask import current_app, g
 
-from clid import entities, users
+from clid import books, entities, users
 
 SCHEMA = Path(__file__).with_name("schema.sql")
 ADMIN_USERNAME = "admin"
@@ -54,12 +54,13 @@ def transaction(db):
 # Columns added to schema.sql after the first installations: (table, column, definition as in schema.sql).
 ADDED_COLUMNS = [
     ("books", "written_year", "INTEGER CHECK (written_year >= 1942 AND written_year <= year)"),
+    ("books", "plate", "TEXT CHECK (plate GLOB '[A-Z][0-9][0-9][0-9]')"),
 ]
 
 
 def upgrade_database(path):
-    """A database created by an older version gets the columns and the special locations added since then;
-    the other data do not change."""
+    """A database created by an older version gets the columns and the special locations added since then,
+    and its books get a plate (in the order they were inserted); the other data do not change."""
     if not Path(path).exists():
         return
     db = connect(path)
@@ -72,6 +73,9 @@ def upgrade_database(path):
                     db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
             if "locations" in tables:
                 entities.add_special_locations(db)
+            if "books" in tables:
+                books.add_missing_plates(db)
+                db.execute("CREATE UNIQUE INDEX IF NOT EXISTS books_plate ON books (plate)")
     finally:
         db.close()
 

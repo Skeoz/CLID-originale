@@ -86,10 +86,10 @@ def featured_book(db):
 
 # --- Searches ---------------------------------------------------------------------------
 
-TEXT_CONDITIONS = {"titolo": "title", "isbn": "isbn", "note": "notes"}
+TEXT_CONDITIONS = {"targa": "plate", "titolo": "title", "isbn": "isbn", "note": "notes"}
 CHOICE_CONDITIONS = {"editore": "publisher_id", "donatore": "donor_id", "locazione": "location_id",
                      "traduzione": "original_id"}
-NUMBER_CONDITIONS = {"edizione": "edition", "anno": "year"}
+NUMBER_CONDITIONS = {"edizione": "edition", "anno": "year", "anno_scrittura": "written_year"}
 OPERATORS = ["uguale", "maggiore", "minore", "tra"]
 SORT_ORDERS = {
     "titolo": lambda book: sort_key(book["title"]),
@@ -134,7 +134,7 @@ def parse_search(args):
 
 
 def _number_condition(operator, first, second):
-    """(operator, value, second value) for edition and year, or an error message."""
+    """(operator, value, second value) for edition, year and year of writing, or an error message."""
     first, second = first.strip(), second.strip()
     if not operator:
         if first or second:
@@ -165,15 +165,19 @@ def _isbn_contains(isbn, text):
 
 
 def matches_text(book, text):
-    """RF-06: title, author names, edition, year, location, publisher, ISBN, original title, donor, notes."""
-    fields = [book["title"], book["edition"], book["year"], book["location_name"], book["publisher_name"],
-              book["original_title"], book["donor_name"], book["notes"]]
+    """RF-06: plate, title, author names, edition, year, year of writing, location, publisher, ISBN, original title,
+    donor, notes."""
+    fields = [book["plate"], book["title"], book["edition"], book["year"], book["written_year"],
+              book["location_name"], book["publisher_name"], book["original_title"], book["donor_name"], book["notes"]]
     fields += [author["first_name"] for author in book["authors"]]
     fields += [author["last_name"] for author in book["authors"]]
     return any(_contains(field, text) for field in fields) or _isbn_contains(book["isbn"], text)
 
 
 def _compare(value, condition):
+    """A missing value (a book without the year of writing) satisfies no condition."""
+    if value is None:
+        return False
     operator, *limits = condition
     if operator == "uguale":
         return value == limits[0]
@@ -240,6 +244,8 @@ def describe_search(db, search, hierarchy):
             summary["tags"].append({"sign": sign, "name": hierarchy.tags[tag_id]["name"]})
     conditions = search["conditions"]
     lines = summary["conditions"]
+    if "targa" in conditions:
+        lines.append(("La targa contiene", f"«{conditions['targa']}»"))
     if "titolo" in conditions:
         lines.append(("Il titolo contiene", f"«{conditions['titolo']}»"))
     if "isbn" in conditions:
@@ -259,7 +265,8 @@ def describe_search(db, search, hierarchy):
         row = db.execute("SELECT title FROM books WHERE id = ?", (conditions["traduzione"],)).fetchone()
         lines.append(("È la traduzione di", f"«{row['title']}»" if row else "(libro non presente)"))
     for name, label, between in (("edizione", "L'edizione è", "compresa tra"),
-                                 ("anno", "L'anno di pubblicazione è", "compreso tra")):
+                                 ("anno", "L'anno di pubblicazione è", "compreso tra"),
+                                 ("anno_scrittura", "L'anno di scrittura è", "compreso tra")):
         if name in conditions:
             operator, *limits = conditions[name]
             words = {"uguale": "uguale a", "maggiore": "maggiore di", "minore": "minore di", "tra": between}

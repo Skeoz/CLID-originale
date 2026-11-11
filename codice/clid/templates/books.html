@@ -5,7 +5,8 @@
 {{ back(url_for('public.home'), 'Pagina iniziale') }}
 <h1 class="page-title">Libri selezionati <span class="badge">{{ total }} {{ 'libro' if total == 1 else 'libri' }}</span></h1>
 
-<div class="summary-row">
+{# After a search with a text the box to search a text is not shown: the text would be there twice (UI-12). #}
+<div class="summary-row{{ ' summary-only' if summary.text }}">
   <section class="card summary">
     {% if summary.tags %}
     <h2>Ricerca per tag</h2>
@@ -29,13 +30,15 @@
     <p class="muted">La ricerca non ha condizioni: sono selezionati tutti i libri del catalogo.</p>
     {% endif %}
   </section>
+  {% if not summary.text %}
   <section class="card text-search">
     <h2>Ricerca per testo</h2>
     <form action="{{ url_for('public.selected_books') }}" method="get" class="inline-form" role="search" autocomplete="off">
-      <input type="search" name="q" value="{{ summary.text or '' }}" placeholder="Testo da cercare..." aria-label="Testo da cercare" autocomplete="off">
+      <input type="search" name="q" value="" placeholder="Testo da cercare..." aria-label="Testo da cercare" autocomplete="off">
       <button type="submit" class="btn btn-primary">Cerca</button>
     </form>
   </section>
+  {% endif %}
 </div>
 
 {% if total %}

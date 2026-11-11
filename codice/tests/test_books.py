@@ -1,5 +1,8 @@
 """Acceptance tests RF-13 (insert), RF-14 (change), RF-15 (new data of a book) and RF-16 (delete) a book."""
+from clid import books, db
 from helpers import page_text
+
+TAOCP = "The Art of Computer Programming. Volume 1: Fundamental Algorithms"
 
 
 def test_rf13_1_libro_non_corretto(browser, data):
@@ -404,6 +407,117 @@ def test_rf14_10_libro_digitale_all_approvazione(browser, other_browser, data):
     assert data.value("SELECT status FROM requests WHERE id = ?", to_shelf) == "pending"
     saved = data.book_data(book)
     assert (saved["format"], saved["location"]) == ("digitale", away)
+
+
+# --- Plates ---------------------------------------------------------------------------------------
+
+def correct_book_form(data, **changes):
+    """The book of RF-13.6: correct, not a possible duplicate, with the plate suggested for the sample data."""
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+                              edition="1", year="2020", isbn="", language="italiano", format="digitale",
+                              publisher=data.publisher("Apogeo"), location=data.location("Archivio digitale"),
+                              donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
+                              tag=[data.tag("Algoritmi e strutture dati"), data.tag("Istituto tecnico")])
+    form.update(changes)
+    return form
+
+
+def plate_field(browser, url):
+    """The plate written in the field «Targa» of the book form."""
+    html = browser.get(url).get_data(as_text=True)
+    start = html.index('name="plate" value="') + len('name="plate" value="')
+    return html[start:html.index('"', start)]
+
+
+def test_rf13_12_targa_proposta(browser, other_browser, data):
+    browser.login("giulia.bianchi")
+    html = browser.get("/libri/nuovo").get_data(as_text=True)
+    assert '<label for="f-plate">Targa <span class="req">*</span></label>' in html
+    assert html.index('name="plate"') < html.index('name="title"')  # the first field of the form
+    assert plate_field(browser, "/libri/nuovo") == "A015"  # the first plate that no book has
+    response = browser.post("/libri/nuovo", {**correct_book_form(data), "azione": "conferma"})
+    assert "Richiesta registrata" in page_text(response)
+    assert 'name="plate" value="A016"' in response.get_data(as_text=True)  # A015 is in the pending request
+    assert data.request_data(data.request_id("Algoritmi e programmazione"))["plate"] == "A015"
+    assert "Targa A015" in browser.text("/richieste/mie")
+    browser.post(f"/libri/{data.book('JavaScript: The Good Parts')}/elimina")  # plate A005
+    other_browser.login("admin")
+    other_browser.post(f"/richieste/{data.request_id('JavaScript: The Good Parts')}/approva")
+    assert data.book("JavaScript: The Good Parts") is None
+    assert plate_field(browser, "/libri/nuovo") == "A005"
+
+
+def test_rf13_12_ordine_delle_targhe(app):
+    plates = list(books.all_plates())
+    assert plates[:3] == ["A001", "A002", "A003"] and plates[997:1000] == ["A998", "A999", "B001"]
+    assert plates[-2:] == ["Z998", "Z999"] and len(plates) == 26 * 999
+    connection = db.connect(app.config["DATABASE"])
+    try:
+        assert books.suggested_plate(connection) == "A015"
+        publisher, location = connection.execute("SELECT publisher_id, location_id FROM books").fetchone()
+        connection.executemany(
+            "INSERT INTO books (plate, title, edition, year, language, format, publisher_id, location_id) "
+            "VALUES (?, 'Copia', 1, 2000, 'italiano', 'stampa', ?, ?)",
+            [(f"A{number:03d}", publisher, location) for number in range(15, 1000)])
+        assert books.suggested_plate(connection) == "B001"  # A001...A999 are all used
+        connection.execute("DELETE FROM books WHERE plate = 'A500'")
+        assert books.suggested_plate(connection) == "A500"
+    finally:
+        connection.close()
+
+
+PLATE_RULE = "La targa deve essere una lettera maiuscola da A a Z seguita da tre cifre (per esempio A001)."
+
+
+def test_rf13_13_targa_non_corretta(browser, data):
+    browser.login("giulia.bianchi")
+    form = correct_book_form(data)
+    for plate, message in (("", "Scrivi la targa."), ("A15", PLATE_RULE), ("AB12", PLATE_RULE), ("Ä015", PLATE_RULE),
+                           ("A001", f"Un altro libro ha già questa targa: «{TAOCP}».")):
+        response = browser.post("/libri/nuovo", {**form, "plate": plate})
+        page = page_text(response)
+        assert "Il libro non è corretto: correggi i dati segnalati." in page and message in page, plate
+        html = response.get_data(as_text=True)
+        assert f'name="plate" value="{plate}"' in html and 'value="Algoritmi e programmazione"' in html
+    assert data.count("requests") == 7
+    page = page_text(browser.post("/libri/nuovo", {**form, "plate": " b001 ", "azione": "conferma"}))
+    assert "Richiesta registrata" in page
+    assert data.request_data(data.request_id("Algoritmi e programmazione"))["plate"] == "B001"
+
+
+def test_rf13_14_stessa_targa_in_due_richieste(browser, other_browser, data):
+    browser.login("giulia.bianchi")
+    browser.post("/libri/nuovo", {**correct_book_form(data), "azione": "conferma"})
+    browser.logout()
+    browser.login("luca.neri")
+    assert plate_field(browser, "/libri/nuovo") == "A016"
+    form = correct_book_form(data, title="Esercizi di programmazione", plate="A015")
+    assert "Richiesta registrata" in page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
+    first, second = data.request_id("Algoritmi e programmazione"), data.request_id("Esercizi di programmazione")
+    other_browser.login("admin")
+    assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{first}/approva"))
+    page = page_text(other_browser.post(f"/richieste/{second}/approva"))
+    assert ("La richiesta non può essere approvata perché i dati non sono più corretti: Un altro libro ha già questa "
+            "targa: «Algoritmi e programmazione». Puoi rifiutarla con un messaggio per il contributore.") in page
+    assert data.value("SELECT status FROM requests WHERE id = ?", second) == "pending"
+    assert data.book("Esercizi di programmazione") is None
+
+
+def test_rf14_11_modifica_della_targa(browser, other_browser, data):
+    browser.login("giulia.bianchi")
+    book = data.book("Modern Operating Systems")
+    assert plate_field(browser, f"/libri/{book}/modifica") == "A011"  # its plate, not a suggested one
+    page = page_text(browser.post(f"/libri/{book}/modifica", data.book_form(book, plate="A001")))
+    assert f"Un altro libro ha già questa targa: «{TAOCP}»." in page
+    assert data.count("requests") == 7
+    browser.post(f"/libri/{book}/modifica", {**data.book_form(book, plate="B001"), "azione": "conferma"})
+    assert "Dato Prima Dopo Targa A011 B001" in browser.text("/richieste/mie")
+    request = data.request_id("Modern Operating Systems")
+    assert data.request_data(request) == {"plate": "B001"}
+    other_browser.login("admin")
+    assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{request}/approva"))
+    assert "Targa B001" in browser.text(f"/libri/{book}")
+    assert plate_field(browser, "/libri/nuovo") == "A011"  # free again
 
 
 def test_rf16_1_eliminazione(browser, data):

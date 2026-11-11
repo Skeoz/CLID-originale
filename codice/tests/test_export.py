@@ -7,9 +7,9 @@ from pypdf import PdfReader
 
 from clid import catalog, db, exporting
 
-COLUMNS = ["Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "Formato", "Lingua", "ISBN",
-           "Editore", "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di", "Anni accademici di utilizzo",
-           "Donatore", "Note"]
+COLUMNS = ["Targa", "Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "Formato", "Lingua",
+           "ISBN", "Editore", "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di",
+           "Anni accademici di utilizzo", "Donatore", "Note"]
 
 
 def sheet_rows(response):
@@ -26,12 +26,14 @@ def test_rf11_1_excel(browser):
     assert "libri-selezionati.xlsx" in response.headers["Content-Disposition"]
     rows = sheet_rows(response)
     assert list(rows[0]) == COLUMNS
-    assert [row[0] for row in rows[1:]] == ["The UNIX Programming Environment", "The C Programming Language",
+    assert [row[1] for row in rows[1:]] == ["The UNIX Programming Environment", "The C Programming Language",
                                             "Il linguaggio C"]
+    assert [row[0] for row in rows[1:]] == ["A007", "A002", "A003"]
     italian = dict(zip(COLUMNS, rows[3]))
+    assert italian["Targa"] == "A003"
     assert italian["Autori"] == "Kernighan, Brian W.; Ritchie, Dennis M."
     assert (italian["Edizione"], italian["Anno di pubblicazione"], italian["Anno di scrittura"]) == (2, 2004, 1988)
-    assert [row[4] for row in rows[1:3]] == [None, None]  # the other two books have no year of writing
+    assert [row[5] for row in rows[1:3]] == [None, None]  # the other two books have no year of writing
     assert (italian["Formato"], italian["Lingua"]) == ("stampa", "italiano")
     assert italian["ISBN"] == "978-88-7192-200-3"
     assert (italian["Editore"], italian["Locazione"]) == ("Pearson", "Sala lettura, scaffale B2")
@@ -50,8 +52,8 @@ def test_rf11_1_tutti_i_libri_selezionati(browser):
 
 def test_rf11_2_data_nascita(browser):
     rows = sheet_rows(browser.get("/libri/excel?q=knuth"))
-    assert rows[1][1] == "Knuth, Donald E. (10/01/1938)"
-    assert rows[1][14] == "Biblioteca del DIBRIS"
+    assert rows[1][2] == "Knuth, Donald E. (10/01/1938)"
+    assert rows[1][15] == "Biblioteca del DIBRIS"
 
 
 def test_rf12_1_pdf(browser):
@@ -64,7 +66,7 @@ def test_rf12_1_pdf(browser):
     third = text.index("3. Il linguaggio C")
     assert first < second < third
     italian = text[third:]
-    for item in ("Autori Kernighan, Brian W.; Ritchie, Dennis M.", "Edizione 2", "Anno di pubblicazione 2004",
+    for item in ("Autori Kernighan, Brian W.; Ritchie, Dennis M.", "Targa A003", "Edizione 2", "Anno di pubblicazione 2004",
                  "Anno di scrittura 1988", "ISBN 978-88-7192-200-3", "Lingua italiano", "Formato stampa", "Editore Pearson",
                  "Locazione Sala lettura, scaffale B2", "Traduzione di The C Programming Language", "Argomenti C",
                  "Tipi di istruzione Istituto tecnico, Laurea triennale",
@@ -72,6 +74,7 @@ def test_rf12_1_pdf(browser):
         assert item in italian, item
     assert "Ricerca per testo «kernighan»" in text
     assert "Anno di scrittura" not in text[:third]  # the other two books have no year of writing
+    assert "Targa A007" in text[first:second] and "Targa A002" in text[second:third]
 
 
 def test_rf12_1_donatore_e_note(browser):
@@ -86,12 +89,12 @@ def test_ui_6_senza_campi_vuoti(browser):
     italian = text[text.index("3. Il linguaggio C"):]
     assert "Donatore" not in italian and "Note" not in italian  # «Il linguaggio C» has neither
     assert "—" not in text
-    rows = exporting.pdf_rows({"title": "T", "authors": [], "edition": 1, "year": 2000, "written_year": None,
+    rows = exporting.pdf_rows({"title": "T", "authors": [], "plate": "A001", "edition": 1, "year": 2000, "written_year": None,
                                "isbn": None, "language": "inglese", "format": "stampa", "publisher_name": "P",
                                "location_name": "L", "donor_name": None, "original_title": None, "tags": [],
                                "periods": [], "notes": "  "})
-    assert [label for label, _ in rows] == ["Edizione", "Anno di pubblicazione", "Lingua", "Formato", "Editore",
-                                            "Locazione"]
+    assert [label for label, _ in rows] == ["Targa", "Edizione", "Anno di pubblicazione", "Lingua", "Formato",
+                                            "Editore", "Locazione"]
 
 
 def test_ui_6_titolo_intestazione_e_numeri_di_pagina(browser):
@@ -123,6 +126,9 @@ def test_ui_6_dati_brevi_due_per_riga():
             ("Argomenti", "Reti"), ("Donatore", "D")]
     assert exporting.pdf_lines(rows) == [[("Autori", "A")], [("Edizione", "1"), ("Anno di pubblicazione", "2000")],
                                          [("Lingua", "inglese")], [("Argomenti", "Reti")], [("Donatore", "D")]]
+    rows = [("Autori", "A"), ("Targa", "A001"), ("Edizione", "1"), ("Anno di pubblicazione", "2000")]
+    assert exporting.pdf_lines(rows) == [[("Autori", "A")], [("Targa", "A001"), ("Edizione", "1")],
+                                         [("Anno di pubblicazione", "2000")]]
 
 
 def test_ui_6_libro_mai_diviso_tra_due_pagine(browser):

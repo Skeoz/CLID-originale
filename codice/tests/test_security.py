@@ -84,8 +84,8 @@ def test_excel_senza_formule(app, browser):
     connection.execute("UPDATE books SET title = '=HYPERLINK(\"http://example.com\")' WHERE title = 'Think Python'")
     connection.close()
     sheet = load_workbook(io.BytesIO(browser.get("/libri/excel?q=hyperlink").data)).active
-    assert sheet["A2"].data_type == "s"
-    assert sheet["A2"].value == '=HYPERLINK("http://example.com")'
+    assert sheet["B2"].data_type == "s"
+    assert sheet["B2"].value == '=HYPERLINK("http://example.com")'
 
 
 def test_troppi_tentativi_di_login(browser):

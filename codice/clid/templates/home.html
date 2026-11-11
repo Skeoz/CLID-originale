@@ -4,7 +4,7 @@
 {% block content %}
 <form class="search-bar" action="{{ url_for('public.selected_books') }}" method="get" role="search" autocomplete="off">
   <input type="search" name="q" value="{{ text }}" aria-label="Testo da cercare"
-         placeholder="Cerca nel titolo, negli autori, nell'editore, nell'ISBN, nelle note..." autocomplete="off">
+         placeholder="Cerca nella targa, nel titolo, negli autori, nell'editore, nell'ISBN, nelle note..." autocomplete="off">
   <button type="submit" class="btn btn-primary">Cerca</button>
 </form>
 

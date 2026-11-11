@@ -92,7 +92,8 @@ def test_ui_7_autori_non_ripetuti_nel_dettaglio(browser, data):
     """The authors are shown once, in the row «Autori», not also under the title."""
     response = browser.get(f"/libri/{data.book('Basi di dati')}")
     page = page_text(response)
-    assert "Basi di dati Autori Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone Edizione 5" in page
+    assert ("Basi di dati Autori Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone Targa A010 "
+            "Edizione 5") in page
     assert page.count("Paolo Atzeni") == 1
     assert "featured-authors" not in response.get_data(as_text=True)
 
@@ -216,7 +217,7 @@ def test_ui_5_conferme_in_finestra(browser, other_browser, data):
         (other_browser.post(f"/tag/{data.tag('Unix e Linux')}", {"operazione": "rinomina", "name": "Unix e GNU/Linux"}),
          'id="rename-form"', "Conferma Vuoi rinominare il tag «Unix e Linux» in «Unix e GNU/Linux»?"),
         (other_browser.post("/importa", upload, content_type="multipart/form-data"), "Importa da Excel",
-         "Importazione da Excel Vuoi importare le 7 righe del file «libri-da-importare.xlsx»?"),
+         "Importazione da Excel Vuoi importare le 8 righe del file «libri-da-importare.xlsx»?"),
     ]
     for response, page_below, question in cases:
         html = response.get_data(as_text=True)
@@ -241,8 +242,23 @@ def test_ui_8_ricerca_per_testo(browser, data):
     for url in ("/libri", "/libri?q=python", "/"):
         assert "Cerca per testo" not in browser.text(url), url
     page = browser.text("/libri?q=python")
-    assert "Ricerca per testo «python» Modifica la ricerca Ricerca per testo Cerca" in page
+    assert "Ricerca per testo «python» Modifica la ricerca" in page
     assert "Ricerca per testo Cerca" in browser.text("/libri")
+
+
+def test_ui_12_ricerca_per_testo_una_sola_volta(browser, data):
+    """After a search with a text, «Ricerca per testo» is shown once: the summary, without the box to search."""
+    for url in ("/libri?q=p", f"/libri?q=python&richiesto={data.tag('Università')}"):
+        html = browser.get(url).get_data(as_text=True)
+        page = page_text(browser.get(url))
+        assert page.count("Ricerca per testo") == 1, url
+        assert 'class="card text-search"' not in html and 'class="summary-row summary-only"' in html
+        assert "Modifica la ricerca" in page
+    assert "Ricerca per tag +Università" in browser.text(f"/libri?q=python&richiesto={data.tag('Università')}")
+    for url in (f"/libri?richiesto={data.tag('Reti')}", "/libri?lingua=italiano", "/libri"):
+        html = browser.get(url).get_data(as_text=True)
+        assert 'class="card text-search"' in html and 'class="summary-row"' in html, url
+        assert page_text(browser.get(url)).count("Ricerca per testo") == 1, url
 
 
 def test_ui_10_ricerca_per_tag(browser):

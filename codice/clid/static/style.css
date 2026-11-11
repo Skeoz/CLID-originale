@@ -189,6 +189,7 @@ a.tag:hover { text-decoration: underline; }
 
 /* --- Selected books ------------------------------------------------------------------------ */
 .summary-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+.summary-row.summary-only { grid-template-columns: 1fr; }
 .summary { border-left: 5px solid var(--blue); }
 .summary h2, .text-search h2 { font-size: 1.2rem; margin: 0 0 12px; }
 .summary h2 ~ h2 { margin-top: 18px; }
@@ -220,6 +221,7 @@ a.tag:hover { text-decoration: underline; }
 .form fieldset { border: 1px solid var(--border); border-radius: 4px; padding: 14px 20px 18px; margin: 0 0 22px; min-width: 0; }
 .form legend { font-family: var(--serif); font-weight: bold; color: var(--blue); font-size: 1.15rem; padding: 0 8px; }
 .form fieldset.has-error { border-color: var(--brick); }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 22px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 22px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 22px; }
 .field { margin-bottom: 14px; min-width: 0; }
@@ -238,7 +240,8 @@ textarea { resize: vertical; }
 .radio-row .radio { font-weight: 400; display: inline-flex; gap: 6px; align-items: center; }
 .form > .hint:first-of-type { margin-bottom: 12px; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-.range-row { display: grid; grid-template-columns: 1.4fr 1fr auto 1fr; gap: 8px; align-items: center; }
+.range-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+.range-row select { grid-column: 1 / -1; }  /* the condition above, its values below */
 .periods .period-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
 .period-row label { display: inline-flex; align-items: center; gap: 6px; }
 .period-row select { width: auto; }
@@ -309,13 +312,12 @@ textarea { resize: vertical; }
 @media (max-width: 900px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat-main { grid-column: 1 / -1; }
-  .tag-blocks, .summary-row, .grid-3, .grid-2, .book-detail .tag-groups { grid-template-columns: 1fr; }
+  .tag-blocks, .summary-row, .grid-4, .grid-3, .grid-2, .book-detail .tag-groups { grid-template-columns: 1fr; }
   .request-head { flex-direction: column; }
 }
 @media (max-width: 560px) {
   .container { padding-left: 16px; padding-right: 16px; }
   .card, .featured, .request { padding: 18px 16px; }
   .search-bar, .inline-form { flex-direction: column; }
-  .range-row { grid-template-columns: 1fr; }
   .page-title { font-size: 1.6rem; }
 }

@@ -10,7 +10,9 @@
 <form class="card form" action="{{ url_for('public.selected_books') }}" method="get" autocomplete="off">
   <fieldset>
     <legend>Testo</legend>
-    <div class="grid-3">
+    <div class="grid-4">
+      <div class="field"><label for="c-targa">La targa contiene</label>
+        <input id="c-targa" name="targa" value="{{ args.get('targa', '') }}" autocomplete="off"></div>
       <div class="field"><label for="c-titolo">Il titolo contiene</label>
         <input id="c-titolo" name="titolo" value="{{ args.get('titolo', '') }}" autocomplete="off"></div>
       <div class="field"><label for="c-isbn">L'ISBN contiene</label>
@@ -39,9 +41,9 @@
   </fieldset>
 
   <fieldset>
-    <legend>Edizione e anno di pubblicazione</legend>
-    <div class="grid-2">
-      {% for name, label, between in [('edizione', "L'edizione è", 'compresa tra'), ('anno', "L'anno di pubblicazione è", 'compreso tra')] %}
+    <legend>Edizione, anno di pubblicazione e anno di scrittura</legend>
+    <div class="grid-3">
+      {% for name, label, between in [('edizione', "L'edizione è", 'compresa tra'), ('anno', "L'anno di pubblicazione è", 'compreso tra'), ('anno_scrittura', "L'anno di scrittura è", 'compreso tra')] %}
       <div class="field{{ ' has-error' if errors.get(name) }}">
         <label for="c-{{ name }}-op">{{ label }}</label>
         <div class="range-row">

@@ -30,8 +30,8 @@ def _render_form(values, book_id=None, errors=None, alert=None, warning=None, co
 @role_required("contributore")
 def new_book():
     """RF-13: correct data -> possible duplicate warning -> confirmation -> pending request."""
-    if request.method == "GET":
-        return _render_form(dict(books.EMPTY_VALUES))
+    if request.method == "GET":  # an empty form, with the suggested plate
+        return _render_form(dict(books.EMPTY_VALUES, plate=books.suggested_plate(get_db())))
     values = books.form_values(request.form)
     if form_step() == "modifica":
         return _render_form(values)

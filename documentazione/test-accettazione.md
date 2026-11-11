@@ -53,22 +53,25 @@ contributori `giulia.bianchi`, `luca.neri`, `sara.gialli` e `marco.verdi`
 
 **Libri** (14: 12 a stampa, 2 digitali):
 
-| Titolo | Autori | Ed. | Anno | Editore | Locazione | Tag |
-|--------|--------|-----|------|---------|-----------|-----|
-| The Art of Computer Programming. Volume 1: Fundamental Algorithms | Knuth (nato il 10/01/1938) | 1 | 1968 | Addison-Wesley | Sala lettura, scaffale A3 | Algoritmi e strutture dati, Università |
-| The C Programming Language | Kernighan, Ritchie | 2 | 1988 | Prentice Hall | Sala lettura, scaffale A2 | C, Unix e Linux, Laurea triennale |
-| Il linguaggio C (traduzione di The C Programming Language) | Kernighan, Ritchie | 2 | 2004 | Pearson | Sala lettura, scaffale B2 | C, Istituto tecnico, Laurea triennale |
-| Introduction to Algorithms | Cormen, Leiserson, Rivest, Stein | 3 | 2009 | MIT Press | Sala lettura, scaffale A3 | Algoritmi e strutture dati, Laurea triennale, Laurea magistrale |
-| JavaScript: The Good Parts (digitale) | Crockford | 1 | 2008 | O'Reilly Media | Archivio digitale | JavaScript, Università |
-| Structure and Interpretation of Computer Programs | Abelson, Sussman | 2 | 1996 | MIT Press | Sala lettura, scaffale A3 | Linguaggi di programmazione, Laurea triennale |
-| The UNIX Programming Environment | Kernighan, Pike | 1 | 1984 | Prentice Hall | Sala lettura, scaffale A2 | Unix e Linux, Laurea triennale |
-| Think Python (digitale) | Downey | 2 | 2015 | O'Reilly Media | Archivio digitale | Python, Laurea triennale |
-| Python Crash Course (senza ISBN) | Matthes | 3 | 2023 | No Starch Press | Sala lettura, scaffale A2 | Python, Scuola secondaria di secondo grado |
-| Basi di dati | Atzeni, Ceri, Paraboschi, Torlone | 5 | 2018 | McGraw Hill | Sala lettura, scaffale B3 | SQL, Laurea triennale |
-| Modern Operating Systems | Tanenbaum | 4 | 2014 | Pearson | Sala lettura, scaffale B3 | Sistemi operativi, Laurea triennale |
-| Computer Organization and Design | Patterson, Hennessy | 5 | 2013 | Morgan Kaufmann | non presente al momento | Architettura degli elaboratori, Laurea triennale |
-| Java. Fondamenti di programmazione | Deitel P., Deitel H. | 3 | 2011 | Apogeo | Sala lettura, scaffale B2 | Java, Istituto tecnico |
-| Reti di calcolatori | Tanenbaum, Wetherall | 5 | 2011 | Pearson | Sala lettura, scaffale B3 | Reti, Laurea triennale |
+| Targa | Titolo | Autori | Ed. | Anno | Editore | Locazione | Tag |
+|-------|--------|--------|-----|------|---------|-----------|-----|
+| A001 | The Art of Computer Programming. Volume 1: Fundamental Algorithms | Knuth (nato il 10/01/1938) | 1 | 1968 | Addison-Wesley | Sala lettura, scaffale A3 | Algoritmi e strutture dati, Università |
+| A002 | The C Programming Language | Kernighan, Ritchie | 2 | 1988 | Prentice Hall | Sala lettura, scaffale A2 | C, Unix e Linux, Laurea triennale |
+| A003 | Il linguaggio C (traduzione di The C Programming Language) | Kernighan, Ritchie | 2 | 2004 | Pearson | Sala lettura, scaffale B2 | C, Istituto tecnico, Laurea triennale |
+| A004 | Introduction to Algorithms | Cormen, Leiserson, Rivest, Stein | 3 | 2009 | MIT Press | Sala lettura, scaffale A3 | Algoritmi e strutture dati, Laurea triennale, Laurea magistrale |
+| A005 | JavaScript: The Good Parts (digitale) | Crockford | 1 | 2008 | O'Reilly Media | Archivio digitale | JavaScript, Università |
+| A006 | Structure and Interpretation of Computer Programs | Abelson, Sussman | 2 | 1996 | MIT Press | Sala lettura, scaffale A3 | Linguaggi di programmazione, Laurea triennale |
+| A007 | The UNIX Programming Environment | Kernighan, Pike | 1 | 1984 | Prentice Hall | Sala lettura, scaffale A2 | Unix e Linux, Laurea triennale |
+| A008 | Think Python (digitale) | Downey | 2 | 2015 | O'Reilly Media | Archivio digitale | Python, Laurea triennale |
+| A009 | Python Crash Course (senza ISBN) | Matthes | 3 | 2023 | No Starch Press | Sala lettura, scaffale A2 | Python, Scuola secondaria di secondo grado |
+| A010 | Basi di dati | Atzeni, Ceri, Paraboschi, Torlone | 5 | 2018 | McGraw Hill | Sala lettura, scaffale B3 | SQL, Laurea triennale |
+| A011 | Modern Operating Systems | Tanenbaum | 4 | 2014 | Pearson | Sala lettura, scaffale B3 | Sistemi operativi, Laurea triennale |
+| A012 | Computer Organization and Design | Patterson, Hennessy | 5 | 2013 | Morgan Kaufmann | non presente al momento | Architettura degli elaboratori, Laurea triennale |
+| A013 | Java. Fondamenti di programmazione | Deitel P., Deitel H. | 3 | 2011 | Apogeo | Sala lettura, scaffale B2 | Java, Istituto tecnico |
+| A014 | Reti di calcolatori | Tanenbaum, Wetherall | 5 | 2011 | Pearson | Sala lettura, scaffale B3 | Reti, Laurea triennale |
+
+**Targhe** — i 14 libri hanno le targhe da A001 a A014, nell'ordine della
+tabella: la prima targa che nessun libro ha è A015.
 
 **Anno di scrittura** — ce l'hanno solo «Il linguaggio C» (1988) e «Reti di
 calcolatori» (2010); gli altri libri non ce l'hanno.
@@ -168,7 +171,7 @@ messaggio).
 #### RF-04.1 · Dettaglio di un libro selezionato
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** ricerca per testo `linguaggio`; clic sul titolo «Il linguaggio C».
-- **Risultato atteso:** tutti i dati: autori Brian W. Kernighan e Dennis M. Ritchie, edizione 2, anno di pubblicazione 2004, anno di scrittura 1988, ISBN 978-88-7192-200-3, lingua italiano, formato stampa, editore Pearson, locazione Sala lettura, scaffale B2, traduzione di «The C Programming Language», tag C, Istituto tecnico, Laurea triennale, anni accademici di utilizzo 2019/20–2022/23, 2024/25; in alto il bottone «← Libri selezionati». Nel dettaglio di un libro senza anno di scrittura (per esempio «Modern Operating Systems») accanto ad «Anno di scrittura» c'è «—».
+- **Risultato atteso:** tutti i dati: autori Brian W. Kernighan e Dennis M. Ritchie, targa A003, edizione 2, anno di pubblicazione 2004, anno di scrittura 1988, ISBN 978-88-7192-200-3, lingua italiano, formato stampa, editore Pearson, locazione Sala lettura, scaffale B2, traduzione di «The C Programming Language», tag C, Istituto tecnico, Laurea triennale, anni accademici di utilizzo 2019/20–2022/23, 2024/25; in alto il bottone «← Libri selezionati». Nel dettaglio di un libro senza anno di scrittura (per esempio «Modern Operating Systems») accanto ad «Anno di scrittura» c'è «—».
 - **Automatico:** `test_catalog.py::test_rf04_1_dettaglio` · **Esito:** superato
 
 #### RF-04.2 · Dettaglio del libro in evidenza
@@ -206,10 +209,16 @@ messaggio).
 - **Automatico:** `test_catalog.py::test_rf06_2_testo_altri_dati` · **Esito:** superato
 
 #### RF-06.3 · Nuova ricerca dalla pagina dei libri selezionati
-- **Situazione di partenza:** la pagina dei libri selezionati dopo una ricerca qualsiasi.
+- **Situazione di partenza:** la pagina dei libri selezionati dopo una ricerca per tag o per condizioni, oppure «Tutti i libri» (dopo una ricerca per testo il riquadro a destra non c'è: UI-12).
 - **Azioni:** nel riquadro «Ricerca per testo» a destra scrivere `python` e «Cerca».
 - **Risultato atteso:** i libri selezionati diventano Python Crash Course e Think Python.
 - **Automatico:** `test_catalog.py::test_rf06_3_nuova_ricerca` · **Esito:** superato
+
+#### RF-06.4 · Testo nella targa e nell'anno di scrittura
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** cercare, uno alla volta: `a003`, `A01`, `1988`, `2010`.
+- **Risultato atteso:** `a003` trova «Il linguaggio C» (targa A003: maiuscole e minuscole non contano); `A01` i 5 libri con le targhe da A010 a A014 (Basi di dati, Computer Organization and Design, Java. Fondamenti di programmazione, Modern Operating Systems, Reti di calcolatori); `1988` «The C Programming Language» (anno di pubblicazione 1988) e «Il linguaggio C» (anno di scrittura 1988); `2010` «Reti di calcolatori» (anno di scrittura 2010). Nella pagina iniziale la casella della ricerca suggerisce «Cerca nella targa, nel titolo, negli autori, nell'editore, nell'ISBN, nelle note...».
+- **Automatico:** `test_catalog.py::test_rf06_4_targa_e_anno_di_scrittura` · **Esito:** superato
 
 ### RF-07 Ricerca per tag
 
@@ -257,6 +266,12 @@ messaggio).
 - **Risultato atteso:** il modulo resta aperto con un messaggio accanto all'anno che chiede entrambi i valori.
 - **Automatico:** `test_catalog.py::test_rf08_4_condizione_incompleta` · **Esito:** superato
 
+#### RF-08.5 · Targa e anno di scrittura
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** «Ricerca per condizioni»; ricerche separate: «La targa contiene» `a01`; anno di scrittura «minore di» 2000; anno di scrittura «compreso tra» 1980 e 2020; anno di scrittura «maggiore di» 1942; infine «La targa contiene» `a01` insieme all'anno di scrittura «compreso tra» 1980 e 2020. Poi «Modifica la ricerca».
+- **Risultato atteso:** la targa che contiene `a01`: i 5 libri con le targhe da A010 a A014; anno di scrittura minore di 2000: «Il linguaggio C»; compreso tra 1980 e 2020: «Il linguaggio C» e «Reti di calcolatori»; maggiore di 1942: gli stessi 2 libri, perché i libri senza anno di scrittura non soddisfano nessuna condizione sull'anno di scrittura; targa e anno insieme: «Reti di calcolatori». Il riepilogo mostra «La targa contiene «a01»» e «L'anno di scrittura è compreso tra 1980 e 2020»; «Modifica la ricerca» riapre il modulo con le due condizioni già scritte. Un intervallo con un solo valore dà lo stesso errore di RF-08.4 accanto all'anno di scrittura.
+- **Automatico:** `test_catalog.py::test_rf08_5_targa_e_anno_di_scrittura` · **Esito:** superato
+
 ### RF-09 Tornare alla pagina iniziale
 
 #### RF-09.1 · Ritorno dopo una ricerca
@@ -278,7 +293,7 @@ messaggio).
 #### RF-11.1 · Foglio Excel dei libri selezionati
 - **Situazione di partenza:** ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in Excel» e aprire il file.
-- **Risultato atteso:** prima riga con le colonne Titolo, Autori, Edizione, Anno di pubblicazione, Anno di scrittura, Formato, Lingua, ISBN, Editore, Locazione, Argomenti, Tipi di istruzione, Traduzione di, Anni accademici di utilizzo, Donatore, Note; poi i 3 libri nell'ordine 1984, 1988, 2004. Per «Il linguaggio C»: Autori «Kernighan, Brian W.; Ritchie, Dennis M.», Anno di scrittura 1988, Traduzione di «978-0-13-110362-7», Anni accademici «2019/20-2022/23; 2024/25». Per gli altri due libri la casella «Anno di scrittura» è vuota. Tutti i libri selezionati, non solo quelli della pagina.
+- **Risultato atteso:** prima riga con le colonne Targa, Titolo, Autori, Edizione, Anno di pubblicazione, Anno di scrittura, Formato, Lingua, ISBN, Editore, Locazione, Argomenti, Tipi di istruzione, Traduzione di, Anni accademici di utilizzo, Donatore, Note; poi i 3 libri nell'ordine 1984, 1988, 2004, con le targhe A007, A002, A003. Per «Il linguaggio C»: Targa A003, Autori «Kernighan, Brian W.; Ritchie, Dennis M.», Anno di scrittura 1988, Traduzione di «978-0-13-110362-7», Anni accademici «2019/20-2022/23; 2024/25». Per gli altri due libri la casella «Anno di scrittura» è vuota. Tutti i libri selezionati, non solo quelli della pagina.
 - **Automatico:** `test_export.py::test_rf11_1_excel` · **Esito:** superato
 
 #### RF-11.2 · Data di nascita degli autori
@@ -292,7 +307,7 @@ messaggio).
 #### RF-12.1 · PDF dei libri selezionati
 - **Situazione di partenza:** ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in PDF» e aprire il file.
-- **Risultato atteso:** un PDF con i 3 libri nell'ordine 1984, 1988, 2004, ognuno con tutti i suoi dati che non sono vuoti (autori, edizione, anno di pubblicazione, anno di scrittura, editore, ISBN, lingua, formato, locazione, donatore, traduzione di, argomenti, tipi di istruzione, anni accademici, note). «Il linguaggio C» ha la riga «Anno di scrittura 1988»; gli altri due libri non hanno l'anno di scrittura e quindi non hanno quella riga. Come il PDF deve apparire: UI-6.
+- **Risultato atteso:** un PDF con i 3 libri nell'ordine 1984, 1988, 2004, ognuno con tutti i suoi dati che non sono vuoti (autori, targa, edizione, anno di pubblicazione, anno di scrittura, editore, ISBN, lingua, formato, locazione, donatore, traduzione di, argomenti, tipi di istruzione, anni accademici, note). Ogni libro ha la sua targa (per «Il linguaggio C» «Targa A003»). «Il linguaggio C» ha la riga «Anno di scrittura 1988»; gli altri due libri non hanno l'anno di scrittura e quindi non hanno quella riga. Come il PDF deve apparire: UI-6.
 - **Automatico:** `test_export.py::test_rf12_1_pdf` e `test_export.py::test_rf12_1_donatore_e_note` (donatore, note e data di nascita degli autori, per i libri che li hanno) · **Esito:** superato
 
 ## Libri
@@ -365,6 +380,24 @@ messaggio).
 - **Risultato atteso:** le prime due volte in alto «Il libro non è corretto: correggi i dati segnalati.» e accanto alla locazione «Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento».»; i dati scritti restano nel modulo e nessuna richiesta è registrata. Con «non presente al momento» e con «Archivio digitale» il libro è corretto: la richiesta di conferma.
 - **Automatico:** `test_books.py::test_rf13_11_libro_digitale_fuori_dall_archivio` · **Esito:** superato
 
+#### RF-13.12 · Targa proposta
+- **Situazione di partenza:** accesso come giulia.bianchi; dati di esempio (targhe da A001 a A014).
+- **Azioni:** «Inserisci libro» e guardare la prima casella del modulo. Inserire il libro di RF-13.6 lasciando la targa proposta: «Inserisci» e «Chiedi l'inserimento»; guardare di nuovo la casella nel modulo vuoto. Poi chiedere di eliminare «JavaScript: The Good Parts» (targa A005); accesso come admin e approvare l'eliminazione; accesso come giulia.bianchi e «Inserisci libro».
+- **Risultato atteso:** la prima casella del modulo è «Targa», obbligatoria (con l'asterisco), e contiene già A015, la prima targa che nessun libro ha; si può cambiare. La richiesta registrata ha la targa A015 (in «Le mie richieste» «Targa A015»). Nel modulo vuoto la targa proposta è A016, perché A015 è già nella richiesta in attesa. Dopo l'eliminazione di «JavaScript: The Good Parts» la targa proposta è A005, che non ha più nessun libro. L'ordine delle targhe è A001, A002, …, A999, B001, …, Z999: quando le targhe da A001 a A999 sono tutte usate, la proposta è B001.
+- **Automatico:** `test_books.py::test_rf13_12_targa_proposta` e `test_books.py::test_rf13_12_ordine_delle_targhe` · **Esito:** superato
+
+#### RF-13.13 · Targa non corretta o già usata
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «Inserisci libro» con i dati di RF-13.6, scrivendo come targa, una alla volta: niente (casella vuota), `A15`, `AB12`, `Ä015`, `A001`; ogni volta «Inserisci». Poi `b001`, «Inserisci» e «Chiedi l'inserimento».
+- **Risultato atteso:** in alto «Il libro non è corretto: correggi i dati segnalati.» e accanto alla targa: con la casella vuota «Scrivi la targa.»; con `A15`, `AB12` e `Ä015` «La targa deve essere una lettera maiuscola da A a Z seguita da tre cifre (per esempio A001).»; con `A001` «Un altro libro ha già questa targa: «The Art of Computer Programming. Volume 1: Fundamental Algorithms».». Ogni volta i dati scritti restano nel modulo e nessuna richiesta è registrata. Con `b001` la richiesta è registrata con la targa B001: la lettera scritta minuscola diventa maiuscola.
+- **Automatico:** `test_books.py::test_rf13_13_targa_non_corretta` · **Esito:** superato
+
+#### RF-13.14 · Stessa targa in due richieste
+- **Situazione di partenza:** giulia.bianchi ha chiesto di inserire «Algoritmi e programmazione» (RF-13.6) con la targa proposta A015; luca.neri ha chiesto di inserire «Esercizi di programmazione» scrivendo anche lui la targa A015 al posto di quella proposta (A016).
+- **Azioni:** accesso come admin; approvare la richiesta di giulia.bianchi; poi approvare quella di luca.neri.
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Un altro libro ha già questa targa: «Algoritmi e programmazione». Puoi rifiutarla con un messaggio per il contributore.» e resta in attesa.
+- **Automatico:** `test_books.py::test_rf13_14_stessa_targa_in_due_richieste` · **Esito:** superato
+
 ### RF-14 Modificare un libro
 
 #### RF-14.1 · Modifica registrata come richiesta
@@ -426,6 +459,12 @@ messaggio).
 - **Azioni:** approvare la richiesta di luca.neri; poi quella di giulia.bianchi.
 - **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento».…» e resta in attesa; il libro è digitale e resta in «non presente al momento».
 - **Automatico:** `test_books.py::test_rf14_10_libro_digitale_all_approvazione` · **Esito:** superato
+
+#### RF-14.11 · Modifica della targa
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** dettaglio di «Modern Operating Systems» → «Modifica»; targa `A001`, «Salva le modifiche»; poi targa `B001`, «Salva le modifiche» e «Chiedi la modifica». Accesso come admin: approvare la richiesta. Infine accesso come giulia.bianchi e «Inserisci libro».
+- **Risultato atteso:** nel modulo della modifica la targa è quella del libro, A011 (non una targa proposta). Con `A001` l'errore «Un altro libro ha già questa targa: «The Art of Computer Programming. Volume 1: Fundamental Algorithms».» e nessuna richiesta. Con `B001` la richiesta, che in «Le mie richieste» mostra la tabella Dato / Prima / Dopo con solo Targa, A011 → B001. Dopo l'approvazione il dettaglio del libro mostra «Targa B001»; la targa A011 è di nuovo libera e «Inserisci libro» propone A011.
+- **Automatico:** `test_books.py::test_rf14_11_modifica_della_targa` · **Esito:** superato
 
 ### RF-15 Aggiungere dati nuovi a un libro
 
@@ -794,28 +833,34 @@ o eliminazione) si resta nell'elenco della stessa scheda, con il messaggio
 ### RF-36 Importare libri da Excel
 
 #### RF-36.1 · Importazione con resoconto
-- **Situazione di partenza:** accesso come admin; il file di esempio `codice/esempi/libri-da-importare.xlsx` (7 righe di libri, con la colonna «Anno di scrittura» dopo «Anno di pubblicazione»).
+- **Situazione di partenza:** accesso come admin; il file di esempio `codice/esempi/libri-da-importare.xlsx` (8 righe di libri, con la colonna «Targa» per prima e la colonna «Anno di scrittura» dopo «Anno di pubblicazione»; le targhe vanno da B001 a B007, tranne l'ultima riga che ha A001).
 - **Azioni:** «Importa da Excel»; scegliere il file; «Carica il file»; «Importa» nella richiesta di conferma.
-- **Risultato atteso:** la pagina «Importa da Excel» elenca le colonne del foglio, compresa «Anno di scrittura». Il resoconto: importati 3 libri («Programmare in Python», «Python Crash Course», «Basi di dati: esercizi»); non importate 4 righe con il motivo (riga 3: anno successivo all'anno in corso; riga 5: il libro indicato in «Traduzione di» non è nel catalogo; riga 6: il tag «Università» della colonna Argomenti è un tipo di istruzione; riga 8: l'anno di scrittura (2017) è successivo all'anno di pubblicazione (2015)); possibile duplicato: «Python Crash Course». Sono stati aggiunti l'autore «Verdi, Lucia», l'editore «Hoepli», la locazione «Sala lettura, scaffale C1», il donatore «Associazione Amici della Biblioteca» e l'argomento «Didattica dell'informatica»; niente della riga 3 (per esempio l'autore «Rossi, Paolo»). «Programmare in Python» ha l'anno di scrittura 2020; gli altri libri importati non lo hanno. Nessuna richiesta in attesa nuova.
+- **Risultato atteso:** la pagina «Importa da Excel» elenca le colonne del foglio, a partire da «Targa» e compresa «Anno di scrittura». Il resoconto: importati 3 libri («Programmare in Python», «Python Crash Course», «Basi di dati: esercizi»); non importate 5 righe con il motivo (riga 3: anno successivo all'anno in corso; riga 5: il libro indicato in «Traduzione di» non è nel catalogo; riga 6: il tag «Università» della colonna Argomenti è un tipo di istruzione; riga 8: l'anno di scrittura (2017) è successivo all'anno di pubblicazione (2015); riga 9: «Un altro libro ha già questa targa: «The Art of Computer Programming. Volume 1: Fundamental Algorithms».»); possibile duplicato: «Python Crash Course». Sono stati aggiunti l'autore «Verdi, Lucia», l'editore «Hoepli», la locazione «Sala lettura, scaffale C1», il donatore «Associazione Amici della Biblioteca» e l'argomento «Didattica dell'informatica»; niente della riga 3 (per esempio l'autore «Rossi, Paolo»). «Programmare in Python» ha la targa B001 e l'anno di scrittura 2020; gli altri libri importati non hanno l'anno di scrittura. Nessuna richiesta in attesa nuova.
 - **Automatico:** `test_import.py::test_rf36_1_importazione` · **Esito:** superato
 
 #### RF-36.2 · File sbagliato
 - **Situazione di partenza:** accesso come admin.
-- **Azioni:** caricare un file che non è un foglio Excel dei libri (per esempio un'immagine, un foglio con altre colonne o un foglio con le colonne di prima, senza «Anno di scrittura»).
-- **Risultato atteso:** un messaggio di errore che spiega il problema (per il foglio con altre colonne o senza «Anno di scrittura»: «Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne …», con l'elenco delle colonne); nessun libro importato.
+- **Azioni:** caricare un file che non è un foglio Excel dei libri (per esempio un'immagine, un foglio con altre colonne o un foglio con le colonne di prima, senza «Anno di scrittura» o senza «Targa»).
+- **Risultato atteso:** un messaggio di errore che spiega il problema (per il foglio con altre colonne o senza «Anno di scrittura» o «Targa»: «Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne Targa, Titolo, …», con l'elenco delle colonne); nessun libro importato.
 - **Automatico:** `test_import.py::test_rf36_2_file_sbagliato` · **Esito:** superato
 
 #### RF-36.3 · Esportare e reimportare
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** esportare in Excel la ricerca `kernighan`; importare il file ottenuto.
-- **Risultato atteso:** nessuna riga importata: ognuna è rifiutata perché un altro libro ha già lo stesso ISBN.
+- **Risultato atteso:** nessuna riga importata: ognuna è rifiutata perché un altro libro ha già la stessa targa e lo stesso ISBN.
 - **Automatico:** `test_import.py::test_rf36_3_reimportazione` · **Esito:** superato
 
 #### RF-36.4 · Formato e locazione, possibile duplicato con due dati diversi
-- **Situazione di partenza:** accesso come admin; un foglio Excel dei libri con tre righe: «Manuale di laboratorio» (Bianchi, Anna; edizione 1, 2020, italiano, Apogeo, argomento Programmazione) a stampa con locazione «Archivio digitale»; «the c programming language» (Kernighan, Brian W.; Ritchie, Dennis M.; edizione 1, 1978, inglese, a stampa, ISBN 978-0-13-110163-0, Prentice Hall, Sala lettura, scaffale A2, argomento C); «Dispense di reti» (Bianchi, Anna; edizione 1, 2021, italiano, Apogeo, argomento Reti) digitale con locazione nuova «Server del dipartimento».
+- **Situazione di partenza:** accesso come admin; un foglio Excel dei libri con tre righe (targhe C001, C002 e C003): «Manuale di laboratorio» (Bianchi, Anna; edizione 1, 2020, italiano, Apogeo, argomento Programmazione) a stampa con locazione «Archivio digitale»; «the c programming language» (Kernighan, Brian W.; Ritchie, Dennis M.; edizione 1, 1978, inglese, a stampa, ISBN 978-0-13-110163-0, Prentice Hall, Sala lettura, scaffale A2, argomento C); «Dispense di reti» (Bianchi, Anna; edizione 1, 2021, italiano, Apogeo, argomento Reti) digitale con locazione nuova «Server del dipartimento».
 - **Azioni:** «Importa da Excel»; caricare il foglio; «Importa».
 - **Risultato atteso:** «Importazione conclusa: 1 libro importato, 2 righe non importate.»; riga 2 non importata con il motivo «Un libro a stampa non può avere come locazione «Archivio digitale».»; riga 4 non importata con il motivo «Un libro digitale può avere come locazione solo «Archivio digitale» o «non presente al momento».», e la locazione «Server del dipartimento» non è stata aggiunta; la riga 3 è importata ed è elencata tra i possibili duplicati: «possibile duplicato di «The C Programming Language»».
 - **Automatico:** `test_import.py::test_rf36_4_archivio_digitale_e_duplicato` · **Esito:** superato
+
+#### RF-36.5 · Targa nel foglio Excel
+- **Situazione di partenza:** accesso come admin; un foglio Excel dei libri con quattro libri corretti in tutto tranne, forse, la targa: «Manuale di laboratorio» senza targa; «Dispense di reti» con targa `C1`; «Esercizi di C» con targa `c001`; «Esercizi di Java» con targa `C001`.
+- **Azioni:** «Importa da Excel»; caricare il foglio; «Importa».
+- **Risultato atteso:** «Importazione conclusa: 1 libro importato, 3 righe non importate.»; riga 2 non importata con il motivo «Scrivi la targa.»; riga 3 con il motivo «La targa deve essere una lettera maiuscola da A a Z seguita da tre cifre (per esempio A001).»; riga 4 importata, con la targa C001 (la lettera minuscola diventa maiuscola); riga 5 non importata con il motivo «Un altro libro ha già questa targa: «Esercizi di C».». Le righe si importano nell'ordine del foglio: due righe con la stessa targa non entrano entrambe.
+- **Automatico:** `test_import.py::test_rf36_5_targa` · **Esito:** superato
 
 ## Utenti e password
 
@@ -951,7 +996,7 @@ menu dell'account.
 - **Riferimento:** richiesta della professoressa dopo la prova dell'applicazione.
 - **Situazione di partenza:** dati di esempio; ricerca per testo `kernighan` ordinata per anno crescente.
 - **Azioni:** «Esporta in PDF» e aprire il file.
-- **Risultato atteso:** in cima alla prima pagina il titolo «Libri selezionati», la ricerca fatta, il numero dei libri e la data. Ogni libro inizia con il numero e il titolo in evidenza; sotto, senza altre righe in mezzo (UI-7), una tabella a righe alternate con i dati del libro, dove i dati brevi (edizione, anno di pubblicazione, anno di scrittura, ISBN, lingua, formato, editore, locazione, donatore) stanno due per riga. I dati vuoti non compaiono: «Il linguaggio C» non ha donatore né note, quindi nel suo riquadro non ci sono le righe «Donatore» e «Note», e in tutto il PDF non c'è nessun trattino «—» al posto di un dato. Un libro non è mai diviso tra due pagine. In ogni pagina c'è in alto il nome dell'applicazione e in fondo «Pagina N di M».
+- **Risultato atteso:** in cima alla prima pagina il titolo «Libri selezionati», la ricerca fatta, il numero dei libri e la data. Ogni libro inizia con il numero e il titolo in evidenza; sotto, senza altre righe in mezzo (UI-7), una tabella a righe alternate con i dati del libro, dove i dati brevi (targa, edizione, anno di pubblicazione, anno di scrittura, ISBN, lingua, formato, editore, locazione, donatore) stanno due per riga. I dati vuoti non compaiono: «Il linguaggio C» non ha donatore né note, quindi nel suo riquadro non ci sono le righe «Donatore» e «Note», e in tutto il PDF non c'è nessun trattino «—» al posto di un dato. Un libro non è mai diviso tra due pagine. In ogni pagina c'è in alto il nome dell'applicazione e in fondo «Pagina N di M».
 - **Automatico:** `test_export.py` (i test `test_ui_6_…`) · **Esito:** superato
 
 ## Interfaccia (correzioni chieste dopo la prova dell'anno di scrittura)
@@ -969,7 +1014,7 @@ menu dell'account.
 - **Riferimento:** richiesta dell'utente: «Cerca per testo» diventa «Ricerca per testo», come «Ricerca per condizioni».
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** «Tutti i libri»; poi, nel riquadro a destra, cercare `python`.
-- **Risultato atteso:** il riquadro a destra con la casella per cercare un testo si chiama «Ricerca per testo»; la scritta «Cerca per testo» non c'è più in nessuna pagina. Il bottone per avviare la ricerca resta «Cerca».
+- **Risultato atteso:** il riquadro a destra con la casella per cercare un testo si chiama «Ricerca per testo» (dopo la ricerca `python` resta solo il riepilogo «Ricerca per testo «python»», UI-12); la scritta «Cerca per testo» non c'è più in nessuna pagina. Il bottone per avviare la ricerca resta «Cerca».
 - **Automatico:** `test_interface.py::test_ui_8_ricerca_per_testo` · **Esito:** superato
 
 #### UI-9 · «Inserisci libro» come le altre voci del menu
@@ -993,6 +1038,13 @@ menu dell'account.
 - **Risultato atteso:** dopo ogni conferma compare in alto il messaggio verde «Richiesta registrata: …» e si resta: nel modulo «Inserimento di un libro», vuoto, per inserirne un altro; nel dettaglio del libro modificato; nell'elenco dei libri da cui si era aperto il libro eliminato (o nella pagina iniziale, RF-16.4); in «Gestione Dati», nell'elenco della scheda in cui si stava lavorando (Autori, Editori, Donatori, Locazioni o Tag). In nessun caso si va a «Le mie richieste», dove però ci sono tutte le richieste fatte.
 - **Automatico:** `test_interface.py::test_ui_11_dopo_una_richiesta_si_resta_dove_si_e`, i test di RF-13…RF-28 e RT-01 e, nel browser, `test_browser.py::test_rf13_2_inserimento_dal_browser` (in Edge, Chrome e Firefox) · **Esito:** superato
 
+#### UI-12 · La ricerca per testo compare una sola volta
+- **Riferimento:** richiesta dell'utente: dopo una ricerca per testo, nella pagina dei libri selezionati «Ricerca per testo» compariva due volte (il riepilogo a sinistra e il riquadro per cercare a destra).
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** nella pagina iniziale cercare il testo `p`; poi cercare `python` insieme al tag richiesto «Università»; poi fare una ricerca solo per tag (+ «Reti»), una ricerca per condizioni (lingua italiano) e «Tutti i libri».
+- **Risultato atteso:** dopo le ricerche con un testo «Ricerca per testo» compare una sola volta: c'è il riepilogo a sinistra, che occupa tutta la larghezza, con il testo cercato e «Modifica la ricerca» (e, se ci sono, i tag scelti), e non c'è il riquadro di destra con la casella e il bottone «Cerca». Dopo la ricerca per tag, la ricerca per condizioni e «Tutti i libri» il riquadro «Ricerca per testo» a destra c'è ancora.
+- **Automatico:** `test_interface.py::test_ui_12_ricerca_per_testo_una_sola_volta` · **Esito:** superato
+
 ## Pubblicazione su un server
 
 #### SRV-1 · Sito raggiungibile da internet
@@ -1015,6 +1067,13 @@ menu dell'account.
 - **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; come giulia.bianchi aprire «Gestione Dati» → «Locazioni».
 - **Risultato atteso:** «Archivio digitale» c'è ed è una locazione speciale, come «non presente al momento»: non ha «Modifica» né «Elimina». I libri che vi si trovavano sono ancora lì e gli altri dati non cambiano.
 - **Automatico:** `test_server.py::test_srv_3_locazioni_speciali_nel_database_esistente` · **Esito:** superato (il test automatico; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
+
+#### SRV-4 · Le targhe nel database esistente
+- **Riferimento:** aggiunta della targa; il sito pubblicato ha già un database con libri, utenti e richieste.
+- **Situazione di partenza:** un database creato prima dell'aggiunta della targa (per esempio quello del sito pubblicato o quello sul computer), con una richiesta in attesa di inserimento di un libro fatta prima dell'aggiornamento.
+- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire il dettaglio di alcuni libri, la richiesta in attesa e «Inserisci libro»; come admin approvare la richiesta.
+- **Risultato atteso:** libri, utenti e richieste ci sono ancora e gli altri dati dei libri non cambiano. Ogni libro ha ricevuto una targa, nell'ordine in cui i libri sono stati inseriti nel catalogo: A001 il primo, A002 il secondo e così via (con i dati di esempio le stesse targhe della tabella dei dati di esempio); riavviando di nuovo le targhe non cambiano. La targa di un libro si può cambiare con «Modifica». La richiesta fatta prima dell'aggiornamento mostra «Targa —»; quando l'amministratore la approva, il libro riceve la prima targa libera. «Inserisci libro» propone la prima targa che nessun libro ha.
+- **Automatico:** `test_server.py::test_srv_4_targhe_nel_database_esistente` · **Esito:** superato (il test automatico; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
 
 ## Controlli di sicurezza (automatici)
 

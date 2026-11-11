@@ -51,7 +51,7 @@ def _book(title, authors, edition, year, isbn, language, book_format, publisher,
     return locals()
 
 
-BOOKS = [
+BOOKS = [  # their plates are A001, A002, ... in this order
     _book("The Art of Computer Programming. Volume 1: Fundamental Algorithms", [("Knuth", "Donald E.")], 1, 1968,
           None, "inglese", "stampa", "Addison-Wesley", "Sala lettura, scaffale A3",
           ["Algoritmi e strutture dati", "Università"], donor="Biblioteca del DIBRIS",
@@ -125,8 +125,9 @@ def load(db):
         author_ids = {(row["last_name"], row["first_name"]): row["id"] for row in db.execute("SELECT * FROM authors")}
         publishers, donors, locations = _ids(db, "publishers"), _ids(db, "donors"), _ids(db, "locations")
         book_ids = {}
-        for book in BOOKS:
-            values = {"title": book["title"], "authors": [author_ids[a] for a in book["authors"]],
+        for number, book in enumerate(BOOKS, start=1):
+            values = {"plate": f"A{number:03d}", "title": book["title"],
+                      "authors": [author_ids[a] for a in book["authors"]],
                       "edition": book["edition"], "year": book["year"], "written_year": book["written_year"],
                       "isbn": book["isbn"], "language": book["language"], "format": book["book_format"],
                       "publisher": publishers[book["publisher"]], "location": locations[book["location"]],
@@ -170,21 +171,24 @@ def _requests(db, user_ids, book_ids, tag_ids, publishers, donors, locations):
 # --- Example file for the import (acceptance test RF-36.1) -------------------------------------
 
 IMPORT_EXAMPLE_ROWS = [  # in the order of COLUMNS
-    ["Programmare in Python", "Verdi, Lucia", 1, 2021, 2020, "stampa", "italiano", "978-88-04-12345-3", "Hoepli",
-     "Sala lettura, scaffale C1", "Python; Didattica dell'informatica", "Liceo scientifico", None,
+    ["B001", "Programmare in Python", "Verdi, Lucia", 1, 2021, 2020, "stampa", "italiano", "978-88-04-12345-3",
+     "Hoepli", "Sala lettura, scaffale C1", "Python; Didattica dell'informatica", "Liceo scientifico", None,
      "2022/23-2024/25", "Associazione Amici della Biblioteca", "Importato dal foglio di esempio."],
-    ["Libro del futuro", "Rossi, Paolo", 1, 2050, None, "stampa", "italiano", None, "Hoepli",
+    ["B002", "Libro del futuro", "Rossi, Paolo", 1, 2050, None, "stampa", "italiano", None, "Hoepli",
      "Sala lettura, scaffale A2", "Programmazione", "Università", None, None, None, None],
-    ["Python Crash Course", "Matthes, Eric", 3, 2023, None, "stampa", "inglese", None, "No Starch Press",
+    ["B003", "Python Crash Course", "Matthes, Eric", 3, 2023, None, "stampa", "inglese", None, "No Starch Press",
      "Sala lettura, scaffale A2", "Python", "Laurea triennale", None, None, None, "Seconda copia."],
-    ["Il linguaggio C (ristampa)", "Kernighan, Brian W.; Ritchie, Dennis M.", 2, 2010, None, "stampa", "italiano",
-     None, "Pearson", "Sala lettura, scaffale B2", "C", "Istituto tecnico", "978-88-386-5123-6", None, None, None],
-    ["Algoritmi", "Bianchi, Anna", 1, 2020, None, "digitale", "italiano", None, "Apogeo", "Archivio digitale",
+    ["B004", "Il linguaggio C (ristampa)", "Kernighan, Brian W.; Ritchie, Dennis M.", 2, 2010, None, "stampa",
+     "italiano", None, "Pearson", "Sala lettura, scaffale B2", "C", "Istituto tecnico", "978-88-386-5123-6", None,
+     None, None],
+    ["B005", "Algoritmi", "Bianchi, Anna", 1, 2020, None, "digitale", "italiano", None, "Apogeo", "Archivio digitale",
      "Università", None, None, None, None, None],
-    ["Basi di dati: esercizi", "Atzeni, Paolo", 1, 2019, None, "stampa", "italiano", None, "McGraw Hill",
+    ["B006", "Basi di dati: esercizi", "Atzeni, Paolo", 1, 2019, None, "stampa", "italiano", None, "McGraw Hill",
      "Sala lettura, scaffale B3", "SQL", "Laurea triennale", None, "2019/20", None, None],
-    ["Reti: appunti di laboratorio", "Bianchi, Anna", 1, 2015, 2017, "stampa", "italiano", None, "Apogeo",
+    ["B007", "Reti: appunti di laboratorio", "Bianchi, Anna", 1, 2015, 2017, "stampa", "italiano", None, "Apogeo",
      "Sala lettura, scaffale B3", "Reti", "Laurea triennale", None, None, None, None],
+    ["A001", "Sicurezza delle reti", "Bianchi, Anna", 1, 2022, None, "stampa", "italiano", None, "Apogeo",
+     "Sala lettura, scaffale B3", "Sicurezza informatica", "Laurea magistrale", None, None, None, None],
 ]
 
 
