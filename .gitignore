@@ -13,5 +13,9 @@ Thumbs.db
 # Dati dell'applicazione (database, chiave segreta, file caricati): restano sul computer
 codice/instance/
 
+# Zip del codice per PythonAnywhere (si rifà con python make_zip.py)
+/CLID-codice.zip
+/CLID-codice.zip.tmp
+
 # Cache dei test automatici
 .pytest_cache/

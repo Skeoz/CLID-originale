@@ -33,6 +33,7 @@ CollezioneLibri-Tirocinio/
     ├── requirements.txt    librerie Python da installare
     ├── initialize.py       crea il database (una volta, all'installazione)
     ├── start.py            avvia l'applicazione
+    ├── make_zip.py         crea lo zip del codice da caricare su PythonAnywhere
     ├── clid/               l'applicazione (Python, Flask, SQLite)
     ├── tests/              test automatici
     ├── esempi/             file Excel di esempio per l'importazione
@@ -90,60 +91,4 @@ I test di accettazione, con le azioni da fare a mano, sono in
 Da eseguire nel terminale di VS Code (menu **Terminale** → **Nuovo terminale**),
 uno alla volta, premendo Invio dopo ciascuno.
 
-### Salvare il lavoro con git (a fine sessione)
 
-```powershell
-git status
-git add -A
-git commit -m "Descrizione del lavoro"
-git log --oneline
-```
-
-- `git status` — mostra i file modificati, nuovi e cancellati.
-- `git add -A` — prepara tutte le modifiche, comprese le cancellazioni.
-  Gli avvisi su `LF`/`CRLF` sono normali.
-- `git commit -m "..."` — salva le modifiche. Nel messaggio scrivi cosa hai
-  fatto.
-- `git log --oneline` — controllo: il commit appena fatto compare in cima.
-  Se il terminale resta fermo con `:` in basso, premi `q`.
-
-### Pubblicare il sito su PythonAnywhere
-
-Serve un account gratuito su https://www.pythonanywhere.com (piano
-«Beginner»). Il sito sarà all'indirizzo `https://USERNAME.pythonanywhere.com`.
-
-1. Sul computer, dopo il commit, crea lo zip con solo il codice (il comando
-   funziona da qualunque cartella del progetto, anche da `codice`):
-   ```powershell
-   git -C (git rev-parse --show-toplevel) archive --format=zip -o "$([Environment]::GetFolderPath('Desktop'))\CLID-codice.zip" HEAD codice
-   ```
-   Controllo: sul Desktop `CLID-codice.zip` deve pesare circa 150 KB. Se pesa
-   0 KB lo zip è vuoto: non caricarlo e rifai il comando.
-2. **Files**: carica `CLID-codice.zip` nella cartella principale.
-3. **Consoles → Bash**, uno alla volta:
-   ```bash
-   unzip CLID-codice.zip
-   cd codice
-   python3.13 -m pip install --user -r requirements.txt
-   python3.13 initialize.py
-   ```
-   (`initialize.py` chiede la password dell'amministratore del sito e se
-   caricare i dati di esempio.)
-4. **Web → Add a new web app** → **Manual configuration** → **Python 3.13**.
-5. Nella pagina **Web**, apri il file indicato in **WSGI configuration file**,
-   cancella tutto il contenuto e scrivi (con il tuo username):
-   ```python
-   import sys
-   sys.path.insert(0, "/home/USERNAME/codice")
-   from wsgi import application
-   ```
-   Salva.
-6. Sempre in **Web**: attiva **Force HTTPS**, poi premi **Reload**.
-
-Il piano gratuito spegne il sito se non viene rinnovato: almeno una volta al
-mese, in **Web**, premi il pulsante per prolungarlo («Run until 1 month from
-today»). Per pubblicare una nuova versione del codice: rifai lo zip, caricalo,
-nella console `unzip -o CLID-codice.zip` e poi **Reload** (il database in
-`codice/instance` resta; se la nuova versione ha dati nuovi, per esempio
-l'anno di scrittura o il codice dei libri, il database si aggiorna da solo
-all'avvio).
