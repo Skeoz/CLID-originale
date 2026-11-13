@@ -86,7 +86,7 @@ def featured_book(db):
 
 # --- Searches ---------------------------------------------------------------------------
 
-TEXT_CONDITIONS = {"targa": "plate", "titolo": "title", "isbn": "isbn", "note": "notes"}
+TEXT_CONDITIONS = {"codice": "code", "titolo": "title", "isbn": "isbn", "note": "notes"}
 CHOICE_CONDITIONS = {"editore": "publisher_id", "donatore": "donor_id", "locazione": "location_id",
                      "traduzione": "original_id"}
 NUMBER_CONDITIONS = {"edizione": "edition", "anno": "year", "anno_scrittura": "written_year"}
@@ -165,9 +165,9 @@ def _isbn_contains(isbn, text):
 
 
 def matches_text(book, text):
-    """RF-06: plate, title, author names, edition, year, year of writing, location, publisher, ISBN, original title,
+    """RF-06: code, title, author names, edition, year, year of writing, location, publisher, ISBN, original title,
     donor, notes."""
-    fields = [book["plate"], book["title"], book["edition"], book["year"], book["written_year"],
+    fields = [book["code"], book["title"], book["edition"], book["year"], book["written_year"],
               book["location_name"], book["publisher_name"], book["original_title"], book["donor_name"], book["notes"]]
     fields += [author["first_name"] for author in book["authors"]]
     fields += [author["last_name"] for author in book["authors"]]
@@ -244,8 +244,8 @@ def describe_search(db, search, hierarchy):
             summary["tags"].append({"sign": sign, "name": hierarchy.tags[tag_id]["name"]})
     conditions = search["conditions"]
     lines = summary["conditions"]
-    if "targa" in conditions:
-        lines.append(("La targa contiene", f"«{conditions['targa']}»"))
+    if "codice" in conditions:
+        lines.append(("Il codice contiene", f"«{conditions['codice']}»"))
     if "titolo" in conditions:
         lines.append(("Il titolo contiene", f"«{conditions['titolo']}»"))
     if "isbn" in conditions:

@@ -9,7 +9,7 @@
     <div class="wide"><dt>Autori</dt><dd>
       {%- for author in book.authors %}{{ author_full_name(author) }}{% if author.birth_date %} ({{ author.birth_date|date_it }}){% endif %}{{ ', ' if not loop.last }}{% endfor -%}
     </dd></div>
-    <div><dt>Targa</dt><dd>{{ book.plate or '—' }}</dd></div>
+    <div><dt>Codice</dt><dd>{{ book.code or '—' }}</dd></div>
     <div><dt>Edizione</dt><dd>{{ book.edition }}</dd></div>
     <div><dt>Anno di pubblicazione</dt><dd>{{ book.year }}</dd></div>
     <div><dt>Anno di scrittura</dt><dd>{{ book.written_year or '—' }}</dd></div>

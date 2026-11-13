@@ -24,7 +24,7 @@ def confirm(browser, response):
 def test_rf36_1_importazione(browser, data):
     browser.login("admin")
     page = page_text(browser.get("/importa"))
-    assert "Targa, Titolo, Autori," in page and "Anno di pubblicazione, Anno di scrittura, Formato" in page
+    assert "Codice, Titolo, Autori," in page and "Anno di pubblicazione, Anno di scrittura, Formato" in page
     response = upload(browser, EXAMPLE.read_bytes(), "libri-da-importare.xlsx")
     page = page_text(response)
     assert ("Vuoi importare le 8 righe del file «libri-da-importare.xlsx»? I libri delle righe corrette saranno "
@@ -43,7 +43,7 @@ def test_rf36_1_importazione(browser, data):
     assert "Riga 6 («Algoritmi»): Il tag «Università» della colonna Argomenti è un tipo di istruzione." in rejected
     assert ("Riga 8 («Reti: appunti di laboratorio»): L'anno di scrittura non può essere successivo all'anno di "
             "pubblicazione (2015).") in rejected
-    assert ("Riga 9 («Sicurezza delle reti»): Un altro libro ha già questa targa: «The Art of Computer Programming. "
+    assert ("Riga 9 («Sicurezza delle reti»): Un altro libro ha già questo codice: «The Art of Computer Programming. "
             "Volume 1: Fundamental Algorithms».") in rejected
     assert data.book("Reti: appunti di laboratorio") is None and data.book("Sicurezza delle reti") is None
     assert "Riga 4: Python Crash Course — possibile duplicato di «Python Crash Course»" in duplicates
@@ -57,7 +57,7 @@ def test_rf36_1_importazione(browser, data):
     book = data.book_data(data.book("Programmare in Python"))
     assert book["isbn"] == "978-88-04-12345-3" and book["periods"] == [[2022, 2024]]
     assert book["notes"] == "Importato dal foglio di esempio." and book["written_year"] == 2020
-    assert book["plate"] == "B001"
+    assert book["code"] == "B001"
     assert data.book_data(data.book("Basi di dati: esercizi"))["written_year"] is None
 
 
@@ -74,17 +74,27 @@ def test_rf36_2_file_sbagliato(browser, data):
     workbook.save(content)
     page = page_text(upload(browser, content.getvalue(), "altro.xlsx"))
     assert "Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne" in page
-    # sheets with the columns used before the year of writing and the plate existed
-    for missing in ("Anno di scrittura", "Targa"):
+    # sheets with the columns used before the year of writing and the code existed
+    for missing in ("Anno di scrittura", "Codice"):
         workbook = Workbook()
-        workbook.active.append([name for name in COLUMNS if name not in (missing, "Targa")])
+        workbook.active.append([name for name in COLUMNS if name not in (missing, "Codice")])
         workbook.active.append(["Libro", "Rossi, Mario", 1, 2020, 2019, "stampa", "italiano", None, "Apogeo",
                                 "Archivio digitale", "Programmazione", None, None, None, None, None][:len(COLUMNS) - 1])
         content = io.BytesIO()
         workbook.save(content)
         page = page_text(upload(browser, content.getvalue(), "vecchio.xlsx"))
         assert ("Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne "
-                "Targa, Titolo, Autori, Edizione, Anno di pubblicazione, Anno di scrittura, Formato,") in page
+                "Codice, Titolo, Autori, Edizione, Anno di pubblicazione, Anno di scrittura, Formato,") in page
+    # a sheet exported by the version where the code was called «Targa»
+    workbook = Workbook()
+    workbook.active.append(["Targa"] + COLUMNS[1:])
+    workbook.active.append(["C001", "Libro", "Rossi, Mario", 1, 2020, 2019, "stampa", "italiano", None, "Apogeo",
+                            "Sala lettura, scaffale A2", "Programmazione", None, None, None, None, None])
+    content = io.BytesIO()
+    workbook.save(content)
+    page = page_text(upload(browser, content.getvalue(), "con-targa.xlsx"))
+    assert ("Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne "
+            "Codice, Titolo, Autori,") in page
     page = page_text(browser.post("/importa", {"azione": "carica"}))
     assert "Scegli il file da importare." in page
     page = page_text(browser.post("/importa", {"azione": "conferma", "token": "0" * 32}))
@@ -97,7 +107,7 @@ def test_rf36_3_reimportazione(browser, data):
     exported = browser.get("/libri/excel?q=kernighan").data
     page = page_text(confirm(browser, upload(browser, exported, "esportati.xlsx")))
     assert "Importazione conclusa: 0 libri importati, 3 righe non importate." in page
-    assert page.count("Un altro libro ha già questa targa") == 3
+    assert page.count("Un altro libro ha già questo codice") == 3
     assert page.count("Un altro libro ha già questo ISBN") == 3
     assert data.count("books") == 14
 
@@ -134,7 +144,7 @@ def test_rf36_4_archivio_digitale_e_duplicato(browser, data):
     assert data.book("Manuale di laboratorio") is None and data.book("the c programming language") is not None
 
 
-def test_rf36_5_targa(browser, data):
+def test_rf36_5_codice(browser, data):
     browser.login("admin")
     book = [1, 2020, None, "stampa", "italiano", None, "Apogeo", "Sala lettura, scaffale A2", "Programmazione", None,
             None, None, None, None]
@@ -144,12 +154,12 @@ def test_rf36_5_targa(browser, data):
                     ["C001", "Esercizi di Java", "Bianchi, Anna", *book])
     page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
     assert "Importazione conclusa: 1 libro importato, 3 righe non importate." in page
-    assert "Riga 2 («Manuale di laboratorio»): Scrivi la targa." in page
-    assert ("Riga 3 («Dispense di reti»): La targa deve essere una lettera maiuscola da A a Z seguita da tre cifre "
+    assert "Riga 2 («Manuale di laboratorio»): Scrivi il codice." in page
+    assert ("Riga 3 («Dispense di reti»): Il codice deve essere una lettera maiuscola da A a Z seguita da tre cifre "
             "(per esempio A001).") in page
     assert "Riga 4: Esercizi di C" in page.split("Righe non importate")[0]
-    assert "Riga 5 («Esercizi di Java»): Un altro libro ha già questa targa: «Esercizi di C»." in page
-    assert data.book_data(data.book("Esercizi di C"))["plate"] == "C001"
+    assert "Riga 5 («Esercizi di Java»): Un altro libro ha già questo codice: «Esercizi di C»." in page
+    assert data.book_data(data.book("Esercizi di C"))["code"] == "C001"
     assert data.book("Manuale di laboratorio") is None and data.book("Esercizi di Java") is None
 
 

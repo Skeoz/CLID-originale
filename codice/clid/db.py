@@ -1,4 +1,5 @@
 """SQLite database: connection, transactions and creation at installation."""
+import json
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -54,28 +55,45 @@ def transaction(db):
 # Columns added to schema.sql after the first installations: (table, column, definition as in schema.sql).
 ADDED_COLUMNS = [
     ("books", "written_year", "INTEGER CHECK (written_year >= 1942 AND written_year <= year)"),
-    ("books", "plate", "TEXT CHECK (plate GLOB '[A-Z][0-9][0-9][0-9]')"),
+    ("books", "code", "TEXT CHECK (code GLOB '[A-Z][0-9][0-9][0-9]')"),
 ]
+
+
+def _columns(db, table):
+    return {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+
+
+def rename_plate_to_code(db):
+    """In an older version the code of a book was called plate: the column of the books, its index and the data
+    of the requests about books take the new name. The values do not change."""
+    db.execute("ALTER TABLE books RENAME COLUMN plate TO code")  # also in its CHECK and in its index
+    db.execute("DROP INDEX IF EXISTS books_plate")  # created again with the new name by upgrade_database
+    for row in db.execute("SELECT id, data FROM requests WHERE entity = 'book'").fetchall():
+        data = json.loads(row["data"])
+        if "plate" in data:
+            data = {("code" if key == "plate" else key): value for key, value in data.items()}  # same order
+            db.execute("UPDATE requests SET data = ? WHERE id = ?", (json.dumps(data), row["id"]))
 
 
 def upgrade_database(path):
     """A database created by an older version gets the columns and the special locations added since then,
-    and its books get a plate (in the order they were inserted); the other data do not change."""
+    and its books get a code (in the order they were inserted); the other data do not change."""
     if not Path(path).exists():
         return
     db = connect(path)
     try:
         with transaction(db):
             tables = {row["name"] for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            if "books" in tables and "plate" in _columns(db, "books"):
+                rename_plate_to_code(db)
             for table, column, definition in ADDED_COLUMNS:
-                columns = {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
-                if table in tables and column not in columns:
+                if table in tables and column not in _columns(db, table):
                     db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
             if "locations" in tables:
                 entities.add_special_locations(db)
             if "books" in tables:
-                books.add_missing_plates(db)
-                db.execute("CREATE UNIQUE INDEX IF NOT EXISTS books_plate ON books (plate)")
+                books.add_missing_codes(db)
+                db.execute("CREATE UNIQUE INDEX IF NOT EXISTS books_code ON books (code)")
     finally:
         db.close()
 

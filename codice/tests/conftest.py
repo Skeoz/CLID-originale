@@ -5,11 +5,18 @@ from datetime import date, datetime
 
 import pytest
 
+import clid
 from clid import clock, create_app, db, sample_data, users
 from clid.views import auth
 from helpers import ADMIN_PASSWORD, Browser, Data
 
 TODAY = date(2026, 10, 27)
+
+
+@pytest.fixture(autouse=True)
+def own_instance_folder(monkeypatch, tmp_path):
+    """No test opens the database or the secret key of the real installation (the folder codice/instance)."""
+    monkeypatch.setattr(clid, "INSTANCE_DIR", tmp_path / "instance")
 
 
 @pytest.fixture(autouse=True)

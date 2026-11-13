@@ -9,7 +9,7 @@ from clid import entities, rules
 from clid.text import clean_line, clean_text, int_list, sort_key, title_key, to_int
 
 # Data of a book, in the order used to show it. The title is the heading of a request.
-FIELDS = [("title", "Titolo"), ("authors", "Autori"), ("plate", "Targa"), ("edition", "Edizione"),
+FIELDS = [("title", "Titolo"), ("authors", "Autori"), ("code", "Codice"), ("edition", "Edizione"),
           ("year", "Anno di pubblicazione"), ("written_year", "Anno di scrittura"), ("isbn", "ISBN"),
           ("language", "Lingua"), ("format", "Formato"), ("publisher", "Editore"), ("location", "Locazione"),
           ("donor", "Donatore"), ("original", "Traduzione di"), ("tags", "Tag"),
@@ -23,7 +23,7 @@ NEW_NAMED_WORDS = {"publisher": ("nuovo", "editore nuovo", "L'editore nuovo «{}
                    "donor": ("nuovo", "donatore nuovo", "Il donatore nuovo «{}» non è corretto: {}"),
                    "location": ("nuova", "locazione nuova", "La locazione nuova «{}» non è corretta: {}")}
 
-EMPTY_VALUES = {"title": "", "authors": [], "plate": "", "edition": "", "year": "", "written_year": "",
+EMPTY_VALUES = {"title": "", "authors": [], "code": "", "edition": "", "year": "", "written_year": "",
                 "isbn": "", "language": "", "format": "", "publisher": None, "location": None, "donor": None,
                 "original": None, "tags": [], "periods": [], "notes": ""}
 
@@ -34,7 +34,7 @@ def form_values(form):
     periods = [[to_int(first), to_int(last)] for first, last in zip(firsts, lasts)]
     return {
         "title": form.get("title", ""), "authors": parse_authors(form.getlist("author")),
-        "plate": form.get("plate", "").strip(),
+        "code": form.get("code", "").strip(),
         "edition": form.get("edition", "").strip(), "year": form.get("year", "").strip(),
         "written_year": form.get("written_year", "").strip(), "isbn": form.get("isbn", "").strip(),
         "language": form.get("language", ""), "format": form.get("format", ""),
@@ -115,50 +115,50 @@ def values_from_data(data):
     for key in ("edition", "year"):
         values[key] = str(data[key])
     values["written_year"] = "" if data["written_year"] is None else str(data["written_year"])
-    values["plate"] = data["plate"] or ""
+    values["code"] = data["code"] or ""
     values["isbn"] = data["isbn"] or ""
     values["notes"] = data["notes"] or ""
     return values
 
 
-# --- Plates (section 2.2, RF-13) ----------------------------------------------------------
+# --- Codes (section 2.2, RF-13) ----------------------------------------------------------
 
-PLATE_RULE = "La targa deve essere una lettera maiuscola da A a Z seguita da tre cifre (per esempio A001)."
-_PLATE = re.compile(r"[A-Z][0-9]{3}")
+CODE_RULE = "Il codice deve essere una lettera maiuscola da A a Z seguita da tre cifre (per esempio A001)."
+_CODE = re.compile(r"[A-Z][0-9]{3}")
 
 
-def all_plates():
-    """The plates in the order of RF-13: A001, A002, ..., A999, B001, ..., Z999."""
+def all_codes():
+    """The codes in the order of RF-13: A001, A002, ..., A999, B001, ..., Z999."""
     for letter in string.ascii_uppercase:
         for number in range(1, 1000):
             yield f"{letter}{number:03d}"
 
 
-def _used_plates(db):
-    """Plates of the books and of the pending requests about books (so that two requests do not get the same)."""
-    used = {row["plate"] for row in db.execute("SELECT plate FROM books WHERE plate IS NOT NULL")}
+def _used_codes(db):
+    """Codes of the books and of the pending requests about books (so that two requests do not get the same)."""
+    used = {row["code"] for row in db.execute("SELECT code FROM books WHERE code IS NOT NULL")}
     for row in db.execute("SELECT data FROM requests WHERE status = 'pending' AND entity = 'book'"):
-        plate = json.loads(row["data"]).get("plate")
-        if isinstance(plate, str):
-            used.add(plate)
+        code = json.loads(row["data"]).get("code")
+        if isinstance(code, str):
+            used.add(code)
     return used
 
 
-def suggested_plate(db):
-    """RF-13: the first plate that no book has (nor a pending request); "" if they are all used."""
-    used = _used_plates(db)
-    return next((plate for plate in all_plates() if plate not in used), "")
+def suggested_code(db):
+    """RF-13: the first code that no book has (nor a pending request); "" if they are all used."""
+    used = _used_codes(db)
+    return next((code for code in all_codes() if code not in used), "")
 
 
-def add_missing_plates(db):
-    """Books saved before plates existed get one, in the order they were inserted (upgrade of the database)."""
-    used = _used_plates(db)
-    free = (plate for plate in all_plates() if plate not in used)
-    for row in db.execute("SELECT id FROM books WHERE plate IS NULL ORDER BY id").fetchall():
-        plate = next(free, None)
-        if plate is None:
+def add_missing_codes(db):
+    """Books saved before codes existed get one, in the order they were inserted (upgrade of the database)."""
+    used = _used_codes(db)
+    free = (code for code in all_codes() if code not in used)
+    for row in db.execute("SELECT id FROM books WHERE code IS NULL ORDER BY id").fetchall():
+        code = next(free, None)
+        if code is None:
             return
-        db.execute("UPDATE books SET plate = ? WHERE id = ?", (plate, row["id"]))
+        db.execute("UPDATE books SET code = ? WHERE id = ?", (code, row["id"]))
 
 
 def _exists(db, table, item_id):
@@ -215,15 +215,15 @@ def validate(db, values, book_id=None):
     if not title:
         errors["title"] = "Scrivi il titolo."
 
-    plate = clean_line(values.get("plate")).upper()
-    if not plate:
-        errors["plate"] = "Scrivi la targa."
-    elif not _PLATE.fullmatch(plate):
-        errors["plate"] = PLATE_RULE
+    code = clean_line(values.get("code")).upper()
+    if not code:
+        errors["code"] = "Scrivi il codice."
+    elif not _CODE.fullmatch(code):
+        errors["code"] = CODE_RULE
     else:
-        other = db.execute("SELECT title FROM books WHERE plate = ? AND id IS NOT ?", (plate, book_id)).fetchone()
+        other = db.execute("SELECT title FROM books WHERE code = ? AND id IS NOT ?", (code, book_id)).fetchone()
         if other:
-            errors["plate"] = f"Un altro libro ha già questa targa: «{other['title']}»."
+            errors["code"] = f"Un altro libro ha già questo codice: «{other['title']}»."
 
     authors, new_authors = [], []
     for item in values.get("authors", []):
@@ -328,7 +328,7 @@ def validate(db, values, book_id=None):
             errors["periods"] = " ".join(problems)
     periods.sort()
 
-    data = {"title": title, "authors": authors, "plate": plate, "edition": edition, "year": year,
+    data = {"title": title, "authors": authors, "code": code, "edition": edition, "year": year,
             "written_year": written_year, "isbn": isbn, "language": language, "format": book_format,
             "publisher": publisher, "location": location, "donor": donor, "original": original, "tags": tags,
             "periods": periods, "notes": clean_text(values.get("notes")) or None}
@@ -405,7 +405,7 @@ def load_data(db, book_id):
     if row is None:
         return None
     return {
-        "title": row["title"], "authors": [a["id"] for a in book_authors(db, book_id)], "plate": row["plate"],
+        "title": row["title"], "authors": [a["id"] for a in book_authors(db, book_id)], "code": row["code"],
         "edition": row["edition"], "year": row["year"], "written_year": row["written_year"], "isbn": row["isbn"],
         "language": row["language"], "format": row["format"], "publisher": row["publisher_id"],
         "location": row["location_id"],
@@ -436,7 +436,7 @@ def delete_error(db, book_id):
 # --- Saving ---------------------------------------------------------------------------
 
 def _columns(data):
-    return (data["plate"], data["title"], data["edition"], data["year"], data["written_year"], data["isbn"],
+    return (data["code"], data["title"], data["edition"], data["year"], data["written_year"], data["isbn"],
             data["language"], data["format"], data["publisher"], data["location"], data["donor"], data["original"],
             data["notes"])
 
@@ -466,7 +466,7 @@ def _save_lists(db, book_id, data):
 def insert(db, data):
     data = _insert_new_items(db, data)
     book_id = db.execute(
-        "INSERT INTO books (plate, title, edition, year, written_year, isbn, language, format, publisher_id, "
+        "INSERT INTO books (code, title, edition, year, written_year, isbn, language, format, publisher_id, "
         "location_id, donor_id, original_id, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         _columns(data)).lastrowid
     _save_lists(db, book_id, data)
@@ -475,7 +475,7 @@ def insert(db, data):
 
 def update(db, book_id, data):
     data = _insert_new_items(db, data)
-    db.execute("UPDATE books SET plate = ?, title = ?, edition = ?, year = ?, written_year = ?, isbn = ?, "
+    db.execute("UPDATE books SET code = ?, title = ?, edition = ?, year = ?, written_year = ?, isbn = ?, "
                "language = ?, format = ?, publisher_id = ?, location_id = ?, donor_id = ?, original_id = ?, notes = ? "
                "WHERE id = ?",
                _columns(data) + (book_id,))

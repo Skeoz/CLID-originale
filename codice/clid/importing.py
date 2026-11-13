@@ -166,7 +166,7 @@ def import_row(db, row):
             author_ids.append(entities.insert_author(db, data))
     donor_name = _text(row["Donatore"])
     values = {
-        "plate": _text(row["Targa"]), "title": _text(row["Titolo"]), "authors": author_ids,
+        "code": _text(row["Codice"]), "title": _text(row["Titolo"]), "authors": author_ids,
         "edition": to_int(_text(row["Edizione"])),
         "year": to_int(_text(row["Anno di pubblicazione"])), "written_year": _text(row["Anno di scrittura"]),
         "isbn": _text(row["ISBN"]), "language": language, "format": book_format,

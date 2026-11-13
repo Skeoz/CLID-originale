@@ -14,10 +14,10 @@
   <fieldset>
     <legend>Il libro</legend>
     <div class="grid-3">
-      <div class="field{{ ' has-error' if errors.plate }}">
-        <label for="f-plate">Targa <span class="req">*</span></label>
-        <input id="f-plate" name="plate" value="{{ values.plate }}" autocomplete="off">
-        {{ field_error(errors, 'plate') }}
+      <div class="field{{ ' has-error' if errors.code }}">
+        <label for="f-code">Codice <span class="req">*</span></label>
+        <input id="f-code" name="code" value="{{ values.code }}" autocomplete="off">
+        {{ field_error(errors, 'code') }}
       </div>
       <div class="field{{ ' has-error' if errors.title }}">
         <label for="f-title">Titolo <span class="req">*</span></label>

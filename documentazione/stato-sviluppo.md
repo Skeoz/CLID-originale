@@ -7,7 +7,7 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti: RF-01…RF-43, RT-01…RT-04, RNF-01, RNF-02, compresi l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «non presente al momento»), la targa del libro (unica, proposta all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e la targa e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
+| Sviluppati e accettati | tutti: RF-01…RF-43, RT-01…RT-04, RNF-01, RNF-02, compresi l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
 | In corso | nessuno |
 | Da sviluppare | nessuno |
 
@@ -18,7 +18,7 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 | Accesso | RF-01 | «Accedi», menu dell'account («Esci») |
 | Consultazione | RF-02…RF-10 | pagina iniziale (con il libro in evidenza scelto a caso), «Tutti i libri», «Ricerca per condizioni», «Libri selezionati», dettaglio del libro |
 | Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati |
-| Libri | RF-13…RF-16 | «Inserisci libro» (con la targa proposta); «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
+| Libri | RF-13…RF-16 | «Inserisci libro» (con il codice proposto); «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
 | Autori, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati» (le locazioni speciali «non presente al momento» e «Archivio digitale» non hanno «Modifica» né «Elimina») |
 | Tag | RT-01 (contributore), RT-02…RT-04 (amministratore) | «Gestione Dati» → «Tag»; «Tag» |
 | Richieste | RF-29…RF-35 | «Le mie richieste» (schede «In attesa» ed «Esiti»); «Richieste in attesa» |
@@ -82,7 +82,7 @@ Chieste dall'utente insieme ai nuovi controlli sui duplicati e sulle locazioni:
   lavorando (test UI-11, RF-16.1, RF-16.4). Nel mockup 07 dopo l'inserimento
   si va a «Le mie richieste».
 
-Chiesta dall'utente dopo la prova della targa:
+Chiesta dall'utente dopo la prova del codice del libro:
 
 - Dopo una ricerca con un testo, nella pagina dei libri selezionati
   «Ricerca per testo» compare una sola volta: resta il riepilogo a sinistra,
@@ -152,23 +152,32 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
 - i libri già salvati che non rispettano i nuovi controlli su formato e
   locazione restano come sono; per modificarli bisogna prima correggere la
   locazione;
-- la targa proposta in «Inserisci libro» salta anche le targhe già scritte in
-  una richiesta in attesa (con i dati di esempio la prima proposta è A015, e
-  dopo una richiesta con A015 diventa A016); una targa liberata (libro
-  eliminato o targa cambiata) viene proposta di nuovo se è la prima;
-- se due richieste in attesa hanno la stessa targa (scritta a mano), la
+- il codice proposto in «Inserisci libro» salta anche i codici già scritti in
+  una richiesta in attesa (con i dati di esempio il primo proposto è A015, e
+  dopo una richiesta con A015 diventa A016); un codice liberato (libro
+  eliminato o codice cambiato) viene proposto di nuovo se è il primo;
+- se due richieste in attesa hanno lo stesso codice (scritto a mano), la
   seconda non si può approvare, come per l'ISBN;
-- una targa scritta con la lettera minuscola (`b001`) è salvata con la
+- un codice scritto con la lettera minuscola (`b001`) è salvato con la
   maiuscola (B001), nel modulo e nell'import;
-- i libri salvati prima della targa (anche quelli del sito pubblicato) la
+- i libri salvati prima del codice (anche quelli del sito pubblicato) lo
   ricevono da soli all'avvio, nell'ordine in cui sono stati inseriti (A001,
   A002, …) e si possono cambiare con «Modifica»; una richiesta di inserimento
-  fatta prima della targa riceve all'approvazione la prima targa libera;
-- nell'import una riga senza targa non è importata; un foglio Excel senza la
-  colonna «Targa» non si importa;
-- la targa compare nel dettaglio del libro e nel PDF subito dopo gli autori,
+  fatta prima del codice riceve all'approvazione il primo codice libero;
+- nell'import una riga senza codice non è importata; un foglio Excel senza la
+  colonna «Codice» non si importa;
+- il codice compare nel dettaglio del libro e nel PDF subito dopo gli autori,
   nel modulo del libro come prima casella; non compare nell'elenco dei libri
   selezionati, nell'ordinamento e nel riquadro del libro in evidenza;
+- dal 13/11/2026 requisiti e class diagram chiamano «codice» il dato che prima
+  si chiamava «targa»: l'applicazione non usa più la parola «targa» in nessuna
+  pagina, messaggio, foglio Excel o PDF; un database della versione con la
+  targa (anche quello del sito pubblicato) si aggiorna da solo all'avvio e ogni
+  libro, e ogni richiesta in attesa, tiene come codice la targa che aveva;
+- un foglio Excel con la colonna «Targa» al posto di «Codice» (esportato prima
+  del 13/11/2026) non si importa: basta rinominare la colonna in «Codice»; un
+  collegamento salvato a una ricerca con la vecchia condizione sulla targa
+  ignora quella condizione;
 - nella ricerca per condizioni, per edizione, anno di pubblicazione e anno di
   scrittura la scelta («uguale a», «compreso tra»…) sta sopra i due valori.
 

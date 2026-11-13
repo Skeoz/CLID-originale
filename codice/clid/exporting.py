@@ -11,7 +11,7 @@ from openpyxl.styles import Font
 from clid import clock, entities, rules
 from clid.text import format_date
 
-COLUMNS = ["Targa", "Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "Formato", "Lingua",
+COLUMNS = ["Codice", "Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "Formato", "Lingua",
            "ISBN", "Editore", "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di",
            "Anni accademici di utilizzo", "Donatore", "Note"]
 logging.getLogger("fontTools").setLevel(logging.ERROR)  # font subsetting notes are not errors
@@ -40,7 +40,7 @@ def periods_cell(periods):
 
 
 def excel_row(book):
-    return [book["plate"], book["title"], authors_cell(book["authors"]), book["edition"], book["year"],
+    return [book["code"], book["title"], authors_cell(book["authors"]), book["edition"], book["year"],
             book["written_year"], book["format"], book["language"], book["isbn"], book["publisher_name"],
             book["location_name"], tags_cell(book, "argomento"), tags_cell(book, "tipo di istruzione"),
             book["original_isbn"], periods_cell(book["periods"]), book["donor_name"], book["notes"]]
@@ -90,7 +90,7 @@ _BORDER = (221, 213, 201)
 _LABEL_WIDTH = 42  # mm, names of the data in the table of a book
 _LINE = 4.6  # mm, height of a line of text in the table
 _PAD = 1.3  # mm, space above and below the text of a line of the table
-_PAIRED = {"Targa", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "ISBN", "Lingua", "Formato", "Editore",
+_PAIRED = {"Codice", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "ISBN", "Lingua", "Formato", "Editore",
            "Locazione", "Donatore"}
 
 
@@ -209,7 +209,7 @@ class _Pdf(FPDF):
 
 def pdf_rows(book):
     """Names and values of the data of a book, without the empty ones."""
-    rows = [("Autori", "; ".join(entities.author_label(a) for a in book["authors"])), ("Targa", book["plate"]),
+    rows = [("Autori", "; ".join(entities.author_label(a) for a in book["authors"])), ("Codice", book["code"]),
             ("Edizione", book["edition"]), ("Anno di pubblicazione", book["year"]),
             ("Anno di scrittura", book["written_year"]), ("ISBN", book["isbn"]), ("Lingua", book["language"]),
             ("Formato", book["format"]),

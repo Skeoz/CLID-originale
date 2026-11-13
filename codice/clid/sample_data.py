@@ -51,7 +51,7 @@ def _book(title, authors, edition, year, isbn, language, book_format, publisher,
     return locals()
 
 
-BOOKS = [  # their plates are A001, A002, ... in this order
+BOOKS = [  # their codes are A001, A002, ... in this order
     _book("The Art of Computer Programming. Volume 1: Fundamental Algorithms", [("Knuth", "Donald E.")], 1, 1968,
           None, "inglese", "stampa", "Addison-Wesley", "Sala lettura, scaffale A3",
           ["Algoritmi e strutture dati", "Università"], donor="Biblioteca del DIBRIS",
@@ -126,7 +126,7 @@ def load(db):
         publishers, donors, locations = _ids(db, "publishers"), _ids(db, "donors"), _ids(db, "locations")
         book_ids = {}
         for number, book in enumerate(BOOKS, start=1):
-            values = {"plate": f"A{number:03d}", "title": book["title"],
+            values = {"code": f"A{number:03d}", "title": book["title"],
                       "authors": [author_ids[a] for a in book["authors"]],
                       "edition": book["edition"], "year": book["year"], "written_year": book["written_year"],
                       "isbn": book["isbn"], "language": book["language"], "format": book["book_format"],

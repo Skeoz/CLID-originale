@@ -53,7 +53,7 @@ CREATE TABLE tag_parents (
 
 CREATE TABLE books (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    plate        TEXT CHECK (plate GLOB '[A-Z][0-9][0-9][0-9]'),  -- A001..Z999, every book has one
+    code         TEXT CHECK (code GLOB '[A-Z][0-9][0-9][0-9]'),  -- A001..Z999, every book has one
     title        TEXT    NOT NULL CHECK (title <> ''),
     edition      INTEGER NOT NULL CHECK (edition >= 1),
     year         INTEGER NOT NULL CHECK (year >= 1942),
@@ -71,8 +71,8 @@ CREATE TABLE books (
 -- Two books never have the same ISBN (compared without hyphens).
 CREATE UNIQUE INDEX books_isbn ON books (replace(isbn, '-', '')) WHERE isbn IS NOT NULL;
 
--- Two books never have the same plate.
-CREATE UNIQUE INDEX books_plate ON books (plate);
+-- Two books never have the same code.
+CREATE UNIQUE INDEX books_code ON books (code);
 
 CREATE TABLE book_authors (
     book_id   INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,

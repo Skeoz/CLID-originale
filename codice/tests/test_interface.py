@@ -92,7 +92,7 @@ def test_ui_7_autori_non_ripetuti_nel_dettaglio(browser, data):
     """The authors are shown once, in the row «Autori», not also under the title."""
     response = browser.get(f"/libri/{data.book('Basi di dati')}")
     page = page_text(response)
-    assert ("Basi di dati Autori Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone Targa A010 "
+    assert ("Basi di dati Autori Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone Codice A010 "
             "Edizione 5") in page
     assert page.count("Paolo Atzeni") == 1
     assert "featured-authors" not in response.get_data(as_text=True)

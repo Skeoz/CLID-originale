@@ -1,0 +1,175 @@
+# Sessione 13/11/2026 12:58 — Rinomina campo targa in codice
+
+- **ID sessione:** `ce811573-88e5-406d-bef9-93361b55002f`
+- **Durata:** 12:58 → 13:16 (18 min)
+- **Prompt:** 2
+- **Modello:** claude-opus-5-5
+- **Token totali:** 11.219.814 (input 134, cache write 204.689, cache read 10.954.781, output 60.210)
+
+| # | Ora | Durata | Modello | Input | Cache write | Cache read | Output | Totale |
+|---|-----|--------|---------|------:|------------:|-----------:|-------:|-------:|
+| 1 | 12:58:43 | 865s | claude-opus-5-5 | 124 | 197.637 | 10.028.744 | 58.219 | 10.284.724 |
+| 2 | 13:16:25 | 21s | claude-opus-5-5 | 10 | 7.052 | 926.037 | 1.991 | 935.090 |
+
+## Prompt 1 — 12:58:43 · claude-opus-5-5
+
+```text
+I requisiti e il class diagram sono stati modificati. Ora la "targa" del libro si chiama "codice". Implementalo nella applicazione.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ce811573-88e5-406d-bef9-93361b55002f\scratchpad\shots.py` (+75 / -0 righe)
+- `codice\clid\db.py` (+46 / -28 righe)
+- `codice\tests\conftest.py` (+18 / -11 righe)
+- `codice\tests\test_import.py` (+14 / -4 righe)
+- `codice\tests\test_server.py` (+138 / -49 righe)
+- `documentazione\test-accettazione.md` (+13 / -6 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Inizio confrontando i requisiti e il class diagram con la versione precedente (regola 14).
+
+La modifica dei documenti di Input è solo un cambio di nome: «targa» → «codice». Guardo anche gli altri documenti che risultano modificati (da conservare, regola 13).
+
+L'utente ha già aggiornato test-accettazione.md e stato-sviluppo.md: conservo quelle modifiche. Ora guardo il codice.
+
+Nel codice il dato si chiama internamente `plate`. Guardo lo schema del database e come è stato fatto l'aggiornamento automatico quando è stata aggiunta la targa.
+
+Ora i test automatici che usano la targa.
+
+Prima di modificare, cerco «targa» anche nel resto del progetto (documenti, README, file di esempio), escludendo archivio e documenti di Input.
+
+Scrivo prima i test di accettazione (regola 4): aggiorno i nomi dei test automatici citati e aggiungo SRV-5 per il passaggio da «targa» a «codice» nel database già in uso.
+
+Ora il codice. Guardo ancora come vengono descritti i dati nelle richieste e come il catalogo legge i libri.
+
+Applico la rinomina nel codice dell'applicazione: testi visibili («Codice», messaggi di errore, ricerca) e nomi interni (`plate` → `code`).
+
+Ora lo schema del database e l'aggiornamento automatico del database già in uso (colonna `plate` → `code`, e lo stesso nome nelle richieste salvate).
+
+Ora il file di esempio per l'import (`esempi/libri-da-importare.xlsx`): la prima colonna si chiama ancora «Targa».
+
+Cambio solo l'intestazione della prima colonna (tengo una copia di sicurezza del file nella cartella temporanea).
+
+Ora aggiorno i test automatici. Guardo prima le parti da cambiare.
+
+Sistemo un'indentazione spostata dalla rinomina e guardo il test dei file sbagliati dell'import, dove aggiungo il caso realistico di un foglio esportato dalla versione precedente (colonna «Targa»).
+
+Ora scrivo i test automatici di SRV-5 in test_server.py.
+
+Riformulo il commento in db.py (così nel codice dell'applicazione la parola «targa» non compare più da nessuna parte) e scrivo i due test di SRV-5.
+
+Semplifico la parte del test sulle pagine usando l'aiuto già presente (`page_text`) invece di uno nuovo.
+
+I test del server passano, compreso il nuovo SRV-5. Ora eseguo tutti i test, compresi quelli nel browser (Edge, Chrome, Firefox).
+
+Excel a posto («Codice» prima colonna). Guardo le immagini.
+
+Il database del computer risulta già modificato alle 13:04, cioè durante l'esecuzione dei test: verifico cosa l'ha toccato.
+
+Ora rieseguo tutti i test, controllando che il database vero non venga più toccato (confronto la data di modifica prima e dopo).
+
+Nessun import inutilizzato, nessun errore; un vecchio indirizzo con `targa=` non dà errori (viene ignorato). Aggiorno l'esito di SRV-5 in test-accettazione.md.
+
+Rileggo per l'ultima volta la parte nuova del database.
+
+Alcuni file di test risultano modificati anche se non contenevano «targa»: controllo cosa è cambiato.
+
+Ho finito il lavoro e i controlli; recupero dal README i passi esatti per aggiornare il sito pubblicato, poi ti scrivo il riepilogo.
+
+Ora in tutta l'applicazione la «targa» del libro si chiama «codice», e tutti i test passano: 241 su 241, anche in Edge, Chrome e Firefox.
+
+## Cosa ho fatto
+- **Requisiti e class diagram:** li ho confrontati con la versione precedente. È cambiato solo il nome. I due documenti dicono la stessa cosa, quindi non ho differenze da segnalarti.
+- **Cosa vedi nelle pagine:**
+  - nel modulo del libro la prima casella si chiama «Codice»;
+  - i messaggi di errore sono «Scrivi il codice.», «Il codice deve essere una lettera maiuscola…» e «Un altro libro ha già questo codice: …»;
+  - nella ricerca per condizioni c'è «Il codice contiene»;
+  - la casella di ricerca della pagina iniziale suggerisce «Cerca nel codice, nel titolo…»;
+  - il dettaglio del libro, le richieste, il PDF e il foglio Excel mostrano «Codice».
+- **Il file di esempio per l'import** (`libri-da-importare.xlsx`) ha la prima colonna «Codice».
+- **Database già in uso** (il tuo e quello del sito pubblicato): all'avvio si aggiorna da solo, anche nelle richieste in attesa. Ogni libro tiene come codice la targa che aveva e nessun valore cambia. L'ho provato su una copia del database del tuo computer.
+- **Ho controllato le pagine** guardando le immagini e il PDF: «Codice» compare al posto giusto e una sola volta.
+
+## Una cosa che ti devo dire
+Mentre giravano i test, uno di quelli che c'erano già ha aperto il database vero del tuo computer e lo ha aggiornato al nome nuovo. I dati non sono cambiati: è lo stesso aggiornamento che sarebbe avvenuto al prossimo avvio. Ho corretto i test e ho controllato che ora non lo tocchino più.
+
+## Requisiti coperti
+- Sezione 2.2 (libro corretto)
+- Il foglio Excel dei libri
+- RF-06 (ricerca per testo)
+- RF-08 (ricerca per condizioni)
+- RF-13 (codice proposto all'inserimento)
+
+## Test di accettazione (`test-accettazione.md`)
+Ho tenuto le tue modifiche. Ho aggiunto:
+- **SRV-5**, il passaggio dalla targa al codice nel database esistente;
+- in **RF-36.2**, il caso di un foglio con la colonna «Targa».
+
+Ho aggiornato anche i nomi dei test automatici. Il diario e il registro dei prompt li ho lasciati come erano.
+
+## Comandi (dalla cartella `codice`, in PowerShell)
+```powershell
+cd codice
+python initialize.py    # dati di esempio (rispondi s)
+python start.py         # poi apri http://127.0.0.1:5000
+python -m pytest        # tutti i test
+python -m pytest -k "codice or srv_5"   # solo i test del codice
+```
+Per provare a mano, segui RF-13.12, RF-13.13, RF-14.11, RF-06.4 e RF-08.5 in `test-accettazione.md`.
+
+## Sito su PythonAnywhere
+Il sito non si aggiorna da solo:
+1. fai il commit;
+2. crea lo zip con il comando del README (passo 1);
+3. caricalo in **Files**;
+4. nella console scrivi `unzip -o CLID-codice.zip`;
+5. premi **Reload** in **Web**.
+
+Non serve `initialize.py`. Dopo l'aggiornamento prova a mano SRV-5.
+
+## Cosa non funziona ancora o va saputo
+- **Vecchi fogli Excel:** quelli esportati prima di oggi hanno la colonna «Targa» e non si importano. Basta rinominare quella colonna in «Codice» e importarli di nuovo.
+- **Vecchi link salvati:** un link a una ricerca con la targa ignora quella condizione e non dà errori.
+- **Git:** alcuni file di test risultano modificati anche se il contenuto è identico. Nel commit non porteranno nessuna modifica.
+- **Dopo il tuo OK:** aggiorno `stato-sviluppo.md` e ti propongo le regole per CLAUDE.md.
+
+</details>
+
+---
+
+## Prompt 2 — 13:16:25 · claude-opus-5-5
+
+```text
+Accetto il lavoro.
+```
+
+**File modificati da Claude:**
+- `documentazione\stato-sviluppo.md` (+11 / -2 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Aggiorno `stato-sviluppo.md` (regola 9). Prima lo leggo.
+
+Ho aggiornato `documentazione/stato-sviluppo.md`. La riga del riepilogo, che avevi già sistemato, l'ho lasciata com'è. Sotto «Scelte confermate dall'utente» ho aggiunto due punti:
+- dal 13/11/2026 il dato si chiama «codice» e la parola «targa» non compare più da nessuna parte. Il database della versione con la targa, compreso quello del sito pubblicato, si aggiorna da solo all'avvio senza cambiare i valori;
+- un foglio Excel con la colonna «Targa» non si importa finché non si rinomina la colonna in «Codice». Un link salvato a una vecchia ricerca per targa ignora quella condizione.
+
+## Regole che propongo per CLAUDE.md
+Le aggiungo solo dopo il tuo OK.
+
+**1. Dato che cambia nome** (da aggiungere alla regola 14):
+> Quando un dato cambia solo nome (per esempio da «targa» a «codice»), Claude lo cambia in tutto: pagine, messaggi, Excel, PDF, import, file di esempio, test, e anche i nomi nel codice e nel database. Il database già in uso si aggiorna da solo, anche nelle richieste in attesa, senza cambiare i valori. Un test automatico controlla che il nome vecchio non compaia più. I documenti storici (diario, registro dei prompt) restano come sono.
+
+**Perché:** se il nome cambia solo nelle pagine, il codice e il database continuano a usare quello vecchio, e la differenza resta nascosta.
+
+**2. I test non toccano il database vero** (nuova regola):
+> I test automatici non aprono mai il database e i file della cartella `codice/instance`: lavorano sempre su copie temporanee. Prima di dire che il lavoro è finito, Claude controlla che dopo i test quel database non sia cambiato.
+
+**Perché:** in questa richiesta un test già presente ha aggiornato il database del tuo computer. Questa volta non ha fatto danni, ma con una modifica sbagliata avrebbe potuto rovinare i dati veri.
+
+Mi dai l'OK per aggiungerle, tutte e due o solo una?
+
+</details>
+
+---

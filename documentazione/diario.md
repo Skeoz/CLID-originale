@@ -1,11 +1,13 @@
 # CLID — Diario dello sviluppo
 
-Diario ricostruito a posteriori da tre fonti:
+Diario ricostruito a posteriori da queste fonti:
 
-- la storia di git dal commit `5a204ba` (29/10/2026) al commit `cce61ef`
-  (11/11/2026);
-- il registro dei prompt in `documentazione/registro-prompt/` (6 sessioni,
-  32 prompt);
+- la storia di git dal commit `5a204ba` (29/10/2026) al commit `fc0a88c`
+  (11/11/2026), più le modifiche del 13/11 non ancora salvate in un commit;
+- il registro dei prompt in `documentazione/registro-prompt/` (7 sessioni,
+  34 prompt);
+- per la chat del 13/11 non registrata, la conversazione salvata da Claude
+  Code sul computer;
 - le differenze di `documentazione/Input/Requisiti/requisiti.md` tra il tag
   `v0-inizio-sviluppo` («Requisiti prima dello sviluppo», posto sul commit
   `5a204ba`) e la versione attuale.
@@ -34,7 +36,8 @@ Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
 | 04/11/2026 | `07191c6c`, `5f00e885` | 13 | `5c6f96d`, `f694df4`, `223c93e`, `7c4bd36` | 201 |
 | 05/11/2026 | `d3acc497` | 2 | `daf1eaa` | 209 |
 | 09/11/2026 | `bb477842` | 5 | `cbae49f`, `72835d8`, `4c31790` | 229 |
-| 11/11/2026 | `ce8f990c` | 5 | `1942a5e`, `cce61ef` e modifiche successive non ancora salvate in un commit | 239 |
+| 11/11/2026 | `ce8f990c` | 5 | `1942a5e`, `cce61ef`, `fc0a88c` | 239 |
+| 13/11/2026 | `ce811573` (e `3f93f226`, non registrata) | 2 (+2) | nessuno: modifiche non ancora salvate in un commit | 241 |
 
 ---
 
@@ -165,6 +168,9 @@ pubblicazione su PythonAnywhere). Nessuna sessione registrata.
 - Il 04/11 Claude ha registrato che il sito pubblicato era stato provato da un
   altro computer (SRV-1 superato) e che la professoressa l'aveva usato per le
   sue correzioni.
+- In questo commit nasce anche il test automatico che controlla `wsgi.py`.
+  Senza che nessuno se ne accorgesse, quel test apriva il database vero del
+  computer: è emerso solo il 13/11 (vedi l'episodio in quella giornata).
 
 ---
 
@@ -486,7 +492,105 @@ registrata).
   unici proposti tengono conto delle richieste in attesa (nuova regola 21); un
   dato obbligatorio nuovo arriva da solo ai dati già salvati con una regola
   semplice (regola 17); il controllo visivo cerca doppioni in tutti i casi
-  possibili (regola 19).
+  possibili (regola 19). Le stesse regole, tranne quella sul dominio, sono
+  state aggiunte anche a `CLAUDE-prove.md` (commit `fc0a88c`, 13:21).
+
+---
+
+## 13 novembre 2026 — Da «targa» a «codice»
+
+**Fonti:** chat `3f93f226` (12:42 → 12:53, 2 prompt, non registrata: letta
+dalla conversazione salvata da Claude Code); sessione
+`2026-11-13_1258_ce811573` «Rinomina campo targa in codice» (12:58 → 13:16,
+2 prompt). Nessun commit: il lavoro è ancora da salvare.
+
+**Cosa ho chiesto**
+1. **(12:42, chat non registrata)** Cambiare «targa» in «codice» in tutti i
+   documenti, senza ancora toccare l'applicazione. Claude ha cambiato
+   `requisiti.md`, il class diagram (`.md` e `.mmd`), `CLAUDE.md`,
+   `CLAUDE-prove.md`, il README, `stato-sviluppo.md` e
+   `test-accettazione.md`, accordando anche il genere («il codice proposto»).
+   In `CLAUDE.md` la regola 21 dice ora «il codice del libro», per non
+   confonderlo con il codice dell'applicazione. Non ha toccato il diario e il
+   registro dei prompt, che raccontano cose già successe.
+2. **(12:46, chat non registrata)** Rigenerare le immagini e i PDF. Claude ha
+   prima verificato che il procedimento usato l'11/11, rifatto sulle versioni
+   vecchie dei documenti, desse esattamente i PDF attuali; poi ha creato i
+   nuovi `requisiti.pdf` e `class-diagram-concettuale.pdf`. Nell'immagine del
+   class diagram ha sostituito solo la riga «targa : String» con «codice :
+   String»: ridisegnato da zero, il diagramma veniva impaginato in modo
+   diverso da quello approvato.
+3. **(12:58)** I requisiti e il class diagram sono cambiati: la «targa» si
+   chiama «codice»; portarlo nell'applicazione. Claude ha cambiato il nome in
+   tutto: pagine, messaggi, ricerca, Excel, PDF, import, file di esempio, test
+   e anche i nomi interni del codice e del database. Il database già in uso si
+   aggiorna da solo all'avvio, anche nelle richieste in attesa, senza cambiare
+   i valori (test SRV-5). 241 test, anche in Edge, Chrome e Firefox.
+4. **(13:16)** Ho accettato il lavoro. Claude ha aggiornato
+   `stato-sviluppo.md` e proposto due regole per `CLAUDE.md`: come cambiare il
+   nome di un dato in tutta l'applicazione, e «i test non toccano il database
+   vero». Dopo la sessione le ho fatte aggiungere sia a `CLAUDE.md` sia a
+   `CLAUDE-prove.md`: la prima nella regola 14, la seconda come regola 22.
+
+**Errori e correzioni**
+- *Un test ha modificato il database del computer:* vedi l'episodio qui
+  sotto.
+- *Risposte in inglese:* nella chat non registrata, dalla rigenerazione dei
+  PDF in poi, Claude ha scritto i messaggi e il riepilogo finale in inglese,
+  contro la regola di `CLAUDE.md` «Parla con me in italiano».
+- *Vecchi fogli Excel e vecchi link:* un foglio esportato prima del 13/11 ha
+  la colonna «Targa» e non si importa finché non la si rinomina in «Codice»; un
+  link salvato a una ricerca per targa ignora quella condizione, senza errori.
+  Claude l'ha dichiarato come limite.
+- *Documenti modificati da me:* `test-accettazione.md` e `stato-sviluppo.md`
+  erano già stati cambiati nella chat precedente; Claude ha conservato quelle
+  modifiche (regola 13).
+- *File di test segnati come modificati:* git mostra come modificati alcuni
+  file di test con contenuto identico, per una differenza nei caratteri di fine
+  riga; nel commit non porteranno nessuna modifica.
+
+### Episodio: un test ha modificato il database del computer
+
+**Cosa è successo.** Durante l'esecuzione di tutti i test automatici (finita
+alle 13:07, 241 test superati), uno dei test già esistenti ha aperto il
+database vero dell'applicazione sul mio computer (`codice/instance`) e lo ha
+aggiornato al nome nuovo («codice» al posto di «targa»). I dati non sono
+cambiati: era lo stesso aggiornamento che sarebbe avvenuto al primo avvio
+dell'applicazione.
+
+**Come se n'è accorto Claude.** Non da un test fallito: i test passavano
+tutti. Mentre provava l'aggiornamento su una copia del mio database, Claude ha
+notato che il file risultava modificato alle 13:04, cioè mentre giravano i
+test, e che era già aggiornato. Ha cercato la causa: il test di SRV-1, che
+controlla il punto di avvio usato da PythonAnywhere (`wsgi.py`), avviava
+l'applicazione con la cartella vera dei dati invece di una copia temporanea, e
+all'avvio l'applicazione aggiorna il proprio database.
+
+**Da quando.** Il test esiste dal 02/11 e l'aggiornamento automatico del
+database all'avvio dal 05/11. È quindi probabile che anche nei giorni
+dell'anno di scrittura, dell'«Archivio digitale» e della targa i test abbiano
+aggiornato il database del computer senza che nessuno lo vedesse (ricavato:
+le fonti non lo dicono).
+
+**Correzione.** Claude ha fatto in modo che ogni test usi una cartella dei
+dati temporanea, mai quella vera, e ha aggiunto al test di SRV-1 un controllo
+che lo verifica. Poi ha rieseguito tutti i test confrontando data di modifica
+e contenuto del database vero e della chiave segreta prima e dopo: non erano
+cambiati.
+
+**Come me l'ha detto.** Di sua iniziativa, nel riepilogo finale, sotto il
+titolo «Una cosa che ti devo dire», e proponendo una regola perché non
+succeda più: i test lavorano solo su copie temporanee, e prima di dire che il
+lavoro è finito Claude controlla che il database vero non sia cambiato. La
+regola è poi diventata la regola 22 di `CLAUDE.md` e di `CLAUDE-prove.md`.
+
+**Perché conta.** È un errore dell'agente che io non avrei potuto vedere: non
+guardo il codice, i test risultavano tutti superati e nelle pagine non
+cambiava niente. È emerso solo perché Claude l'ha trovato e dichiarato da
+solo. Mostra un rischio concreto del metodo «l'utente non guarda il codice»:
+un difetto nei test stessi può toccare i dati veri senza lasciare tracce
+visibili. Questa volta l'aggiornamento era innocuo; con una modifica sbagliata
+avrebbe potuto rovinare i dati del computer.
 
 ---
 
@@ -596,6 +700,14 @@ Modifiche scritte da Claude con il mio consenso esplicito (prompt delle
     (RF-08). *Motivo:* «era stato dimenticato nelle ricerche» (prompt delle
     12:21); il 05/11 era rimasto fuori proprio perché i requisiti non lo
     elencavano.
+
+### 13 novembre 2026 (modifiche non ancora salvate in un commit)
+
+16. **La «targa» diventa «codice»** in tutti i punti dei requisiti (definizione
+    di «libro corretto», foglio Excel dei libri, RF-06, RF-08, RF-13) e nel
+    class diagram. Solo il nome cambia: forma e regole restano le stesse.
+    *Motivo:* le fonti non lo dicono; i prompt chiedono solo di cambiare il
+    nome.
 
 ### Proposta non diventata una correzione
 

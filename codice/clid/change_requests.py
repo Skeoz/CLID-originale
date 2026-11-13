@@ -154,8 +154,8 @@ def _execute(db, request):
 
 def _execute_book(db, operation, book_id, data):
     if operation == "add":
-        if "plate" not in data:  # asked before plates existed: the first free plate
-            data = {**data, "plate": books.suggested_plate(db)}
+        if "code" not in data:  # asked before codes existed: the first free code
+            data = {**data, "code": books.suggested_code(db)}
         clean, errors = books.validate(db, data)
         _check(errors)
         books.insert(db, clean)

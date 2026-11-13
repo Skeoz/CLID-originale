@@ -142,7 +142,12 @@ Regole:
     contrario), lo segnala senza modificare i documenti di input. Non sono
     differenze da segnalare la descrizione dei dati, che sta solo nel class
     diagram, e le regole di inserimento e la password, che stanno solo nei
-    requisiti.
+    requisiti. Quando un dato cambia solo nome, Claude lo cambia in tutto:
+    pagine, messaggi, Excel, PDF, import, file di esempio, test, e anche i
+    nomi nel codice e nel database. I dati già salvati si aggiornano da soli,
+    anche nelle richieste in attesa, senza cambiare i valori. Un test
+    automatico controlla che il nome vecchio non compaia più. I documenti che
+    raccontano lo sviluppo già fatto restano come sono.
 15. Modifiche chieste dopo aver provato l'applicazione: quando l'utente o la
     professoressa chiedono di cambiare l'interfaccia, Claude applica la
     modifica anche se è diversa dai mockup, senza modificare i mockup; la
@@ -175,5 +180,9 @@ Regole:
     restano gli stessi da una richiesta all'altra, e Claude li ricorda alla
     fine di ogni richiesta.
 21. Valori proposti dall'applicazione: quando l'applicazione propone un valore
-    che deve essere unico (per esempio la targa), tiene conto anche delle
+    che deve essere unico (per esempio il codice del libro), tiene conto anche delle
     richieste in attesa, così due richieste non ricevono lo stesso valore.
+22. I test non toccano i dati veri: i test automatici non aprono mai il
+    database e i file che l'applicazione usa quando viene avviata, ma lavorano
+    sempre su copie temporanee. Prima di dire che il lavoro è finito, Claude
+    controlla che dopo i test i dati veri non siano cambiati.

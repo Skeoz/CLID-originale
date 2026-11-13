@@ -1,7 +1,13 @@
-"""SRV-1 (automated part): CLID on a server such as PythonAnywhere; SRV-2..SRV-4: update of an existing database."""
+"""SRV-1 (automated part): CLID on a server such as PythonAnywhere; SRV-2..SRV-5: update of an existing database."""
 import json
+import re
 import shutil
+import sqlite3
+import sys
 from datetime import datetime
+from pathlib import Path
+
+import pytest
 
 from clid import books, clock, create_app, db, exporting
 from clid.views import auth
@@ -50,7 +56,7 @@ def test_srv_1_visitatori_dietro_il_proxy(sample_database, tmp_path):
 
 
 def test_srv_2_aggiornamento_del_database(sample_database, tmp_path):
-    """A database created before the year of writing (and the plate) existed gets the new columns at the start;
+    """A database created before the year of writing (and the code) existed gets the new columns at the start;
     its data stay."""
     path = tmp_path / "clid.sqlite3"
     shutil.copy(sample_database, path)
@@ -58,9 +64,9 @@ def test_srv_2_aggiornamento_del_database(sample_database, tmp_path):
     try:
         book = old.execute("SELECT id FROM books WHERE title = 'Il linguaggio C'").fetchone()[0]
         request = dict(books.load_data(old, book), title="Un libro chiesto prima", isbn=None, original=None)
-        del request["written_year"], request["plate"]  # an addition asked before the year of writing existed
-        old.execute("DROP INDEX books_plate")
-        old.execute("ALTER TABLE books DROP COLUMN plate")
+        del request["written_year"], request["code"]  # an addition asked before the year of writing existed
+        old.execute("DROP INDEX books_code")
+        old.execute("ALTER TABLE books DROP COLUMN code")
         old.execute("ALTER TABLE books DROP COLUMN written_year")
         old.execute("INSERT INTO requests (user_id, created_at, operation, entity, name, data) VALUES "
                     "((SELECT id FROM users WHERE username = 'luca.neri'), '2026-10-27T10:00:00', 'add', 'book', "
@@ -77,7 +83,7 @@ def test_srv_2_aggiornamento_del_database(sample_database, tmp_path):
     request_id = Data(app).request_id("Un libro chiesto prima")
     assert "è stato inserito nel catalogo" in page_text(browser.post(f"/richieste/{request_id}/approva"))
     assert Data(app).book_data(Data(app).book("Un libro chiesto prima"))["written_year"] is None
-    assert Data(app).book_data(Data(app).book("Un libro chiesto prima"))["plate"] == "A015"
+    assert Data(app).book_data(Data(app).book("Un libro chiesto prima"))["code"] == "A015"
     browser.logout()
     browser.login("giulia.bianchi")
     form = Data(app).book_form(book, written_year="1988")
@@ -122,17 +128,17 @@ def test_srv_3_locazioni_speciali_nel_database_esistente(sample_database, tmp_pa
     assert browser.text("/dati/locazioni").count("locazione speciale: non si modifica e non si elimina") == 2
 
 
-def test_srv_4_targhe_nel_database_esistente(sample_database, tmp_path):
-    """A database created before plates existed: every book gets one, in the order the books were inserted."""
+def test_srv_4_codici_nel_database_esistente(sample_database, tmp_path):
+    """A database created before codes existed: every book gets one, in the order the books were inserted."""
     path = tmp_path / "clid.sqlite3"
     shutil.copy(sample_database, path)
     old = db.connect(path)
     try:
         book = old.execute("SELECT id FROM books WHERE title = 'Il linguaggio C'").fetchone()[0]
         request = dict(books.load_data(old, book), title="Un libro chiesto prima", isbn=None, original=None)
-        del request["plate"]  # an addition asked before plates existed
-        old.execute("DROP INDEX books_plate")
-        old.execute("ALTER TABLE books DROP COLUMN plate")
+        del request["code"]  # an addition asked before codes existed
+        old.execute("DROP INDEX books_code")
+        old.execute("ALTER TABLE books DROP COLUMN code")
         old.execute("INSERT INTO requests (user_id, created_at, operation, entity, name, data) VALUES "
                     "((SELECT id FROM users WHERE username = 'luca.neri'), '2026-10-27T10:00:00', 'add', 'book', "
                     "'Un libro chiesto prima', ?)", (json.dumps(request),))
@@ -143,19 +149,99 @@ def test_srv_4_targhe_nel_database_esistente(sample_database, tmp_path):
     create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
     data = Data(app)
     after = [dict(row) for row in data.all("SELECT * FROM books ORDER BY id")]
-    assert [row.pop("plate") for row in after] == [f"A{number:03d}" for number in range(1, 15)]
+    assert [row.pop("code") for row in after] == [f"A{number:03d}" for number in range(1, 15)]
     assert after == before  # the other data do not change
-    assert data.count("sqlite_master", "type = 'index' AND name = 'books_plate'") == 1  # plates stay unique
+    assert data.count("sqlite_master", "type = 'index' AND name = 'books_code'") == 1  # codes stay unique
     browser = Browser(app)
-    assert "Targa A003 Edizione 2" in browser.text(f"/libri/{book}")
+    assert "Codice A003 Edizione 2" in browser.text(f"/libri/{book}")
     browser.login("admin")
-    assert "Targa — Edizione 2 Anno di pubblicazione 2004" in browser.text("/richieste")
+    assert "Codice — Edizione 2 Anno di pubblicazione 2004" in browser.text("/richieste")
     request_id = data.request_id("Un libro chiesto prima")
     assert "è stato inserito nel catalogo" in page_text(browser.post(f"/richieste/{request_id}/approva"))
-    assert data.book_data(data.book("Un libro chiesto prima"))["plate"] == "A015"  # the first free plate
+    assert data.book_data(data.book("Un libro chiesto prima"))["code"] == "A015"  # the first free code
     browser.logout()
     browser.login("giulia.bianchi")
-    assert 'name="plate" value="A016"' in browser.get("/libri/nuovo").get_data(as_text=True)
+    assert 'name="code" value="A016"' in browser.get("/libri/nuovo").get_data(as_text=True)
+
+
+def test_srv_5_dalla_targa_al_codice(sample_database, tmp_path):
+    """A database of the version where the code was called plate («Targa»): the column, its index and the data of
+    the requests take the new name at the start; no value changes."""
+    path = tmp_path / "clid.sqlite3"
+    shutil.copy(sample_database, path)
+    app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    data, browser = Data(app), Browser(app)
+    c_book, os_book = data.book("Il linguaggio C"), data.book("Modern Operating Systems")
+    browser.login("giulia.bianchi")  # two pending requests with a code: A015 for a new book, A011 -> B001
+    form = data.new_book_form(title="Algoritmi e programmazione")
+    assert "Richiesta registrata" in page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
+    browser.post(f"/libri/{os_book}/modifica", {**data.book_form(os_book, code="B001"), "azione": "conferma"})
+    old = db.connect(path)  # the database as the version with the plate left it
+    try:
+        old.execute("ALTER TABLE books RENAME COLUMN code TO plate")
+        old.execute("DROP INDEX books_code")
+        old.execute("CREATE UNIQUE INDEX books_plate ON books (plate)")
+        for request_id, text in old.execute("SELECT id, data FROM requests WHERE entity = 'book'").fetchall():
+            old.execute("UPDATE requests SET data = ? WHERE id = ?", (text.replace('"code"', '"plate"'), request_id))
+        books_before = [dict(row) for row in old.execute("SELECT * FROM books ORDER BY id")]
+        requests_before = [dict(row) for row in old.execute("SELECT * FROM requests ORDER BY id")]
+    finally:
+        old.close()
+    assert sum('"plate"' in request["data"] for request in requests_before) == 2
+
+    app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
+    data, browser = Data(app), Browser(app)
+    books_after = [dict(row) for row in data.all("SELECT * FROM books ORDER BY id")]
+    columns = [("code" if column == "plate" else column) for column in books_before[0]]  # in the same place
+    assert list(books_after[0]) == columns and books_after[0]["code"] == "A001"
+    assert [list(row.values()) for row in books_after] == [list(row.values()) for row in books_before]
+    requests_after = [dict(row) for row in data.all("SELECT * FROM requests ORDER BY id")]
+    assert requests_after == [{**row, "data": row["data"].replace('"plate"', '"code"')} for row in requests_before]
+    schema = data.value("SELECT sql FROM sqlite_master WHERE name = 'books'")
+    assert "plate" not in schema and "code" in schema
+    assert data.count("sqlite_master", "type = 'index' AND name = 'books_code'") == 1
+    assert data.count("sqlite_master", "type = 'index' AND name = 'books_plate'") == 0
+    connection = db.connect(path)  # the database still refuses a wrong code and two books with the same code
+    try:
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute("UPDATE books SET code = 'AB12' WHERE id = ?", (c_book,))
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute("UPDATE books SET code = 'A001' WHERE id = ?", (c_book,))
+    finally:
+        connection.close()
+
+    pages = [browser.get(f"/libri/{c_book}")]
+    assert "Codice A003 Edizione 2" in page_text(pages[-1])
+    browser.login("giulia.bianchi")
+    pages.append(browser.get("/libri/nuovo"))
+    assert '<label for="f-code">Codice <span class="req">*</span></label>' in pages[-1].get_data(as_text=True)
+    assert 'name="code" value="A016"' in pages[-1].get_data(as_text=True)  # A015 is in the pending request
+    pages.append(browser.get("/richieste/mie"))
+    assert "Codice A015" in page_text(pages[-1]) and "Dato Prima Dopo Codice A011 B001" in page_text(pages[-1])
+    pages.append(browser.post(f"/libri/{os_book}/modifica", data.book_form(os_book, code="A001")))
+    assert "Un altro libro ha già questo codice: «The Art of Computer Programming." in page_text(pages[-1])
+    browser.logout()
+    browser.login("admin")
+    pages.append(browser.get("/richieste"))
+    for name in ("Algoritmi e programmazione", "Modern Operating Systems"):
+        pages.append(browser.post(f"/richieste/{data.request_id(name)}/approva"))
+        assert "Richiesta approvata" in page_text(pages[-1]), name
+    assert data.book_data(data.book("Algoritmi e programmazione"))["code"] == "A015"
+    assert data.book_data(os_book)["code"] == "B001"
+    pages += [browser.get(url) for url in ("/", "/ricerca", f"/libri/{os_book}")]
+    for response in pages:
+        assert not re.search(r"targ[ah]", response.get_data(as_text=True), re.IGNORECASE), response.request.path
+
+
+def test_srv_5_nessuna_targa_nei_testi():
+    """No text of the application (pages, messages, Excel, PDF) still says «targa»: the datum is the «codice»."""
+    folder = Path(__file__).resolve().parent.parent / "clid"
+    found = [f"{path.relative_to(folder)}:{number}"
+             for path in sorted(folder.rglob("*")) if path.suffix in (".py", ".html", ".js", ".sql", ".css")
+             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+             if re.search(r"targ[ah]", line, re.IGNORECASE)]
+    assert found == []
 
 
 def test_srv_1_orario_italiano(monkeypatch):
@@ -171,8 +257,11 @@ def test_pdf_senza_caratteri_unicode():
     assert document.safe("2019/20–2022/23 — «Libro» l’autore…") == "2019/20-2022/23 - «Libro» l'autore..."
 
 
-def test_srv_1_ingresso_wsgi():
+def test_srv_1_ingresso_wsgi(tmp_path):
     """PythonAnywhere starts the site from wsgi.py: behind its proxy, with the session cookie only over HTTPS."""
+    sys.modules.pop("wsgi", None)  # imported now, with the instance folder of the test
     import wsgi
     assert wsgi.application.config["SESSION_COOKIE_SECURE"] is True
     assert wsgi.application.wsgi_app.__class__.__name__ == "ProxyFix"
+    # the test does not open the real database (codice/instance), it would update it
+    assert Path(wsgi.application.config["DATABASE"]) == tmp_path / "instance" / "clid.sqlite3"

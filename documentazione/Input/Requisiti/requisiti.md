@@ -35,8 +35,8 @@ Un **anno accademico** va dal 1° novembre di un anno al 31 ottobre dell'anno su
 **Libro corretto**  
 Un libro è **corretto** se:
 
-- la targa è formata da una lettera maiuscola da A a Z seguita da tre cifre (per esempio A001);
-- nessun altro libro ha la stessa targa;
+- il codice è formato da una lettera maiuscola da A a Z seguita da tre cifre (per esempio A001);
+- nessun altro libro ha lo stesso codice;
 - l'edizione è maggiore o uguale a 1;
 - l'anno di pubblicazione è maggiore o uguale a 1942 e non successivo all'anno in corso;
 - l'anno di scrittura, se presente, è maggiore o uguale a 1942 e non successivo all'anno di pubblicazione;
@@ -68,7 +68,7 @@ Il **libro in evidenza** è un libro scelto a caso, a ogni visita della pagina i
 **Foglio Excel dei libri**  
 Un foglio Excel con una riga per libro e, nella prima riga, i nomi di queste colonne, in quest'ordine:
 
-- **Targa**;
+- **Codice**;
 - **Titolo**;
 - **Autori**: nell'ordine, separati da punto e virgola, ognuno nella forma "Cognome, Nome" oppure "Cognome", seguita, se l'autore ha la data di nascita, dalla data tra parentesi nella forma GG/MM/AAAA;
 - **Edizione**;
@@ -166,7 +166,7 @@ Chiunque può vedere tutti i dati di un libro selezionato o del libro in evidenz
 Chiunque può vedere tutti i libri, con una ricerca senza condizioni: i libri selezionati diventano tutti i libri.
 
 **RF-06 Ricerca per testo**  
-Chiunque può cercare un testo: i libri selezionati diventano tutti i libri che lo contengono, senza distinguere maiuscole e minuscole, nella targa, nel titolo, nel nome o cognome di un autore, nell'edizione, nell'anno di pubblicazione, nell'anno di scrittura, nella locazione, nell'editore, nell'ISBN, nel titolo del libro di cui sono la traduzione, nel donatore o nelle note.
+Chiunque può cercare un testo: i libri selezionati diventano tutti i libri che lo contengono, senza distinguere maiuscole e minuscole, nel codice, nel titolo, nel nome o cognome di un autore, nell'edizione, nell'anno di pubblicazione, nell'anno di scrittura, nella locazione, nell'editore, nell'ISBN, nel titolo del libro di cui sono la traduzione, nel donatore o nelle note.
 
 **RF-07 Ricerca per tag**  
 Chiunque può cercare indicando tag richiesti e tag vietati: i libri selezionati diventano tutti i libri che rientrano in tutti i tag richiesti e in nessun tag vietato.
@@ -174,7 +174,7 @@ Chiunque può cercare indicando tag richiesti e tag vietati: i libri selezionati
 **RF-08 Ricerca per condizioni**  
 Chiunque può cercare indicando condizioni su uno o più dati del libro: i libri selezionati diventano tutti i libri che soddisfano tutte le condizioni. Le condizioni possibili sono:
 
-- targa, titolo, ISBN, note: contengono un testo, senza distinguere maiuscole e minuscole;
+- codice, titolo, ISBN, note: contengono un testo, senza distinguere maiuscole e minuscole;
 - autori: comprendono gli autori indicati;
 - editore, donatore, locazione, libro di cui è la traduzione: sono quelli indicati;
 - edizione, anno di pubblicazione, anno di scrittura: sono uguali a un valore, maggiori di un valore, minori di un valore oppure compresi in un intervallo, estremi compresi;
@@ -196,7 +196,7 @@ Chiunque può esportare tutti i libri selezionati, nel loro ordine e con tutti i
 ### 3.3 Libri
 
 **RF-13 Inserire un libro**  
-Un contributore può chiedere di inserire un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; autori, editore, donatore e locazione possono essere anche nuovi. L'applicazione suggerisce come targa la prima che nessun libro ha, nell'ordine A001, A002, …, A999, B001, …, Z999. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro è un possibile duplicato di un libro presente, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+Un contributore può chiedere di inserire un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; autori, editore, donatore e locazione possono essere anche nuovi. L'applicazione suggerisce come codice il primo che nessun libro ha, nell'ordine A001, A002, …, A999, B001, …, Z999. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro è un possibile duplicato di un libro presente, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
 **RF-14 Modificare un libro**  
 Un contributore può chiedere di modificare tutti i dati di un libro, con autori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; autori, editore, donatore e locazione possono essere anche nuovi. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro modificato è un possibile duplicato di un altro libro, prima della conferma l'applicazione lo segnala e chiede se proseguire.

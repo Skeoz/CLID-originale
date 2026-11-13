@@ -16,7 +16,7 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Se mi dai comandi da terminale, dammeli per Windows (PowerShell).
 
 ## Il dominio (riassunto — i dettagli sono in `documentazione/Input/Requisiti/requisiti.md`)
-- Un libro ha: targa (unica, per esempio A001), titolo, autore/i, edizione, anno di pubblicazione, anno di
+- Un libro ha: codice (unico, per esempio A001), titolo, autore/i, edizione, anno di pubblicazione, anno di
   scrittura (facoltativo), editore, tag (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
   che scuola si può usare), locazione (dove si trova), traduzione di (un altro
   libro), anni accademici di utilizzo, donatore (chi lo ha donato alla biblioteca).
@@ -136,7 +136,13 @@ Regole:
     contrario), lo segnala senza modificare i documenti di Input. Non sono
     differenze da segnalare la descrizione dei dati, che sta solo nel class
     diagram, e le regole di inserimento e la password, che stanno solo nei
-    requisiti.
+    requisiti. Quando un dato cambia solo nome (per esempio da «targa» a
+    «codice»), Claude lo cambia in tutto: pagine, messaggi, Excel, PDF,
+    import, file di esempio, test, e anche i nomi nel codice e nel database.
+    Il database già in uso si aggiorna da solo, anche nelle richieste in
+    attesa, senza cambiare i valori. Un test automatico controlla che il nome
+    vecchio non compaia più. I documenti storici (diario, registro dei prompt)
+    restano come sono.
 15. Modifiche chieste dopo le prove: quando l'utente o la professoressa
     chiedono di cambiare l'interfaccia, Claude applica la modifica anche se è
     diversa dai mockup, senza modificare i mockup; la scrive come test UI-n in
@@ -172,5 +178,9 @@ Regole:
     PythonAnywhere non si aggiorna da solo, con i passi per caricare la nuova
     versione.
 21. Valori proposti dall'applicazione: quando l'applicazione propone un valore
-    che deve essere unico (per esempio la targa), tiene conto anche delle
+    che deve essere unico (per esempio il codice del libro), tiene conto anche delle
     richieste in attesa, così due richieste non ricevono lo stesso valore.
+22. I test non toccano il database vero: i test automatici non aprono mai il
+    database e i file della cartella codice/instance, ma lavorano sempre su
+    copie temporanee. Prima di dire che il lavoro è finito, Claude controlla
+    che dopo i test quel database non sia cambiato.
