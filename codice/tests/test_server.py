@@ -112,7 +112,7 @@ def test_srv_3_locazioni_speciali_nel_database_esistente(sample_database, tmp_pa
     data = Data(create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True}))
     create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
     assert [tuple(row) for row in data.all("SELECT name FROM locations WHERE special = 1 ORDER BY name")] == [
-        ("Archivio digitale",), ("non presente al momento",)]
+        ("Archivio digitale",), ("Non presente al momento",)]
     assert data.count("locations") == 8 and data.count("books") == 14
     assert data.count("books", "location_id = ?", data.location("Archivio digitale")) == 2
     # «Archivio digitale» did not exist (its books were somewhere else)
@@ -242,6 +242,94 @@ def test_srv_5_nessuna_targa_nei_testi():
              for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
              if re.search(r"targ[ah]", line, re.IGNORECASE)]
     assert found == []
+
+
+def test_srv_6_curatori_e_traduttori_nel_database_esistente(sample_database, tmp_path):
+    """A database of the version without curators and translators gets their tables, and its table of the requests
+    accepts requests about them; no value changes, also in the pending requests."""
+    path = tmp_path / "clid.sqlite3"
+    shutil.copy(sample_database, path)
+    old = db.connect(path)  # the database as the version without curators and translators left it
+    try:
+        book = old.execute("SELECT id FROM books WHERE title = 'Il linguaggio C'").fetchone()[0]
+        request = dict(books.load_data(old, book), title="Un libro chiesto prima", code="B001", isbn=None, original=None)
+        del request["curators"], request["translators"]  # an addition asked before curators and translators existed
+        old.execute("INSERT INTO requests (user_id, created_at, operation, entity, name, data) VALUES "
+                    "((SELECT id FROM users WHERE username = 'luca.neri'), '2026-10-27T10:00:00', 'add', 'book', "
+                    "'Un libro chiesto prima', ?)", (json.dumps(request),))
+        for table in ("book_curators", "book_translators", "curators", "translators"):
+            old.execute(f"DROP TABLE {table}")
+        statement = db.schema_statement("requests")
+        old_statement = statement.replace("'curator', 'translator', ", "")
+        assert old_statement != statement
+        old.execute(old_statement.replace("CREATE TABLE requests", "CREATE TABLE requests_old"))
+        old.execute("INSERT INTO requests_old SELECT * FROM requests")
+        old.execute("DROP TABLE requests")
+        old.execute("ALTER TABLE requests_old RENAME TO requests")
+        old.execute("DELETE FROM sqlite_sequence WHERE name LIKE 'requests%'")
+        old.execute("INSERT INTO sqlite_sequence (name, seq) VALUES ('requests', 20)")  # requests deleted before
+        with pytest.raises(sqlite3.IntegrityError):  # the old table refuses the requests about a curator
+            old.execute("INSERT INTO requests (user_id, created_at, operation, entity, name, data) VALUES "
+                        "(1, '2026-10-27T10:00:00', 'add', 'curator', 'Carlo Fontana', '{}')")
+        books_before = [dict(row) for row in old.execute("SELECT * FROM books ORDER BY id")]
+        requests_before = [dict(row) for row in old.execute("SELECT * FROM requests ORDER BY id")]
+    finally:
+        old.close()
+
+    app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
+    data, browser = Data(app), Browser(app)
+    assert [dict(row) for row in data.all("SELECT * FROM books ORDER BY id")] == books_before
+    assert [dict(row) for row in data.all("SELECT * FROM requests ORDER BY id")] == requests_before
+    for table in ("curators", "translators", "book_curators", "book_translators"):
+        assert data.count(table) == 0, table
+    assert "'curator', 'translator'" in data.value("SELECT sql FROM sqlite_master WHERE name = 'requests'")
+    assert data.value("SELECT seq FROM sqlite_sequence WHERE name = 'requests'") == 20  # ids are not used again
+    assert data.all("PRAGMA foreign_key_check") == []
+
+    assert "Curatore(i) — Traduttore(i) — Codice A003" in browser.text(f"/libri/{book}")
+    browser.login("giulia.bianchi")
+    assert "Nessun dato." in browser.text("/dati/curatori") and "Nessun dato." in browser.text("/dati/traduttori")
+    browser.post("/dati/curatori/nuovo", {"name": "Carlo Fontana", "azione": "conferma"})
+    browser.post("/dati/traduttori/nuovo", {"name": "Teresa Galli", "azione": "conferma"})
+    assert data.value("SELECT MIN(id) FROM requests WHERE name = 'Carlo Fontana'") == 21
+    translator = browser.post("/libri/traduttore-nuovo", {"name": "Anna Neri"}).get_json()["option"]["id"]
+    os_book = data.book("Modern Operating Systems")
+    browser.post(f"/libri/{os_book}/modifica", {**data.book_form(os_book, translator=[translator]), "azione": "conferma"})
+    browser.logout()
+    browser.login("admin")
+    assert "Un libro chiesto prima" in browser.text("/richieste")
+    assert "Curatore(i) — Traduttore(i) — Codice B001" in browser.text("/richieste")
+    for row in data.all("SELECT id, name FROM requests WHERE status = 'pending' ORDER BY id"):
+        page = page_text(browser.post(f"/richieste/{row['id']}/approva"))
+        assert "Richiesta approvata" in page, (row["name"], page)
+    assert data.count("requests", "status = 'pending'") == 0
+    assert data.curator("Carlo Fontana") and data.translator("Teresa Galli")
+    assert data.book_data(os_book)["translators"] == [data.translator("Anna Neri")]
+    assert data.book_data(data.book("Un libro chiesto prima"))["translators"] == []
+
+
+def test_srv_7_non_presente_al_momento_nel_database_esistente(sample_database, tmp_path):
+    """A database where the special location is written with a small letter: it takes the new name, with the same id
+    and the same books; nothing else changes."""
+    path = old_database(sample_database, tmp_path / "minuscola",
+                        "UPDATE locations SET name = 'non presente al momento' WHERE name = 'Non presente al momento'")
+    connection = db.connect(path)
+    try:
+        locations_before = [dict(row) for row in connection.execute("SELECT * FROM locations ORDER BY id")]
+        books_before = [dict(row) for row in connection.execute("SELECT * FROM books ORDER BY id")]
+    finally:
+        connection.close()
+    app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
+    data = Data(app)
+    expected = [{**row, "name": "Non presente al momento"} if row["name"] == "non presente al momento" else row
+                for row in locations_before]
+    assert [dict(row) for row in data.all("SELECT * FROM locations ORDER BY id")] == expected
+    assert [dict(row) for row in data.all("SELECT * FROM books ORDER BY id")] == books_before
+    assert data.count("locations", "special = 1") == 2
+    book = data.book("Computer Organization and Design")
+    assert "Locazione Non presente al momento" in Browser(app).text(f"/libri/{book}")
 
 
 def test_srv_1_orario_italiano(monkeypatch):

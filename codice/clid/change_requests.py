@@ -8,10 +8,11 @@ from clid import books, clock, entities, tags
 from clid.text import format_date
 
 OPERATION_WORDS = {"add": "Aggiunta", "edit": "Modifica", "delete": "Eliminazione"}
-ENTITY_WORDS = {"book": "di un libro", "author": "di un autore", "publisher": "di un editore",
-                "donor": "di un donatore", "location": "di una locazione", "tag": "di un tag"}
-_SUBJECTS = {"book": "il libro", "author": "l'autore", "publisher": "l'editore", "donor": "il donatore",
-             "location": "la locazione", "tag": "il tag"}
+ENTITY_WORDS = {"book": "di un libro", "author": "di un autore", "curator": "di un curatore",
+                "translator": "di un traduttore", "publisher": "di un editore", "donor": "di un donatore",
+                "location": "di una locazione", "tag": "di un tag"}
+_SUBJECTS = {"book": "il libro", "author": "l'autore", "curator": "il curatore", "translator": "il traduttore",
+             "publisher": "l'editore", "donor": "il donatore", "location": "la locazione", "tag": "il tag"}
 _VERBS = {"add": "inserire", "edit": "modificare", "delete": "eliminare"}
 _PARTICIPLES = {"add": "inserito", "edit": "modificato", "delete": "eliminato"}
 _BUTTONS = {"add": "Chiedi l'inserimento", "edit": "Chiedi la modifica", "delete": "Chiedi l'eliminazione"}

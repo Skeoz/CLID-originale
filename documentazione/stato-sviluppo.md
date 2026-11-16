@@ -7,7 +7,7 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti: RF-01…RF-43, RT-01…RT-04, RNF-01, RNF-02, compresi l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
+| Sviluppati e accettati | tutti: RF-01…RF-44, RT-01…RT-04, RNF-01…RNF-03, compresi i curatori e i traduttori del libro e i nomi «Autore(i)», «Curatore(i)», «Traduttore(i)» (requisiti del 16/11/2026), le informazioni sull'applicazione nella finestra del bottone «i» nella riga del menu (RF-44, UI-13), l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi; curatori e traduttori contano come gli autori), la locazione speciale «Non presente al momento» scritta con la maiuscola (UI-14), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «Non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
 | In corso | nessuno |
 | Da sviluppare | nessuno |
 
@@ -16,15 +16,16 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 | Area | Requisiti | Dove si trovano nell'applicazione |
 |------|-----------|-----------------------------------|
 | Accesso | RF-01 | «Accedi», menu dell'account («Esci») |
-| Consultazione | RF-02…RF-10 | pagina iniziale (con il libro in evidenza scelto a caso), «Tutti i libri», «Ricerca per condizioni», «Libri selezionati», dettaglio del libro |
-| Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati |
-| Libri | RF-13…RF-16 | «Inserisci libro» (con il codice proposto); «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
-| Autori, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati» (le locazioni speciali «non presente al momento» e «Archivio digitale» non hanno «Modifica» né «Elimina») |
+| Consultazione | RF-02…RF-10 | pagina iniziale (con il libro in evidenza scelto a caso), «Tutti i libri», «Ricerca per condizioni» (anche «Curatore(i) comprende» e «Traduttore(i) comprende»), «Libri selezionati», dettaglio del libro (con Curatore(i) e Traduttore(i)) |
+| Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati (con le colonne e le righe Curatore(i) e Traduttore(i)) |
+| Libri | RF-13…RF-16 | «Inserisci libro» (con il codice proposto); «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo curatore», «+ Nuovo traduttore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
+| Autori, curatori, traduttori, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati», schede Autori, Curatori, Traduttori, Editori, Donatori, Locazioni (le locazioni speciali «Non presente al momento» e «Archivio digitale» non hanno «Modifica» né «Elimina») |
 | Tag | RT-01 (contributore), RT-02…RT-04 (amministratore) | «Gestione Dati» → «Tag»; «Tag» |
 | Richieste | RF-29…RF-35 | «Le mie richieste» (schede «In attesa» ed «Esiti»); «Richieste in attesa» |
 | Import da Excel | RF-36 | «Importa da Excel» |
 | Utenti e password | RF-37…RF-43 | «Contributori»; «Il mio account» |
-| Non funzionali | RNF-01, RNF-02 | tutte le schermate |
+| Informazioni | RF-44 | bottone «i» in ogni pagina, nella riga del menu, a destra (sotto «Accedi», o sotto il nome e il ruolo di chi ha fatto l'accesso), che apre la finestra «Informazioni su CLID» |
+| Non funzionali | RNF-01, RNF-02, RNF-03 | tutte le schermate, il foglio Excel e il PDF |
 
 ## Richieste sull'interfaccia (accettate)
 
@@ -91,10 +92,61 @@ Chiesta dall'utente dopo la prova del codice del libro:
   o «Tutti i libri» il riquadro di destra resta (test UI-12). Nel mockup 03 il
   riquadro di destra c'è sempre.
 
+## Curatori, traduttori e informazioni (16/11/2026)
+
+Requisiti e class diagram del 16/11/2026 (confrontati con la versione
+precedente): un libro può avere più curatori e più traduttori, con il solo
+nome, facoltativi e senza ordine; gli autori, i curatori e i traduttori di un
+libro si chiamano «Autore(i)», «Curatore(i)» e «Traduttore(i)» (RNF-03); nuovo
+RF-44 (informazioni sull'applicazione). Tra requisiti e class diagram non ci
+sono vincoli diversi da segnalare: «tutti i curatori (traduttori) hanno nomi
+diversi» è in tutti e due. Sviluppati e accettati dall'utente il 16/11/2026,
+con le scelte elencate in «Scelte confermate dall'utente».
+
+Differenze dai mockup:
+
+- in ogni pagina c'è il bottone «i» (una «i» in un cerchio) nella riga del
+  menu, a destra, alla stessa altezza di «Tutti i libri», sotto «Accedi» o
+  sotto il nome e il ruolo di chi ha fatto l'accesso; apre la finestra
+  «Informazioni su CLID» (descrizione dell'applicazione e significato di tutti
+  i dati di un libro), che si chiude con «Chiudi» o con Esc;
+- nel modulo del libro (mockup 07) «Autore(i)» non sta più accanto al titolo:
+  c'è un riquadro «Autore(i), curatore(i) e traduttore(i)» con le tre caselle
+  una accanto all'altra, ognuna con il suo bottone «+ Nuovo …»; allo stesso
+  modo la ricerca per condizioni (mockup 02) ha il riquadro con «Autore(i)
+  comprende», «Curatore(i) comprende» e «Traduttore(i) comprende» (prima «Gli
+  autori comprendono»);
+- nei riquadri dove i nomi dei dati sono tutti in maiuscolo (dettaglio del
+  libro, dati delle richieste) si legge «AUTORE(i)», «CURATORE(i)»,
+  «TRADUTTORE(i)»: la «(i)» resta minuscola, per non sembrare un numero romano.
+
+Chieste dall'utente dopo la prova di curatori e traduttori (sviluppate e
+accettate il 16/11/2026):
+
+- curatori e traduttori contano per i possibili duplicati, come gli autori
+  (test RF-13.16): nel primo caso servono anche gli stessi curatori e gli
+  stessi traduttori, nel secondo caso sono tra i dati che possono essere
+  diversi (al massimo due). L'utente l'ha poi scritto anche nella sezione 2.2
+  di `requisiti.md` («Possibile duplicato»);
+- la descrizione della finestra «Informazioni» inizia con «CLID (Collezione
+  Libri di Informatica per la Didattica) è il catalogo dei libri di
+  informatica di cui l'università è in possesso e che usa per insegnare la
+  materia.»; il secondo paragrafo (a che cosa serve l'applicazione) resta;
+- la «i» delle informazioni sta sotto la riga che separa il nome
+  dell'applicazione dal menu, nella riga del menu, alla stessa altezza di
+  «Tutti i libri» (test UI-13); prima era subito sotto «Accedi»;
+- la locazione speciale si scrive «Non presente al momento», con la
+  maiuscola, in tutte le pagine, i messaggi, la finestra delle informazioni,
+  il foglio Excel e il PDF (test UI-14). Il database già in uso (anche
+  quello del sito pubblicato) si aggiorna da solo all'avvio: la locazione
+  cambia solo il nome, resta speciale e i suoi libri restano lì (test SRV-7);
+  nell'import la locazione scritta con le minuscole è quella speciale e non ne
+  viene aggiunta un'altra.
+
 ## Pubblicazione
 
 Il sito è pubblicato su PythonAnywhere ed è stato provato da un altro
-computer (test SRV-1). Le istruzioni sono nel README.
+computer (test SRV-1).
 
 ## Scelte confermate dall'utente
 
@@ -179,7 +231,37 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
   collegamento salvato a una ricerca con la vecchia condizione sulla targa
   ignora quella condizione;
 - nella ricerca per condizioni, per edizione, anno di pubblicazione e anno di
-  scrittura la scelta («uguale a», «compreso tra»…) sta sopra i due valori.
+  scrittura la scelta («uguale a», «compreso tra»…) sta sopra i due valori;
+- curatori e traduttori (dal 16/11/2026) non hanno un ordine (class diagram):
+  sono mostrati in ordine alfabetico nel dettaglio, nelle richieste, nel PDF e
+  nel foglio Excel; cambiare solo l'ordine in cui si scelgono non è una
+  modifica del libro;
+- curatori e traduttori si trovano con la ricerca per testo e con la ricerca
+  per condizioni; contano per i possibili duplicati (chiesto dall'utente, vedi
+  sopra); non compaiono nell'elenco dei libri selezionati, nell'ordinamento e
+  nel riquadro del libro in evidenza, perché i requisiti (RF-02, RF-03, RF-10)
+  non li elencano lì;
+- nel modulo del libro si possono aggiungere più curatori e più traduttori
+  nuovi nella stessa richiesta (editore, locazione e donatore nuovi invece
+  sono al massimo uno); due nuovi con lo stesso nome non sono ammessi, come per
+  gli autori; sono controllati di nuovo quando l'amministratore approva;
+- «Autore(i)», «Curatore(i)» e «Traduttore(i)» sono i nomi dei dati di un
+  libro (etichette, colonne, righe del PDF); restano invece «Autori»,
+  «Curatori» e «Traduttori» per le schede di «Gestione Dati», che elencano
+  tutti gli autori, curatori e traduttori del catalogo, e le parole nelle frasi
+  (per esempio «Scegli almeno un autore.» e il suggerimento «Cerca nel codice,
+  nel titolo, negli autori…» nella casella della ricerca);
+- un foglio Excel esportato prima del 16/11/2026 (con la colonna «Autori» e
+  senza «Curatore(i)» e «Traduttore(i)») non si importa: l'applicazione elenca
+  le colonne giuste; basta rinominare la colonna in «Autore(i)» e aggiungere
+  dopo di essa le due colonne, anche vuote;
+- un database creato prima di curatori e traduttori (anche quello del sito
+  pubblicato) si aggiorna da solo all'avvio: riceve le tabelle nuove, vuote, e
+  la tabella delle richieste accetta anche le richieste su curatori e
+  traduttori; nessun dato cambia, anche nelle richieste in attesa. I libri già
+  salvati non hanno curatori né traduttori: si aggiungono con «Modifica»;
+- i dati di esempio hanno curatori e traduttori con nomi inventati (Giorgio
+  Valli, Paola Conti; Laura Ferri, Marco Gallo, Francesca Moretti).
 
 ## Limiti noti
 
@@ -188,8 +270,11 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
 - Il piano gratuito di PythonAnywhere spegne il sito se non viene prolungato
   almeno una volta al mese (pannello «Web»).
 - Il sito pubblicato non si aggiorna da solo: dopo ogni modifica il codice va
-  caricato di nuovo (istruzioni nel README).
+  caricato di nuovo.
 - La password dimenticata dell'amministratore non è gestita, come dicono i
   requisiti.
 - Nelle caselle della password il browser può proporre le password salvate:
   dipende dal gestore delle password del browser.
+- Il bottone «i» delle informazioni, come le finestre «+ Nuovo …» del modulo
+  del libro, funziona solo con JavaScript attivo nel browser (lo è sempre,
+  salvo che venga spento apposta).

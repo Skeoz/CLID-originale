@@ -44,6 +44,11 @@ mockup mostrano altro.
   in una finestra in primo piano (pop-up) sopra la pagina da cui si arriva;
   il tasto Esc equivale ad «Annulla». I messaggi di esito (verdi e rossi)
   restano in alto nella pagina.
+- Le informazioni sull'applicazione (RF-44) compaiono in una finestra in
+  primo piano (pop-up), che si apre con un bottone a forma di «i» in ogni
+  pagina nella riga del menu, a destra, alla stessa altezza di «Tutti i libri»
+  (sotto «Accedi» o sotto il nome e il ruolo). Si chiude con «Chiudi» o con
+  il tasto Esc.
 - Dopo un'operazione l'utente resta dove sta lavorando (modulo vuoto dopo un
   inserimento, dettaglio dopo una modifica, elenco dopo un'eliminazione, o
   pagina iniziale se si è eliminato il libro in evidenza), con il messaggio
@@ -147,7 +152,11 @@ Regole:
     nomi nel codice e nel database. I dati già salvati si aggiornano da soli,
     anche nelle richieste in attesa, senza cambiare i valori. Un test
     automatico controlla che il nome vecchio non compaia più. I documenti che
-    raccontano lo sviluppo già fatto restano come sono.
+    raccontano lo sviluppo già fatto restano come sono. Allo stesso modo,
+    quando l'utente cambia il modo di scrivere un valore fisso
+    dell'applicazione (per esempio il nome di una locazione speciale), Claude
+    lo cambia ovunque, anche nei dati già salvati, con un test che controlla
+    che la scritta vecchia non compaia più.
 15. Modifiche chieste dopo aver provato l'applicazione: quando l'utente o la
     professoressa chiedono di cambiare l'interfaccia, Claude applica la
     modifica anche se è diversa dai mockup, senza modificare i mockup; la
@@ -161,7 +170,8 @@ Regole:
     aspetto, gli stessi messaggi e gli stessi controlli.
 17. Dati nuovi e dati esistenti: un dato nuovo del libro va portato in tutte
     le funzioni (modulo, controlli anche quando l'amministratore approva,
-    dettaglio, richieste, Excel, PDF, import, dati di esempio). Ogni modifica
+    dettaglio, richieste, Excel, PDF, import, dati di esempio, finestra
+    «Informazioni»). Ogni modifica
     ai dati o alle loro regole funziona anche con i dati già salvati, che si
     aggiornano da soli senza perdere niente, con un test automatico. I dati
     già salvati non vengono cambiati senza dirlo all'utente. Se il dato nuovo

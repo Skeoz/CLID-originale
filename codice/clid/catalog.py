@@ -18,11 +18,15 @@ def load_books(db, book_id=None):
         JOIN locations l ON l.id = b.location_id
         LEFT JOIN donors d ON d.id = b.donor_id
         LEFT JOIN books o ON o.id = b.original_id {where}""", params).fetchall()
-    books = {row["id"]: dict(row, authors=[], tags=[], periods=[]) for row in rows}
+    books = {row["id"]: dict(row, authors=[], curators=[], translators=[], tags=[], periods=[]) for row in rows}
     book_filter = "WHERE x.book_id = ?" if book_id is not None else ""
     for row in db.execute(f"SELECT x.book_id, a.* FROM book_authors x JOIN authors a ON a.id = x.author_id "
                           f"{book_filter} ORDER BY x.book_id, x.position", params):
         books[row["book_id"]]["authors"].append(dict(row))
+    for key, kind in (("curators", "curator"), ("translators", "translator")):
+        for row in db.execute(f"SELECT x.book_id, t.id, t.name FROM book_{key} x JOIN {key} t ON t.id = x.{kind}_id "
+                              f"{book_filter}", params):
+            books[row["book_id"]][key].append(dict(row))
     for row in db.execute(f"SELECT x.book_id, t.id, t.name, t.kind FROM book_tags x JOIN tags t ON t.id = x.tag_id "
                           f"{book_filter}", params):
         books[row["book_id"]]["tags"].append(dict(row))
@@ -31,6 +35,8 @@ def load_books(db, book_id=None):
         books[row["book_id"]]["periods"].append((row["first_year"], row["last_year"]))
     for book in books.values():
         book["tags"].sort(key=lambda tag: (tag["kind"] != "argomento", sort_key(tag["name"])))
+        for key in ("curators", "translators"):  # they have no order: alphabetical order
+            book[key].sort(key=lambda item: sort_key(item["name"]))
     return list(books.values())
 
 
@@ -87,6 +93,8 @@ def featured_book(db):
 # --- Searches ---------------------------------------------------------------------------
 
 TEXT_CONDITIONS = {"codice": "code", "titolo": "title", "isbn": "isbn", "note": "notes"}
+# Authors, curators, translators: the book has all those chosen. {name in the address: data of the book}
+LIST_CONDITIONS = {"autore": "authors", "curatore": "curators", "traduttore": "translators"}
 CHOICE_CONDITIONS = {"editore": "publisher_id", "donatore": "donor_id", "locazione": "location_id",
                      "traduzione": "original_id"}
 NUMBER_CONDITIONS = {"edizione": "edition", "anno": "year", "anno_scrittura": "written_year"}
@@ -107,9 +115,10 @@ def parse_search(args):
         text = clean_line(args.get(name))
         if text:
             conditions[name] = text
-    authors = int_list(args.getlist("autore"))
-    if authors:
-        conditions["autore"] = authors
+    for name in LIST_CONDITIONS:
+        chosen = int_list(args.getlist(name))
+        if chosen:
+            conditions[name] = chosen
     for name in CHOICE_CONDITIONS:
         item_id = to_int(args.get(name))
         if item_id is not None:
@@ -165,12 +174,13 @@ def _isbn_contains(isbn, text):
 
 
 def matches_text(book, text):
-    """RF-06: code, title, author names, edition, year, year of writing, location, publisher, ISBN, original title,
-    donor, notes."""
+    """RF-06: code, title, author names, curator and translator names, edition, year, year of writing, location,
+    publisher, ISBN, original title, donor, notes."""
     fields = [book["code"], book["title"], book["edition"], book["year"], book["written_year"],
               book["location_name"], book["publisher_name"], book["original_title"], book["donor_name"], book["notes"]]
     fields += [author["first_name"] for author in book["authors"]]
     fields += [author["last_name"] for author in book["authors"]]
+    fields += [item["name"] for item in book["curators"] + book["translators"]]
     return any(_contains(field, text) for field in fields) or _isbn_contains(book["isbn"], text)
 
 
@@ -195,8 +205,8 @@ def matches_conditions(book, conditions):
             ok = _isbn_contains(book["isbn"], value)
         elif name in TEXT_CONDITIONS:
             ok = _contains(book[TEXT_CONDITIONS[name]], value)
-        elif name == "autore":
-            ok = set(value) <= {author["id"] for author in book["authors"]}
+        elif name in LIST_CONDITIONS:
+            ok = set(value) <= {item["id"] for item in book[LIST_CONDITIONS[name]]}
         elif name in CHOICE_CONDITIONS:
             ok = book[CHOICE_CONDITIONS[name]] == value
         elif name in NUMBER_CONDITIONS:
@@ -255,7 +265,13 @@ def describe_search(db, search, hierarchy):
     if "autore" in conditions:
         names = [entities.author_label(a) if a else "(autore non presente)"
                  for a in (entities.get_author(db, author_id) for author_id in conditions["autore"])]
-        lines.append(("Gli autori comprendono", "; ".join(names)))
+        lines.append(("Autore(i) comprende", "; ".join(names)))
+    for name, kind, label in (("curatore", "curator", "Curatore(i) comprende"),
+                              ("traduttore", "translator", "Traduttore(i) comprende")):
+        if name in conditions:
+            names = [row["name"] if row else "(non presente)"
+                     for row in (entities.get_named(db, kind, item_id) for item_id in conditions[name])]
+            lines.append((label, "; ".join(names)))
     for name, kind, label in (("editore", "publisher", "L'editore è"), ("donatore", "donor", "Il donatore è"),
                               ("locazione", "location", "La locazione è")):
         if name in conditions:

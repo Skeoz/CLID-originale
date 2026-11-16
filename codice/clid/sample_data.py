@@ -22,12 +22,14 @@ AUTHORS = [  # surname, name, birth date
     ("Deitel", "Paul", None), ("Deitel", "Harvey", None), ("Bianchi", "Anna", None),
     ("Rossi", "Mario", "1960-03-12"), ("Rossi", "Mario", "1975-07-05"),
 ]
+CURATORS = ["Giorgio Valli", "Paola Conti"]
+TRANSLATORS = ["Laura Ferri", "Marco Gallo", "Francesca Moretti"]
 PUBLISHERS = ["Addison-Wesley", "Prentice Hall", "Pearson", "MIT Press", "O'Reilly Media", "No Starch Press",
               "McGraw Hill", "Morgan Kaufmann", "Apogeo", "Green Tea Press", "Jackson Libri"]
 DONORS = ["Biblioteca del DIBRIS", "Prof. Giovanni Verdi", "Mario Rossi"]
 LOCATIONS = ["Sala lettura, scaffale A2", "Sala lettura, scaffale A3", "Sala lettura, scaffale B2",
              "Sala lettura, scaffale B3", "Sala riunioni, armadio 2", "Deposito, armadio 1"]
-# The special locations ("non presente al momento", "Archivio digitale") exist from the installation.
+# The special locations ("Non presente al momento", "Archivio digitale") exist from the installation.
 SUB_TAGS = [  # name, kind, super-tags (the tags without super-tags exist from the installation)
     ("SQL", "argomento", ["Basi di dati"]),
     ("Algoritmi e strutture dati", "argomento", ["Programmazione"]),
@@ -47,7 +49,7 @@ SUB_TAGS = [  # name, kind, super-tags (the tags without super-tags exist from t
 
 
 def _book(title, authors, edition, year, isbn, language, book_format, publisher, location, tags,
-          periods=(), donor=None, original=None, notes=None, written_year=None):
+          periods=(), donor=None, original=None, notes=None, written_year=None, curators=(), translators=()):
     return locals()
 
 
@@ -62,7 +64,7 @@ BOOKS = [  # their codes are A001, A002, ... in this order
     _book("Il linguaggio C", [("Kernighan", "Brian W."), ("Ritchie", "Dennis M.")], 2, 2004,
           "978-88-7192-200-3", "italiano", "stampa", "Pearson", "Sala lettura, scaffale B2",
           ["C", "Istituto tecnico", "Laurea triennale"], periods=[(2019, 2022), (2024, 2024)],
-          original="The C Programming Language", written_year=1988),
+          original="The C Programming Language", written_year=1988, translators=["Laura Ferri"]),
     _book("Introduction to Algorithms", [("Cormen", "Thomas H."), ("Leiserson", "Charles E."),
                                          ("Rivest", "Ronald L."), ("Stein", "Clifford")], 3, 2009,
           "978-0-262-03384-8", "inglese", "stampa", "MIT Press", "Sala lettura, scaffale A3",
@@ -87,15 +89,17 @@ BOOKS = [  # their codes are A001, A002, ... in this order
     _book("Modern Operating Systems", [("Tanenbaum", "Andrew S.")], 4, 2014, "978-0-13-359162-0", "inglese",
           "stampa", "Pearson", "Sala lettura, scaffale B3", ["Sistemi operativi", "Laurea triennale"]),
     _book("Computer Organization and Design", [("Patterson", "David A."), ("Hennessy", "John L.")], 5, 2013,
-          "978-0-12-407726-3", "inglese", "stampa", "Morgan Kaufmann", "non presente al momento",
+          "978-0-12-407726-3", "inglese", "stampa", "Morgan Kaufmann", "Non presente al momento",
           ["Architettura degli elaboratori", "Laurea triennale"], donor="Biblioteca del DIBRIS",
           notes="In prestito per una tesi."),
     _book("Java. Fondamenti di programmazione", [("Deitel", "Paul"), ("Deitel", "Harvey")], 3, 2011,
           "978-88-503-2988-5", "italiano", "stampa", "Apogeo", "Sala lettura, scaffale B2",
-          ["Java", "Istituto tecnico"], periods=[(2022, 2024)]),
+          ["Java", "Istituto tecnico"], periods=[(2022, 2024)], curators=["Giorgio Valli"],
+          translators=["Marco Gallo", "Laura Ferri"]),
     _book("Reti di calcolatori", [("Tanenbaum", "Andrew S."), ("Wetherall", "David J.")], 5, 2011,
           "978-88-7192-640-7", "italiano", "stampa", "Pearson", "Sala lettura, scaffale B3",
-          ["Reti", "Laurea triennale"], periods=[(2012, 2016), (2019, 2019)], written_year=2010),
+          ["Reti", "Laurea triennale"], periods=[(2012, 2016), (2019, 2019)], written_year=2010,
+          curators=["Giorgio Valli"], translators=["Marco Gallo"]),
 ]
 
 
@@ -114,7 +118,8 @@ def load(db):
                 (username, f"{username}@example.it", users.hash_password(SAMPLE_PASSWORD), int(active),
                  secrets.token_hex(16))).lastrowid
         db.executemany("INSERT INTO authors (last_name, first_name, birth_date) VALUES (?, ?, ?)", AUTHORS)
-        for table, names in (("publishers", PUBLISHERS), ("donors", DONORS), ("locations", LOCATIONS)):
+        for table, names in (("curators", CURATORS), ("translators", TRANSLATORS), ("publishers", PUBLISHERS),
+                             ("donors", DONORS), ("locations", LOCATIONS)):
             db.executemany(f"INSERT INTO {table} (name) VALUES (?)", [(name,) for name in names])
         for name, kind, _ in SUB_TAGS:
             db.execute("INSERT INTO tags (name, kind) VALUES (?, ?)", (name, kind))
@@ -124,10 +129,13 @@ def load(db):
                            [(tag_ids[name], tag_ids[parent]) for parent in parents])
         author_ids = {(row["last_name"], row["first_name"]): row["id"] for row in db.execute("SELECT * FROM authors")}
         publishers, donors, locations = _ids(db, "publishers"), _ids(db, "donors"), _ids(db, "locations")
+        curators, translators = _ids(db, "curators"), _ids(db, "translators")
         book_ids = {}
         for number, book in enumerate(BOOKS, start=1):
             values = {"code": f"A{number:03d}", "title": book["title"],
                       "authors": [author_ids[a] for a in book["authors"]],
+                      "curators": [curators[name] for name in book["curators"]],
+                      "translators": [translators[name] for name in book["translators"]],
                       "edition": book["edition"], "year": book["year"], "written_year": book["written_year"],
                       "isbn": book["isbn"], "language": book["language"], "format": book["book_format"],
                       "publisher": publishers[book["publisher"]], "location": locations[book["location"]],
@@ -171,23 +179,24 @@ def _requests(db, user_ids, book_ids, tag_ids, publishers, donors, locations):
 # --- Example file for the import (acceptance test RF-36.1) -------------------------------------
 
 IMPORT_EXAMPLE_ROWS = [  # in the order of COLUMNS
-    ["B001", "Programmare in Python", "Verdi, Lucia", 1, 2021, 2020, "stampa", "italiano", "978-88-04-12345-3",
-     "Hoepli", "Sala lettura, scaffale C1", "Python; Didattica dell'informatica", "Liceo scientifico", None,
-     "2022/23-2024/25", "Associazione Amici della Biblioteca", "Importato dal foglio di esempio."],
-    ["B002", "Libro del futuro", "Rossi, Paolo", 1, 2050, None, "stampa", "italiano", None, "Hoepli",
-     "Sala lettura, scaffale A2", "Programmazione", "Università", None, None, None, None],
-    ["B003", "Python Crash Course", "Matthes, Eric", 3, 2023, None, "stampa", "inglese", None, "No Starch Press",
-     "Sala lettura, scaffale A2", "Python", "Laurea triennale", None, None, None, "Seconda copia."],
-    ["B004", "Il linguaggio C (ristampa)", "Kernighan, Brian W.; Ritchie, Dennis M.", 2, 2010, None, "stampa",
-     "italiano", None, "Pearson", "Sala lettura, scaffale B2", "C", "Istituto tecnico", "978-88-386-5123-6", None,
-     None, None],
-    ["B005", "Algoritmi", "Bianchi, Anna", 1, 2020, None, "digitale", "italiano", None, "Apogeo", "Archivio digitale",
-     "Università", None, None, None, None, None],
-    ["B006", "Basi di dati: esercizi", "Atzeni, Paolo", 1, 2019, None, "stampa", "italiano", None, "McGraw Hill",
-     "Sala lettura, scaffale B3", "SQL", "Laurea triennale", None, "2019/20", None, None],
-    ["B007", "Reti: appunti di laboratorio", "Bianchi, Anna", 1, 2015, 2017, "stampa", "italiano", None, "Apogeo",
-     "Sala lettura, scaffale B3", "Reti", "Laurea triennale", None, None, None, None],
-    ["A001", "Sicurezza delle reti", "Bianchi, Anna", 1, 2022, None, "stampa", "italiano", None, "Apogeo",
+    ["B001", "Programmare in Python", "Verdi, Lucia", "Carlo Fontana", "Laura Ferri", 1, 2021, 2020, "stampa",
+     "italiano", "978-88-04-12345-3", "Hoepli", "Sala lettura, scaffale C1", "Python; Didattica dell'informatica",
+     "Liceo scientifico", None, "2022/23-2024/25", "Associazione Amici della Biblioteca",
+     "Importato dal foglio di esempio."],
+    ["B002", "Libro del futuro", "Rossi, Paolo", None, "Teresa Galli", 1, 2050, None, "stampa", "italiano", None,
+     "Hoepli", "Sala lettura, scaffale A2", "Programmazione", "Università", None, None, None, None],
+    ["B003", "Python Crash Course", "Matthes, Eric", None, None, 3, 2023, None, "stampa", "inglese", None,
+     "No Starch Press", "Sala lettura, scaffale A2", "Python", "Laurea triennale", None, None, None, "Seconda copia."],
+    ["B004", "Il linguaggio C (ristampa)", "Kernighan, Brian W.; Ritchie, Dennis M.", None, None, 2, 2010, None,
+     "stampa", "italiano", None, "Pearson", "Sala lettura, scaffale B2", "C", "Istituto tecnico", "978-88-386-5123-6",
+     None, None, None],
+    ["B005", "Algoritmi", "Bianchi, Anna", None, None, 1, 2020, None, "digitale", "italiano", None, "Apogeo",
+     "Archivio digitale", "Università", None, None, None, None, None],
+    ["B006", "Basi di dati: esercizi", "Atzeni, Paolo", None, None, 1, 2019, None, "stampa", "italiano", None,
+     "McGraw Hill", "Sala lettura, scaffale B3", "SQL", "Laurea triennale", None, "2019/20", None, None],
+    ["B007", "Reti: appunti di laboratorio", "Bianchi, Anna", None, None, 1, 2015, 2017, "stampa", "italiano", None,
+     "Apogeo", "Sala lettura, scaffale B3", "Reti", "Laurea triennale", None, None, None, None],
+    ["A001", "Sicurezza delle reti", "Bianchi, Anna", None, None, 1, 2022, None, "stampa", "italiano", None, "Apogeo",
      "Sala lettura, scaffale B3", "Sicurezza informatica", "Laurea magistrale", None, None, None, None],
 ]
 

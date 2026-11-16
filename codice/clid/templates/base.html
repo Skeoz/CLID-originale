@@ -8,7 +8,7 @@
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
-  <noscript><style>.modal:not([open]) { display: block; }</style></noscript>
+  <noscript><style>.modal:not([open]):not(.modal-info) { display: block; }</style></noscript>
 </head>
 <body>
 {% set endpoint = request.endpoint or '' %}
@@ -47,6 +47,9 @@
       <a href="{{ url_for('admin.import_books') }}" class="{{ 'active' if endpoint == 'admin.import_books' }}">Importa da Excel</a>
       <a href="{{ url_for('admin.contributors') }}" class="{{ 'active' if 'contributor' in endpoint }}">Contributori</a>
       {% endif %}
+      {# RF-44: in the row of the menu, on the right, under «Accedi» or under the name and the role of the logged user
+         (UI-13, asked by the user); the button appears with JavaScript #}
+      <button type="button" class="info-button" data-open-info aria-controls="info" aria-label="Informazioni sull'applicazione" title="Informazioni" hidden>i</button>
     </div>
   </nav>
 </header>
@@ -67,5 +70,20 @@
   {% endcall %}
   {% endif %}
 </main>
+{# RF-44: what the application is and what the data of a book mean, in a window in front of the page; «Chiudi» and
+   the Esc key close it. #}
+<dialog class="modal modal-info" id="info" aria-labelledby="info-title">
+  <div class="info-body">
+    <h2 class="modal-title" id="info-title">{{ about.TITLE }}</h2>
+    {% for paragraph in about.DESCRIPTION %}<p class="modal-text">{{ paragraph }}</p>{% endfor %}
+    <h3 class="info-subtitle">I dati di un libro</h3>
+    <dl class="info-list">
+      {% for name, meaning in about.BOOK_DATA %}<div><dt>{{ name }}</dt><dd>{{ meaning }}</dd></div>{% endfor %}
+    </dl>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-primary" data-close-info>Chiudi</button>
+  </div>
+</dialog>
 </body>
 </html>

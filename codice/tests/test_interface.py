@@ -1,10 +1,13 @@
 """Changes of the interface asked after trying the application: UI-2 (button to go back), UI-3 (no suggestions
-of the browser), UI-4 (password that can be shown), UI-5 (questions in a window in front of the page)."""
+of the browser), UI-4 (password that can be shown), UI-5 (questions in a window in front of the page)...;
+RF-44 (information about the application) and RNF-03 (names of the data of a book)."""
 import re
 from html import unescape
 from pathlib import Path
 
-from helpers import page_text
+from clid import about
+from clid.exporting import COLUMNS
+from helpers import info_window_removed, page_text
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "esempi" / "libri-da-importare.xlsx"
 
@@ -89,11 +92,11 @@ def test_ui_2_dettaglio_dal_resoconto_dell_importazione(browser, data):
 
 
 def test_ui_7_autori_non_ripetuti_nel_dettaglio(browser, data):
-    """The authors are shown once, in the row «Autori», not also under the title."""
+    """The authors are shown once, in the row «Autore(i)», not also under the title."""
     response = browser.get(f"/libri/{data.book('Basi di dati')}")
     page = page_text(response)
-    assert ("Basi di dati Autori Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone Codice A010 "
-            "Edizione 5") in page
+    assert ("Basi di dati Autore(i) Paolo Atzeni, Stefano Ceri, Stefano Paraboschi, Riccardo Torlone Curatore(i) — "
+            "Traduttore(i) — Codice A010 Edizione 5") in page
     assert page.count("Paolo Atzeni") == 1
     assert "featured-authors" not in response.get_data(as_text=True)
 
@@ -220,7 +223,7 @@ def test_ui_5_conferme_in_finestra(browser, other_browser, data):
          "Importazione da Excel Vuoi importare le 8 righe del file «libri-da-importare.xlsx»?"),
     ]
     for response, page_below, question in cases:
-        html = response.get_data(as_text=True)
+        html = info_window_removed(response.get_data(as_text=True))  # RF-44: closed until «i» is pressed
         assert page_below in html, page_below
         assert 'class="alert alert-warning"' not in html  # no question left in the page
         if question is None:  # a form before it is sent: no window yet
@@ -228,9 +231,9 @@ def test_ui_5_conferme_in_finestra(browser, other_browser, data):
         else:
             assert window(html).startswith(question), (question, window(html))
     # the messages of a done operation and of an error stay at the top of the page
-    page = browser.post(f"/libri/{book}/elimina").get_data(as_text=True)
+    page = info_window_removed(browser.post(f"/libri/{book}/elimina").get_data(as_text=True))
     assert 'class="alert alert-success"' in page and "<dialog" not in page
-    page = browser.post("/dati/editori/nuovo", {"name": "Pearson"}).get_data(as_text=True)
+    page = info_window_removed(browser.post("/dati/editori/nuovo", {"name": "Pearson"}).get_data(as_text=True))
     assert "Esiste già un editore con questo nome." in page and "<dialog" not in page
 
 
@@ -308,3 +311,134 @@ def test_ui_11_dopo_una_richiesta_si_resta_dove_si_e(browser, data):
         assert "Richiesta registrata:" in page_text(browser.get(place)), url
         assert data.count("requests") == count, url
     assert browser.text("/richieste/mie").count("Ritira") == 2 + len(cases)
+
+
+
+# --- RF-44: information about the application, in every page -------------------------------------------------
+
+INFO_BUTTON = ('<button type="button" class="info-button" data-open-info aria-controls="info" '
+               'aria-label="Informazioni sull\'applicazione" title="Informazioni" hidden>i</button>')
+INFO_WINDOW_RE = re.compile(r'<dialog class="modal modal-info" id="info" aria-labelledby="info-title">.*?</dialog>',
+                            re.S)
+
+
+def info_window(html, url):
+    """RF-44: the «i» button and its window are in the page; returns (the part of the header above the line, the row
+    of the menu, names and meanings of the data). UI-13: the «i» is in the row of the menu, after its items."""
+    top = html[html.index('<header class="site-header">'):html.index('<nav class="main-menu"')]
+    menu = html[html.index('<nav class="main-menu"'):html.index("</nav>")]
+    assert "data-open-info" not in top and INFO_BUTTON in menu, url
+    assert menu.rindex("</a>") < menu.index(INFO_BUTTON), url  # on the right of the items
+    found = INFO_WINDOW_RE.findall(html)
+    assert len(found) == 1, url
+    window = found[0]
+    assert '<h2 class="modal-title" id="info-title">Informazioni su CLID</h2>' in window
+    assert "<h3 class=\"info-subtitle\">I dati di un libro</h3>" in window
+    assert '<button type="button" class="btn btn-primary" data-close-info>Chiudi</button>' in window
+    text = " ".join(unescape(re.sub(r"<[^>]+>", " ", window)).split())
+    for paragraph in about.DESCRIPTION:  # what the application is and what it is for
+        assert paragraph in text, url
+    data = [(unescape(name), unescape(meaning)) for name, meaning in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", window)]
+    return top, menu, data
+
+
+def test_rf44_1_informazioni_in_ogni_pagina(browser, data):
+    """The visitor finds the «i» under «Accedi» in every page; the window lists all the data a book can have."""
+    assert [name for name, _ in about.BOOK_DATA] == COLUMNS  # all the data, in the order of the Excel sheet
+    assert all(len(meaning) > 15 and meaning.endswith(".") for _, meaning in about.BOOK_DATA)
+    urls = ["/", "/libri", "/libri?q=python", f"/libri/{data.book('Think Python')}", "/ricerca", "/accedi",
+            "/pagina-che-non-esiste"]
+    for url in urls:
+        top, menu, book_data = info_window(browser.get(url).get_data(as_text=True), url)
+        assert "Accedi</a>" in top and "Tutti i libri</a>" in menu, url  # «Accedi» above, the «i» in the menu
+        assert book_data == about.BOOK_DATA, url
+    # the description asked by the user
+    assert about.DESCRIPTION[0] == ("CLID (Collezione Libri di Informatica per la Didattica) è il catalogo dei libri di "
+                                    "informatica di cui l'università è in possesso e che usa per insegnare la materia.")
+    page = browser.text("/")  # closed until «i» is pressed: the page shows only the button
+    assert "Informazioni su CLID" not in page and "I dati di un libro" not in page
+
+
+def test_rf44_2_informazioni_dopo_l_accesso(browser, other_browser, data):
+    """After the login the «i» is under the name and the role, in every page."""
+    browser.login("giulia.bianchi")
+    other_browser.login("admin")
+    pages = {browser: ["/", "/libri/nuovo", f"/libri/{data.book('Think Python')}/modifica", "/dati/autori",
+                       "/dati/curatori", "/richieste/mie", "/richieste/esiti", "/account"],
+             other_browser: ["/", "/richieste", "/importa", "/contributori", "/tag", "/account"]}
+    for client, urls in pages.items():
+        for url in urls:
+            top, menu, book_data = info_window(client.get(url).get_data(as_text=True), url)
+            assert "Accedi" not in top, url
+            assert (" · contributore" if client is browser else " · amministratore") in top, url  # above the line
+            assert [name for name, _ in book_data] == COLUMNS, url
+
+
+# --- RNF-03: Autore(i), Curatore(i), Traduttore(i) ------------------------------------------------------------
+
+def test_rnf03_1_nomi_dei_dati(browser, other_browser, data):
+    """In every page the authors, curators and translators of a book are called Autore(i), Curatore(i) and
+    Traduttore(i); the label «Autori» of the authors of a book is not used any more (only the tab «Autori» of
+    «Gestione Dati», that lists all the authors of the catalogue, keeps its name)."""
+    java = data.book("Java. Fondamenti di programmazione")
+    ferri = data.translator("Laura Ferri")
+    every = ("Autore(i)", "Curatore(i)", "Traduttore(i)")
+    browser.login("giulia.bianchi")
+    form = data.book_form(java, notes="Con dedica")
+    browser.post(f"/libri/{java}/modifica", {**form, "azione": "conferma"})
+    new_book = data.new_book_form(title="Un libro nuovo", isbn="", translator=[ferri])
+    browser.post("/libri/nuovo", {**new_book, "azione": "conferma"})
+    other_browser.login("admin")
+    pages = [  # client, address, labels that must be there
+        (browser, "/libri", ("Autore(i)",)),
+        (browser, f"/libri/{java}", every),
+        (browser, "/ricerca", ("Autore(i) comprende", "Curatore(i) comprende", "Traduttore(i) comprende")),
+        (browser, f"/libri?autore={data.author('Deitel', 'Paul')}&traduttore={ferri}",
+         ("Autore(i) comprende Deitel, Paul", "Traduttore(i) comprende Laura Ferri")),
+        (browser, "/libri/nuovo", every),
+        (browser, f"/libri/{java}/modifica", every),
+        (browser, "/richieste/mie", every),
+        (other_browser, "/richieste", every),
+        (other_browser, "/importa", ("Codice, Titolo, Autore(i), Curatore(i), Traduttore(i), Edizione",)),
+        (browser, "/", ()),
+    ]
+    for client, url, labels in pages:
+        html = client.get(url).get_data(as_text=True)
+        page = page_text(client.get(url))
+        for label in labels:
+            assert label in page, (url, label)
+        assert not re.search(r"\bAutori\b", unescape(html)), url  # also not in the window «Informazioni»
+    # «Gestione Dati»: the tabs list all the authors, curators and translators of the catalogue
+    assert "Autori Curatori Traduttori Editori" in browser.text("/dati/autori")
+
+
+
+# --- UI-14: «Non presente al momento» with the capital letter ------------------------------------------------
+
+def test_ui_14_non_presente_al_momento(browser, data):
+    """The special location is written «Non presente al momento» everywhere (asked by the user)."""
+    old = "non presente al momento"
+    book = data.book("Computer Organization and Design")
+    pages = [browser.get(f"/libri/{book}"), browser.get("/libri?q=computer+organization"), browser.get("/ricerca")]
+    assert "Locazione Non presente al momento" in page_text(pages[0])
+    browser.login("giulia.bianchi")
+    pages += [browser.get("/dati/locazioni"), browser.get("/libri/nuovo")]
+    assert ("Non presente al momento 1 locazione speciale: non si modifica e non si elimina"
+            in page_text(pages[-2]))
+    form = data.new_book_form(title="Un libro digitale", isbn="", format="digitale")
+    pages.append(browser.post("/libri/nuovo", form))
+    assert ("Un libro digitale può avere come locazione solo «Archivio digitale» o «Non presente al momento»."
+            in page_text(pages[-1]))
+    for response in pages:  # also in the window «Informazioni»
+        assert old not in unescape(response.get_data(as_text=True)), response.request.path
+    assert "«Non presente al momento» vuol dire" in unescape(pages[0].get_data(as_text=True))
+
+
+def test_ui_14_nessun_vecchio_nome_nei_testi():
+    """No text of the application (pages, messages, Excel, PDF) writes the special location with a small letter."""
+    folder = Path(__file__).resolve().parent.parent / "clid"
+    found = [f"{path.relative_to(folder)}:{number}"
+             for path in sorted(folder.rglob("*")) if path.suffix in (".py", ".html", ".js", ".sql", ".css")
+             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+             if "non presente al momento" in line]
+    assert found == []

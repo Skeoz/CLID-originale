@@ -3,12 +3,20 @@ import io
 import re
 from pathlib import Path
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
+from clid import sample_data
 from clid.exporting import COLUMNS
 from helpers import page_text
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "esempi" / "libri-da-importare.xlsx"
+# The columns of the sheets exported before 16/11/2026, without curators and translators.
+OLD_COLUMNS = ["Codice", "Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "Formato",
+               "Lingua", "ISBN", "Editore", "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di",
+               "Anni accademici di utilizzo", "Donatore", "Note"]
+WRONG_COLUMNS = ("Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne "
+                 "Codice, Titolo, Autore(i), Curatore(i), Traduttore(i), Edizione, Anno di pubblicazione, "
+                 "Anno di scrittura, Formato,")
 
 
 def upload(browser, content, filename):
@@ -24,7 +32,8 @@ def confirm(browser, response):
 def test_rf36_1_importazione(browser, data):
     browser.login("admin")
     page = page_text(browser.get("/importa"))
-    assert "Codice, Titolo, Autori," in page and "Anno di pubblicazione, Anno di scrittura, Formato" in page
+    assert "Codice, Titolo, Autore(i), Curatore(i), Traduttore(i), Edizione, Anno di pubblicazione, "            "Anno di scrittura, Formato" in page
+    assert "Curatore(i) e Traduttore(i): i nomi, separati da punto e virgola." in page
     response = upload(browser, EXAMPLE.read_bytes(), "libri-da-importare.xlsx")
     page = page_text(response)
     assert ("Vuoi importare le 8 righe del file «libri-da-importare.xlsx»? I libri delle righe corrette saranno "
@@ -51,6 +60,8 @@ def test_rf36_1_importazione(browser, data):
     assert data.author("Verdi", "Lucia") is not None and data.author("Rossi", "Paolo") is None
     assert data.publisher("Hoepli") and data.location("Sala lettura, scaffale C1")
     assert data.donor("Associazione Amici della Biblioteca")
+    assert data.curator("Carlo Fontana") is not None and data.translator("Teresa Galli") is None  # not row 3
+    assert data.count("translators", "name = 'Laura Ferri'") == 1
     assert data.value("SELECT kind FROM tags WHERE name = ?", "Didattica dell'informatica") == "argomento"
     assert data.count("tag_parents", "tag_id = ?", data.tag("Didattica dell'informatica")) == 0
     assert data.count("requests") == 7
@@ -58,6 +69,7 @@ def test_rf36_1_importazione(browser, data):
     assert book["isbn"] == "978-88-04-12345-3" and book["periods"] == [[2022, 2024]]
     assert book["notes"] == "Importato dal foglio di esempio." and book["written_year"] == 2020
     assert book["code"] == "B001"
+    assert book["curators"] == [data.curator("Carlo Fontana")] and book["translators"] == [data.translator("Laura Ferri")]
     assert data.book_data(data.book("Basi di dati: esercizi"))["written_year"] is None
 
 
@@ -74,27 +86,19 @@ def test_rf36_2_file_sbagliato(browser, data):
     workbook.save(content)
     page = page_text(upload(browser, content.getvalue(), "altro.xlsx"))
     assert "Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne" in page
-    # sheets with the columns used before the year of writing and the code existed
-    for missing in ("Anno di scrittura", "Codice"):
+    # sheets exported by older versions: before the year of writing and the code existed, with the column
+    # «Targa» instead of «Codice», and with «Autori» and without curators and translators (before 16/11/2026)
+    old_book = ["C001", "Libro", "Rossi, Mario", 1, 2020, 2019, "stampa", "italiano", None, "Apogeo",
+                "Sala lettura, scaffale A2", "Programmazione", None, None, None, None, None]
+    for header in ([name for name in OLD_COLUMNS if name not in ("Anno di scrittura", "Codice")],
+                   [name for name in OLD_COLUMNS if name != "Codice"], ["Targa"] + OLD_COLUMNS[1:], OLD_COLUMNS):
         workbook = Workbook()
-        workbook.active.append([name for name in COLUMNS if name not in (missing, "Codice")])
-        workbook.active.append(["Libro", "Rossi, Mario", 1, 2020, 2019, "stampa", "italiano", None, "Apogeo",
-                                "Archivio digitale", "Programmazione", None, None, None, None, None][:len(COLUMNS) - 1])
+        workbook.active.append(header)
+        workbook.active.append(old_book[:len(header)])
         content = io.BytesIO()
         workbook.save(content)
         page = page_text(upload(browser, content.getvalue(), "vecchio.xlsx"))
-        assert ("Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne "
-                "Codice, Titolo, Autori, Edizione, Anno di pubblicazione, Anno di scrittura, Formato,") in page
-    # a sheet exported by the version where the code was called «Targa»
-    workbook = Workbook()
-    workbook.active.append(["Targa"] + COLUMNS[1:])
-    workbook.active.append(["C001", "Libro", "Rossi, Mario", 1, 2020, 2019, "stampa", "italiano", None, "Apogeo",
-                            "Sala lettura, scaffale A2", "Programmazione", None, None, None, None, None])
-    content = io.BytesIO()
-    workbook.save(content)
-    page = page_text(upload(browser, content.getvalue(), "con-targa.xlsx"))
-    assert ("Il file non è un foglio Excel dei libri: la prima riga deve contenere, in quest'ordine, le colonne "
-            "Codice, Titolo, Autori,") in page
+        assert WRONG_COLUMNS in page, header
     page = page_text(browser.post("/importa", {"azione": "carica"}))
     assert "Scegli il file da importare." in page
     page = page_text(browser.post("/importa", {"azione": "conferma", "token": "0" * 32}))
@@ -126,18 +130,19 @@ def sheet(*rows):
 def test_rf36_4_archivio_digitale_e_duplicato(browser, data):
     browser.login("admin")
     content = sheet(
-        ["C001", "Manuale di laboratorio", "Bianchi, Anna", 1, 2020, None, "stampa", "italiano", None, "Apogeo",
-         "Archivio digitale", "Programmazione", None, None, None, None, None],
-        ["C002", "the c programming language", "Kernighan, Brian W.; Ritchie, Dennis M.", 1, 1978, None, "stampa", "inglese",
-         "978-0-13-110163-0", "Prentice Hall", "Sala lettura, scaffale A2", "C", None, None, None, None, None],
-        ["C003", "Dispense di reti", "Bianchi, Anna", 1, 2021, None, "digitale", "italiano", None, "Apogeo",
+        ["C001", "Manuale di laboratorio", "Bianchi, Anna", None, None, 1, 2020, None, "stampa", "italiano", None,
+         "Apogeo", "Archivio digitale", "Programmazione", None, None, None, None, None],
+        ["C002", "the c programming language", "Kernighan, Brian W.; Ritchie, Dennis M.", None, None, 1, 1978, None,
+         "stampa", "inglese", "978-0-13-110163-0", "Prentice Hall", "Sala lettura, scaffale A2", "C", None, None, None,
+         None, None],
+        ["C003", "Dispense di reti", "Bianchi, Anna", None, None, 1, 2021, None, "digitale", "italiano", None, "Apogeo",
          "Server del dipartimento", "Reti", None, None, None, None, None])
     page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
     assert "Importazione conclusa: 1 libro importato, 2 righe non importate." in page
     assert ("Riga 2 («Manuale di laboratorio»): Un libro a stampa non può avere come locazione «Archivio digitale»."
             in page)
     assert ("Riga 4 («Dispense di reti»): Un libro digitale può avere come locazione solo «Archivio digitale» o "
-            "«non presente al momento».") in page
+            "«Non presente al momento».") in page
     assert data.location("Server del dipartimento") is None  # a row that is not correct adds nothing
     assert ("Riga 3: the c programming language — possibile duplicato di «The C Programming Language»"
             in page.split("Libri importati che sono un possibile duplicato")[1])
@@ -146,8 +151,8 @@ def test_rf36_4_archivio_digitale_e_duplicato(browser, data):
 
 def test_rf36_5_codice(browser, data):
     browser.login("admin")
-    book = [1, 2020, None, "stampa", "italiano", None, "Apogeo", "Sala lettura, scaffale A2", "Programmazione", None,
-            None, None, None, None]
+    book = [None, None, 1, 2020, None, "stampa", "italiano", None, "Apogeo", "Sala lettura, scaffale A2",
+            "Programmazione", None, None, None, None, None]
     content = sheet([None, "Manuale di laboratorio", "Bianchi, Anna", *book],
                     ["C1", "Dispense di reti", "Bianchi, Anna", *book],
                     ["c001", "Esercizi di C", "Bianchi, Anna", *book],
@@ -161,6 +166,50 @@ def test_rf36_5_codice(browser, data):
     assert "Riga 5 («Esercizi di Java»): Un altro libro ha già questo codice: «Esercizi di C»." in page
     assert data.book_data(data.book("Esercizi di C"))["code"] == "C001"
     assert data.book("Manuale di laboratorio") is None and data.book("Esercizi di Java") is None
+
+
+def test_rf36_6_curatori_e_traduttori(browser, data):
+    browser.login("admin")
+    book = ["italiano", None, "Apogeo", "Sala lettura, scaffale A2"]
+    content = sheet(
+        ["C001", "Manuale di laboratorio", "Bianchi, Anna", "Giorgio Valli; Carlo Fontana; Carlo Fontana",
+         "Teresa Galli", 1, 2020, None, "stampa", *book, "Programmazione", None, None, None, None, None],
+        ["C002", "Dispense di reti", "Bianchi, Anna", "Sara Lodi", None, 1, 2021, None, "stampa", *book, None,
+         "Università", None, None, None, None])
+    page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
+    assert "Importazione conclusa: 1 libro importato, 1 riga non importata." in page
+    assert "Riga 3 («Dispense di reti»): Scegli almeno un tag tra gli argomenti." in page
+    assert data.curator("Sara Lodi") is None  # a row that is not correct adds nothing
+    book = data.book_data(data.book("Manuale di laboratorio"))
+    assert book["curators"] == sorted([data.curator("Giorgio Valli"), data.curator("Carlo Fontana")])
+    assert book["translators"] == [data.translator("Teresa Galli")]
+    assert data.count("curators", "name = 'Giorgio Valli'") == 1 and data.count("curators", "name = 'Carlo Fontana'") == 1
+    rows = list(load_workbook(io.BytesIO(browser.get("/libri/excel?q=manuale di laboratorio").data))
+                .active.iter_rows(values_only=True))
+    exported = dict(zip(COLUMNS, rows[1]))
+    assert (exported["Curatore(i)"], exported["Traduttore(i)"]) == ("Carlo Fontana; Giorgio Valli", "Teresa Galli")
+
+
+def test_ui_14_locazione_speciale_nell_import(browser, data):
+    """A special location written with other capital letters is the special location: no new location is added."""
+    browser.login("admin")
+    away = data.location("Non presente al momento")
+    content = sheet(["C001", "Dispense di reti", "Bianchi, Anna", None, None, 1, 2021, None, "digitale", "italiano",
+                     None, "Apogeo", "non presente al momento", "Reti", None, None, None, None, None],
+                    ["C002", "Manuale di laboratorio", "Bianchi, Anna", None, None, 1, 2020, None, "stampa", "italiano",
+                     None, "Apogeo", "ARCHIVIO DIGITALE", "Programmazione", None, None, None, None, None])
+    page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
+    assert "Importazione conclusa: 1 libro importato, 1 riga non importata." in page
+    assert data.book_data(data.book("Dispense di reti"))["location"] == away
+    assert ("Riga 3 («Manuale di laboratorio»): Un libro a stampa non può avere come locazione «Archivio digitale»."
+            in page)
+    assert data.count("locations") == 8
+
+
+def test_rf36_file_di_esempio():
+    """The example file has the rows written in sample_data, with the columns of the Excel sheet of the books."""
+    rows = list(load_workbook(EXAMPLE).active.iter_rows(values_only=True))
+    assert rows == [tuple(COLUMNS)] + [tuple(row) for row in sample_data.IMPORT_EXAMPLE_ROWS]
 
 
 def test_rf36_annulla(browser, data):

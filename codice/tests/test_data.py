@@ -1,4 +1,5 @@
-"""Acceptance tests RF-17..RF-28: authors, publishers, donors and locations («Gestione Dati»)."""
+"""Acceptance tests RF-17..RF-28: authors, curators, translators, publishers, donors and locations
+(«Gestione Dati»)."""
 from helpers import page_text
 
 
@@ -164,6 +165,82 @@ def test_rf25_1_elimina_donatore(browser, data):
     assert "Il donatore «Biblioteca del DIBRIS» non può essere eliminato: ha donato 2 libri." in page
 
 
+# --- Curators and translators (RF-23..RF-25) -----------------------------------------------------
+
+def test_rf23_2_curatore_e_traduttore(browser, other_browser, data):
+    browser.login("giulia.bianchi")
+    page = browser.text("/dati/curatori")
+    assert "Autori Curatori Traduttori Editori Donatori Locazioni Tag" in page  # the tabs
+    assert "Curatori + Aggiungi un curatore" in page
+    assert "Nome Libri Azioni Giorgio Valli 2 Modifica Elimina Paola Conti 0 Modifica Elimina" in page
+    page = browser.text("/dati/traduttori")
+    assert "Francesca Moretti 0 Modifica Elimina Laura Ferri 2 Modifica Elimina Marco Gallo 2 Modifica Elimina" in page
+    question, final = ask(browser, "/dati/curatori/nuovo", {"name": "Carlo Fontana"})
+    assert ("Vuoi chiedere di inserire il curatore «Carlo Fontana»? Il curatore sarà inserito quando l'amministratore "
+            "approverà la richiesta.") in question
+    assert ("Richiesta registrata: il curatore «Carlo Fontana» sarà inserito quando l'amministratore approverà la "
+            "richiesta.") in final
+    page = page_text(browser.post("/dati/curatori/nuovo", {"name": "Giorgio Valli"}))
+    assert "Esiste già un curatore con questo nome." in page
+    page = page_text(browser.post("/dati/curatori/nuovo", {"name": "giorgio valli"}))
+    assert "Esiste già un curatore con un nome simile: «Giorgio Valli». Vuoi proseguire?" in page
+    _question, final = ask(browser, "/dati/traduttori/nuovo", {"name": "Teresa Galli"})
+    assert "Richiesta registrata: il traduttore «Teresa Galli» sarà inserito" in final
+    page = page_text(browser.post("/dati/traduttori/nuovo", {"name": "Laura Ferri"}))
+    assert "Esiste già un traduttore con questo nome." in page
+    page = page_text(browser.post("/dati/traduttori/nuovo", {"name": "laura ferri"}))
+    assert "Esiste già un traduttore con un nome simile: «Laura Ferri». Vuoi proseguire?" in page
+    other_browser.login("admin")
+    page = other_browser.text("/richieste")
+    assert "Aggiunta di un curatore Carlo Fontana" in page and "Aggiunta di un traduttore Teresa Galli" in page
+    for name, word in (("Carlo Fontana", "il curatore"), ("Teresa Galli", "il traduttore")):
+        page = page_text(other_browser.post(f"/richieste/{data.request_id(name)}/approva"))
+        assert f"Richiesta approvata: {word} «{name}» è stato inserito." in page
+    assert "Carlo Fontana 0" in browser.text("/dati/curatori") and "Teresa Galli 0" in browser.text("/dati/traduttori")
+
+
+def test_rf24_2_curatore_e_traduttore(browser, other_browser, data):
+    browser.login("giulia.bianchi")
+    conti, gallo = data.curator("Paola Conti"), data.translator("Marco Gallo")
+    page = page_text(browser.post(f"/dati/curatori/{conti}/modifica", {"name": "Giorgio Valli"}))
+    assert "Esiste già un curatore con questo nome." in page
+    assert data.count("requests") == 7
+    _question, final = ask(browser, f"/dati/curatori/{conti}/modifica", {"name": "Paola Conti Rossi"})
+    assert ("Richiesta registrata: il curatore «Paola Conti» sarà modificato quando l'amministratore approverà la "
+            "richiesta.") in final
+    _question, final = ask(browser, f"/dati/traduttori/{gallo}/modifica", {"name": "Marco A. Gallo"})
+    assert "Richiesta registrata: il traduttore «Marco Gallo» sarà modificato" in final
+    other_browser.login("admin")
+    page = other_browser.text("/richieste")
+    assert "Modifica di un traduttore Marco Gallo" in page and "Dato Prima Dopo Nome Marco Gallo Marco A. Gallo" in page
+    for name in ("Paola Conti", "Marco Gallo"):
+        assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{data.request_id(name)}/approva"))
+    assert data.curator("Paola Conti Rossi") == conti and data.translator("Marco A. Gallo") == gallo
+    assert "Traduttore(i) Marco A. Gallo" in browser.text(f"/libri/{data.book('Reti di calcolatori')}")
+
+
+def test_rf25_2_curatore_e_traduttore(browser, other_browser, data):
+    browser.login("giulia.bianchi")
+    conti, moretti = data.curator("Paola Conti"), data.translator("Francesca Moretti")
+    question = page_text(browser.get(f"/dati/curatori/{conti}/elimina"))
+    assert "Eliminazione di un curatore Vuoi chiedere di eliminare il curatore «Paola Conti»?" in question
+    page = page_text(browser.post(f"/dati/curatori/{conti}/elimina"))
+    assert "Richiesta registrata: il curatore «Paola Conti» sarà eliminato" in page and "Curatori" in page
+    page = browser.text(f"/dati/curatori/{data.curator('Giorgio Valli')}/elimina")
+    assert "Il curatore «Giorgio Valli» non può essere eliminato: è curatore di 2 libri." in page
+    question = page_text(browser.get(f"/dati/traduttori/{moretti}/elimina"))
+    assert "Eliminazione di un traduttore Vuoi chiedere di eliminare il traduttore «Francesca Moretti»?" in question
+    page = page_text(browser.post(f"/dati/traduttori/{moretti}/elimina"))
+    assert "Richiesta registrata: il traduttore «Francesca Moretti» sarà eliminato" in page
+    page = browser.text(f"/dati/traduttori/{data.translator('Laura Ferri')}/elimina")
+    assert "Il traduttore «Laura Ferri» non può essere eliminato: è traduttore di 2 libri." in page
+    assert data.count("requests") == 9
+    other_browser.login("admin")
+    for name in ("Paola Conti", "Francesca Moretti"):
+        assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{data.request_id(name)}/approva"))
+    assert data.curator("Paola Conti") is None and data.translator("Francesca Moretti") is None
+
+
 # --- Locations ---------------------------------------------------------------------------------
 
 def test_rf26_1_locazione(browser):
@@ -191,7 +268,7 @@ def test_rf27_1_modifica_locazione(browser, data):
     _question, final = ask(browser, f"/dati/locazioni/{data.location('Deposito, armadio 1')}/modifica",
                            {"name": "Deposito, armadio 3"})
     assert "Richiesta registrata: la locazione «Deposito, armadio 1» sarà modificata" in final
-    for name in ("non presente al momento", "Archivio digitale"):
+    for name in ("Non presente al momento", "Archivio digitale"):
         special = data.location(name)
         assert f"/dati/locazioni/{special}/modifica" not in browser.get("/dati/locazioni").get_data(as_text=True)
         message = f"La locazione «{name}» non si può modificare."
@@ -219,7 +296,7 @@ def test_rf28_1_elimina_locazione(browser, data):
     assert "Richiesta registrata: la locazione «Deposito, armadio 1» sarà eliminata" in page
     page = browser.text(f"/dati/locazioni/{data.location('Sala lettura, scaffale A2')}/elimina")
     assert "La locazione «Sala lettura, scaffale A2» non può essere eliminata: vi si trovano 3 libri." in page
-    for name in ("non presente al momento", "Archivio digitale"):
+    for name in ("Non presente al momento", "Archivio digitale"):
         special = data.location(name)
         assert f"/dati/locazioni/{special}/elimina" not in browser.get("/dati/locazioni").get_data(as_text=True)
         page = page_text(browser.post(f"/dati/locazioni/{special}/elimina"))
@@ -250,5 +327,6 @@ def test_rf28_locazioni_speciali_all_approvazione(browser, data):
 def test_gestione_dati_solo_contributori(browser):
     assert "Accedi per continuare." in browser.text("/dati/autori")
     browser.login("admin")
-    for url in ("/dati/autori", "/dati/editori", "/dati/donatori/nuovo", "/dati/locazioni", "/dati/tag/nuovo"):
+    for url in ("/dati/autori", "/dati/curatori", "/dati/traduttori/nuovo", "/dati/editori", "/dati/donatori/nuovo",
+                "/dati/locazioni", "/dati/tag/nuovo"):
         assert browser.get(url).status_code == 403, url

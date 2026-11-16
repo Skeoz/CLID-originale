@@ -65,7 +65,7 @@ a:hover { color: var(--blue-hover); }
 .brand-name { font-family: var(--serif); font-weight: bold; font-size: 1.75rem; letter-spacing: 0.02em; line-height: 1.1; }
 .brand-full { font-size: 0.8rem; opacity: 0.95; }
 .main-menu { border-top: 1px solid rgba(255, 255, 255, 0.12); }
-.menu-items { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+.menu-items { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-top: 8px; padding-bottom: 8px; }
 .menu-items a { color: var(--white); text-decoration: none; font-weight: 600; padding: 7px 12px; border-radius: 3px; }
 .menu-items a:hover, .menu-items a.active { background: rgba(255, 255, 255, 0.14); color: var(--white); }
 .account-menu { position: relative; }
@@ -74,6 +74,13 @@ a:hover { color: var(--blue-hover); }
 .account-dropdown { position: absolute; right: 0; top: calc(100% + 6px); background: var(--white); border: 1px solid var(--border); border-radius: 3px; min-width: 190px; z-index: 20; padding: 6px 0; }
 .account-dropdown a, .account-dropdown button { display: block; width: 100%; text-align: left; padding: 8px 16px; color: var(--text); text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; }
 .account-dropdown a:hover, .account-dropdown button:hover { background: var(--blue-light); }
+/* The «i» of the information (RF-44): in the row of the menu, on the right, at the height of its items (UI-13) */
+.info-button {
+  margin-left: auto; flex: none;
+  width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.8);
+  background: transparent; color: var(--white); font: italic bold 0.95rem/1 var(--serif); cursor: pointer;
+}
+.info-button:hover { background: rgba(255, 255, 255, 0.14); }
 
 /* --- Buttons ---------------------------------------------------------------------- */
 .btn { display: inline-block; font: inherit; font-weight: 700; text-decoration: none; text-align: center; cursor: pointer; border-radius: 3px; padding: 9px 20px; border: 2px solid transparent; line-height: 1.3; }
@@ -111,6 +118,16 @@ a:hover { color: var(--blue-hover); }
 .modal-warning { background: var(--ochre-bg); border-left: 4px solid var(--ochre); color: #5c4612; padding: 10px 14px; margin: 16px 0 0; }
 .modal .field-error[data-error="general"] { margin-top: 12px; }
 .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+/* The information (RF-44): a longer text that scrolls, while «Chiudi» stays visible below it. */
+.modal-info { width: min(760px, calc(100% - 32px)); border-top-color: var(--blue); overflow: hidden; }
+.modal-info[open] { display: flex; flex-direction: column; }
+.modal-info .info-body { overflow-y: auto; min-height: 0; padding-right: 6px; }
+.modal-info .modal-text + .modal-text { margin-top: 10px; }
+.info-subtitle { font-size: 1.1rem; margin: 20px 0 8px; color: var(--blue); }
+.info-list { margin: 0; }
+.info-list > div { display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--border-light); }
+.info-list dt { font-weight: 700; }
+.info-list dd { margin: 0; }
 
 /* --- Common blocks ------------------------------------------------------------------ */
 .card { background: var(--white); border: 1px solid var(--border); border-radius: 4px; padding: 24px 28px; margin-bottom: 24px; }
@@ -143,6 +160,7 @@ a.tag:hover { text-decoration: underline; }
 .fields-grid dt { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #3d4248; }
 .fields-grid dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 .fields-grid .wide { grid-column: 1 / -1; }
+.fields-grid dt .plural { text-transform: none; }  /* «AUTORE(i)»: the (i) of RNF-03 stays small */
 .notes { white-space: pre-line; }
 
 /* --- Home ------------------------------------------------------------------------------ */
@@ -320,4 +338,5 @@ textarea { resize: vertical; }
   .card, .featured, .request { padding: 18px 16px; }
   .search-bar, .inline-form { flex-direction: column; }
   .page-title { font-size: 1.6rem; }
+  .info-list > div { grid-template-columns: 1fr; gap: 2px; }
 }

@@ -91,10 +91,14 @@ def _conditions_form(errors):
     db = get_db()
     args = request.args
     chosen_authors = [a for a in (entities.get_author(db, i) for i in int_list(args.getlist("autore"))) if a]
+    chosen = {name: [row for row in (entities.get_named(db, kind, i) for i in int_list(args.getlist(name))) if row]
+              for name, kind in (("curatore", "curator"), ("traduttore", "translator"))}
     original = db.execute("SELECT id, title, year FROM books WHERE id = ?", (to_int(args.get("traduzione")),)).fetchone()
     return render_template(
         "search.html", args=args, errors=errors, authors=entities.list_authors(db),
-        chosen_authors=chosen_authors, original=original, book_options=book_options(db),
+        chosen_authors=chosen_authors, curators=entities.list_named(db, "curator"),
+        translators=entities.list_named(db, "translator"), chosen_curators=chosen["curatore"],
+        chosen_translators=chosen["traduttore"], original=original, book_options=book_options(db),
         publishers=entities.list_named(db, "publisher"), donors=entities.list_named(db, "donor"),
         locations=entities.list_named(db, "location"), years=rules.academic_year_choices(),
         languages=rules.LANGUAGES, formats=rules.FORMATS)

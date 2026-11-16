@@ -20,6 +20,9 @@ def _render_form(values, book_id=None, errors=None, alert=None, warning=None, co
         "book_form.html", values=values, book_id=book_id, errors=errors or {}, alert=alert, warning=warning,
         confirm=confirm, forest=hierarchy.forest(), tag_info=hierarchy.tags,
         chosen_authors=books.author_options(db, values["authors"]), new_options=books.new_named_options(values),
+        chosen_curators=books.named_options(db, "curator", values["curators"]),
+        chosen_translators=books.named_options(db, "translator", values["translators"]),
+        curators=entities.list_named(db, "curator"), translators=entities.list_named(db, "translator"),
         original=original, authors=entities.list_authors(db), book_options=options,
         publishers=entities.list_named(db, "publisher"), donors=entities.list_named(db, "donor"),
         locations=entities.list_named(db, "location"), years=rules.academic_year_choices(),
@@ -69,19 +72,23 @@ def check_new_author():
     return jsonify(option=books.new_author_option(data))
 
 
+@bp.route("/libri/curatore-nuovo", methods=["POST"], defaults={"kind": "curator"})
+@bp.route("/libri/traduttore-nuovo", methods=["POST"], defaults={"kind": "translator"})
 @bp.route("/libri/editore-nuovo", methods=["POST"], defaults={"kind": "publisher"})
 @bp.route("/libri/donatore-nuovo", methods=["POST"], defaults={"kind": "donor"})
 @bp.route("/libri/locazione-nuova", methods=["POST"], defaults={"kind": "location"})
 @role_required("contributore")
 def check_new_named(kind):
-    """RF-15: a new publisher, donor or location, written in its window of the book form, checked as in RF-20,
-    RF-23 and RF-26. The answer (JSON) has the errors, or the warning about similar names, or the item to
-    choose in the book ("option")."""
+    """RF-15: a new curator, translator, publisher, donor or location, written in its window of the book form,
+    checked as in RF-20, RF-23 and RF-26; the other new curators (or translators) of the same book are sent as
+    "altro". The answer (JSON) has the errors, or the warning about similar names, or the item to choose in the
+    book ("option")."""
     db = get_db()
-    data, errors = entities.validate_named(db, kind, {"name": request.form.get("name", "")})
+    others = [item for item in books.parse_named_list(request.form.getlist("altro")) if isinstance(item, dict)]
+    data, errors = entities.validate_named(db, kind, {"name": request.form.get("name", "")}, others=others)
     if errors:
         return jsonify(errors=errors)
-    similar = [row["name"] for row in entities.similar_named(db, kind, data["name"])]
+    similar = [item["name"] for item in entities.similar_named(db, kind, data["name"], others=others)]
     if similar and form_step() != "prosegui":
         return jsonify(warning=similar_warning(*entities.SIMILAR[kind], similar))
     return jsonify(option=books.new_named_option(kind, data))

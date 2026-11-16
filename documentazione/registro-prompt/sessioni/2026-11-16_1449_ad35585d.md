@@ -1,0 +1,377 @@
+# Sessione 16/11/2026 14:49 — Curatori, traduttori e pop-up Informazioni
+
+- **ID sessione:** `ad35585d-69c8-495f-9e44-fdc5bb9b9d0d`
+- **Durata:** 14:49 → 16:15 (86 min)
+- **Prompt:** 3
+- **Modello:** claude-opus-5-5
+- **Token totali:** 83.236.399 (input 394, cache write 609.235, cache read 82.379.508, output 247.262)
+
+| # | Ora | Durata | Modello | Input | Cache write | Cache read | Output | Totale |
+|---|-----|--------|---------|------:|------------:|-----------:|-------:|-------:|
+| 1 | 14:49:17 | 2519s | claude-opus-5-5 | 296 | 520.541 | 54.162.092 | 191.300 | 54.874.229 |
+| 2 | 15:51:57 | 907s | claude-opus-5-5 | 80 | 74.778 | 23.148.958 | 49.071 | 23.272.887 |
+| 3 | 16:14:08 | 76s | claude-opus-5-5 | 18 | 13.916 | 5.068.458 | 6.891 | 5.089.283 |
+
+## Prompt 1 — 14:49:17 · claude-opus-5-5
+
+```text
+Ho modificato i requisiti e il class diagram. Rileggili
+per intero e confrontali con la versione precedente.
+
+1. Curatore(i) e traduttore(i): due dati nuovi e facoltativi del libro, anche più
+   di uno per libro, con il solo nome, come il donatore. Vanno in tutte le funzioni,con la possibilità di aggiungerne di nuovi mentresi inserisce o si modifica un libro.
+
+2. Autore(i), Curatore(i), Traduttore(i): nell'interfaccia e nelle esportazioni
+   questi dati si chiamano così. Cambia le etichette dappertutto.
+
+3. Informazioni : il pop-up con il bottone «i». Contiene una breve descrizione di che cos'è
+   l'applicazione e a che cosa serve, e poi l'elenco di tutti i dati che un libro
+   può avere, ognuno con il suo significato in parole semplici.
+
+
+implementa tutto e aggiorna stato-sviluppo.md.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\edit_books_tests.py` (+167 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\edit_browser_tests.py` (+143 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\edit_data_tests.py` (+97 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\edit_interface_tests.py` (+120 / -12 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\screens.py` (+90 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\screens2.py` (+83 / -0 righe)
+- `codice\clid\__init__.py` (+38 / -18 righe)
+- `codice\clid\about.py` (+43 / -0 righe)
+- `codice\clid\books.py` (+179 / -106 righe)
+- `codice\clid\catalog.py` (+44 / -28 righe)
+- `codice\clid\change_requests.py` (+5 / -4 righe)
+- `codice\clid\db.py` (+54 / -19 righe)
+- `codice\clid\entities.py` (+67 / -45 righe)
+- `codice\clid\exporting.py` (+20 / -12 righe)
+- `codice\clid\importing.py` (+27 / -14 righe)
+- `codice\clid\sample_data.py` (+47 / -38 righe)
+- `codice\clid\schema.sql` (+31 / -7 righe)
+- `codice\clid\static\app.js` (+29 / -15 righe)
+- `codice\clid\static\style.css` (+24 / -5 righe)
+- `codice\clid\templates\admin\import.html` (+4 / -3 righe)
+- `codice\clid\templates\base.html` (+39 / -20 righe)
+- `codice\clid\templates\book_detail.html` (+11 / -9 righe)
+- `codice\clid\templates\book_form.html` (+43 / -22 righe)
+- `codice\clid\templates\books.html` (+1 / -1 righe)
+- `codice\clid\templates\macros.html` (+9 / -6 righe)
+- `codice\clid\templates\search.html` (+16 / -6 righe)
+- `codice\clid\views\books.py` (+23 / -16 righe)
+- `codice\clid\views\data.py` (+9 / -4 righe)
+- `codice\clid\views\public.py` (+9 / -5 righe)
+- `codice\tests\helpers.py` (+24 / -8 righe)
+- `codice\tests\test_catalog.py` (+5 / -2 righe)
+- `codice\tests\test_export.py` (+1 / -2 righe)
+- `codice\tests\test_server.py` (+66 / -1 righe)
+- `documentazione\stato-sviluppo.md` (+78 / -11 righe)
+- `documentazione\test-accettazione.md` (+185 / -63 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Inizio rileggendo requisiti e class diagram e confrontandoli con la versione precedente.
+
+Ora guardo lo stato di sviluppo e la struttura del codice.
+
+Sto leggendo il codice esistente (database, libri, ricerche, esportazioni, import, richieste) per capire dove aggiungere curatori e traduttori. Continuo con i modelli delle pagine.
+
+Sto ancora studiando i test esistenti (in particolare quelli sull'aggiornamento del database e quelli nel browser) per poi scrivere i test di accettazione nuovi.
+
+Tutti i 243 test attuali passano. Ora guardo il documento dei test di accettazione per aggiungere quelli nuovi nello stesso stile.
+
+Ho finito di studiare il codice. Ora cerco tutti i punti in cui compare l'etichetta «Autori», per cambiarli tutti in «Autore(i)».
+
+Ora scrivo i test di accettazione (prima del codice, come da regola 4). Guardo dove il documento nomina già autori e colonne.
+
+Ho tutto quello che serve. Controllo come in passato è stata fatta l'anteprima del PDF per il controllo visivo.
+
+Ora scrivo i test di accettazione nel documento. Inizio dai dati di esempio e dalla consultazione.
+
+Ora la ricerca per condizioni, l'ordinamento e le esportazioni.
+
+Ora i test sull'inserimento e la modifica dei libri.
+
+Ora la sezione «Gestione Dati» (curatori e traduttori, RF-23…RF-25).
+
+Ora l'import da Excel.
+
+Ora le informazioni (RF-44), le etichette (RNF-03) e l'aggiornamento del database (SRV-6).
+
+I test di accettazione sono scritti. Ora passo al codice, partendo dal database.
+
+Ora l'aggiornamento automatico del database già in uso (anche quello del sito pubblicato).
+
+Ora curatori e traduttori come dati con il solo nome, come i donatori.
+
+Ora la parte principale: i dati del libro (modulo, controlli, salvataggio, richieste).
+
+Ora caricamento, salvataggio e descrizione nelle richieste.
+
+Ora il catalogo: dati caricati, ricerca per testo e per condizioni.
+
+Ora le richieste (nomi nei messaggi) e le esportazioni Excel e PDF.
+
+Ora l'import da Excel.
+
+Ora i dati di esempio e il foglio Excel di esempio.
+
+Ora il contenuto della finestra «Informazioni» (RF-44).
+
+Ora le pagine: il modulo del libro e le finestre «+ Nuovo curatore» / «+ Nuovo traduttore».
+
+Ora il dettaglio del libro e la tabella dei libri selezionati.
+
+Ora «Gestione Dati» con le schede «Curatori» e «Traduttori».
+
+Ora le schede di «Gestione Dati», il testo della pagina di import e la finestra «Informazioni» in ogni pagina.
+
+Il codice principale è scritto. Ora rigenero il file Excel di esempio e aggiorno gli aiuti dei test, poi lancio i test per vedere cosa va sistemato.
+
+I fallimenti sono quasi tutti dovuti alle etichette cambiate («Autori» → «Autore(i)») e alle colonne nuove, come previsto. Li sistemo uno per uno.
+
+Sto ancora aggiornando i test esistenti ai nuovi nomi; poi aggiungo quelli nuovi.
+
+Ora scrivo i test automatici nuovi. Prima quelli della consultazione (dettaglio, ricerche).
+
+Sto scrivendo i test automatici per inserimento e modifica dei libri con curatori e traduttori.
+
+Ora i test di «Gestione Dati» per curatori e traduttori.
+
+Ora il test dell'aggiornamento del database esistente (SRV-6).
+
+Ora i test per le etichette (RNF-03) e per la finestra «Informazioni» (RF-44).
+
+Tutti i test (senza browser) passano. Ora aggiungo i test che girano nei browser Edge, Chrome e Firefox: le finestre «+ Nuovo curatore»/«+ Nuovo traduttore» e la finestra «Informazioni».
+
+Solo il riquadro dei dati (dettaglio del libro e dati delle richieste) usa le maiuscole. Faccio in modo che lì la «(i)» resti minuscola («AUTORE(i)»), così il nome resta riconoscibile.
+
+Il modulo e la finestra «Nuovo curatore» vanno bene. Guardo le altre schermate.
+
+Il PDF va bene: i dati vuoti non compaiono, curatore e traduttore stanno sulla stessa riga. Guardo la pagina delle richieste.
+
+Tutto corretto anche nelle richieste. Aggiungo i controlli automatici per la «(i)» minuscola (nella pagina e nei tre browser).
+
+Aggiorno anche il test di accettazione RNF-03.1 con questo dettaglio.
+
+Ora rileggo tutto il codice che ho cambiato, cercando errori e problemi di sicurezza (regola 6).
+
+I file in `.claude/` (impostazioni rinominate) non li ho toccati io: li lascio come sono e lo segnalerò. Ora rileggo le modifiche al codice.
+
+Ora eseguo tutti i test, compresi quelli nei tre browser, e controllo che il database vero non sia stato toccato.
+
+Ora aggiorno `stato-sviluppo.md`.
+
+Verifico nel mockup 07 come era disposto il campo degli autori, per descrivere correttamente la differenza.
+
+La descrizione è giusta: nel mockup 07 «Autori» stava accanto a «Titolo». Ultimi controlli: lunghezza delle righe del codice e database vero ancora intatto.
+
+Ho fatto le tre modifiche. Tutti i 271 test automatici passano, anche nei tre browser Edge, Chrome e Firefox (nessuno saltato), e il tuo database vero non è stato toccato.
+
+## Il confronto dei requisiti
+Ho riletto per intero requisiti e class diagram e li ho confrontati con la versione precedente. Le novità sono: curatori e traduttori (sezioni 2.2, 2.3, 2.5 e RF-06, RF-08, RF-13…RF-15, RF-23…RF-25, RF-36), RNF-03 e RF-44. Nessun requisito è stato tolto o rinumerato. Requisiti e class diagram dicono le stesse cose, quindi non ho differenze da segnalarti.
+
+## Cosa ho fatto
+1. **Curatore(i) e Traduttore(i).** Un libro può averne quanti ne vuoi, anche nessuno, con il solo nome. Ci sono in tutte le funzioni:
+   - nel modulo del libro, con «+ Nuovo curatore» e «+ Nuovo traduttore», fatti come «+ Nuovo autore»;
+   - nel dettaglio, nelle richieste, nel foglio Excel, nel PDF e nell'import;
+   - nella ricerca per testo e nella ricerca per condizioni;
+   - in «Gestione Dati», con le nuove schede «Curatori» e «Traduttori»;
+   - nei dati di esempio, con nomi inventati.
+2. **Etichette.** «Autore(i)», «Curatore(i)» e «Traduttore(i)» compaiono ovunque: modulo, dettaglio, colonna dell'elenco, ricerca per condizioni («Autore(i) comprende»…), richieste, Excel, PDF e pagina dell'import. Nel dettaglio, dove le etichette sono tutte maiuscole, si legge «AUTORE(i)»: ho lasciato la «(i)» minuscola perché «(I)» sembrava un numero romano.
+3. **Informazioni.** In ogni pagina c'è il bottone «i», sotto «Accedi» oppure sotto il nome e il ruolo. Apre la finestra «Informazioni su CLID» con una breve descrizione dell'applicazione e il significato di tutti i 19 dati di un libro. Si chiude con «Chiudi» o con Esc. Rileggi tu i testi: li ho scritti io.
+
+Ho scritto i test di accettazione nuovi in `test-accettazione.md` (RF-04.3, RF-06.5, RF-08.6, RF-11.3, RF-12.2, RF-13.15, RF-14.12, RF-15.11…13, RF-23.2, RF-24.2, RF-25.2, RF-36.6, RF-44.1–2, RNF-03.1, SRV-6) e ho aggiornato quelli vecchi. Ho guardato le schermate (anche da telefono) e l'anteprima del PDF.
+
+## Il database già in uso
+Si aggiorna da solo all'avvio, senza perdere niente. L'ho provato su una copia del tuo database: dopo l'aggiornamento tutti i dati di prima sono identici. I libri già salvati non hanno curatori né traduttori: li aggiungi con «Modifica».
+
+## Scelte da confermare (sono anche in `stato-sviluppo.md`)
+- Curatori e traduttori compaiono in ordine alfabetico, perché il class diagram non dà loro un ordine.
+- Non contano per i possibili duplicati e non compaiono nell'elenco dei libri, nell'ordinamento e nel libro in evidenza, perché i requisiti non li elencano lì.
+- Le schede di «Gestione Dati» restano «Autori», «Curatori» e «Traduttori»: elencano tutti quelli del catalogo, non i dati di un libro.
+- Nel modulo del libro e nella ricerca per condizioni, autore(i), curatore(i) e traduttore(i) ora stanno in un riquadro tutto loro. Nel mockup 07 «Autori» stava accanto al titolo.
+- Un foglio Excel esportato prima di oggi non si importa: va rinominata la colonna «Autori» in «Autore(i)» e vanno aggiunte, subito dopo, le due colonne nuove, anche vuote.
+
+## Cosa manca o non funziona ancora
+- Il sito su PythonAnywhere non è ancora aggiornato (vedi sotto).
+- Il bottone «i», come le finestre «+ Nuovo …», funziona solo se nel browser è attivo JavaScript (lo è sempre, salvo che venga spento apposta).
+
+Altre due cose che ho notato e non ho toccato:
+- Nella cartella `.claude` il file `settings.sospeso.json` risulta cancellato ed è comparso `settings.json`. Non l'ho fatto io.
+- Il README non contiene più le istruzioni per PythonAnywhere, anche se `stato-sviluppo.md` dice che sono lì.
+
+## Comandi (PowerShell, dalla cartella `codice`)
+```powershell
+cd codice
+python start.py          # avvia l'applicazione (http://127.0.0.1:5000)
+python initialize.py     # solo se vuoi ripartire dai dati di esempio
+python -m pytest         # tutti i test: deve finire con «passed» e nessun «failed»
+```
+Per provare a mano le funzioni nuove con i dati di esempio, esegui `python initialize.py` e rispondi `s`. Il tuo database attuale viene prima salvato in una copia.
+
+## Sito su PythonAnywhere
+Non si aggiorna da solo. Dopo il tuo commit:
+1. `cd codice` e poi `python make_zip.py`: crea `CLID-codice.zip` nella cartella del progetto.
+2. PythonAnywhere → **Files**: carica `CLID-codice.zip` nella cartella principale.
+3. **Consoles → Bash**: `unzip -o CLID-codice.zip`
+4. **Web** → **Reload**.
+
+Non servono librerie nuove. Il database del sito si aggiorna da solo al riavvio.
+
+Commit e push li lasci a te, come sempre. Quando avrai provato e accettato, ti proporrò le regole da aggiungere a CLAUDE.md.
+
+</details>
+
+---
+
+## Prompt 2 — 15:51:57 · claude-opus-5-5
+
+```text
+[immagine allegata]
+[immagine allegata]
+Confermo tutte le scelte tranne una: curatori e traduttori devono contare per i possibili duplicati e devono poter essere cercati anche per testo. tutto il resto va bene.
+
+cambia inoltre la descrizione iniziale nel pop-up delle informazioni: clid è il catalogo dei libri di informatica di cui l'università è in possesso e che usa per insegnare la materia.
+
+inoltre la "i" per aprire il pop up deve essere sotto la riga, alla stessa altezza di "tutti i libri".
+
+cambia inoltre la locazione speciale "non presente al momento" , la prima lettera deve essere maiuscola.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\edit_round2.py` (+179 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\edit_stato.py` (+124 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\ad35585d-69c8-495f-9e44-fdc5bb9b9d0d\scratchpad\screens3.py` (+63 / -0 righe)
+- `codice\clid\about.py` (+4 / -3 righe)
+- `codice\clid\books.py` (+36 / -30 righe)
+- `codice\clid\entities.py` (+27 / -16 righe)
+- `codice\clid\importing.py` (+7 / -4 righe)
+- `codice\clid\static\style.css` (+5 / -5 righe)
+- `codice\clid\templates\base.html` (+21 / -22 righe)
+- `codice\tests\test_browser.py` (+38 / -27 righe)
+- `documentazione\test-accettazione.md` (+35 / -5 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Ricevuto. Prima di cambiare il codice controllo dove compaiono i punti toccati: possibili duplicati, posizione della «i» e locazione «non presente al momento».
+
+Ora i test UI-13 e UI-14 (le due modifiche dell'interfaccia chieste da te) e SRV-7 (il database esistente con la nuova maiuscola).
+
+Test scritti. Ora il codice, partendo dai possibili duplicati.
+
+Ora la descrizione nella finestra «Informazioni» e la maiuscola di «Non presente al momento».
+
+Ora sposto la «i» nella riga del menu, a destra, alla stessa altezza di «Tutti i libri».
+
+Ora aggiorno i test esistenti alla nuova maiuscola e alla nuova posizione della «i».
+
+Ora riscrivo i controlli della «i» nei test (pagine e browser) e aggiungo i test nuovi.
+
+Ora il test nel browser per la posizione della «i».
+
+Tutti i test passano. Ora il controllo visivo della nuova posizione della «i» e della nuova descrizione.
+
+Le schermate vanno bene in Edge e in Firefox, anche da telefono. Ora aggiorno gli esiti dei test e `stato-sviluppo.md`.
+
+Riscrivo le parti di `stato-sviluppo.md`: riepilogo, sezione del 16/11 e scelte confermate.
+
+Ultimi controlli: provo di nuovo l'aggiornamento su una copia del tuo database (ora anche con la maiuscola di «Non presente al momento»), poi eseguo tutti i test.
+
+Sulla copia del tuo database cambia solo il nome di quella locazione (stesso numero, sempre speciale); tutto il resto è identico. Ora tutti i test.
+
+Attenzione: il controllo finale mostra che il file del database vero (`codice/instance/clid.sqlite3`) è cambiato rispetto all'inizio. Prima di tutto verifico cosa è cambiato e quando.
+
+Al prossimo avvio cambierà solo il nome di quella locazione. Ultimo controllo sul codice di questo giro.
+
+Ho fatto le quattro modifiche. Tutti i 276 test passano, anche nei tre browser Edge, Chrome e Firefox, e ho guardato le schermate.
+
+## Cosa ho cambiato
+1. **Possibili duplicati.** Curatori e traduttori ora contano come gli autori:
+   - nel primo caso servono anche gli stessi curatori e traduttori;
+   - nel secondo caso sono tra i dati che possono essere diversi (al massimo due).
+   - L'avviso dice per esempio «diverso solo per i traduttori».
+   - Questo vale anche nella modifica di un libro e nell'import da Excel (test RF-13.16).
+   - Attenzione: `requisiti.md`, nella sezione 2.2, non li elenca ancora. Se vuoi che lo dica, va aggiornato da te: io i documenti di Input non li tocco.
+2. **Ricerca per testo.** Funzionava già dal giro prima: per esempio `valli` trova «Java. Fondamenti di programmazione» e «Reti di calcolatori» (test RF-06.5). Non ho dovuto cambiare niente.
+3. **Descrizione nella finestra «Informazioni».** Ora inizia con la tua frase: «CLID (Collezione Libri di Informatica per la Didattica) è il catalogo dei libri di informatica di cui l'università è in possesso e che usa per insegnare la materia.» Ho tenuto il secondo paragrafo, che spiega a che cosa serve l'applicazione: dimmi se vuoi toglierlo.
+4. **La «i».** Ora sta sotto la riga, nella riga del menu, a destra, alla stessa altezza di «Tutti i libri». È così per visitatore, contributore e amministratore, anche da telefono (test UI-13).
+5. **«Non presente al momento»** si scrive con la maiuscola ovunque: pagine, messaggi, finestra delle informazioni, Excel, PDF e dati di esempio (test UI-14).
+   - Nell'import, se nel foglio la locazione è scritta tutta minuscola (come nei requisiti), viene riconosciuta come la locazione speciale e non se ne crea un'altra.
+   - Un test controlla che la scritta minuscola non compaia più da nessuna parte nell'applicazione.
+
+## Il tuo database
+Il file `codice/instance/clid.sqlite3` è stato aggiornato oggi alle 15:34. È successo, credo, quando hai avviato l'applicazione per fare le schermate: è l'aggiornamento automatico previsto, e ha aggiunto le tabelle di curatori e traduttori. Non l'hanno fatto i test: ho verificato che non toccano il file.
+
+Al prossimo avvio cambierà solo il nome «non presente al momento» in «Non presente al momento», con lo stesso numero, sempre speciale e con i suoi libri. L'ho provato su una copia: tutti gli altri dati restano identici.
+
+`stato-sviluppo.md` è aggiornato. Il lavoro di prima risulta accettato e le tue scelte confermate sono nell'elenco «Scelte confermate dall'utente»; le modifiche di questo giro sono segnate da provare, insieme alle due differenze dai requisiti (duplicati e maiuscola).
+
+## Comandi (dalla cartella `codice`)
+```powershell
+cd codice
+python start.py          # avvia l'applicazione
+python initialize.py     # solo per ripartire dai dati di esempio
+python -m pytest         # tutti i test
+```
+
+**PythonAnywhere** non si aggiorna da solo. Dopo il tuo commit:
+1. `python make_zip.py`, dalla cartella `codice`.
+2. In **Files** carica `CLID-codice.zip`.
+3. In **Consoles → Bash** esegui `unzip -o CLID-codice.zip`.
+4. In **Web** premi **Reload**.
+
+Il database del sito si aggiorna da solo. Il README non contiene più queste istruzioni, anche se `stato-sviluppo.md` dice che sono lì.
+
+## Regole proposte per CLAUDE.md (le aggiungo solo dopo il tuo OK)
+1. **Interfaccia, regola sul pop-up delle informazioni.** Diventa: il bottone «i» sta in ogni pagina nella riga del menu, a destra, alla stessa altezza di «Tutti i libri» (sotto «Accedi» o sotto il nome e il ruolo).
+2. **Il dominio.** Aggiungere che un libro ha anche curatore(i) e traduttore(i): facoltativi, anche più di uno, solo il nome, senza ordine. Nell'interfaccia e nelle esportazioni si chiamano Autore(i), Curatore(i), Traduttore(i).
+3. **Regola 14.** Quando l'utente cambia il modo di scrivere un valore fisso dell'applicazione (per esempio la locazione speciale «Non presente al momento»), Claude lo cambia come un dato che cambia nome: ovunque, anche nel database in uso, con un test che controlla che la scritta vecchia non compaia più.
+4. **Regola 17.** Aggiungere la finestra «Informazioni» all'elenco delle funzioni in cui va portato un dato nuovo del libro.
+
+</details>
+
+---
+
+## Prompt 3 — 16:14:08 · claude-opus-5-5
+
+```text
+Accetto li lavoro. Aggiorna stato sviluppo e scrivimi qua cosa cambiare dei requisiti. aspetta per le regole di claude.
+```
+
+**File modificati da Claude:**
+- `codice\clid\books.py` (+2 / -2 righe)
+- `documentazione\stato-sviluppo.md` (+12 / -11 righe)
+- `documentazione\test-accettazione.md` (+1 / -1 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+`stato-sviluppo.md` è aggiornato: tutto il lavoro di oggi risulta sviluppato e accettato, e non resta niente in corso né da sviluppare. Per le regole di CLAUDE.md aspetto, come mi hai chiesto.
+
+## Cosa cambiare nei requisiti
+
+**1. «Possibile duplicato» (sezione 2.2): non c'è niente da fare.** L'hai già aggiornato in `requisiti.md` e corrisponde a quello che fa l'applicazione. Ho solo aggiornato il riferimento nel test RF-13.16 e un commento nel codice.
+
+**2. «Non presente al momento» con la maiuscola: è l'unica differenza rimasta.** Nei documenti la locazione è ancora scritta con la minuscola.
+
+In `Input/Requisiti/requisiti.md`, in tre punti, sostituisci `"non presente al momento"` con `"Non presente al momento"`:
+- riga 45 (sezione 2.2, «Libro corretto»): `- se è digitale, la sua locazione è "Archivio digitale" oppure "Non presente al momento";`
+- riga 257 (RF-27): `…una delle locazioni speciali "Non presente al momento" e "Archivio digitale"…`
+- riga 260 (RF-28): `…una delle locazioni speciali "Non presente al momento" e "Archivio digitale"…`
+
+Poi rigenera `requisiti.pdf`.
+
+Nel class diagram, in `Input/ClassDiagram/class-diagram-concettuale.md` (vincoli), la frase va a capo, quindi la «n» da cambiare è alla fine della riga 24 e della riga 50:
+- righe 24-25: `Un libro digitale ha come locazione "Archivio digitale" oppure "Non presente al momento".`
+- righe 50-51: `Tra le locazioni ci sono sempre le locazioni speciali "Non presente al momento" e "Archivio digitale", che non si possono rinominare né eliminare.`
+
+Poi rigenera il PDF del class diagram.
+
+Nel file `.mmd` (e quindi nell'immagine `.png`) ti consiglio di lasciare `non presente al momento : Locazione$` com'è. Lì è il nome di un attributo, non la scritta che si vede nell'applicazione: anche `archivio digitale : Locazione$` è scritto tutto minuscolo.
+
+Quando avrai fatto queste modifiche, dimmelo: ricontrollo i requisiti e il class diagram e tolgo da `stato-sviluppo.md` la nota sulla differenza.
+
+</details>
+
+---

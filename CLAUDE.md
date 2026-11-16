@@ -16,10 +16,14 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Se mi dai comandi da terminale, dammeli per Windows (PowerShell).
 
 ## Il dominio (riassunto — i dettagli sono in `documentazione/Input/Requisiti/requisiti.md`)
-- Un libro ha: codice (unico, per esempio A001), titolo, autore/i, edizione, anno di pubblicazione, anno di
+- Un libro ha: codice (unico, per esempio A001), titolo, autore(i), curatore(i)
+  e traduttore(i) (facoltativi, anche più di uno, solo il nome, senza ordine),
+  edizione, anno di pubblicazione, anno di
   scrittura (facoltativo), editore, tag (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
   che scuola si può usare), locazione (dove si trova), traduzione di (un altro
   libro), anni accademici di utilizzo, donatore (chi lo ha donato alla biblioteca).
+  Nell'interfaccia e nelle esportazioni si chiamano Autore(i), Curatore(i),
+  Traduttore(i).
 - Il catalogo si consulta **senza login**: il **visitatore** (non ha un account)
   consulta, cerca, filtra, ordina, esporta e vede il dettaglio dei libri.
 - Ruoli degli utenti (servono il login): **contributore** (inserisce, modifica ed
@@ -55,8 +59,9 @@ Valgono anche dove i mockup mostrano altro.
   restano in alto nella pagina.
 - Le informazioni sull'applicazione (RF-44) compaiono in una finestra in
   primo piano (pop-up), che si apre con un bottone a forma di «i» in ogni
-  pagina: sotto «Accedi» per il visitatore, sotto il nome e il ruolo per chi
-  ha fatto l'accesso. Si chiude con «Chiudi» o con il tasto Esc.
+  pagina nella riga del menu, a destra, alla stessa altezza di «Tutti i libri»
+  (sotto «Accedi» o sotto il nome e il ruolo). Si chiude con «Chiudi» o con
+  il tasto Esc.
 - Dopo un'operazione l'utente resta dove sta lavorando (modulo vuoto dopo un
   inserimento, dettaglio dopo una modifica, elenco dopo un'eliminazione, o
   pagina iniziale se si è eliminato il libro in evidenza), con il messaggio
@@ -146,7 +151,11 @@ Regole:
     Il database già in uso si aggiorna da solo, anche nelle richieste in
     attesa, senza cambiare i valori. Un test automatico controlla che il nome
     vecchio non compaia più. I documenti storici (diario, registro dei prompt)
-    restano come sono.
+    restano come sono. Allo stesso modo, quando l'utente cambia il modo di
+    scrivere un valore fisso dell'applicazione (per esempio la locazione
+    speciale «Non presente al momento»), Claude lo cambia ovunque, anche nel
+    database in uso, con un test che controlla che la scritta vecchia non
+    compaia più.
 15. Modifiche chieste dopo le prove: quando l'utente o la professoressa
     chiedono di cambiare l'interfaccia, Claude applica la modifica anche se è
     diversa dai mockup, senza modificare i mockup; la scrive come test UI-n in
@@ -160,7 +169,8 @@ Regole:
     controlli.
 17. Dati nuovi e dati esistenti: un dato nuovo del libro va portato in tutte
     le funzioni (modulo, controlli anche quando l'amministratore approva,
-    dettaglio, richieste, Excel, PDF, import, dati di esempio). Ogni modifica
+    dettaglio, richieste, Excel, PDF, import, dati di esempio, finestra
+    «Informazioni»). Ogni modifica
     al database o alle regole dei dati funziona anche sul database già in uso,
     compreso quello del sito pubblicato, che si aggiorna da solo all'avvio
     senza perdere dati, con un test automatico. I dati già salvati non vengono

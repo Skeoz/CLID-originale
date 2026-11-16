@@ -23,6 +23,16 @@ CREATE TABLE authors (
     birth_date TEXT                  -- YYYY-MM-DD
 );
 
+CREATE TABLE curators (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE CHECK (name <> '')
+);
+
+CREATE TABLE translators (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE CHECK (name <> '')
+);
+
 CREATE TABLE publishers (
     id   INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE CHECK (name <> '')
@@ -36,7 +46,7 @@ CREATE TABLE donors (
 CREATE TABLE locations (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     name    TEXT    NOT NULL UNIQUE CHECK (name <> ''),
-    special INTEGER NOT NULL DEFAULT 0  -- 1 only for "non presente al momento" and "Archivio digitale"
+    special INTEGER NOT NULL DEFAULT 0  -- 1 only for "Non presente al momento" and "Archivio digitale"
 );
 
 CREATE TABLE tags (
@@ -81,6 +91,19 @@ CREATE TABLE book_authors (
     PRIMARY KEY (book_id, author_id)
 );
 
+-- Curators and translators of a book: they have no order (class diagram).
+CREATE TABLE book_curators (
+    book_id    INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
+    curator_id INTEGER NOT NULL REFERENCES curators (id),
+    PRIMARY KEY (book_id, curator_id)
+);
+
+CREATE TABLE book_translators (
+    book_id       INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
+    translator_id INTEGER NOT NULL REFERENCES translators (id),
+    PRIMARY KEY (book_id, translator_id)
+);
+
 CREATE TABLE book_tags (
     book_id INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
     tag_id  INTEGER NOT NULL REFERENCES tags (id),
@@ -102,7 +125,8 @@ CREATE TABLE requests (
     user_id      INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     created_at   TEXT    NOT NULL,
     operation    TEXT    NOT NULL CHECK (operation IN ('add', 'edit', 'delete')),
-    entity       TEXT    NOT NULL CHECK (entity IN ('book', 'author', 'publisher', 'donor', 'location', 'tag')),
+    entity       TEXT    NOT NULL CHECK (entity IN ('book', 'author', 'curator', 'translator', 'publisher', 'donor',
+                                                    'location', 'tag')),
     target_id    INTEGER,
     name         TEXT    NOT NULL,
     data         TEXT    NOT NULL,

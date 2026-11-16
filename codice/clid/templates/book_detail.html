@@ -6,9 +6,11 @@
 <article class="card book-detail">
   <h1 class="book-title">{{ book.title }}</h1>
   <dl class="fields-grid">
-    <div class="wide"><dt>Autori</dt><dd>
+    <div class="wide"><dt>{{ 'Autore(i)'|data_label }}</dt><dd>
       {%- for author in book.authors %}{{ author_full_name(author) }}{% if author.birth_date %} ({{ author.birth_date|date_it }}){% endif %}{{ ', ' if not loop.last }}{% endfor -%}
     </dd></div>
+    <div><dt>{{ 'Curatore(i)'|data_label }}</dt><dd>{{ book.curators|names_text or '—' }}</dd></div>
+    <div><dt>{{ 'Traduttore(i)'|data_label }}</dt><dd>{{ book.translators|names_text or '—' }}</dd></div>
     <div><dt>Codice</dt><dd>{{ book.code or '—' }}</dd></div>
     <div><dt>Edizione</dt><dd>{{ book.edition }}</dd></div>
     <div><dt>Anno di pubblicazione</dt><dd>{{ book.year }}</dd></div>

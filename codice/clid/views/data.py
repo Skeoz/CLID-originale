@@ -1,4 +1,4 @@
-"""«Gestione Dati» of the contributor: requests about authors, publishers, donors, locations
+"""«Gestione Dati» of the contributor: requests about authors, curators, translators, publishers, donors, locations
 and new tags (RF-17..RF-28, RT-01)."""
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
@@ -9,6 +9,11 @@ from clid.views.helpers import ask, confirm_box, form_step, role_required, simil
 bp = Blueprint("data", __name__, url_prefix="/dati")
 
 NAMED_PAGES = {
+    "curatori": {"kind": "curator", "title": "Curatori", "add": "+ Aggiungi un curatore", "new": "Nuovo curatore",
+                 "edit": "Modifica di un curatore", "delete": "Eliminazione di un curatore"},
+    "traduttori": {"kind": "translator", "title": "Traduttori", "add": "+ Aggiungi un traduttore",
+                   "new": "Nuovo traduttore", "edit": "Modifica di un traduttore",
+                   "delete": "Eliminazione di un traduttore"},
     "editori": {"kind": "publisher", "title": "Editori", "add": "+ Aggiungi un editore", "new": "Nuovo editore",
                 "edit": "Modifica di un editore", "delete": "Eliminazione di un editore"},
     "donatori": {"kind": "donor", "title": "Donatori", "add": "+ Aggiungi un donatore", "new": "Nuovo donatore",
@@ -118,13 +123,16 @@ def delete_author(author_id):
     return authors()
 
 
-# --- Publishers, donors, locations -------------------------------------------------------------
+# --- Curators, translators, publishers, donors, locations -------------------------------------
+
+_NAMED_PAGE = "<any(curatori, traduttori, editori, donatori, locazioni):page>"  # a page of NAMED_PAGES
+
 
 def _page(page):
     return NAMED_PAGES[page], NAMED_PAGES[page]["kind"]
 
 
-@bp.route("/<any(editori, donatori, locazioni):page>")
+@bp.route(f"/{_NAMED_PAGE}")
 @role_required("contributore")
 def named_list(page):
     info, kind = _page(page)
@@ -132,20 +140,20 @@ def named_list(page):
                            items=entities.list_named(get_db(), kind))
 
 
-@bp.route("/<any(editori, donatori, locazioni):page>/nuovo", methods=["GET", "POST"])
+@bp.route(f"/{_NAMED_PAGE}/nuovo", methods=["GET", "POST"])
 @role_required("contributore")
 def new_named(page):
     return _named_form(page, None)
 
 
-@bp.route("/<any(editori, donatori, locazioni):page>/<int:item_id>/modifica", methods=["GET", "POST"])
+@bp.route(f"/{_NAMED_PAGE}/<int:item_id>/modifica", methods=["GET", "POST"])
 @role_required("contributore")
 def edit_named(page, item_id):
     return _named_form(page, item_id)
 
 
 def _named_form(page, item_id):
-    """RF-20, RF-21, RF-23, RF-24, RF-26, RF-27."""
+    """RF-20, RF-21, RF-23, RF-24, RF-26, RF-27 (curators and translators: RF-23, RF-24)."""
     info, kind = _page(page)
     db = get_db()
     item = entities.get_named(db, kind, item_id) if item_id is not None else None
@@ -174,7 +182,7 @@ def _named_form(page, item_id):
                   lambda: _register(operation, kind, item_id, name, data, url_for("data.named_list", page=page)))
 
 
-@bp.route("/<any(editori, donatori, locazioni):page>/<int:item_id>/elimina", methods=["GET", "POST"])
+@bp.route(f"/{_NAMED_PAGE}/<int:item_id>/elimina", methods=["GET", "POST"])
 @role_required("contributore")
 def delete_named(page, item_id):
     """RF-22, RF-25, RF-28."""

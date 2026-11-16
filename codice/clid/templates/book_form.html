@@ -24,12 +24,6 @@
         <input id="f-title" name="title" value="{{ values.title }}" autocomplete="off">
         {{ field_error(errors, 'title') }}
       </div>
-      <div class="field{{ ' has-error' if errors.authors }}">
-        <label for="f-authors">Autori <span class="req">*</span></label>
-        {{ picker('author', 'f-authors', authors|map('author_option')|list, chosen_authors, multiple=True, ordered=True, placeholder='Scrivi il cognome e scegli un autore') }}
-        <button type="button" class="link-button" data-open-new aria-controls="new-author" hidden>+ Nuovo autore</button>
-        {{ field_error(errors, 'authors') }}
-      </div>
       <div class="field{{ ' has-error' if errors.edition }}">
         <label for="f-edition">Edizione <span class="req">*</span></label>
         <input id="f-edition" name="edition" type="number" min="1" value="{{ values.edition }}" autocomplete="off">
@@ -66,6 +60,31 @@
           {% endfor %}
         </div>
         {{ field_error(errors, 'format') }}
+      </div>
+    </div>
+  </fieldset>
+
+  {# RNF-03: the authors, curators and translators of a book are called Autore(i), Curatore(i), Traduttore(i). #}
+  <fieldset>
+    <legend>Autore(i), curatore(i) e traduttore(i)</legend>
+    <div class="grid-3">
+      <div class="field{{ ' has-error' if errors.authors }}">
+        <label for="f-authors">Autore(i) <span class="req">*</span></label>
+        {{ picker('author', 'f-authors', authors|map('author_option')|list, chosen_authors, multiple=True, ordered=True, placeholder='Scrivi il cognome e scegli un autore') }}
+        <button type="button" class="link-button" data-open-new aria-controls="new-author" hidden>+ Nuovo autore</button>
+        {{ field_error(errors, 'authors') }}
+      </div>
+      <div class="field{{ ' has-error' if errors.curators }}">
+        <label for="f-curators">Curatore(i)</label>
+        {{ picker('curator', 'f-curators', curators|map('named_option')|list, chosen_curators, multiple=True, placeholder='Scrivi il nome e scegli un curatore') }}
+        <button type="button" class="link-button" data-open-new aria-controls="new-curator" hidden>+ Nuovo curatore</button>
+        {{ field_error(errors, 'curators') }}
+      </div>
+      <div class="field{{ ' has-error' if errors.translators }}">
+        <label for="f-translators">Traduttore(i)</label>
+        {{ picker('translator', 'f-translators', translators|map('named_option')|list, chosen_translators, multiple=True, placeholder='Scrivi il nome e scegli un traduttore') }}
+        <button type="button" class="link-button" data-open-new aria-controls="new-translator" hidden>+ Nuovo traduttore</button>
+        {{ field_error(errors, 'translators') }}
       </div>
     </div>
   </fieldset>
@@ -144,8 +163,8 @@
   </div>
 </form>
 
-{# RF-15: a new author, publisher, location or donor, checked by the application and chosen for the book,
-   without leaving the form. #}
+{# RF-15: a new author, curator, translator, publisher, location or donor, checked by the application and chosen
+   for the book, without leaving the form. #}
 <dialog class="modal" id="new-author" data-new-data data-url="{{ url_for('books.check_new_author') }}" data-target='[data-picker][data-name="author"]' aria-labelledby="new-author-title">
   <h2 class="modal-title" id="new-author-title">Nuovo autore</h2>
   <p class="modal-text">Un autore che non è ancora presente. Sarà inserito insieme al libro, quando l'amministratore approverà la richiesta.</p>
@@ -172,6 +191,8 @@
     </div>
   </form>
 </dialog>
+{{ new_named_dialog('new-curator', 'Nuovo curatore', url_for('books.check_new_named', kind='curator'), '[data-picker][data-name="curator"]', 'Aggiungi il curatore') }}
+{{ new_named_dialog('new-translator', 'Nuovo traduttore', url_for('books.check_new_named', kind='translator'), '[data-picker][data-name="translator"]', 'Aggiungi il traduttore') }}
 {{ new_named_dialog('new-publisher', 'Nuovo editore', url_for('books.check_new_named', kind='publisher'), '#f-publisher', "Aggiungi l'editore") }}
 {{ new_named_dialog('new-location', 'Nuova locazione', url_for('books.check_new_named', kind='location'), '#f-location', 'Aggiungi la locazione') }}
 {{ new_named_dialog('new-donor', 'Nuovo donatore', url_for('books.check_new_named', kind='donor'), '#f-donor', 'Aggiungi il donatore') }}

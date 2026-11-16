@@ -20,12 +20,13 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <ul class="hint-list">
     <li>Una riga per libro e, nella prima riga, queste colonne in quest'ordine: {{ columns|join(', ') }}.</li>
-    <li>Autori: «Cognome, Nome» oppure «Cognome», con la data di nascita tra parentesi se c'è, per esempio «Knuth, Donald E.
-      (10/01/1938)»; più autori separati da punto e virgola.</li>
+    <li>Autore(i): «Cognome, Nome» oppure «Cognome», con la data di nascita tra parentesi se c'è, per esempio «Knuth, Donald E.
+      (10/01/1938)»; più autori separati da punto e virgola. Curatore(i) e Traduttore(i): i nomi, separati da punto e
+      virgola.</li>
     <li>Argomenti e tipi di istruzione: separati da punto e virgola. Anni accademici: «2019/20» oppure «2019/20-2022/23»,
       separati da punto e virgola. Traduzione di: l'ISBN del libro originale.</li>
     <li>Le righe sono importate nell'ordine del foglio, senza richieste in attesa. Per ogni riga corretta si aggiungono il
-      libro e gli autori, editori, donatori, locazioni e tag che non esistono ancora; una riga non corretta non aggiunge
+      libro e gli autori, curatori, traduttori, editori, donatori, locazioni e tag che non esistono ancora; una riga non corretta non aggiunge
       niente.</li>
   </ul>
   {% if not confirm %}

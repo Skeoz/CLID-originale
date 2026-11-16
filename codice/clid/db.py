@@ -1,5 +1,6 @@
 """SQLite database: connection, transactions and creation at installation."""
 import json
+import re
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -59,8 +60,36 @@ ADDED_COLUMNS = [
 ]
 
 
+# Tables added to schema.sql after the first installations (curators and translators of the books).
+ADDED_TABLES = ["curators", "translators", "book_curators", "book_translators"]
+
+
 def _columns(db, table):
     return {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+
+
+def schema_statement(table):
+    """The CREATE TABLE statement of a table, as written in schema.sql."""
+    return re.search(rf"CREATE TABLE {table} \(.*?\n\);", SCHEMA.read_text(encoding="utf-8"), re.S).group(0)
+
+
+def _table_sql(db, table):
+    return db.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone()["sql"]
+
+
+def rebuild_requests(db):
+    """The table of the requests of an older version accepts only the kinds of data of that time (no curators and
+    translators): it is created again as in schema.sql, with the same rows, ids and next id. The values do not
+    change."""
+    columns = ", ".join(row["name"] for row in db.execute("PRAGMA table_info(requests)"))
+    next_id = db.execute("SELECT seq FROM sqlite_sequence WHERE name = 'requests'").fetchone()
+    db.execute(schema_statement("requests").replace("CREATE TABLE requests", "CREATE TABLE requests_new", 1))
+    db.execute(f"INSERT INTO requests_new ({columns}) SELECT {columns} FROM requests")
+    db.execute("DROP TABLE requests")
+    db.execute("ALTER TABLE requests_new RENAME TO requests")
+    db.execute("DELETE FROM sqlite_sequence WHERE name IN ('requests', 'requests_new')")
+    if next_id is not None:  # the ids of deleted requests are not used again
+        db.execute("INSERT INTO sqlite_sequence (name, seq) VALUES ('requests', ?)", (next_id["seq"],))
 
 
 def rename_plate_to_code(db):
@@ -76,8 +105,8 @@ def rename_plate_to_code(db):
 
 
 def upgrade_database(path):
-    """A database created by an older version gets the columns and the special locations added since then,
-    and its books get a code (in the order they were inserted); the other data do not change."""
+    """A database created by an older version gets the tables, the columns and the special locations added since
+    then, and its books get a code (in the order they were inserted); the other data do not change."""
     if not Path(path).exists():
         return
     db = connect(path)
@@ -89,6 +118,12 @@ def upgrade_database(path):
             for table, column, definition in ADDED_COLUMNS:
                 if table in tables and column not in _columns(db, table):
                     db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+            if "books" in tables:
+                for table in ADDED_TABLES:
+                    if table not in tables:
+                        db.execute(schema_statement(table))
+            if "requests" in tables and "'curator'" not in _table_sql(db, "requests"):
+                rebuild_requests(db)
             if "locations" in tables:
                 entities.add_special_locations(db)
             if "books" in tables:

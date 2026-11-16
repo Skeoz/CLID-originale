@@ -11,12 +11,12 @@ from openpyxl.styles import Font
 from clid import clock, entities, rules
 from clid.text import format_date
 
-COLUMNS = ["Codice", "Titolo", "Autori", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "Formato", "Lingua",
-           "ISBN", "Editore", "Locazione", "Argomenti", "Tipi di istruzione", "Traduzione di",
-           "Anni accademici di utilizzo", "Donatore", "Note"]
+COLUMNS = ["Codice", "Titolo", "Autore(i)", "Curatore(i)", "Traduttore(i)", "Edizione", "Anno di pubblicazione",
+           "Anno di scrittura", "Formato", "Lingua", "ISBN", "Editore", "Locazione", "Argomenti", "Tipi di istruzione",
+           "Traduzione di", "Anni accademici di utilizzo", "Donatore", "Note"]
 logging.getLogger("fontTools").setLevel(logging.ERROR)  # font subsetting notes are not errors
 
-WIDTHS = [8, 40, 35, 10, 12, 12, 10, 10, 20, 20, 25, 25, 25, 20, 25, 20, 30]
+WIDTHS = [8, 40, 35, 25, 25, 10, 12, 12, 10, 10, 20, 20, 25, 25, 25, 20, 25, 20, 30]
 
 
 def authors_cell(authors):
@@ -30,6 +30,11 @@ def authors_cell(authors):
     return "; ".join(parts)
 
 
+def names(items, separator="; "):
+    """The names of the curators or translators of a book (in alphabetical order)."""
+    return separator.join(item["name"] for item in items)
+
+
 def tags_cell(book, kind):
     return "; ".join(tag["name"] for tag in book["tags"] if tag["kind"] == kind)
 
@@ -40,7 +45,8 @@ def periods_cell(periods):
 
 
 def excel_row(book):
-    return [book["code"], book["title"], authors_cell(book["authors"]), book["edition"], book["year"],
+    return [book["code"], book["title"], authors_cell(book["authors"]), names(book["curators"]),
+            names(book["translators"]), book["edition"], book["year"],
             book["written_year"], book["format"], book["language"], book["isbn"], book["publisher_name"],
             book["location_name"], tags_cell(book, "argomento"), tags_cell(book, "tipo di istruzione"),
             book["original_isbn"], periods_cell(book["periods"]), book["donor_name"], book["notes"]]
@@ -90,8 +96,8 @@ _BORDER = (221, 213, 201)
 _LABEL_WIDTH = 42  # mm, names of the data in the table of a book
 _LINE = 4.6  # mm, height of a line of text in the table
 _PAD = 1.3  # mm, space above and below the text of a line of the table
-_PAIRED = {"Codice", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "ISBN", "Lingua", "Formato", "Editore",
-           "Locazione", "Donatore"}
+_PAIRED = {"Curatore(i)", "Traduttore(i)", "Codice", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "ISBN",
+           "Lingua", "Formato", "Editore", "Locazione", "Donatore"}
 
 
 class _Pdf(FPDF):
@@ -209,7 +215,9 @@ class _Pdf(FPDF):
 
 def pdf_rows(book):
     """Names and values of the data of a book, without the empty ones."""
-    rows = [("Autori", "; ".join(entities.author_label(a) for a in book["authors"])), ("Codice", book["code"]),
+    rows = [("Autore(i)", "; ".join(entities.author_label(a) for a in book["authors"])),
+            ("Curatore(i)", names(book["curators"], ", ")), ("Traduttore(i)", names(book["translators"], ", ")),
+            ("Codice", book["code"]),
             ("Edizione", book["edition"]), ("Anno di pubblicazione", book["year"]),
             ("Anno di scrittura", book["written_year"]), ("ISBN", book["isbn"]), ("Lingua", book["language"]),
             ("Formato", book["format"]),

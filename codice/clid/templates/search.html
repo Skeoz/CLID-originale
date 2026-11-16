@@ -24,10 +24,20 @@
   </fieldset>
 
   <fieldset>
-    <legend>Autori, editore, donatore, locazione, traduzione</legend>
+    <legend>Autore(i), curatore(i) e traduttore(i)</legend>
     <div class="grid-3">
-      <div class="field"><label for="c-autori">Gli autori comprendono</label>
+      <div class="field"><label for="c-autori">Autore(i) comprende</label>
         {{ picker('autore', 'c-autori', authors|map('author_option')|list, chosen_authors|map('author_option')|list, multiple=True, placeholder='Scrivi il cognome e scegli un autore') }}</div>
+      <div class="field"><label for="c-curatori">Curatore(i) comprende</label>
+        {{ picker('curatore', 'c-curatori', curators|map('named_option')|list, chosen_curators|map('named_option')|list, multiple=True, placeholder='Scrivi il nome e scegli un curatore') }}</div>
+      <div class="field"><label for="c-traduttori">Traduttore(i) comprende</label>
+        {{ picker('traduttore', 'c-traduttori', translators|map('named_option')|list, chosen_translators|map('named_option')|list, multiple=True, placeholder='Scrivi il nome e scegli un traduttore') }}</div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Editore, donatore, locazione, traduzione</legend>
+    <div class="grid-4">
       {% for name, label, items in [('editore', "L'editore è", publishers), ('donatore', 'Il donatore è', donors), ('locazione', 'La locazione è', locations)] %}
       <div class="field"><label for="c-{{ name }}">{{ label }}</label>
         <select id="c-{{ name }}" name="{{ name }}">

@@ -2,12 +2,12 @@
 
 Diario ricostruito a posteriori da queste fonti:
 
-- la storia di git dal commit `5a204ba` (29/10/2026) al commit `fc0a88c`
-  (11/11/2026), più le modifiche del 13/11 non ancora salvate in un commit;
-- il registro dei prompt in `documentazione/registro-prompt/` (7 sessioni,
-  34 prompt);
-- per la chat del 13/11 non registrata, la conversazione salvata da Claude
-  Code sul computer;
+- la storia di git dal commit `5a204ba` (29/10/2026) al commit `bc5ed04`
+  (16/11/2026), più le modifiche del 16/11 non ancora salvate in un commit;
+- il registro dei prompt in `documentazione/registro-prompt/` (8 sessioni,
+  37 prompt);
+- per le chat non registrate del 13/11 e del 16/11, le conversazioni salvate
+  da Claude Code sul computer;
 - le differenze di `documentazione/Input/Requisiti/requisiti.md` tra il tag
   `v0-inizio-sviluppo` («Requisiti prima dello sviluppo», posto sul commit
   `5a204ba`) e la versione attuale.
@@ -37,7 +37,8 @@ Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
 | 05/11/2026 | `d3acc497` | 2 | `daf1eaa` | 209 |
 | 09/11/2026 | `bb477842` | 5 | `cbae49f`, `72835d8`, `4c31790` | 229 |
 | 11/11/2026 | `ce8f990c` | 5 | `1942a5e`, `cce61ef`, `fc0a88c` | 239 |
-| 13/11/2026 | `ce811573` (e `3f93f226`, non registrata) | 2 (+2) | nessuno: modifiche non ancora salvate in un commit | 241 |
+| 13/11/2026 | `ce811573` (e `3f93f226`, `3d8aa2ab`, non registrate) | 2 (+4) | `1c2a1bf`, `4f3d704` | 243 |
+| 16/11/2026 | `ad35585d` (e `595804e1`, non registrata) | 3 (+5) | `bc5ed04` e modifiche successive non ancora salvate in un commit | 276 |
 
 ---
 
@@ -502,7 +503,7 @@ registrata).
 **Fonti:** chat `3f93f226` (12:42 → 12:53, 2 prompt, non registrata: letta
 dalla conversazione salvata da Claude Code); sessione
 `2026-11-13_1258_ce811573` «Rinomina campo targa in codice» (12:58 → 13:16,
-2 prompt). Nessun commit: il lavoro è ancora da salvare.
+2 prompt); commit `1c2a1bf` (13:27).
 
 **Cosa ho chiesto**
 1. **(12:42, chat non registrata)** Cambiare «targa» in «codice» in tutti i
@@ -591,6 +592,129 @@ solo. Mostra un rischio concreto del metodo «l'utente non guarda il codice»:
 un difetto nei test stessi può toccare i dati veri senza lasciare tracce
 visibili. Questa volta l'aggiornamento era innocuo; con una modifica sbagliata
 avrebbe potuto rovinare i dati del computer.
+
+### Più tardi: lo zip per PythonAnywhere
+
+**Fonti:** chat `3d8aa2ab` (13:34 → 13:46, 2 prompt, non registrata: letta
+dalla conversazione salvata da Claude Code); commit `4f3d704` (13:44).
+
+- **(13:34)** Il comando del README per creare lo zip da caricare su
+  PythonAnywhere non funzionava: ho chiesto di aggiornarlo e di fare lo zip.
+  Claude ha trovato la causa: il comando funzionava solo con il terminale
+  aperto dentro la cartella del progetto, e da `VERSIONI-CLID` (la cartella con
+  tutte le copie del progetto) git rispondeva «not a git repository»; inoltre
+  metteva nello zip solo il codice già salvato in un commit. Claude ha scritto
+  un piccolo programma, `codice/make_zip.py`, che crea lo zip di tutta la
+  cartella `codice` senza il database e la chiave segreta, anche con le
+  modifiche non ancora salvate; ha aggiornato tre punti del README, escluso lo
+  zip dai commit e aggiunto un test. 243 test; il database vero non è cambiato.
+- **(13:46)** I comandi per estrarre lo zip su PythonAnywhere.
+
+**Errori e correzioni**
+- *Zip:* è la seconda volta che il comando dello zip dà problemi; la prima,
+  il 04/11, lo zip era vuoto.
+- *README ridotto:* nel commit `4f3d704` il README perde anche le sezioni
+  «Salvare il lavoro con git» e «Pubblicare il sito su PythonAnywhere», che
+  Claude non aveva toccato: sono state tolte fuori dalla chat, e le fonti non
+  dicono perché. Il 16/11 Claude ha segnalato che le istruzioni per
+  PythonAnywhere non ci sono più, mentre `stato-sviluppo.md` dice ancora che
+  sono nel README.
+
+---
+
+## 16 novembre 2026 — Curatori, traduttori e informazioni
+
+**Fonti:** chat `595804e1` (14:23 → 16:19, non registrata: letta dalla
+conversazione salvata da Claude Code), usata per i documenti; sessione
+`2026-11-16_1449_ad35585d` «Curatori, traduttori e pop-up Informazioni»
+(14:49 → 16:15, 3 prompt), usata per lo sviluppo. Le due chat sono andate
+avanti in parallelo. Commit `bc5ed04` (14:46: requisiti, class diagram e
+`CLAUDE.md`); il resto non è ancora in un commit.
+
+**Cosa ho chiesto: i documenti (chat non registrata)**
+1. **(14:24)** Aggiungere a requisiti e class diagram, senza ancora
+   sviluppare, curatori e traduttori: facoltativi, anche più di uno, chiamati
+   Autore(i), Curatore(i) e Traduttore(i), da aggiungere anche durante
+   l'inserimento di un libro e da gestire in «Gestione Dati»; e una «i» che
+   apre le informazioni sull'applicazione (descrizione e significato dei dati
+   di un libro), scritta nei requisiti senza dire che è un pop-up. Il primo
+   invio, alle 14:23, l'ho interrotto e rimandato con una frase in più. Claude
+   ha dato a curatori e traduttori le stesse regole degli autori (nome,
+   cognome, data di nascita) e ha aggiunto RNF-03 per i nomi e RF-44 per le
+   informazioni.
+2. **(14:28)** Correzione: curatori e traduttori sono come i donatori, solo il
+   nome; con «come gli autori» intendevo solo che possono essere più di uno.
+   Poi rigenerare immagini e PDF. Claude ha fatto della sezione 3.6 «Donatori,
+   curatori e traduttori» (RF-23…RF-25 valgono per tutti e tre). Ha ridisegnato
+   l'immagine del class diagram con Mermaid, perché le classi nuove non si
+   potevano aggiungere ritoccando quella vecchia. Nel PDF del class diagram ha
+   ridotto un poco lo spazio tra i vincoli, che altrimenti finivano su una
+   terza pagina.
+3. **(14:43)** Aggiungere a `CLAUDE.md` la regola sul pop-up delle
+   informazioni e preparare il prompt per la chat di sviluppo. Claude ha
+   aggiunto da sé la chiusura con «Chiudi» o con Esc, come negli altri pop-up,
+   e l'ha detto.
+4. **(15:50)** Far contare curatori e traduttori per i possibili duplicati e
+   renderli cercabili per testo; la ricerca per testo li comprendeva già.
+5. **(16:19)** Scrivere «Non presente al momento» con la maiuscola nei
+   requisiti, senza toccare il class diagram.
+
+**Cosa ho chiesto: lo sviluppo (sessione registrata)**
+1. **(14:49)** Con il prompt preparato nell'altra chat: curatori e traduttori
+   in tutte le funzioni, le etichette Autore(i), Curatore(i), Traduttore(i) e
+   il pop-up «Informazioni». Claude ha portato curatori e traduttori nel
+   modulo (con «+ Nuovo curatore» e «+ Nuovo traduttore»), nel dettaglio,
+   nelle richieste, nelle ricerche, in Excel, nel PDF, nell'import e in
+   «Gestione Dati», e ha messo il bottone «i» in ogni pagina. Il database già
+   in uso si aggiorna da solo, provato su una copia del mio. 271 test. Ha
+   chiesto di confermare cinque scelte.
+2. **(15:51)** Con due screenshot: confermate le scelte tranne una, perché
+   curatori e traduttori devono contare per i possibili duplicati e si devono
+   poter cercare per testo; nuova frase iniziale del pop-up; la «i» sotto la
+   riga, alla stessa altezza di «Tutti i libri»; «Non presente al momento» con
+   la maiuscola. 276 test (UI-13, UI-14, SRV-7). Claude ha proposto quattro
+   regole per `CLAUDE.md`.
+3. **(16:14)** Ho accettato il lavoro e chiesto cosa cambiare nei requisiti,
+   aspettando per le regole. Claude ha risposto che i duplicati li avevo già
+   aggiornati io e che restava la maiuscola: tre punti nei requisiti e due nei
+   vincoli del class diagram. Ho cambiato i requisiti nell'altra chat; il class
+   diagram è rimasto con la minuscola.
+
+**Errori e correzioni**
+- *«Come gli autori»:* la mia frase era ambigua e Claude ha dato a curatori e
+  traduttori anche cognome e data di nascita; l'ho corretta quattro minuti
+  dopo.
+- *Duplicati:* Claude aveva lasciato curatori e traduttori fuori dai
+  possibili duplicati perché i requisiti non li elencavano lì; ho rifiutato
+  questa scelta e ho aggiornato anche i requisiti.
+- *Posizione della «i»:* era sotto «Accedi» come diceva la regola; l'ho fatta
+  spostare nella riga del menu.
+- *«(i)» minuscola:* nel controllo visivo Claude ha visto che nei riquadri
+  scritti tutti in maiuscolo «AUTORE(I)» sembrava un numero romano, e ha
+  lasciato la «(i)» minuscola.
+- *Database del computer cambiato:* il controllo voluto dalla regola 22 ha
+  segnalato alle 16:05 che il database vero era cambiato rispetto all'inizio.
+  Claude ha verificato che era stato aggiornato alle 15:34, tra un prompt e
+  l'altro, probabilmente quando ho avviato l'applicazione per fare gli
+  screenshot, e che i test non lo toccano: l'impronta del file era identica
+  prima e dopo i test senza browser. Dopo l'episodio del 13/11, questa volta
+  la regola ha funzionato: il cambiamento è stato visto, spiegato e
+  dichiarato.
+- *README:* Claude ha segnalato che il README non contiene più le istruzioni
+  per PythonAnywhere (vedi il 13/11).
+- *Regole per CLAUDE.md:* quattro proposte; aggiunte dopo la sessione (vedi
+  sotto).
+
+### Dopo la sessione
+
+**Fonti:** la sessione in cui è stato aggiornato questo diario (non
+registrata).
+
+- Ho chiesto di aggiornare il diario, di aggiungere a `CLAUDE.md` e a
+  `CLAUDE-prove.md` le regole proposte il 16/11 (in `CLAUDE-prove.md` anche
+  quella sul pop-up delle informazioni, che c'era solo in `CLAUDE.md`) e di
+  togliere da `stato-sviluppo.md` la nota che indicava la maiuscola di «Non
+  presente al momento» come differenza dai requisiti, che ora la usano.
 
 ---
 
@@ -701,13 +825,41 @@ Modifiche scritte da Claude con il mio consenso esplicito (prompt delle
     12:21); il 05/11 era rimasto fuori proprio perché i requisiti non lo
     elencavano.
 
-### 13 novembre 2026 (modifiche non ancora salvate in un commit)
+### 13 novembre 2026 (commit `1c2a1bf`)
 
 16. **La «targa» diventa «codice»** in tutti i punti dei requisiti (definizione
     di «libro corretto», foglio Excel dei libri, RF-06, RF-08, RF-13) e nel
     class diagram. Solo il nome cambia: forma e regole restano le stesse.
     *Motivo:* le fonti non lo dicono; i prompt chiedono solo di cambiare il
     nome.
+
+### 16 novembre 2026 (commit `bc5ed04` e modifiche non ancora salvate)
+
+17. **Curatore(i) e traduttore(i) (nuovi):** dati facoltativi del libro, anche
+    più di uno, con il solo nome. Nuove definizioni di curatore e traduttore
+    corretti, nuove colonne del foglio Excel, ricerca per testo (RF-06) e per
+    condizioni (RF-08), inserimento e modifica di un libro anche con curatori e
+    traduttori nuovi (RF-13…RF-15), richieste, import (RF-36); la sezione 3.6
+    diventa «Donatori, curatori e traduttori» e RF-23…RF-25 valgono per tutti e
+    tre. Modificato anche il class diagram. *Motivo:* mia richiesta (prompt
+    delle 14:24); la prima versione, con le stesse regole degli autori, è stata
+    corretta alle 14:28 perché sono dati meno importanti, come i donatori.
+18. **RNF-03 (nuovo):** nell'interfaccia e nelle esportazioni si scrive
+    Autore(i), Curatore(i) e Traduttore(i). *Motivo:* indicare che ce ne
+    possono essere più di uno (prompt delle 14:24).
+19. **RF-44 «Vedere le informazioni sull'applicazione» (nuovo, sezione
+    3.12):** una breve descrizione di che cos'è e a che cosa serve
+    l'applicazione e il significato di tutti i dati di un libro. *Motivo:* mia
+    richiesta (prompt delle 14:24); che sia un pop-up aperto dal bottone «i» è
+    scritto in `CLAUDE.md`, non nei requisiti, per mia scelta.
+20. **Possibili duplicati anche con curatori e traduttori** (prompt delle
+    15:50, non ancora in un commit): nel primo caso servono anche gli stessi
+    curatori e traduttori, nel secondo sono tra i dati che possono essere
+    diversi. *Motivo:* ho rifiutato la scelta di Claude di lasciarli fuori.
+21. **«Non presente al momento» con la maiuscola** nella definizione di «libro
+    corretto», in RF-27 e in RF-28 (prompt delle 16:19, non ancora in un
+    commit). Il class diagram resta con la minuscola, per mia scelta.
+    *Motivo:* le fonti non lo dicono; il prompt chiede solo la maiuscola.
 
 ### Proposta non diventata una correzione
 

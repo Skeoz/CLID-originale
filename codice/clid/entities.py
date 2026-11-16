@@ -1,4 +1,4 @@
-"""Authors, publishers, donors and locations (section 2.3, RF-17..RF-28)."""
+"""Authors, curators, translators, publishers, donors and locations (section 2.3, RF-17..RF-28)."""
 from clid import clock
 from clid.text import clean_line, format_date, parse_date, similar_key, sort_key
 
@@ -115,26 +115,42 @@ def delete_author(db, author_id):
     db.execute("DELETE FROM authors WHERE id = ?", (author_id,))
 
 
-# --- Publishers, donors and locations (things that have only a name) -------------------
+# --- Curators, translators, publishers, donors and locations (things that have only a name) --
 
-NAMED_KINDS = ["publisher", "donor", "location"]
+NAMED_KINDS = ["curator", "translator", "publisher", "donor", "location"]
 # Special locations: they exist from the installation and can be neither renamed nor deleted (RF-27, RF-28).
-NOT_PRESENT = "non presente al momento"
+NOT_PRESENT = "Non presente al momento"  # with the capital letter, as asked by the user (UI-14)
+_OLD_NOT_PRESENT = NOT_PRESENT.lower()  # its name until 16/11/2026, in the databases of older versions
 DIGITAL_ARCHIVE = "Archivio digitale"
 SPECIAL_LOCATIONS = [NOT_PRESENT, DIGITAL_ARCHIVE]
-_TABLES = {"publisher": "publishers", "donor": "donors", "location": "locations"}
-_BOOK_COLUMNS = {"publisher": "publisher_id", "donor": "donor_id", "location": "location_id"}
-_EXISTS = {"publisher": "Esiste già un editore con questo nome.",
+_TABLES = {"curator": "curators", "translator": "translators", "publisher": "publishers", "donor": "donors",
+           "location": "locations"}
+# Where the books of an item are: (table, column). A book has many curators and translators, one publisher...
+_BOOKS_OF = {"curator": ("book_curators", "curator_id"), "translator": ("book_translators", "translator_id"),
+             "publisher": ("books", "publisher_id"), "donor": ("books", "donor_id"),
+             "location": ("books", "location_id")}
+_EXISTS = {"curator": "Esiste già un curatore con questo nome.",
+           "translator": "Esiste già un traduttore con questo nome.",
+           "publisher": "Esiste già un editore con questo nome.",
            "donor": "Esiste già un donatore con questo nome.",
            "location": "Esiste già una locazione con questo nome."}
 # Warning about similar names (RF-20, RF-21, RF-23, RF-24, RF-26, RF-27, RF-15): one name, more names.
-SIMILAR = {"publisher": ("Esiste già un editore con un nome simile", "Esistono già editori con un nome simile"),
+SIMILAR = {"curator": ("Esiste già un curatore con un nome simile", "Esistono già curatori con un nome simile"),
+           "translator": ("Esiste già un traduttore con un nome simile",
+                          "Esistono già traduttori con un nome simile"),
+           "publisher": ("Esiste già un editore con un nome simile", "Esistono già editori con un nome simile"),
            "donor": ("Esiste già un donatore con un nome simile", "Esistono già donatori con un nome simile"),
            "location": ("Esiste già una locazione con un nome simile", "Esistono già locazioni con un nome simile")}
 
 
+def _book_count(db, kind, item_id):
+    table, column = _BOOKS_OF[kind]
+    return db.execute(f"SELECT COUNT(*) FROM {table} WHERE {column} = ?", (item_id,)).fetchone()[0]
+
+
 def list_named(db, kind):
-    rows = db.execute(f"SELECT t.*, (SELECT COUNT(*) FROM books b WHERE b.{_BOOK_COLUMNS[kind]} = t.id) AS books "
+    table, column = _BOOKS_OF[kind]
+    rows = db.execute(f"SELECT t.*, (SELECT COUNT(*) FROM {table} x WHERE x.{column} = t.id) AS books "
                       f"FROM {_TABLES[kind]} t").fetchall()
     return sorted(rows, key=lambda row: sort_key(row["name"]))
 
@@ -148,7 +164,7 @@ def find_named(db, kind, name):
 
 
 def is_special(item):
-    """The special locations ("non presente al momento", "Archivio digitale") can be neither renamed nor deleted."""
+    """The special locations ("Non presente al momento", "Archivio digitale") can be neither renamed nor deleted."""
     return "special" in item.keys() and bool(item["special"])
 
 
@@ -158,28 +174,41 @@ def special_location_name(db, location_id):
     return row["name"] if row else None
 
 
+def find_special_location(db, name):
+    """The special location with this name, ignoring case (import of an Excel sheet), or None."""
+    return next((row for row in db.execute("SELECT * FROM locations WHERE special = 1")
+                 if row["name"].casefold() == name.casefold()), None)
+
+
 def add_special_locations(db):
-    """Make sure the special locations exist and are marked as special (installation and older databases)."""
+    """Make sure the special locations exist and are marked as special (installation and older databases).
+    In an older database "Non presente al momento" was written with a small letter: it takes the new name, with
+    the same id, so its books stay there."""
+    db.execute("UPDATE locations SET name = ? WHERE name = ? AND NOT EXISTS (SELECT 1 FROM locations WHERE name = ?)",
+               (NOT_PRESENT, _OLD_NOT_PRESENT, NOT_PRESENT))
     for name in SPECIAL_LOCATIONS:
         if db.execute("UPDATE locations SET special = 1 WHERE name = ?", (name,)).rowcount == 0:
             db.execute("INSERT INTO locations (name, special) VALUES (?, 1)", (name,))
 
 
-def validate_named(db, kind, values, item_id=None):
-    """(data, errors): the name is needed and no other item of the same kind has it."""
+def validate_named(db, kind, values, item_id=None, others=()):
+    """(data, errors): the name is needed and no other item of the same kind has it.
+    `others` are the other new curators or translators of the same book (RF-15), inserted with it."""
     name = clean_line(values.get("name"))
     errors = {}
     if not name:
         errors["name"] = "Scrivi il nome."
-    elif db.execute(f"SELECT 1 FROM {_TABLES[kind]} WHERE name = ? AND id IS NOT ?", (name, item_id)).fetchone():
+    elif (any(other["name"] == name for other in others)
+          or db.execute(f"SELECT 1 FROM {_TABLES[kind]} WHERE name = ? AND id IS NOT ?", (name, item_id)).fetchone()):
         errors["name"] = _EXISTS[kind]
     return {"name": name}, errors
 
 
-def similar_named(db, kind, name, item_id=None):
+def similar_named(db, kind, name, item_id=None, others=()):
+    """Items with a similar name, also among `others` (see validate_named)."""
     key = similar_key(name)
-    return [row for row in db.execute(f"SELECT * FROM {_TABLES[kind]} WHERE id IS NOT ?", (item_id,))
-            if similar_key(row["name"]) == key]
+    candidates = list(db.execute(f"SELECT * FROM {_TABLES[kind]} WHERE id IS NOT ?", (item_id,))) + list(others)
+    return [item for item in candidates if similar_key(item["name"]) == key]
 
 
 def named_edit_error(item):
@@ -191,10 +220,14 @@ def named_edit_error(item):
 def named_delete_error(db, kind, item):
     if is_special(item):
         return f"La locazione «{item['name']}» non si può eliminare."
-    books = db.execute(f"SELECT COUNT(*) FROM books WHERE {_BOOK_COLUMNS[kind]} = ?", (item["id"],)).fetchone()[0]
+    books = _book_count(db, kind, item["id"])
     if not books:
         return None
     count = f"{books} {'libro' if books == 1 else 'libri'}"
+    if kind == "curator":
+        return f"Il curatore «{item['name']}» non può essere eliminato: è curatore di {count}."
+    if kind == "translator":
+        return f"Il traduttore «{item['name']}» non può essere eliminato: è traduttore di {count}."
     if kind == "publisher":
         return f"L'editore «{item['name']}» non può essere eliminato: è editore di {count}."
     if kind == "donor":

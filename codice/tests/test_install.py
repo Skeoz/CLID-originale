@@ -19,7 +19,7 @@ def test_inizializzazione(monkeypatch, tmp_path, capsys):
     connection = db.connect(tmp_path / "clid.sqlite3")
     assert connection.execute("SELECT username FROM users WHERE role = 'amministratore'").fetchone()[0] == "admin"
     assert connection.execute("SELECT COUNT(*) FROM books").fetchone()[0] == 14
-    assert connection.execute("SELECT special FROM locations WHERE name = 'non presente al momento'").fetchone()[0]
+    assert connection.execute("SELECT special FROM locations WHERE name = 'Non presente al momento'").fetchone()[0]
     assert connection.execute("SELECT special FROM locations WHERE name = 'Archivio digitale'").fetchone()[0]
     connection.close()
 
@@ -31,7 +31,7 @@ def test_inizializzazione(monkeypatch, tmp_path, capsys):
     assert connection.execute("SELECT COUNT(*) FROM books").fetchone()[0] == 0
     assert connection.execute("SELECT COUNT(*) FROM tags").fetchone()[0] == 9  # the initial tags
     assert [tuple(row) for row in connection.execute("SELECT name, special FROM locations ORDER BY id")] == [
-        ("non presente al momento", 1), ("Archivio digitale", 1)]  # the special locations
+        ("Non presente al momento", 1), ("Archivio digitale", 1)]  # the special locations
     connection.close()
 
     # without SI nothing changes

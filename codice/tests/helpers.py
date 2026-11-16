@@ -13,8 +13,18 @@ def page_text(response):
     """The text a user reads on the page (without tags, scripts, styles and templates)."""
     body = response.get_data(as_text=True)
     body = re.sub(r"<(script|style|template)\b.*?</\1>", " ", body, flags=re.S)
+    body = info_window_removed(body)
+    body = re.sub(r'<span class="plural">\(i\)</span>', "(i)", body)  # «Autore(i)»: one word on the screen
     body = re.sub(r"<[^>]+>", " ", body)
     return " ".join(html.unescape(body).split())
+
+
+INFO_WINDOW = re.compile(r'<dialog class="modal modal-info" id="info".*?</dialog>', re.S)
+
+
+def info_window_removed(html_text):
+    """The window «Informazioni» (RF-44) is in every page, but closed: the user reads it only after pressing «i»."""
+    return INFO_WINDOW.sub(" ", html_text)
 
 
 def titles(response):
@@ -85,6 +95,12 @@ class Data:
     def donor(self, name):
         return self.value("SELECT id FROM donors WHERE name = ?", name)
 
+    def curator(self, name):
+        return self.value("SELECT id FROM curators WHERE name = ?", name)
+
+    def translator(self, name):
+        return self.value("SELECT id FROM translators WHERE name = ?", name)
+
     def location(self, name):
         return self.value("SELECT id FROM locations WHERE name = ?", name)
 
@@ -111,7 +127,7 @@ class Data:
         """The fields of the book form, filled with the data of a saved book."""
         data = self.book_data(book_id)
         form = {"code": data["code"] or "", "title": data["title"], "author": data["authors"],
-                "edition": str(data["edition"]), "year": str(data["year"]),
+                "curator": data["curators"], "translator": data["translators"], "edition": str(data["edition"]), "year": str(data["year"]),
                 "written_year": str(data["written_year"] or ""), "isbn": data["isbn"] or "", "language": data["language"],
                 "format": data["format"], "publisher": data["publisher"], "location": data["location"],
                 "donor": data["donor"] or "", "original": data["original"] or "", "tag": data["tags"],

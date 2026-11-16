@@ -1,6 +1,6 @@
 """Books: values of the form, rules of a correct book (section 2.2), possible duplicates, changes.
-The authors, the publisher, the donor and the location of a book are ids of items in the catalogue or,
-for new ones (RF-15), their data."""
+The authors, curators, translators, the publisher, the donor and the location of a book are ids of items in the
+catalogue or, for new ones (RF-15), their data."""
 import json
 import re
 import string
@@ -9,23 +9,34 @@ from clid import entities, rules
 from clid.text import clean_line, clean_text, int_list, sort_key, title_key, to_int
 
 # Data of a book, in the order used to show it. The title is the heading of a request.
-FIELDS = [("title", "Titolo"), ("authors", "Autori"), ("code", "Codice"), ("edition", "Edizione"),
+# Authors, curators and translators of a book are called «Autore(i)», «Curatore(i)», «Traduttore(i)» (RNF-03).
+FIELDS = [("title", "Titolo"), ("authors", "Autore(i)"), ("curators", "Curatore(i)"),
+          ("translators", "Traduttore(i)"), ("code", "Codice"), ("edition", "Edizione"),
           ("year", "Anno di pubblicazione"), ("written_year", "Anno di scrittura"), ("isbn", "ISBN"),
           ("language", "Lingua"), ("format", "Formato"), ("publisher", "Editore"), ("location", "Locazione"),
           ("donor", "Donatore"), ("original", "Traduzione di"), ("tags", "Tag"),
           ("periods", "Anni accademici di utilizzo"), ("notes", "Note")]
 LABELS = dict(FIELDS)
 
-NEW = "nuovo:"  # value of a new author, publisher, donor or location in the form: this prefix and its data in JSON
+NEW = "nuovo:"  # value of a new author, curator... in the form: this prefix and its data in JSON
 
-# A new publisher, donor or location (RF-15): word in its field, words in the requests, error.
-NEW_NAMED_WORDS = {"publisher": ("nuovo", "editore nuovo", "L'editore nuovo «{}» non è corretto: {}"),
+# Data of a book that are one item with only a name (a select in the form) and those that are many (a field where
+# more items are chosen): {key in the data of a book: kind of the item}.
+SINGLE_KINDS = {"publisher": "publisher", "donor": "donor", "location": "location"}
+LIST_KINDS = {"curators": "curator", "translators": "translator"}
+
+# A new curator, translator, publisher, donor or location (RF-15): word in its field, words in the requests, error.
+NEW_NAMED_WORDS = {"curator": ("nuovo", "curatore nuovo", "Il curatore nuovo «{}» non è corretto: {}"),
+                   "translator": ("nuovo", "traduttore nuovo", "Il traduttore nuovo «{}» non è corretto: {}"),
+                   "publisher": ("nuovo", "editore nuovo", "L'editore nuovo «{}» non è corretto: {}"),
                    "donor": ("nuovo", "donatore nuovo", "Il donatore nuovo «{}» non è corretto: {}"),
                    "location": ("nuova", "locazione nuova", "La locazione nuova «{}» non è corretta: {}")}
+_GONE = {"curator": "Un curatore scelto non esiste più: toglilo e sceglilo di nuovo.",
+         "translator": "Un traduttore scelto non esiste più: toglilo e sceglilo di nuovo."}
 
-EMPTY_VALUES = {"title": "", "authors": [], "code": "", "edition": "", "year": "", "written_year": "",
-                "isbn": "", "language": "", "format": "", "publisher": None, "location": None, "donor": None,
-                "original": None, "tags": [], "periods": [], "notes": ""}
+EMPTY_VALUES = {"title": "", "authors": [], "curators": [], "translators": [], "code": "", "edition": "",
+                "year": "", "written_year": "", "isbn": "", "language": "", "format": "", "publisher": None,
+                "location": None, "donor": None, "original": None, "tags": [], "periods": [], "notes": ""}
 
 
 def form_values(form):
@@ -34,6 +45,8 @@ def form_values(form):
     periods = [[to_int(first), to_int(last)] for first, last in zip(firsts, lasts)]
     return {
         "title": form.get("title", ""), "authors": parse_authors(form.getlist("author")),
+        "curators": parse_named_list(form.getlist("curator")),
+        "translators": parse_named_list(form.getlist("translator")),
         "code": form.get("code", "").strip(),
         "edition": form.get("edition", "").strip(), "year": form.get("year", "").strip(),
         "written_year": form.get("written_year", "").strip(), "isbn": form.get("isbn", "").strip(),
@@ -69,13 +82,18 @@ def parse_authors(raw_values):
 
 
 def parse_named(raw):
-    """Publisher, donor or location chosen in the form: the id of one in the catalogue, the data of a new one,
-    or None if nothing is chosen."""
+    """Curator, translator, publisher, donor or location chosen in the form: the id of one in the catalogue, the
+    data of a new one, or None if nothing is chosen."""
     raw = raw or ""
     if not raw.startswith(NEW):
         return to_int(raw)
     name = clean_line(str((_new_data(raw) or {}).get("name") or ""))
     return {"name": name} if name else None
+
+
+def parse_named_list(raw_values):
+    """Curators or translators chosen in the form: ids of those in the catalogue and data of new ones."""
+    return [item for item in (parse_named(raw) for raw in raw_values) if item is not None]
 
 
 def _new_option(data, label):
@@ -88,14 +106,26 @@ def new_author_option(data):
 
 
 def new_named_option(kind, data):
-    """A new publisher, donor or location as shown in its field: its data are the value sent with the form."""
+    """A new curator, translator, publisher, donor or location as shown in its field: its data are the value sent
+    with the form."""
     return _new_option(data, f"{data['name']} · {NEW_NAMED_WORDS[kind][0]}")
 
 
 def new_named_options(values):
     """{kind: option} of the new publisher, donor and location chosen in the form."""
-    return {kind: new_named_option(kind, values[kind]) for kind in entities.NAMED_KINDS
-            if isinstance(values[kind], dict)}
+    return {kind: new_named_option(kind, values[key]) for key, kind in SINGLE_KINDS.items()
+            if isinstance(values[key], dict)}
+
+
+def named_options(db, kind, items):
+    """The chosen curators or translators as shown in their field."""
+    options = []
+    for item in items:
+        if isinstance(item, dict):
+            options.append(new_named_option(kind, item))
+        elif (row := entities.get_named(db, kind, item)) is not None:
+            options.append({"id": row["id"], "label": row["name"]})
+    return options
 
 
 def author_options(db, authors):
@@ -194,9 +224,28 @@ def _named(db, kind, item, errors):
     return item
 
 
+def _named_list(db, key, items, errors):
+    """Curators or translators of a book (`key`): ids of items in the catalogue, that must exist, and data of new
+    ones (RF-15), each correct as when it is inserted alone and different from the other new ones. They have no
+    order: first the ids, in increasing order, then the new ones in alphabetical order."""
+    kind = LIST_KINDS[key]
+    chosen, new = [], []
+    for item in items:
+        if isinstance(item, dict):
+            data, problems = entities.validate_named(db, kind, item, others=new)
+            if problems:
+                errors[key] = NEW_NAMED_WORDS[kind][2].format(data["name"], " ".join(problems.values()))
+            new.append(data)
+        elif to_int(item) is not None and to_int(item) not in chosen:
+            chosen.append(to_int(item))
+    if any(not _exists(db, key, item_id) for item_id in chosen):
+        errors[key] = _GONE[kind]
+    return sorted(chosen) + sorted(new, key=lambda data: sort_key(data["name"]))
+
+
 def _location_error(db, book_format, location):
     """Rules of section 2.2 on the location of a printed or digital book: a printed book is not in "Archivio
-    digitale"; a digital book is only in "Archivio digitale" or "non presente al momento". `location` is the id of
+    digitale"; a digital book is only in "Archivio digitale" or "Non presente al momento". `location` is the id of
     a location in the catalogue or a new one (RF-15), that is never special."""
     special = None if isinstance(location, dict) else entities.special_location_name(db, location)
     if book_format == "stampa" and special == entities.DIGITAL_ARCHIVE:
@@ -240,6 +289,9 @@ def validate(db, values, book_id=None):
         errors["authors"] = "Scegli almeno un autore."
     elif any(isinstance(a, int) and not _exists(db, "authors", a) for a in authors):
         errors["authors"] = "Un autore scelto non esiste più: toglilo e sceglilo di nuovo."
+    # optional; a request made before curators and translators existed does not have them
+    curators = _named_list(db, "curators", values.get("curators") or [], errors)
+    translators = _named_list(db, "translators", values.get("translators") or [], errors)
 
     edition = to_int(values.get("edition"))
     if edition is None or edition < 1:
@@ -328,33 +380,40 @@ def validate(db, values, book_id=None):
             errors["periods"] = " ".join(problems)
     periods.sort()
 
-    data = {"title": title, "authors": authors, "code": code, "edition": edition, "year": year,
+    data = {"title": title, "authors": authors, "curators": curators, "translators": translators, "code": code,
+            "edition": edition, "year": year,
             "written_year": written_year, "isbn": isbn, "language": language, "format": book_format,
             "publisher": publisher, "location": location, "donor": donor, "original": original, "tags": tags,
             "periods": periods, "notes": clean_text(values.get("notes")) or None}
     return data, errors
 
 
-# Data compared to find possible duplicates (section 2.2), with their names in the warning.
-DUPLICATE_FIELDS = [("authors", "gli autori"), ("publisher", "l'editore"), ("edition", "l'edizione"),
-                    ("year", "l'anno di pubblicazione"), ("language", "la lingua"), ("format", "il formato")]
+# Data compared to find possible duplicates (section 2.2), with their names in the warning. Curators and translators
+# count too, like the authors (asked by the user, in the requirements since 16/11/2026).
+DUPLICATE_FIELDS = [("authors", "gli autori"), ("curators", "i curatori"), ("translators", "i traduttori"),
+                    ("publisher", "l'editore"), ("edition", "l'edizione"), ("year", "l'anno di pubblicazione"),
+                    ("language", "la lingua"), ("format", "il formato")]
 _DUPLICATE_NAMES = dict(DUPLICATE_FIELDS)
+_PEOPLE = ("authors", "curators", "translators")
 
 
 def _compared(data):
-    """The data compared to find possible duplicates. The order of the authors does not matter; a new author or
-    a new publisher (RF-15) is different from all those in the catalogue."""
-    authors = frozenset(a if isinstance(a, int) else NEW + json.dumps(a, sort_keys=True) for a in data["authors"])
-    return {**{key: data[key] for key, _ in DUPLICATE_FIELDS}, "authors": authors}
+    """The data compared to find possible duplicates. The order of the authors, curators and translators does not
+    matter; a new author, curator, translator or publisher (RF-15) is different from all those in the catalogue."""
+    compared = {key: data.get(key) for key, _ in DUPLICATE_FIELDS}
+    for key in _PEOPLE:
+        compared[key] = frozenset(item if isinstance(item, int) else NEW + json.dumps(item, sort_keys=True)
+                                  for item in data.get(key) or [])
+    return compared
 
 
 def possible_duplicates(db, data, book_id=None):
     """Other books that may be the same book (section 2.2), each with the names of the compared data that are
     different ("different"). A book is a possible duplicate of another if:
-    - same title (ignoring case, accents and punctuation), authors, edition and year, and one of the two has
-      no ISBN;
-    - or same title (ignoring only case) and at most two different data among authors, publisher, edition,
-      year, language and format."""
+    - same title (ignoring case, accents and punctuation), authors, curators, translators, edition and year, and
+      one of the two has no ISBN;
+    - or same title (ignoring only case) and at most two different data among authors, curators, translators,
+      publisher, edition, year, language and format."""
     key, folded, mine = title_key(data["title"]), data["title"].casefold(), _compared(data)
     duplicates = []
     for row in db.execute("SELECT * FROM books WHERE id IS NOT ? ORDER BY title, id", (book_id,)):
@@ -363,7 +422,7 @@ def possible_duplicates(db, data, book_id=None):
             continue
         theirs = _compared(load_data(db, row["id"]))
         changed = [field for field, _ in DUPLICATE_FIELDS if mine[field] != theirs[field]]
-        first_case = (same_title_key and not {"authors", "edition", "year"} & set(changed)
+        first_case = (same_title_key and not {*_PEOPLE, "edition", "year"} & set(changed)
                       and not (row["isbn"] and data["isbn"]))
         second_case = same_title and len(changed) <= 2
         if first_case or second_case:
@@ -399,13 +458,21 @@ def book_authors(db, book_id):
                       "WHERE ba.book_id = ? ORDER BY ba.position", (book_id,)).fetchall()
 
 
+def _list_ids(db, key, book_id):
+    """Ids of the curators or translators of a book, in increasing order (as `validate` gives them)."""
+    table, column = f"book_{key}", f"{LIST_KINDS[key]}_id"
+    return sorted(row[0] for row in db.execute(f"SELECT {column} FROM {table} WHERE book_id = ?", (book_id,)))
+
+
 def load_data(db, book_id):
     """Data of a saved book, in the same form as the result of `validate`; None if it does not exist."""
     row = db.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
     if row is None:
         return None
     return {
-        "title": row["title"], "authors": [a["id"] for a in book_authors(db, book_id)], "code": row["code"],
+        "title": row["title"], "authors": [a["id"] for a in book_authors(db, book_id)],
+        "curators": _list_ids(db, "curators", book_id), "translators": _list_ids(db, "translators", book_id),
+        "code": row["code"],
         "edition": row["edition"], "year": row["year"], "written_year": row["written_year"], "isbn": row["isbn"],
         "language": row["language"], "format": row["format"], "publisher": row["publisher_id"],
         "location": row["location_id"],
@@ -442,21 +509,26 @@ def _columns(data):
 
 
 def _insert_new_items(db, data):
-    """The new authors, publisher, donor and location of a request (RF-15) are inserted now, when the request
-    is approved: the data of the book get their ids."""
+    """The new authors, curators, translators, publisher, donor and location of a request (RF-15) are inserted
+    now, when the request is approved: the data of the book get their ids."""
     data = dict(data)
     data["authors"] = [entities.insert_author(db, a) if isinstance(a, dict) else a for a in data["authors"]]
-    for kind in entities.NAMED_KINDS:
-        if isinstance(data[kind], dict):
-            data[kind] = entities.insert_named(db, kind, data[kind])
+    for key, kind in LIST_KINDS.items():
+        data[key] = [entities.insert_named(db, kind, item) if isinstance(item, dict) else item for item in data[key]]
+    for key, kind in SINGLE_KINDS.items():
+        if isinstance(data[key], dict):
+            data[key] = entities.insert_named(db, kind, data[key])
     return data
 
 
 def _save_lists(db, book_id, data):
-    for table in ("book_authors", "book_tags", "book_periods"):
+    for table in ("book_authors", "book_curators", "book_translators", "book_tags", "book_periods"):
         db.execute(f"DELETE FROM {table} WHERE book_id = ?", (book_id,))
     db.executemany("INSERT INTO book_authors (book_id, author_id, position) VALUES (?, ?, ?)",
                    [(book_id, author_id, position) for position, author_id in enumerate(data["authors"])])
+    for key, kind in LIST_KINDS.items():
+        db.executemany(f"INSERT INTO book_{key} (book_id, {kind}_id) VALUES (?, ?)",
+                       [(book_id, item_id) for item_id in data[key]])
     db.executemany("INSERT INTO book_tags (book_id, tag_id) VALUES (?, ?)",
                    [(book_id, tag_id) for tag_id in data["tags"]])
     db.executemany("INSERT INTO book_periods (book_id, first_year, last_year) VALUES (?, ?, ?)",
@@ -501,11 +573,10 @@ def describe(db, key, value):
             author = entities.get_author(db, item)
             names.append(entities.author_full_name(author) if author else "(autore non più presente)")
         return ", ".join(names)
-    if key in ("publisher", "location", "donor"):
-        if isinstance(value, dict):
-            return f"{value['name']} ({NEW_NAMED_WORDS[key][1]})"
-        row = entities.get_named(db, key, value)
-        return row["name"] if row else "(non più presente)"
+    if key in LIST_KINDS:  # without order: in alphabetical order, as in the detail of a book
+        return ", ".join(sorted((_describe_named(db, LIST_KINDS[key], item) for item in value), key=sort_key))
+    if key in SINGLE_KINDS:
+        return _describe_named(db, key, value)
     if key == "original":
         row = db.execute("SELECT title FROM books WHERE id = ?", (value,)).fetchone()
         return row["title"] if row else "(libro non più presente)"
@@ -518,3 +589,11 @@ def describe(db, key, value):
     if key == "periods":
         return ", ".join(rules.period_label(period) for period in value)
     return str(value)
+
+
+def _describe_named(db, kind, item):
+    """The name of a curator, translator, publisher, donor or location; a new one is marked as new."""
+    if isinstance(item, dict):
+        return f"{item['name']} ({NEW_NAMED_WORDS[kind][1]})"
+    row = entities.get_named(db, kind, item)
+    return row["name"] if row else "(non più presente)"

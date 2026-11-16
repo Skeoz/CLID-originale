@@ -71,12 +71,22 @@ def test_testi_degli_utenti_non_diventano_codice(app, browser, data):
     browser.post("/libri/nuovo", {**form, "azione": "conferma"})
     html = browser.get("/richieste/mie").get_data(as_text=True)
     assert "<img src=x" not in html and "&lt;img src=x" in html
+    # also new curators and translators of a book (RF-15), in their fields and in the requests
+    curator = browser.post("/libri/curatore-nuovo", {"name": name}).get_json()["option"]
+    translator = browser.post("/libri/traduttore-nuovo", {"name": name}).get_json()["option"]
+    form = data.new_book_form(title="Libro curato", code="A016", isbn="", curator=[curator["id"]],
+                              translator=[translator["id"]])
+    html = browser.post("/libri/nuovo", form).get_data(as_text=True)
+    assert "<img src=x" not in html and html.count("&lt;img src=x") >= 2
+    browser.post("/libri/nuovo", {**form, "azione": "conferma"})
+    html = browser.get("/richieste/mie").get_data(as_text=True)
+    assert "<img src=x" not in html and "&lt;img src=x onerror=alert(1)&gt; (curatore nuovo)" in html
     # also in the windows of the questions (UI-5)
     html = browser.get(f"/libri/{data.book('<script>alert(1)</script>')}/elimina").get_data(as_text=True)
-    assert "<dialog" in html and "<script>alert(1)</script>" not in html
+    assert "data-modal" in html and "<script>alert(1)</script>" not in html
     browser.post("/dati/editori/nuovo", {"name": name, "azione": "conferma"})
     html = browser.get(f"/richieste/mie?ritira={data.request_id(name)}").get_data(as_text=True)
-    assert "<dialog" in html and "<img src=x" not in html and "&lt;img src=x" in html
+    assert "data-modal" in html and "<img src=x" not in html and "&lt;img src=x" in html
 
 
 def test_excel_senza_formule(app, browser):

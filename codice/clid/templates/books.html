@@ -59,7 +59,7 @@
   <table class="books-table">
     <thead>
       <tr>
-        {% for key, label in [('titolo', 'Titolo'), ('autori', 'Autori'), ('anno', 'Anno'), ('editore', 'Editore')] %}
+        {% for key, label in [('titolo', 'Titolo'), ('autori', 'Autore(i)'), ('anno', 'Anno'), ('editore', 'Editore')] %}
         {% set current = order == key %}
         {% set next_direction = 'asc' if current and descending else ('desc' if current else 'asc') %}
         <th scope="col"{% if current %} aria-sort="{{ 'descending' if descending else 'ascending' }}"{% endif %}>

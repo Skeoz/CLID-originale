@@ -99,13 +99,27 @@ def _find_author(db, author):
 
 
 def _named_id(db, kind, name, reasons):
-    """Id of the publisher, donor or location with this name, adding it if it does not exist."""
-    row = entities.find_named(db, kind, name)
+    """Id of the curator, translator, publisher, donor or location with this name, adding it if it does not exist.
+    A special location is found also if written with other capital letters (for example all in small letters, as
+    in the requirements)."""
+    row = entities.find_named(db, kind, name) or (entities.find_special_location(db, name) if kind == "location"
+                                                  else None)
     if row:
         return row["id"]
     data, errors = entities.validate_named(db, kind, {"name": name})
     reasons.extend(errors.values())
     return None if errors else entities.insert_named(db, kind, data)
+
+
+def _named_ids(db, kind, value, reasons):
+    """Ids of the curators or translators of a cell (names separated by semicolons), adding those that do not exist;
+    a name written twice counts once."""
+    ids = []
+    for name in _split(value):
+        item_id = _named_id(db, kind, name, reasons)
+        if item_id is not None and item_id not in ids:
+            ids.append(item_id)
+    return ids
 
 
 def _tag_ids(db, names, kind, column, reasons):
@@ -122,10 +136,10 @@ def _tag_ids(db, names, kind, column, reasons):
 
 
 def import_row(db, row):
-    """Add the book of a row and the authors, publishers, donors, locations and tags it needs.
+    """Add the book of a row and the authors, curators, translators, publishers, donors, locations and tags it needs.
     Must run inside a transaction: on RowError nothing must be kept."""
     reasons = []
-    authors = _parse_authors(row["Autori"], reasons)
+    authors = _parse_authors(row["Autore(i)"], reasons)
     periods = _parse_periods(row["Anni accademici di utilizzo"], reasons)
     language, book_format = _text(row["Lingua"]).lower(), _text(row["Formato"]).lower()
     if language not in rules.LANGUAGES:
@@ -167,6 +181,8 @@ def import_row(db, row):
     donor_name = _text(row["Donatore"])
     values = {
         "code": _text(row["Codice"]), "title": _text(row["Titolo"]), "authors": author_ids,
+        "curators": _named_ids(db, "curator", row["Curatore(i)"], reasons),
+        "translators": _named_ids(db, "translator", row["Traduttore(i)"], reasons),
         "edition": to_int(_text(row["Edizione"])),
         "year": to_int(_text(row["Anno di pubblicazione"])), "written_year": _text(row["Anno di scrittura"]),
         "isbn": _text(row["ISBN"]), "language": language, "format": book_format,

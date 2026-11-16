@@ -42,7 +42,7 @@ Un libro è **corretto** se:
 - l'anno di scrittura, se presente, è maggiore o uguale a 1942 e non successivo all'anno di pubblicazione;
 - almeno uno dei suoi tag è di tipo argomento;
 - se è a stampa, la sua locazione non è "Archivio digitale";
-- se è digitale, la sua locazione è "Archivio digitale" oppure "non presente al momento";
+- se è digitale, la sua locazione è "Archivio digitale" oppure "Non presente al momento";
 - l'ISBN, se presente, ha 10 o 13 caratteri, esclusi trattini e spazi (nell'ISBN-10 l'ultimo carattere può essere una X), e la cifra di controllo corretta;
 - nessun altro libro ha lo stesso ISBN;
 - non è la traduzione di sé stesso, né di un libro che è, direttamente o attraverso altre traduzioni, una sua traduzione;
@@ -54,10 +54,10 @@ Un libro è **corretto** se:
 **Possibile duplicato**  
 Un libro è un **possibile duplicato** di un altro libro se:
 
-- hanno lo stesso titolo, gli stessi autori, la stessa edizione e lo stesso anno di pubblicazione, e almeno uno dei due non ha l'ISBN; i titoli si confrontano ignorando maiuscole e minuscole, accenti e punteggiatura;
-- oppure hanno lo stesso titolo, senza distinguere maiuscole e minuscole, e al massimo due dati diversi tra autori, editore, edizione, anno di pubblicazione, lingua e formato.
+- hanno lo stesso titolo, gli stessi autori, gli stessi curatori, gli stessi traduttori, la stessa edizione e lo stesso anno di pubblicazione, e almeno uno dei due non ha l'ISBN; i titoli si confrontano ignorando maiuscole e minuscole, accenti e punteggiatura;
+- oppure hanno lo stesso titolo, senza distinguere maiuscole e minuscole, e al massimo due dati diversi tra autori, curatori, traduttori, editore, edizione, anno di pubblicazione, lingua e formato.
 
-In entrambi i casi l'ordine degli autori non conta.
+In entrambi i casi l'ordine degli autori, dei curatori e dei traduttori non conta.
 
 **Libri selezionati**  
 I **libri selezionati** sono i libri trovati dall'ultima ricerca, ordinati per titolo in ordine alfabetico o secondo l'ordinamento scelto.
@@ -254,10 +254,10 @@ Un contributore può chiedere di eliminare un donatore, un curatore o un tradutt
 Un contributore può chiedere di inserire una locazione. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste una locazione con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
 **RF-27 Modificare una locazione**  
-Un contributore può chiedere di modificare il nome di una locazione. Se la locazione non è una delle locazioni speciali "non presente al momento" e "Archivio digitale" e i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un'altra locazione con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+Un contributore può chiedere di modificare il nome di una locazione. Se la locazione non è una delle locazioni speciali "Non presente al momento" e "Archivio digitale" e i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un'altra locazione con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
 **RF-28 Eliminare una locazione**  
-Un contributore può chiedere di eliminare una locazione. Se la locazione non è una delle locazioni speciali "non presente al momento" e "Archivio digitale" e non vi si trova nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
+Un contributore può chiedere di eliminare una locazione. Se la locazione non è una delle locazioni speciali "Non presente al momento" e "Archivio digitale" e non vi si trova nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
 ### 3.8 Tag
 

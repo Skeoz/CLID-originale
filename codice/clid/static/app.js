@@ -1,6 +1,6 @@
 /* CLID - helps for choosing in the pages: trees of tags, + and − buttons, tag checkboxes,
-   fields where authors and books are chosen, periods of use, questions in a window, passwords that
-   can be shown. Every check is done again by the server. */
+   fields where authors, curators, translators and books are chosen, periods of use, questions in a window,
+   information about the application, passwords that can be shown. Every check is done again by the server. */
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-periods]").forEach(initPeriods);
   document.querySelectorAll("[data-password-toggle]").forEach(initPasswordToggle);
   document.querySelectorAll("dialog[data-modal]").forEach(initModal);
+  document.querySelectorAll("[data-open-info]").forEach(initInfo);
   closeMenusOnOutsideClick();
 });
 
@@ -157,7 +158,7 @@ function initKindSwitch(form) {
   apply();
 }
 
-/* --- Fields where the user writes and chooses an author or a book ----------------------------- */
+/* --- Fields where the user writes and chooses an author, a curator, a translator or a book ------ */
 
 function initPicker(picker) {
   const options = JSON.parse(picker.querySelector(".picker-options").textContent);
@@ -266,12 +267,12 @@ function initPicker(picker) {
   updateInput();
 }
 
-/* --- New data of a book (RF-15): an author, a publisher, a location or a donor, written in a window,
-   checked by the server and chosen in the form ------------------------------------------------------- */
+/* --- New data of a book (RF-15): an author, a curator, a translator, a publisher, a location or a donor,
+   written in a window, checked by the server and chosen in the form ----------------------------------- */
 
 function initNewData(dialog) {
   const form = dialog.querySelector("form");
-  const target = document.querySelector(dialog.dataset.target); // the field of the authors, or a select
+  const target = document.querySelector(dialog.dataset.target); // the field of the authors (curators...) or a select
   const isPicker = target.matches("[data-picker]");
   const openButton = document.querySelector(`[data-open-new][aria-controls="${dialog.id}"]`);
   const warning = dialog.querySelector("[data-warning]");
@@ -323,7 +324,7 @@ function initNewData(dialog) {
     event.preventDefault();
     const body = new FormData(form);
     body.append("csrf_token", csrf);
-    if (isPicker) { // the other new authors of the book: they are checked together
+    if (isPicker) { // the other new authors (curators, translators) of the book: they are checked together
       target.querySelectorAll('.picker-chosen input[type="hidden"]').forEach((hidden) => {
         if (hidden.value.startsWith("nuovo:")) body.append("altro", hidden.value);
       });
@@ -373,6 +374,19 @@ function initModal(dialog) {
     dialog.querySelector("[data-modal-cancel]").click();
   });
   dialog.showModal();
+}
+
+/* --- Information about the application (RF-44): the «i» button opens a window in front of the page;
+   «Chiudi» and the Esc key (the browser does it) close it --------------------------------------------- */
+
+function initInfo(button) {
+  const dialog = document.getElementById(button.getAttribute("aria-controls"));
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    dialog.showModal();
+    dialog.querySelector(".info-body").scrollTop = 0; // always from the beginning
+  });
+  dialog.querySelector("[data-close-info]").addEventListener("click", () => dialog.close());
 }
 
 /* --- Password fields: «Mostra» shows what is written, «Nascondi» hides it again ---------------------- */

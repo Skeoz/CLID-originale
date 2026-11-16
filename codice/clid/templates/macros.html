@@ -134,12 +134,13 @@
 {% endmacro %}
 
 {# RF-15: the new publisher, location or donor chosen for a book (an option {"id", "label"}, or nothing). #}
+{# (the new curators and translators are chosen in their pickers, like the new authors) #}
 {% macro new_option(option) -%}
 {% if option %}<option value="{{ option.id }}" data-new selected>{{ option.label }}</option>{% endif %}
 {%- endmacro %}
 
-{# RF-15: window of the book form where a new publisher, location or donor is written; the application checks it
-   and it is chosen in the field `target` (a selector), without leaving the form. #}
+{# RF-15: window of the book form where a new curator, translator, publisher, location or donor is written; the
+   application checks it and it is chosen in the field `target` (a selector), without leaving the form. #}
 {% macro new_named_dialog(id, title, url, target, button) %}
 <dialog class="modal" id="{{ id }}" data-new-data data-url="{{ url }}" data-target="{{ target }}" aria-labelledby="{{ id }}-title">
   <h2 class="modal-title" id="{{ id }}-title">{{ title }}</h2>
@@ -170,6 +171,8 @@
 {% macro data_tabs(active) %}
 <nav class="tabs" aria-label="Gestione Dati">
   <a href="{{ url_for('data.authors') }}" class="{{ 'active' if active == 'autori' }}">Autori</a>
+  <a href="{{ url_for('data.named_list', page='curatori') }}" class="{{ 'active' if active == 'curatori' }}">Curatori</a>
+  <a href="{{ url_for('data.named_list', page='traduttori') }}" class="{{ 'active' if active == 'traduttori' }}">Traduttori</a>
   <a href="{{ url_for('data.named_list', page='editori') }}" class="{{ 'active' if active == 'editori' }}">Editori</a>
   <a href="{{ url_for('data.named_list', page='donatori') }}" class="{{ 'active' if active == 'donatori' }}">Donatori</a>
   <a href="{{ url_for('data.named_list', page='locazioni') }}" class="{{ 'active' if active == 'locazioni' }}">Locazioni</a>
@@ -226,7 +229,7 @@
   {% endif %}
   {% if r.fields %}
   <dl class="fields-grid">
-    {% for label, value in r.fields %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+    {% for label, value in r.fields %}<div><dt>{{ label|data_label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
   </dl>
   {% endif %}
   {% if r.note %}<p class="small muted">{{ r.note }}</p>{% endif %}

@@ -4,10 +4,11 @@ import secrets
 from pathlib import Path
 
 from flask import Flask, abort, g, render_template, request, session
+from markupsafe import Markup, escape
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+from clid import about, entities, rules, users
 from clid import db as database
-from clid import entities, rules, users
 from clid.text import format_date, format_time
 
 # Folder of the database and of the secret key; on a server it can be a permanent disk (CLID_DATA_DIR).
@@ -120,12 +121,31 @@ def _author_option(author):
     return {"id": author["id"], "label": entities.author_label(author)}
 
 
+def _named_option(item):
+    """A curator or a translator as an option of the fields where they are chosen."""
+    return {"id": item["id"], "label": item["name"]}
+
+
+def _names_text(items):
+    return ", ".join(item["name"] for item in items)
+
+
+def _data_label(label):
+    """The name of a datum of a book where the names are written in capital letters: the «(i)» of Autore(i),
+    Curatore(i) and Traduttore(i) stays small (RNF-03), it must not look like a Roman one."""
+    text = str(escape(label))
+    if text.endswith("(i)"):
+        return Markup(f'{text[:-3]}<span class="plural">(i)</span>')
+    return Markup(text)
+
+
 def _add_template_helpers(app):
     app.jinja_env.globals.update(csrf_token=csrf_token, author_name=entities.author_name,
                                  author_label=entities.author_label, author_full_name=entities.author_full_name,
-                                 academic_year_label=rules.academic_year_label)
+                                 academic_year_label=rules.academic_year_label, about=about)
     app.jinja_env.filters.update(date_it=format_date, time_it=format_time, authors_text=_authors_text,
-                                 periods_text=_periods_text, author_option=_author_option)
+                                 periods_text=_periods_text, author_option=_author_option,
+                                 named_option=_named_option, names_text=_names_text, data_label=_data_label)
 
     @app.context_processor
     def current_user():
