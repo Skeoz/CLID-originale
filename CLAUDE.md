@@ -53,6 +53,10 @@ Valgono anche dove i mockup mostrano altro.
   in una finestra in primo piano (pop-up) sopra la pagina da cui si arriva;
   il tasto Esc equivale ad «Annulla». I messaggi di esito (verdi e rossi)
   restano in alto nella pagina.
+- Le informazioni sull'applicazione (RF-44) compaiono in una finestra in
+  primo piano (pop-up), che si apre con un bottone a forma di «i» in ogni
+  pagina: sotto «Accedi» per il visitatore, sotto il nome e il ruolo per chi
+  ha fatto l'accesso. Si chiude con «Chiudi» o con il tasto Esc.
 - Dopo un'operazione l'utente resta dove sta lavorando (modulo vuoto dopo un
   inserimento, dettaglio dopo una modifica, elenco dopo un'eliminazione, o
   pagina iniziale se si è eliminato il libro in evidenza), con il messaggio
