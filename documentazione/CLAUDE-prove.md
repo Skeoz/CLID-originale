@@ -23,11 +23,12 @@ Questi documenti descrivono l'applicazione e non si modificano:
   `.png` e vincoli; codice Mermaid in `.mmd`; PDF in `.pdf`) — i concetti del
   dominio e i loro legami (class diagram UML)
 - `documentazione/Input/mockup/screenshot/` — i mockup delle schermate
-  (immagini PNG): servono soprattutto per i colori e lo stile; dove sono
-  diversi dai requisiti, dal class diagram o da questo file, valgono questi
-  ultimi
+  (immagini PNG): su alcuni aspetti sono superati e servono soprattutto per
+  i colori e lo stile; prima di usarli va letto `LEGGIMI.md`, che dice dove
+  l'applicazione è diversa dalle immagini; dove sono diversi dai requisiti,
+  dal class diagram o da questo file, valgono questi ultimi
 - `documentazione/Input/mockup/LEGGIMI.md` — per ogni schermata le immagini
-  PNG, cosa mostrano e i requisiti che coprono
+  PNG, cosa mostrano, dove sono superate e i requisiti che coprono
 
 ## Interfaccia
 Regole accettate dall'utente e dalla professoressa. Valgono anche dove i

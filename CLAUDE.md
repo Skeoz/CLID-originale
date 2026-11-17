@@ -27,7 +27,8 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Il catalogo si consulta **senza login**: il **visitatore** (non ha un account)
   consulta, cerca, filtra, ordina, esporta e vede il dettaglio dei libri.
 - Ruoli degli utenti (servono il login): **contributore** (inserisce, modifica ed
-  elimina libri, autori, editori, donatori e locazioni; aggiunge tag),
+  elimina libri, autori, curatori, traduttori, editori, donatori e locazioni;
+  aggiunge tag),
   **amministratore** (uno solo: gestisce i contributori; rinomina, sposta ed
   elimina i tag; non gestisce i libri).
 - Funzioni: aggiunta e modifica dei libri, ordinamento, esportazione in Excel e PDF.

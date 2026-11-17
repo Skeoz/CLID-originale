@@ -78,6 +78,12 @@ Tutte le voci del menu hanno lo stesso aspetto ed è evidenziata solo quella
 della pagina aperta (nelle immagini «+ Inserisci libro» è evidenziata e ha il
 «+», e manca «Tutti i libri»).
 
+In ogni schermata, nella riga del menu a destra, alla stessa altezza di
+«Tutti i libri» (sotto «Accedi» o sotto il menu dell'account), c'è il bottone
+«i». Apre la finestra in primo piano «Informazioni su CLID», con una breve
+descrizione dell'applicazione e il significato di tutti i dati di un libro;
+si chiude con «Chiudi» o con il tasto Esc. Nelle immagini il bottone non c'è.
+
 Il menu dell'account è un menu a tendina che mostra «username · ruolo ▾»
 (per esempio «giulia.bianchi · contributore ▾»); aperto, ha le voci «Il mio
 account» ed «Esci» (pagina iniziale del visitatore).
@@ -127,9 +133,13 @@ invece di «Ricerca per tag».
 
 ### 02 · Ricerca per condizioni
 
-Una condizione per ogni dato del libro; per edizione e anno si sceglie
-uguale a, maggiore di, minore di, compreso tra; gli autori scelti compaiono
-sotto il campo.
+Una condizione per ogni dato del libro, compresi il codice e l'anno di
+scrittura; per edizione, anno di pubblicazione e anno di scrittura si sceglie
+uguale a, maggiore di, minore di, compreso tra. «Autore(i) comprende»,
+«Curatore(i) comprende» e «Traduttore(i) comprende» stanno in un riquadro a
+sé; quelli scelti compaiono sotto il campo. Nelle immagini mancano il codice,
+l'anno di scrittura, curatore(i) e traduttore(i), e la condizione sugli autori
+si chiama «Gli autori comprendono».
 
 - `02-ricerca-condizioni-contributore.png` — il modulo della ricerca, visto
   dal contributore. Requisiti: RF-08.
@@ -137,9 +147,14 @@ sotto il campo.
 ### 03 · Libri selezionati
 
 Riepilogo della ricerca (oppure «Tutti i libri»), ricerca per testo,
-tabella (titolo, autori, anno, editore, tag), ordinamento crescente o
+tabella (titolo, Autore(i), anno, editore, tag), ordinamento crescente o
 decrescente sulle colonne, libri per pagina, paginazione, esportazione in
-Excel e PDF, bottone «← Pagina iniziale».
+Excel e PDF, bottone «← Pagina iniziale». Dopo una ricerca con un testo,
+«Ricerca per testo» compare una sola volta: il riepilogo a sinistra, a tutta
+larghezza, senza il riquadro di destra per cercare un testo, che c'è solo
+dopo una ricerca per tag, per condizioni o «Tutti i libri». Nelle immagini la
+colonna si chiama «Autori» e dopo una ricerca per testo il riquadro di destra
+c'è ancora.
 
 - `03-libri-selezionati-ricerca-tag.png` — i risultati di una ricerca per
   tag. Requisiti: RF-03, RF-06, RF-07, RF-09, RF-10, RF-11, RF-12.
@@ -153,14 +168,17 @@ Excel e PDF, bottone «← Pagina iniziale».
 
 ### 07 · Inserimento di un libro
 
-Titolo, autori ordinati, edizione, anno di pubblicazione, anno di scrittura
-(facoltativo), ISBN, lingua, formato; editore, locazione, donatore e libro
-di cui è la traduzione scelti tra quelli presenti; tag scelti sugli alberi
-dei due blocchi; periodi di utilizzo; note. Un autore, un editore, una
+Codice (già compilato con il primo libero, che si può cambiare), titolo,
+edizione, anno di pubblicazione, anno di scrittura (facoltativo), ISBN,
+lingua, formato; un riquadro con Autore(i) (ordinati), Curatore(i) e
+Traduttore(i); editore, locazione, donatore e libro di cui è la traduzione
+scelti tra quelli presenti; tag scelti sugli alberi dei due blocchi; periodi
+di utilizzo; note. Un autore, un curatore, un traduttore, un editore, una
 locazione o un donatore che non c'è ancora si aggiunge con «+ Nuovo autore»,
-«+ Nuovo editore», «+ Nuova locazione» o «+ Nuovo donatore», in una finestra
-sopra il modulo. Nelle immagini mancano l'anno di scrittura e questi
-bottoni.
+«+ Nuovo curatore», «+ Nuovo traduttore», «+ Nuovo editore», «+ Nuova
+locazione» o «+ Nuovo donatore», in una finestra sopra il modulo. Nelle
+immagini mancano il codice, l'anno di scrittura, curatore(i), traduttore(i) e
+questi bottoni, e «Autori» sta accanto al titolo.
 
 - `07-inserimento.png` — il modulo vuoto. Requisiti: RF-13.
 - `07-inserimento-errori.png` — il modulo con i dati di un libro non
@@ -261,9 +279,9 @@ facoltativo per il contributore.
 | RF-20 Inserire un editore | — |
 | RF-21 Modificare un editore | — |
 | RF-22 Eliminare un editore | — |
-| RF-23 Inserire un donatore | — |
-| RF-24 Modificare un donatore | — |
-| RF-25 Eliminare un donatore | — |
+| RF-23 Inserire un donatore, un curatore o un traduttore | — |
+| RF-24 Modificare un donatore, un curatore o un traduttore | — |
+| RF-25 Eliminare un donatore, un curatore o un traduttore | — |
 | RF-26 Inserire una locazione | — |
 | RF-27 Modificare una locazione | — |
 | RF-28 Eliminare una locazione | — |
@@ -286,8 +304,10 @@ facoltativo per il contributore.
 | RF-41 Eliminare un contributore | — |
 | RF-42 Cambiare la propria password | — |
 | RF-43 Reimpostare la password di un contributore | — |
+| RF-44 Vedere le informazioni sull'applicazione | — (bottone «i» in ogni schermata) |
 | RNF-01 Interfaccia in italiano | tutte |
 | RNF-02 Messaggio di conferma | 01, 07, 11 |
+| RNF-03 Autore(i), Curatore(i), Traduttore(i) | 02, 03, 07 (nelle immagini «Autori») |
 
 ## Decisioni sull'interfaccia
 
@@ -326,11 +346,16 @@ facoltativo per il contributore.
   contributore nel filtro «Contributore» in cima alla 11, oppure cliccando
   sul suo nome sotto una richiesta. Sono le stesse richieste in attesa di
   RF-33, solo quelle di un contributore, con gli stessi comandi.
-- **Gestione Dati**: per il contributore autori, editori, donatori,
-  locazioni e tag stanno sotto un'unica voce del menu, «Gestione Dati»,
-  divisa in schede. Per
+- **Gestione Dati**: per il contributore autori, curatori, traduttori,
+  editori, donatori, locazioni e tag stanno sotto un'unica voce del menu,
+  «Gestione Dati», divisa in schede. Per
   l'amministratore, che tra questi elenchi gestisce solo i tag, «Tag» resta
   una voce a sé.
+- **Nomi dei dati**: autori, curatori e traduttori si chiamano Autore(i),
+  Curatore(i) e Traduttore(i) in tutte le schermate e le esportazioni; nei
+  riquadri dove i nomi dei dati sono tutti in maiuscolo la «(i)» resta
+  minuscola («AUTORE(i)»). La locazione speciale si scrive «Non presente al
+  momento», con la maiuscola.
 - **Menu dell'account**: username, ruolo, «Il mio account» ed «Esci» stanno
   in un unico menu a tendina in alto a destra. «Esci» c'è anche se nessun
   requisito lo chiede.
