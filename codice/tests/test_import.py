@@ -33,22 +33,21 @@ def test_rf36_1_importazione(browser, data):
     browser.login("admin")
     page = page_text(browser.get("/importa"))
     assert "Codice, Titolo, Autore(i), Curatore(i), Traduttore(i), Edizione, Anno di pubblicazione, "            "Anno di scrittura, Formato" in page
-    assert "Curatore(i) e Traduttore(i): i nomi, separati da punto e virgola." in page
+    assert "Curatore(i) e Traduttore(i): nella stessa forma di Autore(i)." in page
+    assert "Traduzione di: il codice e il titolo del libro originale, nella forma «A001 - Titolo»." in page
     response = upload(browser, EXAMPLE.read_bytes(), "libri-da-importare.xlsx")
     page = page_text(response)
     assert ("Vuoi importare le 8 righe del file «libri-da-importare.xlsx»? I libri delle righe corrette saranno "
             "aggiunti subito al catalogo, senza richieste in attesa.") in page
     assert data.count("books") == 14
     page = page_text(confirm(browser, response))
-    assert "Importazione conclusa: 3 libri importati, 5 righe non importate." in page
+    assert "Importazione conclusa: 4 libri importati, 4 righe non importate." in page
     imported, rest = page.split("Righe non importate")
     rejected, duplicates = rest.split("Libri importati che sono un possibile duplicato")
     assert "Riga 2: Programmare in Python" in imported and "Riga 4: Python Crash Course" in imported
-    assert "Riga 7: Basi di dati: esercizi" in imported
+    assert "Riga 5: Il linguaggio C (ristampa)" in imported and "Riga 7: Basi di dati: esercizi" in imported
     assert ("Riga 3 («Libro del futuro»): L'anno di pubblicazione non può essere successivo all'anno in corso "
             "(2026).") in rejected
-    assert ("Riga 5 («Il linguaggio C (ristampa)»): Il libro indicato in «Traduzione di» (978-88-386-5123-6) non è "
-            "nel catalogo.") in rejected
     assert "Riga 6 («Algoritmi»): Il tag «Università» della colonna Argomenti è un tipo di istruzione." in rejected
     assert ("Riga 8 («Reti: appunti di laboratorio»): L'anno di scrittura non può essere successivo all'anno di "
             "pubblicazione (2015).") in rejected
@@ -56,12 +55,14 @@ def test_rf36_1_importazione(browser, data):
             "Volume 1: Fundamental Algorithms».") in rejected
     assert data.book("Reti: appunti di laboratorio") is None and data.book("Sicurezza delle reti") is None
     assert "Riga 4: Python Crash Course — possibile duplicato di «Python Crash Course»" in duplicates
-    assert data.count("books") == 17
-    assert data.author("Verdi", "Lucia") is not None and data.author("Rossi", "Paolo") is None
+    assert data.count("books") == 18
+    assert data.professional("Verdi", "Lucia") is not None and data.professional("Rossi", "Paolo") is None
     assert data.publisher("Hoepli") and data.location("Sala lettura, scaffale C1")
     assert data.donor("Associazione Amici della Biblioteca")
-    assert data.curator("Carlo Fontana") is not None and data.translator("Teresa Galli") is None  # not row 3
-    assert data.count("translators", "name = 'Laura Ferri'") == 1
+    assert data.professional("Fontana", "Carlo") is not None and data.professional("Galli", "Teresa") is None  # not row 3
+    assert data.count("professionals", "last_name = 'Ferri'") == 1
+    # «Traduzione di» is recognized from the code
+    assert data.book_data(data.book("Il linguaggio C (ristampa)"))["original"] == data.book("The C Programming Language")
     assert data.value("SELECT kind FROM tags WHERE name = ?", "Didattica dell'informatica") == "argomento"
     assert data.count("tag_parents", "tag_id = ?", data.tag("Didattica dell'informatica")) == 0
     assert data.count("requests") == 7
@@ -69,7 +70,7 @@ def test_rf36_1_importazione(browser, data):
     assert book["isbn"] == "978-88-04-12345-3" and book["periods"] == [[2022, 2024]]
     assert book["notes"] == "Importato dal foglio di esempio." and book["written_year"] == 2020
     assert book["code"] == "B001"
-    assert book["curators"] == [data.curator("Carlo Fontana")] and book["translators"] == [data.translator("Laura Ferri")]
+    assert book["curators"] == [data.professional("Fontana", "Carlo")] and book["translators"] == [data.professional("Ferri", "Laura")]
     assert data.book_data(data.book("Basi di dati: esercizi"))["written_year"] is None
 
 
@@ -172,22 +173,55 @@ def test_rf36_6_curatori_e_traduttori(browser, data):
     browser.login("admin")
     book = ["italiano", None, "Apogeo", "Sala lettura, scaffale A2"]
     content = sheet(
-        ["C001", "Manuale di laboratorio", "Bianchi, Anna", "Giorgio Valli; Carlo Fontana; Carlo Fontana",
-         "Teresa Galli", 1, 2020, None, "stampa", *book, "Programmazione", None, None, None, None, None],
-        ["C002", "Dispense di reti", "Bianchi, Anna", "Sara Lodi", None, 1, 2021, None, "stampa", *book, None,
+        ["C001", "Manuale di laboratorio", "Bianchi, Anna", "Valli, Giorgio; Fontana, Carlo; Fontana, Carlo",
+         "Galli, Teresa (01/02/1970); Bianchi, Anna", 1, 2020, None, "stampa", *book, "Programmazione", None, None,
+         None, None, None],
+        ["C002", "Dispense di reti", "Bianchi, Anna", "Lodi, Sara", None, 1, 2021, None, "stampa", *book, None,
          "Università", None, None, None, None])
     page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
     assert "Importazione conclusa: 1 libro importato, 1 riga non importata." in page
     assert "Riga 3 («Dispense di reti»): Scegli almeno un tag tra gli argomenti." in page
-    assert data.curator("Sara Lodi") is None  # a row that is not correct adds nothing
+    assert data.professional("Lodi", "Sara") is None  # a row that is not correct adds nothing
     book = data.book_data(data.book("Manuale di laboratorio"))
-    assert book["curators"] == sorted([data.curator("Giorgio Valli"), data.curator("Carlo Fontana")])
-    assert book["translators"] == [data.translator("Teresa Galli")]
-    assert data.count("curators", "name = 'Giorgio Valli'") == 1 and data.count("curators", "name = 'Carlo Fontana'") == 1
+    bianchi = data.professional("Bianchi", "Anna")
+    assert book["curators"] == sorted([data.professional("Valli", "Giorgio"), data.professional("Fontana", "Carlo")])
+    assert book["authors"] == [bianchi]  # the author is also a translator: the same professional
+    assert book["translators"] == sorted([data.professional("Galli", "Teresa"), bianchi])
+    assert data.value("SELECT birth_date FROM professionals WHERE last_name = 'Galli'") == "1970-02-01"
+    for last_name in ("Valli", "Fontana", "Bianchi"):
+        assert data.count("professionals", "last_name = ?", last_name) == 1, last_name
     rows = list(load_workbook(io.BytesIO(browser.get("/libri/excel?q=manuale di laboratorio").data))
                 .active.iter_rows(values_only=True))
     exported = dict(zip(COLUMNS, rows[1]))
-    assert (exported["Curatore(i)"], exported["Traduttore(i)"]) == ("Carlo Fontana; Giorgio Valli", "Teresa Galli")
+    assert (exported["Curatore(i)"], exported["Traduttore(i)"]) == ("Fontana, Carlo; Valli, Giorgio",
+                                                                   "Bianchi, Anna; Galli, Teresa (01/02/1970)")
+
+
+def test_rf36_7_traduzione_di_con_il_codice(browser, data):
+    """«Traduzione di» has the code and the title of the original book: the book is recognized from the code."""
+    browser.login("admin")
+    book = [1, 2020, None, "stampa", "italiano", None, "Apogeo", "Sala lettura, scaffale A2", "Programmazione", None]
+    content = sheet(["C001", "Il linguaggio C, seconda copia", "Bianchi, Anna", None, None, *book,
+                     "A002 - The C Programming Language", None, None, None],
+                    ["C002", "Manuale di laboratorio", "Bianchi, Anna", None, None, *book, "a002", None, None, None],
+                    ["C003", "Dispense di reti", "Bianchi, Anna", None, None, *book, "Z999 - Libro che non c'è", None,
+                     None, None],
+                    ["C004", "Esercizi di C", "Bianchi, Anna", None, None, *book, "978-0-13-110362-7", None, None,
+                     None])
+    page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
+    assert "Importazione conclusa: 2 libri importati, 2 righe non importate." in page
+    original = data.book("The C Programming Language")
+    for title in ("Il linguaggio C, seconda copia", "Manuale di laboratorio"):
+        assert data.book_data(data.book(title))["original"] == original, title
+    assert ("Riga 4 («Dispense di reti»): Il libro indicato in «Traduzione di» (Z999 - Libro che non c'è) non è nel "
+            "catalogo.") in page
+    assert ("Riga 5 («Esercizi di C»): In «Traduzione di» scrivi il codice e il titolo del libro originale, nella "
+            "forma «A001 - Titolo» (trovato «978-0-13-110362-7»).") in page
+    assert data.book("Dispense di reti") is None and data.book("Esercizi di C") is None
+    # exported and imported again, «Traduzione di» is the same book
+    rows = list(load_workbook(io.BytesIO(browser.get("/libri/excel?q=seconda copia").data))
+                .active.iter_rows(values_only=True))
+    assert dict(zip(COLUMNS, rows[1]))["Traduzione di"] == "A002 - The C Programming Language"
 
 
 def test_ui_14_locazione_speciale_nell_import(browser, data):

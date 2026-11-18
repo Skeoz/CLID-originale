@@ -1,6 +1,7 @@
 /* CLID - helps for choosing in the pages: trees of tags, + and − buttons, tag checkboxes,
-   fields where authors, curators, translators and books are chosen, periods of use, questions in a window,
-   information about the application, passwords that can be shown. Every check is done again by the server. */
+   fields where professionals (authors, curators, translators) and books are chosen, periods of use, questions in
+   a window, information about the application, passwords that can be shown. Every check is done again by the
+   server. */
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -158,7 +159,7 @@ function initKindSwitch(form) {
   apply();
 }
 
-/* --- Fields where the user writes and chooses an author, a curator, a translator or a book ------ */
+/* --- Fields where the user writes and chooses a professional (author, curator, translator) or a book ----- */
 
 function initPicker(picker) {
   const options = JSON.parse(picker.querySelector(".picker-options").textContent);
@@ -227,13 +228,17 @@ function initPicker(picker) {
   }
 
   function choose(option) {
-    addChip(option);
+    if (!chosenIds().includes(String(option.id))) addChip(option); // the same one counts once
     input.value = "";
     closeList();
     updateInput();
     if (!input.hidden) input.focus();
   }
-  picker.choose = choose; // also for the new authors (initNewData)
+  picker.choose = choose; // also for the new professionals (initNewData)
+  // A new professional of the book can be chosen also in the other roles (initNewData).
+  picker.addOption = (option) => {
+    if (!options.some((other) => String(other.id) === String(option.id))) options.push(option);
+  };
 
   input.addEventListener("input", showMatches);
   input.addEventListener("blur", closeList);
@@ -267,13 +272,15 @@ function initPicker(picker) {
   updateInput();
 }
 
-/* --- New data of a book (RF-15): an author, a curator, a translator, a publisher, a location or a donor,
-   written in a window, checked by the server and chosen in the form ----------------------------------- */
+/* --- New data of a book (RF-15): a professional (author, curator or translator), a publisher, a location or
+   a donor, written in a window, checked by the server and chosen in the form ------------------------------ */
 
 function initNewData(dialog) {
   const form = dialog.querySelector("form");
   const target = document.querySelector(dialog.dataset.target); // the field of the authors (curators...) or a select
   const isPicker = target.matches("[data-picker]");
+  // the fields of the authors, curators and translators: their new professionals are checked together
+  const people = target.matches("[data-people]") ? Array.from(document.querySelectorAll("[data-picker][data-people]")) : [];
   const openButton = document.querySelector(`[data-open-new][aria-controls="${dialog.id}"]`);
   const warning = dialog.querySelector("[data-warning]");
   const submit = form.querySelector('button[type="submit"]');
@@ -300,6 +307,7 @@ function initNewData(dialog) {
 
   function choose(option) {
     if (isPicker) {
+      people.forEach((picker) => picker.addOption(option)); // to choose it also in the other roles of the book
       target.choose(option);
       return;
     }
@@ -324,11 +332,12 @@ function initNewData(dialog) {
     event.preventDefault();
     const body = new FormData(form);
     body.append("csrf_token", csrf);
-    if (isPicker) { // the other new authors (curators, translators) of the book: they are checked together
-      target.querySelectorAll('.picker-chosen input[type="hidden"]').forEach((hidden) => {
+    // the other new professionals of the book, in any role: they are checked together
+    people.forEach((picker) => {
+      picker.querySelectorAll('.picker-chosen input[type="hidden"]').forEach((hidden) => {
         if (hidden.value.startsWith("nuovo:")) body.append("altro", hidden.value);
       });
-    }
+    });
     if (proceed) body.append("azione", "prosegui");
     let answer;
     try {

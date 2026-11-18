@@ -82,8 +82,9 @@ class Data:
     def book(self, title):
         return self.value("SELECT id FROM books WHERE title = ?", title)
 
-    def author(self, last_name, first_name=None):
-        return self.value("SELECT id FROM authors WHERE last_name = ? AND COALESCE(first_name, '') = ?",
+    def professional(self, last_name, first_name=None):
+        """Id of the professional (author, curator or translator) with this surname and name."""
+        return self.value("SELECT id FROM professionals WHERE last_name = ? AND COALESCE(first_name, '') = ?",
                           last_name, first_name or "")
 
     def tag(self, name):
@@ -94,12 +95,6 @@ class Data:
 
     def donor(self, name):
         return self.value("SELECT id FROM donors WHERE name = ?", name)
-
-    def curator(self, name):
-        return self.value("SELECT id FROM curators WHERE name = ?", name)
-
-    def translator(self, name):
-        return self.value("SELECT id FROM translators WHERE name = ?", name)
 
     def location(self, name):
         return self.value("SELECT id FROM locations WHERE name = ?", name)
@@ -139,7 +134,7 @@ class Data:
     def new_book_form(self, **changes):
         """The example of the mockups: «Python Crash Course», already in the catalogue without ISBN, with the code
         suggested for the sample data."""
-        form = {"code": "A015", "title": "Python Crash Course", "author": [self.author("Matthes", "Eric")], "edition": "3",
+        form = {"code": "A015", "title": "Python Crash Course", "author": [self.professional("Matthes", "Eric")], "edition": "3",
                 "year": "2023", "written_year": "", "isbn": "978-1-7185-0270-3", "language": "inglese", "format": "stampa",
                 "publisher": self.publisher("No Starch Press"), "location": self.location("Sala lettura, scaffale A2"),
                 "donor": "", "original": "",

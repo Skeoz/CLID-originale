@@ -1,9 +1,14 @@
 """Changes of the interface asked after trying the application: UI-2 (button to go back), UI-3 (no suggestions
 of the browser), UI-4 (password that can be shown), UI-5 (questions in a window in front of the page)...;
-RF-44 (information about the application) and RNF-03 (names of the data of a book)."""
+RF-44 (information about the application), RNF-03 (names of the data of a book) and RNF-04 (who created the
+application, with which tool, and the version)."""
+import io
 import re
 from html import unescape
 from pathlib import Path
+
+from openpyxl import load_workbook
+from pypdf import PdfReader
 
 from clid import about
 from clid.exporting import COLUMNS
@@ -30,14 +35,14 @@ def test_ui_2_bottone_indietro_visitatore(browser, data):
 
 def test_ui_2_bottone_indietro_contributore(browser, data):
     browser.login("giulia.bianchi")
-    book, author = data.book("The UNIX Programming Environment"), data.author("Bianchi", "Anna")
+    book, person = data.book("The UNIX Programming Environment"), data.professional("Bianchi", "Anna")
     expected = {
         "/account": ("/", "Pagina iniziale"),
         "/libri/nuovo": ("/", "Pagina iniziale"),
         f"/libri/{book}/modifica": (f"/libri/{book}", "Dettaglio del libro"),
-        "/dati/autori": ("/", "Pagina iniziale"),
-        "/dati/autori/nuovo": ("/dati/autori", "Autori"),
-        f"/dati/autori/{author}/modifica": ("/dati/autori", "Autori"),
+        "/dati/professionisti": ("/", "Pagina iniziale"),
+        "/dati/professionisti/nuovo": ("/dati/professionisti", "Professionisti"),
+        f"/dati/professionisti/{person}/modifica": ("/dati/professionisti", "Professionisti"),
         "/dati/editori": ("/", "Pagina iniziale"),
         "/dati/editori/nuovo": ("/dati/editori", "Editori"),
         f"/dati/locazioni/{data.location('Deposito, armadio 1')}/modifica": ("/dati/locazioni", "Locazioni"),
@@ -124,7 +129,7 @@ def test_ui_3_niente_suggerimenti_del_browser(browser, other_browser, data):
     book, user = data.book("Think Python"), data.user("luca.neri")
     pages = {browser: ["/", "/libri?q=python", "/ricerca", "/accedi", f"/libri/{book}"]}
     browser.login("giulia.bianchi")
-    pages[browser] += ["/libri/nuovo", f"/libri/{book}/modifica", "/dati/autori/nuovo", "/dati/editori/nuovo",
+    pages[browser] += ["/libri/nuovo", f"/libri/{book}/modifica", "/dati/professionisti/nuovo", "/dati/editori/nuovo",
                        "/dati/tag/nuovo", "/account", f"/richieste/mie?ritira={data.request_id('Il linguaggio C')}",
                        f"/richieste/esiti?elimina={data.request_id('Apogeo', status='approved')}"]
     other_browser.login("admin")
@@ -183,8 +188,8 @@ def test_ui_5_conferme_in_finestra(browser, other_browser, data):
          "Conferma Vuoi chiedere di inserire il libro «Python Crash Course» (2023)?"),
         (browser.get(f"/libri/{book}/elimina"), book_page,
          "Eliminazione di un libro Vuoi chiedere di eliminare il libro «The UNIX Programming Environment» (1984)?"),
-        (browser.get(f"/dati/autori/{data.author('Bianchi', 'Anna')}/elimina"), "Bianchi",
-         "Eliminazione di un autore Vuoi chiedere di eliminare l'autore «Bianchi, Anna»?"),
+        (browser.get(f"/dati/professionisti/{data.professional('Bianchi', 'Anna')}/elimina"), "Bianchi",
+         "Eliminazione di un professionista Vuoi chiedere di eliminare il professionista «Bianchi, Anna»?"),
         (browser.get(f"/dati/editori/{data.publisher('Jackson Libri')}/elimina"), "Jackson Libri",
          "Eliminazione di un editore Vuoi chiedere di eliminare l'editore «Jackson Libri»?"),
         (browser.post("/dati/editori/nuovo", {"name": "oreilly media"}), 'id="named-form"',
@@ -289,10 +294,11 @@ def test_ui_11_dopo_una_richiesta_si_resta_dove_si_e(browser, data):
     cases = [  # address, form, where the contributor stays
         ("/libri/nuovo", data.new_book_form(title="Un libro nuovo", isbn=""), "/libri/nuovo"),
         (f"/libri/{book}/modifica", data.book_form(book, notes="Copia con dedica"), f"/libri/{book}"),
-        ("/dati/autori/nuovo", {"last_name": "Hopper", "first_name": "Grace", "birth_date": ""}, "/dati/autori"),
-        (f"/dati/autori/{data.author('Bianchi', 'Anna')}/modifica",
-         {"last_name": "Bianchi", "first_name": "Anna Maria", "birth_date": ""}, "/dati/autori"),
-        (f"/dati/autori/{data.author('Bianchi', 'Anna')}/elimina", {}, "/dati/autori"),
+        ("/dati/professionisti/nuovo", {"last_name": "Hopper", "first_name": "Grace", "birth_date": ""},
+         "/dati/professionisti"),
+        (f"/dati/professionisti/{data.professional('Bianchi', 'Anna')}/modifica",
+         {"last_name": "Bianchi", "first_name": "Anna Maria", "birth_date": ""}, "/dati/professionisti"),
+        (f"/dati/professionisti/{data.professional('Bianchi', 'Anna')}/elimina", {}, "/dati/professionisti"),
         ("/dati/editori/nuovo", {"name": "Hoepli"}, "/dati/editori"),
         (f"/dati/editori/{data.publisher('Jackson Libri')}/modifica", {"name": "Jackson"}, "/dati/editori"),
         (f"/dati/editori/{data.publisher('Green Tea Press')}/elimina", {}, "/dati/editori"),
@@ -363,8 +369,8 @@ def test_rf44_2_informazioni_dopo_l_accesso(browser, other_browser, data):
     """After the login the «i» is under the name and the role, in every page."""
     browser.login("giulia.bianchi")
     other_browser.login("admin")
-    pages = {browser: ["/", "/libri/nuovo", f"/libri/{data.book('Think Python')}/modifica", "/dati/autori",
-                       "/dati/curatori", "/richieste/mie", "/richieste/esiti", "/account"],
+    pages = {browser: ["/", "/libri/nuovo", f"/libri/{data.book('Think Python')}/modifica", "/dati/professionisti",
+                       "/dati/editori", "/richieste/mie", "/richieste/esiti", "/account"],
              other_browser: ["/", "/richieste", "/importa", "/contributori", "/tag", "/account"]}
     for client, urls in pages.items():
         for url in urls:
@@ -378,10 +384,10 @@ def test_rf44_2_informazioni_dopo_l_accesso(browser, other_browser, data):
 
 def test_rnf03_1_nomi_dei_dati(browser, other_browser, data):
     """In every page the authors, curators and translators of a book are called Autore(i), Curatore(i) and
-    Traduttore(i); the label «Autori» of the authors of a book is not used any more (only the tab «Autori» of
-    «Gestione Dati», that lists all the authors of the catalogue, keeps its name)."""
+    Traduttore(i); the label «Autori» of the authors of a book is not used any more, and since 18/11/2026 not even
+    in «Gestione Dati», where they are all in the tab «Professionisti»."""
     java = data.book("Java. Fondamenti di programmazione")
-    ferri = data.translator("Laura Ferri")
+    ferri = data.professional("Ferri", "Laura")
     every = ("Autore(i)", "Curatore(i)", "Traduttore(i)")
     browser.login("giulia.bianchi")
     form = data.book_form(java, notes="Con dedica")
@@ -393,14 +399,15 @@ def test_rnf03_1_nomi_dei_dati(browser, other_browser, data):
         (browser, "/libri", ("Autore(i)",)),
         (browser, f"/libri/{java}", every),
         (browser, "/ricerca", ("Autore(i) comprende", "Curatore(i) comprende", "Traduttore(i) comprende")),
-        (browser, f"/libri?autore={data.author('Deitel', 'Paul')}&traduttore={ferri}",
-         ("Autore(i) comprende Deitel, Paul", "Traduttore(i) comprende Laura Ferri")),
+        (browser, f"/libri?autore={data.professional('Deitel', 'Paul')}&traduttore={ferri}",
+         ("Autore(i) comprende Deitel, Paul", "Traduttore(i) comprende Ferri, Laura")),
         (browser, "/libri/nuovo", every),
         (browser, f"/libri/{java}/modifica", every),
         (browser, "/richieste/mie", every),
         (other_browser, "/richieste", every),
         (other_browser, "/importa", ("Codice, Titolo, Autore(i), Curatore(i), Traduttore(i), Edizione",)),
         (browser, "/", ()),
+        (browser, "/dati/professionisti", ()),
     ]
     for client, url, labels in pages:
         html = client.get(url).get_data(as_text=True)
@@ -408,8 +415,79 @@ def test_rnf03_1_nomi_dei_dati(browser, other_browser, data):
         for label in labels:
             assert label in page, (url, label)
         assert not re.search(r"\bAutori\b", unescape(html)), url  # also not in the window «Informazioni»
-    # «Gestione Dati»: the tabs list all the authors, curators and translators of the catalogue
-    assert "Autori Curatori Traduttori Editori" in browser.text("/dati/autori")
+    # «Gestione Dati»: the authors, curators and translators of the catalogue are all in «Professionisti»
+    page = browser.text("/dati/professionisti")
+    assert "Professionisti Editori Donatori Locazioni Tag" in page
+    assert "Curatori" not in page and "Traduttori" not in page
+
+
+# --- RNF-04: who created the application, with which tool, and the version -----------------------------------
+
+def test_rnf04_1_riga_in_fondo(browser, other_browser, data):
+    """At the bottom of every page there is one line with the name of who created the application (Peri Andrea), the
+    tool it was developed with (Claude Code) and the version (1.3), as asked by the user (UI-18: «Applicazione creata
+    da Peri Andrea»)."""
+    line = "Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.3"
+    assert about.CREDITS == line
+    browser_pages = ["/", "/libri", "/libri?q=python", f"/libri/{data.book('Think Python')}", "/ricerca", "/accedi",
+                     "/pagina-che-non-esiste"]
+    pages = [(browser, url) for url in browser_pages]
+    other_browser.login("giulia.bianchi")
+    pages += [(other_browser, url) for url in ("/libri/nuovo", "/dati/professionisti", "/richieste/mie", "/account")]
+    for client, url in pages:
+        html = info_window_removed(client.get(url).get_data(as_text=True))
+        assert html.count(line) == 1, url  # only once
+        footer = html[html.index('<footer class="site-footer">'):]
+        assert line in footer and "</main>" not in footer, url  # after the content of the page
+        assert footer.index("</footer>") > footer.index(line), url
+    # not in the exports (the line is a part of the pages of the application)
+    sheet = load_workbook(io.BytesIO(browser.get("/libri/excel?q=").data)).active
+    assert not any("Claude Code" in str(value) for row in sheet.iter_rows(values_only=True) for value in row)
+    pdf = PdfReader(io.BytesIO(browser.get("/libri/pdf?q=").data))
+    assert not any("Claude Code" in page.extract_text() for page in pdf.pages)
+    assert "Creata da Andrea" not in browser.get("/").get_data(as_text=True)  # the text before UI-18
+
+
+# --- Changes asked after trying the professionals (18/11/2026) -----------------------------------------------
+
+def test_ui_15_riquadro_professionisti(browser, data):
+    """UI-15 (asked by the user): the box with the authors, curators and translators is called «Professionisti», in
+    the search by conditions and in the form of the book; the fields inside keep their names (RNF-03)."""
+    pages = ["/ricerca"]
+    browser.login("giulia.bianchi")
+    pages += ["/libri/nuovo", f"/libri/{data.book('Think Python')}/modifica"]
+    for url in pages:
+        html = browser.get(url).get_data(as_text=True)
+        box = html[html.index("<legend>Professionisti</legend>"):]
+        box = box[:box.index("</fieldset>")]
+        for label in ("Autore(i)", "Curatore(i)", "Traduttore(i)"):
+            assert label in box, (url, label)
+        assert html.count("<legend>Professionisti</legend>") == 1, url
+        assert "curatore(i) e traduttore(i)" not in html, url
+
+
+def test_ui_16_spiegazione_professionisti(browser):
+    """UI-16 (asked by the user): the tab «Professionisti» says that every professional of the list can be an
+    author, a curator or a translator; only that tab."""
+    line = ("Ogni professionista dell'elenco può essere autore, curatore o traduttore di un libro, anche con ruoli "
+            "diversi in libri diversi.")
+    browser.login("giulia.bianchi")
+    page = browser.text("/dati/professionisti")
+    assert page.count(line) == 1
+    assert page.index("Professionisti + Aggiungi un professionista") < page.index(line) < page.index("Cognome Nome")
+    for url in ("/dati/editori", "/dati/donatori", "/dati/locazioni", "/dati/tag", "/dati/professionisti/nuovo"):
+        assert line not in browser.text(url), url
+
+
+def test_ui_17_professionisti_nelle_informazioni(browser):
+    """UI-17 (asked by the user): in the window «Informazioni» the authors, curators and translators are chosen from
+    the list «Professionisti»; the meanings of the other data do not say it."""
+    _top, _menu, book_data = info_window(browser.get("/").get_data(as_text=True), "/")
+    meanings = dict(book_data)
+    sentence = "Si scelgono dall'elenco «Professionisti»."
+    for name in ("Autore(i)", "Curatore(i)", "Traduttore(i)"):
+        assert meanings[name].endswith(sentence), name
+    assert sum(sentence in meaning for meaning in meanings.values()) == 3
 
 
 

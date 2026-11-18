@@ -22,7 +22,7 @@
   {% if featured %}
   <p class="featured-reason">{{ reasons|join('. ') }}.</p>
   <h2 class="featured-title" id="featured-title">{{ featured.title }}</h2>
-  <p class="featured-authors">{{ featured.authors|authors_text }}</p>
+  <p class="featured-authors">{{ featured.authors|people_text }}</p>
   <dl class="fields-grid">
     <div><dt>Edizione</dt><dd>{{ featured.edition }}</dd></div>
     <div><dt>Anno di pubblicazione</dt><dd>{{ featured.year }}</dd></div>

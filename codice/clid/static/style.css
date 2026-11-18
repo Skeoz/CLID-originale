@@ -42,6 +42,9 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--text); font: 16px/1.5 var(--sans); }
+/* the line at the bottom (RNF-04) stays at the bottom of the window also in short pages */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+body > main { flex: 1 0 auto; width: 100%; }
 h1, h2, h3 { font-family: var(--serif); color: var(--text); line-height: 1.25; }
 a { color: var(--blue); }
 a:hover { color: var(--blue-hover); }
@@ -217,6 +220,7 @@ a.tag:hover { text-decoration: underline; }
 .inline-form input { flex: 1; min-width: 0; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .per-page, .exports { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.exports select { width: auto; padding: 7px 10px; }
 .per-page .label { font-weight: 700; }
 .page-chip { display: inline-block; min-width: 34px; text-align: center; padding: 4px 9px; border: 1px solid var(--border); border-radius: 3px; background: var(--white); text-decoration: none; color: var(--text); }
 .page-chip.active { background: var(--blue); border-color: var(--blue); color: var(--white); font-weight: 700; }
@@ -325,6 +329,10 @@ textarea { resize: vertical; }
 .report-list { padding-left: 20px; margin: 0; }
 .report-list li { margin-bottom: 6px; }
 .hint-list { color: var(--muted); font-size: 0.9rem; padding-left: 20px; }
+
+/* --- Line at the bottom of every page (RNF-04) -------------------------------------------------- */
+.site-footer { border-top: 1px solid var(--border); background: var(--white); }
+.credits { margin: 0; padding: 14px 0; text-align: center; color: var(--muted); font-size: 0.85rem; }
 
 /* --- Narrow screens -------------------------------------------------------------------------------- */
 @media (max-width: 900px) {

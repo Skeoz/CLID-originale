@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import back, data_tabs %}
+{% block title %}Professionisti{% endblock %}
+{% block content %}
+{{ back(url_for('public.home'), 'Pagina iniziale') }}
+<h1 class="page-title">Gestione Dati</h1>
+{{ data_tabs('professionisti') }}
+<div class="list-head">
+  <h2 class="section-title">Professionisti</h2>
+  <a class="btn btn-primary" href="{{ url_for('data.new_professional') }}">+ Aggiungi un professionista</a>
+</div>
+{# UI-16 (asked by the user): what the professionals of the list are #}
+<p class="lead">Ogni professionista dell'elenco può essere autore, curatore o traduttore di un libro, anche con ruoli diversi in libri diversi.</p>
+<p class="lead">Ogni inserimento, modifica o eliminazione diventa una richiesta in attesa e viene eseguita quando l'amministratore la approva.</p>
+{# The authors, curators and translators of the books: «Libri» counts the books where they have any of these roles. #}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th scope="col">Cognome</th><th scope="col">Nome</th><th scope="col">Data di nascita</th><th scope="col">Libri</th><th scope="col"><span class="visually-hidden">Azioni</span></th></tr></thead>
+    <tbody>
+      {% for person in professionals %}
+      <tr>
+        <td>{{ person.last_name }}</td>
+        <td>{{ person.first_name or '' }}</td>
+        <td>{{ person.birth_date|date_it }}</td>
+        <td>{{ person.books }}</td>
+        <td class="row-actions">
+          <a href="{{ url_for('data.edit_professional', professional_id=person.id) }}">Modifica</a>
+          <a class="danger-link" href="{{ url_for('data.delete_professional', professional_id=person.id) }}">Elimina</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">Nessun professionista.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -108,26 +108,16 @@ def _add_security(app):
         app.register_error_handler(code, show_error)
 
 
-def _authors_text(authors):
-    return ", ".join(entities.author_full_name(author) for author in authors)
+def _people_text(people, dates=False):
+    """Authors, curators or translators of a book as on the cover: "Donald E. Knuth, …"; with `dates`, the birth
+    date in brackets for those who have it (detail of a book)."""
+    return ", ".join(entities.professional_full_name(person)
+                     + (f" ({format_date(person['birth_date'])})" if dates and person["birth_date"] else "")
+                     for person in people)
 
 
 def _periods_text(periods):
     return ", ".join(rules.period_label(period) for period in periods)
-
-
-def _author_option(author):
-    """An author as an option of the fields where authors are chosen."""
-    return {"id": author["id"], "label": entities.author_label(author)}
-
-
-def _named_option(item):
-    """A curator or a translator as an option of the fields where they are chosen."""
-    return {"id": item["id"], "label": item["name"]}
-
-
-def _names_text(items):
-    return ", ".join(item["name"] for item in items)
 
 
 def _data_label(label):
@@ -140,12 +130,9 @@ def _data_label(label):
 
 
 def _add_template_helpers(app):
-    app.jinja_env.globals.update(csrf_token=csrf_token, author_name=entities.author_name,
-                                 author_label=entities.author_label, author_full_name=entities.author_full_name,
-                                 academic_year_label=rules.academic_year_label, about=about)
-    app.jinja_env.filters.update(date_it=format_date, time_it=format_time, authors_text=_authors_text,
-                                 periods_text=_periods_text, author_option=_author_option,
-                                 named_option=_named_option, names_text=_names_text, data_label=_data_label)
+    app.jinja_env.globals.update(csrf_token=csrf_token, academic_year_label=rules.academic_year_label, about=about)
+    app.jinja_env.filters.update(date_it=format_date, time_it=format_time, people_text=_people_text,
+                                 periods_text=_periods_text, data_label=_data_label)
 
     @app.context_processor
     def current_user():

@@ -39,7 +39,7 @@
       <a href="{{ url_for('public.conditions_search') }}" class="{{ 'active' if endpoint == 'public.conditions_search' }}">Ricerca per condizioni</a>
       {% if current_user and current_user.role == 'contributore' %}
       <a href="{{ url_for('books.new_book') }}" class="{{ 'active' if endpoint == 'books.new_book' }}">Inserisci libro</a>
-      <a href="{{ url_for('data.authors') }}" class="{{ 'active' if endpoint.startswith('data.') }}">Gestione Dati</a>
+      <a href="{{ url_for('data.professionals') }}" class="{{ 'active' if endpoint.startswith('data.') }}">Gestione Dati</a>
       <a href="{{ url_for('requests.mine') }}" class="{{ 'active' if endpoint in ('requests.mine', 'requests.outcomes') }}">Le mie richieste</a>
       {% elif current_user %}
       <a href="{{ url_for('admin.tag_list') }}" class="{{ 'active' if endpoint in ('admin.tag_list', 'admin.tag_page', 'admin.delete_tag') }}">Tag</a>
@@ -70,6 +70,10 @@
   {% endcall %}
   {% endif %}
 </main>
+{# RNF-04: who created the application, with which tool and the version, at the bottom of every page. #}
+<footer class="site-footer">
+  <div class="container"><p class="credits">{{ about.CREDITS }}</p></div>
+</footer>
 {# RF-44: what the application is and what the data of a book mean, in a window in front of the page; «Chiudi» and
    the Esc key close it. #}
 <dialog class="modal modal-info" id="info" aria-labelledby="info-title">

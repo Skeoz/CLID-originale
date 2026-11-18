@@ -24,14 +24,14 @@
   </fieldset>
 
   <fieldset>
-    <legend>Autore(i), curatore(i) e traduttore(i)</legend>
+    <legend>Professionisti</legend>
     <div class="grid-3">
       <div class="field"><label for="c-autori">Autore(i) comprende</label>
-        {{ picker('autore', 'c-autori', authors|map('author_option')|list, chosen_authors|map('author_option')|list, multiple=True, placeholder='Scrivi il cognome e scegli un autore') }}</div>
+        {{ picker('autore', 'c-autori', people, chosen.autore, multiple=True, placeholder='Scrivi il cognome e scegli un autore') }}</div>
       <div class="field"><label for="c-curatori">Curatore(i) comprende</label>
-        {{ picker('curatore', 'c-curatori', curators|map('named_option')|list, chosen_curators|map('named_option')|list, multiple=True, placeholder='Scrivi il nome e scegli un curatore') }}</div>
+        {{ picker('curatore', 'c-curatori', people, chosen.curatore, multiple=True, placeholder='Scrivi il cognome e scegli un curatore') }}</div>
       <div class="field"><label for="c-traduttori">Traduttore(i) comprende</label>
-        {{ picker('traduttore', 'c-traduttori', translators|map('named_option')|list, chosen_translators|map('named_option')|list, multiple=True, placeholder='Scrivi il nome e scegli un traduttore') }}</div>
+        {{ picker('traduttore', 'c-traduttori', people, chosen.traduttore, multiple=True, placeholder='Scrivi il cognome e scegli un traduttore') }}</div>
     </div>
   </fieldset>
 
@@ -46,7 +46,7 @@
         </select></div>
       {% endfor %}
       <div class="field"><label for="c-traduzione">È la traduzione di</label>
-        {{ picker('traduzione', 'c-traduzione', book_options, [{'id': original.id, 'label': original.title ~ ' (' ~ original.year ~ ')'}] if original else [], multiple=False, placeholder='Scrivi il titolo e scegli un libro') }}</div>
+        {{ picker('traduzione', 'c-traduzione', book_options, [original] if original else [], multiple=False, placeholder='Scrivi il titolo e scegli un libro') }}</div>
     </div>
   </fieldset>
 

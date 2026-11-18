@@ -107,10 +107,12 @@
 {% endif %}
 {% endmacro %}
 
-{# Field where the user writes and chooses among the options (authors, books).
-   options and chosen are lists of {"id", "label"}; the chosen ids are sent as hidden fields named `name`. #}
-{% macro picker(name, input_id, options, chosen, multiple=True, ordered=False, placeholder='') %}
-<div class="picker" data-picker data-name="{{ name }}" data-multiple="{{ 'true' if multiple else 'false' }}" data-ordered="{{ 'true' if ordered else 'false' }}">
+{# Field where the user writes and chooses among the options (professionals, books).
+   options and chosen are lists of {"id", "label"}; the chosen ids are sent as hidden fields named `name`.
+   `people`: a field of the authors, curators or translators of the book form, where also the new professionals
+   of the book can be chosen. #}
+{% macro picker(name, input_id, options, chosen, multiple=True, ordered=False, placeholder='', people=False) %}
+<div class="picker" data-picker data-name="{{ name }}" data-multiple="{{ 'true' if multiple else 'false' }}" data-ordered="{{ 'true' if ordered else 'false' }}"{{ ' data-people' if people }}>
   <script type="application/json" class="picker-options">{{ options|tojson }}</script>
   <ol class="picker-chosen{{ ' numbered' if ordered }}">
     {% for item in chosen %}
@@ -134,13 +136,44 @@
 {% endmacro %}
 
 {# RF-15: the new publisher, location or donor chosen for a book (an option {"id", "label"}, or nothing). #}
-{# (the new curators and translators are chosen in their pickers, like the new authors) #}
+{# (the new professionals are chosen in the fields of the authors, curators and translators) #}
 {% macro new_option(option) -%}
 {% if option %}<option value="{{ option.id }}" data-new selected>{{ option.label }}</option>{% endif %}
 {%- endmacro %}
 
-{# RF-15: window of the book form where a new curator, translator, publisher, location or donor is written; the
-   application checks it and it is chosen in the field `target` (a selector), without leaving the form. #}
+{# RF-15: window of the book form where a new professional is written (the same for authors, curators and
+   translators); the application checks it and it is chosen in the field `target` (a selector). #}
+{% macro new_person_dialog(id, title, url, target, button) %}
+<dialog class="modal" id="{{ id }}" data-new-data data-url="{{ url }}" data-target="{{ target }}" aria-labelledby="{{ id }}-title">
+  <h2 class="modal-title" id="{{ id }}-title">{{ title }}</h2>
+  <p class="modal-text">Un professionista che non è ancora presente. Sarà inserito insieme al libro, quando l'amministratore approverà la richiesta.</p>
+  <form class="modal-form" novalidate autocomplete="off">
+    <p class="modal-warning" data-warning role="alert" hidden></p>
+    <p class="field-error" data-error="general" hidden></p>
+    <div class="field">
+      <label for="{{ id }}-last">Cognome <span class="req">*</span></label>
+      <input id="{{ id }}-last" name="last_name" autocomplete="off">
+      <p class="field-error" data-error="last_name" hidden></p>
+    </div>
+    <div class="field">
+      <label for="{{ id }}-first">Nome</label>
+      <input id="{{ id }}-first" name="first_name" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="{{ id }}-birth">Data di nascita</label>
+      <input id="{{ id }}-birth" name="birth_date" type="date" autocomplete="off">
+      <p class="field-error" data-error="birth_date" hidden></p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-cancel>Annulla</button>
+      <button type="submit" class="btn btn-primary">{{ button }}</button>
+    </div>
+  </form>
+</dialog>
+{% endmacro %}
+
+{# RF-15: window of the book form where a new publisher, location or donor is written; the application checks it
+   and it is chosen in the field `target` (a selector), without leaving the form. #}
 {% macro new_named_dialog(id, title, url, target, button) %}
 <dialog class="modal" id="{{ id }}" data-new-data data-url="{{ url }}" data-target="{{ target }}" aria-labelledby="{{ id }}-title">
   <h2 class="modal-title" id="{{ id }}-title">{{ title }}</h2>
@@ -170,9 +203,7 @@
 
 {% macro data_tabs(active) %}
 <nav class="tabs" aria-label="Gestione Dati">
-  <a href="{{ url_for('data.authors') }}" class="{{ 'active' if active == 'autori' }}">Autori</a>
-  <a href="{{ url_for('data.named_list', page='curatori') }}" class="{{ 'active' if active == 'curatori' }}">Curatori</a>
-  <a href="{{ url_for('data.named_list', page='traduttori') }}" class="{{ 'active' if active == 'traduttori' }}">Traduttori</a>
+  <a href="{{ url_for('data.professionals') }}" class="{{ 'active' if active == 'professionisti' }}">Professionisti</a>
   <a href="{{ url_for('data.named_list', page='editori') }}" class="{{ 'active' if active == 'editori' }}">Editori</a>
   <a href="{{ url_for('data.named_list', page='donatori') }}" class="{{ 'active' if active == 'donatori' }}">Donatori</a>
   <a href="{{ url_for('data.named_list', page='locazioni') }}" class="{{ 'active' if active == 'locazioni' }}">Locazioni</a>

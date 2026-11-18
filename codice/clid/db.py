@@ -60,10 +60,6 @@ ADDED_COLUMNS = [
 ]
 
 
-# Tables added to schema.sql after the first installations (curators and translators of the books).
-ADDED_TABLES = ["curators", "translators", "book_curators", "book_translators"]
-
-
 def _columns(db, table):
     return {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
 
@@ -77,19 +73,122 @@ def _table_sql(db, table):
     return db.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone()["sql"]
 
 
-def rebuild_requests(db):
-    """The table of the requests of an older version accepts only the kinds of data of that time (no curators and
-    translators): it is created again as in schema.sql, with the same rows, ids and next id. The values do not
-    change."""
-    columns = ", ".join(row["name"] for row in db.execute("PRAGMA table_info(requests)"))
-    next_id = db.execute("SELECT seq FROM sqlite_sequence WHERE name = 'requests'").fetchone()
+def _next_id(db, table):
+    """The last id given by an AUTOINCREMENT table (ids are never used again), or 0."""
+    row = db.execute("SELECT seq FROM sqlite_sequence WHERE name = ?", (table,)).fetchone()
+    return row["seq"] if row else 0
+
+
+def _set_next_id(db, table, seq):
+    db.execute("DELETE FROM sqlite_sequence WHERE name = ?", (table,))
+    if seq:
+        db.execute("INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)", (table, seq))
+
+
+def rebuild_requests(db, convert=None):
+    """The table of the requests of an older version accepts only the kinds of data of that time: it is created
+    again as in schema.sql, with the same rows, ids and next id. `convert` gives each row as this version writes
+    it (the requests about authors, curators and translators become requests about professionals)."""
+    columns = [row["name"] for row in db.execute("PRAGMA table_info(requests)")]
+    rows = [dict(row) for row in db.execute("SELECT * FROM requests ORDER BY id")]
+    next_id = _next_id(db, "requests")
     db.execute(schema_statement("requests").replace("CREATE TABLE requests", "CREATE TABLE requests_new", 1))
-    db.execute(f"INSERT INTO requests_new ({columns}) SELECT {columns} FROM requests")
+    db.executemany(f"INSERT INTO requests_new ({', '.join(columns)}) VALUES ({', '.join('?' * len(columns))})",
+                   [[(convert(row) if convert else row)[column] for column in columns] for row in rows])
     db.execute("DROP TABLE requests")
     db.execute("ALTER TABLE requests_new RENAME TO requests")
-    db.execute("DELETE FROM sqlite_sequence WHERE name IN ('requests', 'requests_new')")
-    if next_id is not None:  # the ids of deleted requests are not used again
-        db.execute("INSERT INTO sqlite_sequence (name, seq) VALUES ('requests', ?)", (next_id["seq"],))
+    _set_next_id(db, "requests_new", 0)
+    _set_next_id(db, "requests", next_id)  # the ids of deleted requests are not used again
+
+
+def _professional_id(db, person):
+    """The professional with the same surname and name (the first inserted, if there are more), added if there is
+    none: a curator or a translator of version 1.2 that is also an author (or both curator and translator) is the
+    same professional."""
+    row = db.execute("SELECT id FROM professionals WHERE last_name = ? AND COALESCE(first_name, '') = ? "
+                     "ORDER BY id LIMIT 1", (person["last_name"], person["first_name"] or "")).fetchone()
+    return row["id"] if row else entities.insert_professional(db, person)
+
+
+def merge_people(db, tables):
+    """Version 1.3: the authors, curators and translators of version 1.2 (or the authors of the versions without
+    curators and translators) become professionals. The authors keep their ids and data; every curator and
+    translator, that had only a name, becomes a professional with entities.professional_from_name (or the
+    professional with the same surname and name). Every book keeps its authors (in order), curators and
+    translators. Returns {old id: id of the professional} of the curators and of the translators."""
+    db.execute(schema_statement("professionals"))
+    db.execute("INSERT INTO professionals (id, last_name, first_name, birth_date) "
+               "SELECT id, last_name, first_name, birth_date FROM authors ORDER BY id")
+    # the ids of deleted authors are not used again: a pending request may still refer to them
+    _set_next_id(db, "professionals", max(_next_id(db, "authors"), _next_id(db, "professionals")))
+    links = {"book_authors": [tuple(row) for row in db.execute(
+        "SELECT book_id, author_id, position FROM book_authors ORDER BY book_id, position")]}
+    maps = {}
+    for kind in ("curator", "translator"):
+        maps[kind], links[f"book_{kind}s"] = {}, []
+        if f"{kind}s" in tables:
+            for row in db.execute(f"SELECT id, name FROM {kind}s ORDER BY id").fetchall():
+                maps[kind][row["id"]] = _professional_id(db, entities.professional_from_name(row["name"]))
+            links[f"book_{kind}s"] = [(row[0], maps[kind][row[1]]) for row in db.execute(
+                f"SELECT book_id, {kind}_id FROM book_{kind}s ORDER BY book_id, {kind}_id")]
+    for table in links:  # the links first: they refer to the old tables
+        db.execute(f"DROP TABLE IF EXISTS {table}")
+    for table in ("authors", "curators", "translators"):
+        db.execute(f"DROP TABLE IF EXISTS {table}")
+        _set_next_id(db, table, 0)
+    for table, rows in links.items():
+        db.execute(schema_statement(table))
+        columns = "book_id, professional_id, position" if table == "book_authors" else "book_id, professional_id"
+        # two curators (translators) of a book may now be the same professional: they count once
+        db.executemany(f"INSERT OR IGNORE INTO {table} ({columns}) VALUES ({', '.join('?' * len(columns.split(',')))})",
+                       rows)
+    return maps["curator"], maps["translator"]
+
+
+def _people_ids(items, ids):
+    """Curators or translators in the data of a request of version 1.2: an id becomes the id of the professional
+    (0, that is never an id, for one that does not exist any more: the request still cannot be approved), a new
+    one (only a name) becomes a new professional."""
+    converted = []
+    for item in items:
+        if isinstance(item, dict) and "name" in item:
+            converted.append(entities.professional_from_name(item["name"]))
+        elif isinstance(item, int) and not isinstance(item, bool):
+            converted.append(ids.get(item, 0))
+        else:
+            converted.append(item)
+    return converted
+
+
+def convert_request(db, row, curators, translators):
+    """A request of version 1.2 (a row of the table) as version 1.3 writes it: the requests about authors, curators
+    and translators are about professionals; the curators and translators in the data of a book are professionals.
+    The other requests and data do not change."""
+    row = dict(row)
+    data = json.loads(row["data"])
+    if row["entity"] == "author":
+        row["entity"] = "professional"
+    elif row["entity"] in ("curator", "translator"):
+        ids = curators if row["entity"] == "curator" else translators
+        row["entity"] = "professional"
+        if row["target_id"] is not None:
+            row["target_id"] = ids.get(row["target_id"], 0)
+        if "name" in data:
+            person = entities.professional_from_name(data["name"])
+            if row["operation"] == "edit":
+                # a change keeps only what changes, as the changes of this version: the surname and the name
+                # (the birth date of the professional stays)
+                current = entities.get_professional(db, row["target_id"])
+                person = {key: person[key] for key in ("last_name", "first_name")
+                          if current is None or current[key] != person[key]}
+            row["data"] = json.dumps(person)
+    elif row["entity"] == "book":
+        new = {**data, **{key: _people_ids(data[key], ids) for key, ids in (("curators", curators),
+                                                                            ("translators", translators))
+                          if isinstance(data.get(key), list)}}
+        if new != data:
+            row["data"] = json.dumps(new)
+    return row
 
 
 def rename_plate_to_code(db):
@@ -106,7 +205,8 @@ def rename_plate_to_code(db):
 
 def upgrade_database(path):
     """A database created by an older version gets the tables, the columns and the special locations added since
-    then, and its books get a code (in the order they were inserted); the other data do not change."""
+    then, its authors, curators and translators become professionals, and its books get a code (in the order they
+    were inserted); the other data do not change."""
     if not Path(path).exists():
         return
     db = connect(path)
@@ -118,12 +218,9 @@ def upgrade_database(path):
             for table, column, definition in ADDED_COLUMNS:
                 if table in tables and column not in _columns(db, table):
                     db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
-            if "books" in tables:
-                for table in ADDED_TABLES:
-                    if table not in tables:
-                        db.execute(schema_statement(table))
-            if "requests" in tables and "'curator'" not in _table_sql(db, "requests"):
-                rebuild_requests(db)
+            curators, translators = merge_people(db, tables) if "authors" in tables else ({}, {})
+            if "requests" in tables and "'professional'" not in _table_sql(db, "requests"):
+                rebuild_requests(db, lambda row: convert_request(db, row, curators, translators))
             if "locations" in tables:
                 entities.add_special_locations(db)
             if "books" in tables:

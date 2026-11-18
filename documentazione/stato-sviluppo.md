@@ -7,7 +7,7 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti: RF-01…RF-44, RT-01…RT-04, RNF-01…RNF-03, compresi i curatori e i traduttori del libro e i nomi «Autore(i)», «Curatore(i)», «Traduttore(i)» (requisiti del 16/11/2026), le informazioni sull'applicazione nella finestra del bottone «i» nella riga del menu (RF-44, UI-13), l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi; curatori e traduttori contano come gli autori), la locazione speciale «Non presente al momento» scritta con la maiuscola (UI-14), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «Non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
+| Sviluppati e accettati | tutti: RF-01…RF-44, RT-01…RT-04, RNF-01…RNF-04, compresi i requisiti del 18/11/2026 (accettati dall'utente il 18/11/2026): professionisti (autori, curatori e traduttori scelti tra gli stessi professionisti: sezione 2.3, RF-15, RF-17…RF-19, RF-36), esportazioni nell'ordine della lista o in ordine di codice (RF-11, RF-12), «Traduzione di» con il codice e il titolo nel foglio Excel, nel PDF e nell'import (sezione 2.2, RF-12, RF-36), riga con chi ha creato l'applicazione, lo strumento e la versione (RNF-04), RF-23…RF-25 solo per i donatori, e le modifiche all'interfaccia chieste dopo la prova dei professionisti (riquadro «Professionisti», UI-15; riga di spiegazione nella scheda «Professionisti», UI-16; professionisti nella finestra delle informazioni, UI-17; «Applicazione creata da Peri Andrea» nella riga in fondo, UI-18), accettate il 18/11/2026; inoltre i curatori e i traduttori del libro e i nomi «Autore(i)», «Curatore(i)», «Traduttore(i)» (requisiti del 16/11/2026), le informazioni sull'applicazione nella finestra del bottone «i» nella riga del menu (RF-44, UI-13), l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi; curatori e traduttori contano come gli autori), la locazione speciale «Non presente al momento» scritta con la maiuscola (UI-14), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «Non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
 | In corso | nessuno |
 | Da sviluppare | nessuno |
 
@@ -17,15 +17,15 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 |------|-----------|-----------------------------------|
 | Accesso | RF-01 | «Accedi», menu dell'account («Esci») |
 | Consultazione | RF-02…RF-10 | pagina iniziale (con il libro in evidenza scelto a caso), «Tutti i libri», «Ricerca per condizioni» (anche «Curatore(i) comprende» e «Traduttore(i) comprende»), «Libri selezionati», dettaglio del libro (con Curatore(i) e Traduttore(i)) |
-| Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati (con le colonne e le righe Curatore(i) e Traduttore(i)) |
-| Libri | RF-13…RF-16 | «Inserisci libro» (con il codice proposto); «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo curatore», «+ Nuovo traduttore», «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
-| Autori, curatori, traduttori, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati», schede Autori, Curatori, Traduttori, Editori, Donatori, Locazioni (le locazioni speciali «Non presente al momento» e «Archivio digitale» non hanno «Modifica» né «Elimina») |
+| Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati, con accanto la scelta «nell'ordine della lista» / «in ordine di codice» (con le colonne e le righe Curatore(i) e Traduttore(i)) |
+| Libri | RF-13…RF-16 | «Inserisci libro» (con il codice proposto); «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo curatore», «+ Nuovo traduttore» (tutti per un professionista nuovo), «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
+| Professionisti, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati», schede Professionisti, Editori, Donatori, Locazioni (le locazioni speciali «Non presente al momento» e «Archivio digitale» non hanno «Modifica» né «Elimina») |
 | Tag | RT-01 (contributore), RT-02…RT-04 (amministratore) | «Gestione Dati» → «Tag»; «Tag» |
 | Richieste | RF-29…RF-35 | «Le mie richieste» (schede «In attesa» ed «Esiti»); «Richieste in attesa» |
 | Import da Excel | RF-36 | «Importa da Excel» |
 | Utenti e password | RF-37…RF-43 | «Contributori»; «Il mio account» |
 | Informazioni | RF-44 | bottone «i» in ogni pagina, nella riga del menu, a destra (sotto «Accedi», o sotto il nome e il ruolo di chi ha fatto l'accesso), che apre la finestra «Informazioni su CLID» |
-| Non funzionali | RNF-01, RNF-02, RNF-03 | tutte le schermate, il foglio Excel e il PDF |
+| Non funzionali | RNF-01…RNF-04 | tutte le schermate, il foglio Excel e il PDF; RNF-04: la riga in fondo a ogni pagina |
 
 ## Richieste sull'interfaccia (accettate)
 
@@ -111,7 +111,8 @@ Differenze dai mockup:
   «Informazioni su CLID» (descrizione dell'applicazione e significato di tutti
   i dati di un libro), che si chiude con «Chiudi» o con Esc;
 - nel modulo del libro (mockup 07) «Autore(i)» non sta più accanto al titolo:
-  c'è un riquadro «Autore(i), curatore(i) e traduttore(i)» con le tre caselle
+  c'è un riquadro (dal 18/11/2026 si chiama «Professionisti», UI-15; prima
+  «Autore(i), curatore(i) e traduttore(i)») con le tre caselle
   una accanto all'altra, ognuna con il suo bottone «+ Nuovo …»; allo stesso
   modo la ricerca per condizioni (mockup 02) ha il riquadro con «Autore(i)
   comprende», «Curatore(i) comprende» e «Traduttore(i) comprende» (prima «Gli
@@ -142,6 +143,94 @@ accettate il 16/11/2026):
   cambia solo il nome, resta speciale e i suoi libri restano lì (test SRV-7);
   nell'import la locazione scritta con le minuscole è quella speciale e non ne
   viene aggiunta un'altra.
+
+## Professionisti, esportazioni e versione (18/11/2026)
+
+Requisiti e class diagram del 18/11/2026, confrontati con la versione
+precedente (git): autori, curatori e traduttori sono scelti tra gli stessi
+**professionisti** (cognome, nome facoltativo, data di nascita facoltativa);
+RF-17…RF-19 riguardano i professionisti e RF-23…RF-25 solo i donatori; chi
+esporta sceglie l'ordine (RF-11, RF-12); «Traduzione di» è indicata con il
+codice e il titolo (foglio Excel, PDF, import); nuovo RNF-04. Tra requisiti e
+class diagram non ci sono vincoli diversi da segnalare: «due professionisti
+omonimi hanno entrambi la data di nascita, e date diverse» è in tutti e due, e
+da tutti e due è stato tolto «tutti i curatori (traduttori) hanno nomi
+diversi». Tolto dal codice quello che i requisiti non chiedono più: le schede
+Autori, Curatori e Traduttori, le finestre «nuovo curatore/traduttore» con il
+solo nome, l'ISBN in «Traduzione di».
+
+Scelte prese, accettate dall'utente con la prova del 18/11/2026:
+
+- **Regola usata per i curatori e i traduttori già salvati** (sul sito hanno
+  solo il nome): ognuno diventa un professionista; se il nome ha una virgola,
+  prima della virgola c'è il cognome e dopo il nome («De Luca, Maria»);
+  altrimenti l'ultima parola è il cognome e le parole prima sono il nome
+  («Giorgio Valli» → cognome Valli, nome Giorgio); un nome di una sola parola
+  diventa il cognome. La data di nascita resta vuota. Se c'è già un
+  professionista con lo stesso cognome e lo stesso nome (un autore, o lo
+  stesso nome tra curatori e traduttori) diventa quel professionista, così
+  non nascono doppioni. Un cognome di più parole scritto senza virgola
+  («Maria De Luca») diventa cognome «Luca» e nome «Maria De»: si corregge con
+  «Modifica» in «Gestione Dati» → «Professionisti». Gli autori restano uguali,
+  con gli stessi numeri; ogni libro tiene gli stessi autori (nello stesso
+  ordine), curatori e traduttori; le richieste in attesa diventano richieste
+  sui professionisti, con gli stessi dati (test SRV-8);
+- nel modulo del libro restano i tre bottoni «+ Nuovo autore», «+ Nuovo
+  curatore», «+ Nuovo traduttore»: aprono la stessa finestra (cognome, nome,
+  data di nascita), come era quella dell'autore; un professionista nuovo
+  aggiunto in un ruolo si può scegliere subito anche negli altri ruoli dello
+  stesso libro, e con gli stessi dati è sempre lo stesso professionista;
+- nell'elenco «Professionisti» la colonna «Libri» conta i libri in cui il
+  professionista compare in qualunque ruolo; il messaggio che impedisce di
+  eliminarlo elenca i ruoli («è autore di 1 libro e traduttore di 1 libro»);
+- curatori e traduttori si scrivono come gli autori: nel dettaglio «Nome
+  Cognome (data di nascita)», nel foglio Excel e nel PDF «Cognome, Nome
+  (GG/MM/AAAA)»; sono in ordine alfabetico di cognome;
+- nell'import un professionista esiste già se ha lo stesso cognome, nome e
+  data di nascita, in qualunque colonna; «Traduzione di» è riconosciuta dal
+  codice (il titolo dopo il codice serve solo a chi legge; basta anche il
+  solo codice); un foglio esportato prima del 18/11/2026, con l'ISBN in
+  «Traduzione di», non importa quelle righe e dice di scrivere il codice;
+- per coerenza (regola 16) il libro originale è indicato con codice e titolo
+  anche nel dettaglio del libro («Traduzione di» e «Traduzioni»), nelle
+  richieste, nel riepilogo della ricerca («È la traduzione di …») e nelle
+  caselle dove lo si sceglie («A002 - The C Programming Language (1988)»);
+- l'ordine scelto per l'esportazione non cambia l'ordine della lista nella
+  pagina; il PDF scrive sotto il titolo l'ordine dei libri (per esempio «3
+  libri · in ordine di codice · esportato il …»);
+- la riga di RNF-04 è «Applicazione creata da Peri Andrea · Sviluppata con
+  Claude Code · Versione 1.3» (all'inizio era «Creata da Andrea»: cambiata su
+  richiesta dell'utente, UI-18), in fondo a ogni pagina (anche corta: resta in fondo alla
+  finestra); non compare nel foglio Excel e nel PDF; la versione si cambia in
+  un solo punto del codice (`clid/about.py`);
+- un collegamento salvato a una ricerca per curatore o traduttore fatta prima
+  dell'aggiornamento può indicare un altro professionista (i curatori e i
+  traduttori hanno ricevuto numeri nuovi).
+
+Differenze dai mockup:
+
+- nella pagina dei libri selezionati, accanto a «Esporta in Excel» ed
+  «Esporta in PDF», c'è la scelta dell'ordine («nell'ordine della lista» /
+  «in ordine di codice»), al posto della scritta «…, in quest'ordine»;
+- in fondo a ogni pagina c'è la riga di RNF-04;
+- in «Gestione Dati» c'è la scheda «Professionisti» al posto della scheda
+  «Autori» del mockup.
+
+Chieste dall'utente dopo la prova dei professionisti (sviluppate e accettate il
+18/11/2026):
+
+- il riquadro con autori, curatori e traduttori si chiama «Professionisti»
+  nella ricerca per condizioni e, per coerenza, anche nel modulo del libro
+  (UI-15); le caselle dentro mantengono i nomi «Autore(i)…», «Curatore(i)…»,
+  «Traduttore(i)…» (RNF-03). Nei mockup 02 e 07 il riquadro non ha questo titolo;
+- nella scheda «Professionisti» di «Gestione Dati», prima dell'elenco, c'è la
+  riga «Ogni professionista dell'elenco può essere autore, curatore o
+  traduttore di un libro, anche con ruoli diversi in libri diversi.» (UI-16);
+- nella finestra «Informazioni» il significato di «Autore(i)», «Curatore(i)»
+  e «Traduttore(i)» finisce con «Si scelgono dall'elenco «Professionisti».»
+  (UI-17);
+- la riga in fondo a ogni pagina inizia con «Applicazione creata da Peri
+  Andrea» (UI-18).
 
 ## Pubblicazione
 
@@ -246,11 +335,11 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
   sono al massimo uno); due nuovi con lo stesso nome non sono ammessi, come per
   gli autori; sono controllati di nuovo quando l'amministratore approva;
 - «Autore(i)», «Curatore(i)» e «Traduttore(i)» sono i nomi dei dati di un
-  libro (etichette, colonne, righe del PDF); restano invece «Autori»,
-  «Curatori» e «Traduttori» per le schede di «Gestione Dati», che elencano
-  tutti gli autori, curatori e traduttori del catalogo, e le parole nelle frasi
-  (per esempio «Scegli almeno un autore.» e il suggerimento «Cerca nel codice,
-  nel titolo, negli autori…» nella casella della ricerca);
+  libro (etichette, colonne, righe del PDF); restano invece le parole nelle
+  frasi (per esempio «Scegli almeno un autore.» e il suggerimento «Cerca nel
+  codice, nel titolo, negli autori…» nella casella della ricerca); le schede
+  «Autori», «Curatori» e «Traduttori» di «Gestione Dati» dal 18/11/2026 sono
+  diventate la sola scheda «Professionisti»;
 - un foglio Excel esportato prima del 16/11/2026 (con la colonna «Autori» e
   senza «Curatore(i)» e «Traduttore(i)») non si importa: l'applicazione elenca
   le colonne giuste; basta rinominare la colonna in «Autore(i)» e aggiungere

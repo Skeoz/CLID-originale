@@ -1,102 +1,161 @@
-"""Acceptance tests RF-17..RF-28: authors, curators, translators, publishers, donors and locations
-(«Gestione Dati»)."""
+"""Acceptance tests RF-17..RF-28: professionals (authors, curators and translators of the books), publishers, donors
+and locations («Gestione Dati»)."""
 from helpers import page_text
 
 
 def ask(browser, url, form):
     """Send a form and confirm it: returns the page of the question and the final page. After the confirmation
-    the contributor stays in the list of the same data (for example /dati/autori), not in «Le mie richieste»."""
+    the contributor stays in the list of the same data (for example /dati/professionisti), not in «Le mie
+    richieste»."""
     question = page_text(browser.post(url, form))
     response = browser.post(url, {**form, "azione": "conferma"}, follow=False)
     assert response.status_code == 302 and response.location == "/".join(url.split("/")[:3]), response.location
     return question, page_text(browser.get(response.location))
 
 
-# --- Authors ----------------------------------------------------------------------------
+# --- Professionals ------------------------------------------------------------------------
 
-def test_rf17_1_autore_corretto(browser, data):
+HOMONYM = ("Esiste già un professionista con lo stesso nome e cognome: due professionisti omonimi devono avere "
+           "entrambi la data di nascita, e date diverse.")
+
+
+def test_rf17_1_professionista_corretto(browser, other_browser, data):
     browser.login("giulia.bianchi")
-    assert "+ Aggiungi un autore" in browser.text("/dati/autori")
-    question, final = ask(browser, "/dati/autori/nuovo",
+    page = browser.text("/dati/professionisti")
+    assert "Gestione Dati Professionisti Editori Donatori Locazioni Tag Professionisti" in page  # the tabs
+    assert "+ Aggiungi un professionista" in page
+    for tab in ("Autori", "Curatori", "Traduttori"):
+        assert tab not in page, tab
+    # surname, name, birth date and number of books, as author, curator or translator
+    assert "Cognome Nome Data di nascita Libri Azioni Abelson Harold 1 Modifica Elimina" in page
+    assert "Knuth Donald E. 10/01/1938 1" in page and "Valli Giorgio 2" in page and "Ferri Laura 2" in page
+    question, final = ask(browser, "/dati/professionisti/nuovo",
                           {"last_name": "Hopper", "first_name": "Grace", "birth_date": "1906-12-09"})
-    assert ("Vuoi chiedere di inserire l'autore «Hopper, Grace»? L'autore sarà inserito quando l'amministratore "
-            "approverà la richiesta.") in question
-    assert ("Richiesta registrata: l'autore «Hopper, Grace» sarà inserito quando l'amministratore approverà la "
-            "richiesta.") in final
-    assert data.count("authors", "last_name = 'Hopper'") == 0  # only a request, for now
+    assert ("Vuoi chiedere di inserire il professionista «Hopper, Grace»? Il professionista sarà inserito quando "
+            "l'amministratore approverà la richiesta.") in question
+    assert ("Richiesta registrata: il professionista «Hopper, Grace» sarà inserito quando l'amministratore approverà "
+            "la richiesta.") in final
+    assert data.count("professionals", "last_name = 'Hopper'") == 0  # only a request, for now
+    other_browser.login("admin")
+    assert "Aggiunta di un professionista Hopper, Grace" in other_browser.text("/richieste")
+    page = page_text(other_browser.post(f"/richieste/{data.request_id('Hopper, Grace')}/approva"))
+    assert "Richiesta approvata: il professionista «Hopper, Grace» è stato inserito." in page
+    assert "Hopper Grace 09/12/1906 0" in browser.text("/dati/professionisti")
+    assert "Hopper, Grace (09/12/1906)" in browser.get("/libri/nuovo").get_data(as_text=True)  # it can be chosen
 
 
-def test_rf17_2_autore_simile(browser):
+def test_rf17_2_professionista_simile(browser):
     browser.login("giulia.bianchi")
     form = {"last_name": "knuth", "first_name": "donald e", "birth_date": ""}
-    page = page_text(browser.post("/dati/autori/nuovo", form))
-    assert "Esiste già un autore simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?" in page
-    page = page_text(browser.post("/dati/autori/nuovo", {**form, "azione": "prosegui"}))
-    assert "Vuoi chiedere di inserire l'autore «knuth, donald e»?" in page
+    page = page_text(browser.post("/dati/professionisti/nuovo", form))
+    assert "Esiste già un professionista simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?" in page
+    page = page_text(browser.post("/dati/professionisti/nuovo", {**form, "azione": "prosegui"}))
+    assert "Vuoi chiedere di inserire il professionista «knuth, donald e»?" in page
+    # curators and translators are professionals like the authors
+    page = page_text(browser.post("/dati/professionisti/nuovo", {"last_name": "valli", "first_name": "giorgio"}))
+    assert "Esiste già un professionista simile: «Valli, Giorgio». Vuoi proseguire?" in page
 
 
-def test_rf17_3_omonimi(browser):
+def test_rf17_3_omonimi(browser, data):
     browser.login("giulia.bianchi")
-    homonym_error = ("Esiste già un autore con lo stesso nome e cognome: due autori omonimi devono avere entrambi la "
-                     "data di nascita, e date diverse.")
     for birth_date in ("", "1960-03-12"):
         form = {"last_name": "Rossi", "first_name": "Mario", "birth_date": birth_date}
-        assert homonym_error in page_text(browser.post("/dati/autori/nuovo", form))
+        assert HOMONYM in page_text(browser.post("/dati/professionisti/nuovo", form))
     form = {"last_name": "Rossi", "first_name": "Mario", "birth_date": "1990-01-01"}
-    page = page_text(browser.post("/dati/autori/nuovo", form))
-    assert ("Esistono già autori simili: «Rossi, Mario (12/03/1960)», «Rossi, Mario (05/07/1975)». "
+    page = page_text(browser.post("/dati/professionisti/nuovo", form))
+    assert ("Esistono già professionisti simili: «Rossi, Mario (12/03/1960)», «Rossi, Mario (05/07/1975)». "
             "Vuoi proseguire?") in page
-    page = page_text(browser.post("/dati/autori/nuovo", {**form, "azione": "prosegui"}))
-    assert "Vuoi chiedere di inserire l'autore «Rossi, Mario»?" in page
+    page = page_text(browser.post("/dati/professionisti/nuovo", {**form, "azione": "prosegui"}))
+    assert "Vuoi chiedere di inserire il professionista «Rossi, Mario»?" in page
+    # Laura Ferri, a translator, is already among the professionals
+    form = {"last_name": "Ferri", "first_name": "Laura", "birth_date": ""}
+    assert HOMONYM in page_text(browser.post("/dati/professionisti/nuovo", form))
+    assert data.count("requests") == 7
 
 
 def test_rf17_4_cognome_mancante(browser):
     browser.login("giulia.bianchi")
-    page = page_text(browser.post("/dati/autori/nuovo", {"last_name": "", "first_name": "Grace", "birth_date": ""}))
+    page = page_text(browser.post("/dati/professionisti/nuovo", {"last_name": "", "first_name": "Grace",
+                                                                 "birth_date": ""}))
     assert "Scrivi il cognome." in page
-    page = page_text(browser.post("/dati/autori/nuovo", {"last_name": "Futuro", "first_name": "",
-                                                        "birth_date": "2030-01-01"}))
+    page = page_text(browser.post("/dati/professionisti/nuovo", {"last_name": "Futuro", "first_name": "",
+                                                                 "birth_date": "2030-01-01"}))
     assert "La data di nascita non può essere nel futuro." in page
 
 
-def test_rf18_1_modifica_autore(browser, data):
+def test_rf18_1_modifica_professionista(browser, other_browser, data):
     browser.login("giulia.bianchi")
-    author = data.author("Downey", "Allen B.")
-    question, final = ask(browser, f"/dati/autori/{author}/modifica",
+    downey, gallo = data.professional("Downey", "Allen B."), data.professional("Gallo", "Marco")
+    question, final = ask(browser, f"/dati/professionisti/{downey}/modifica",
                           {"last_name": "Downey", "first_name": "Allen B.", "birth_date": "1967-01-01"})
-    assert "Vuoi chiedere di modificare l'autore «Downey, Allen B.»?" in question
-    assert ("Richiesta registrata: l'autore «Downey, Allen B.» sarà modificato quando l'amministratore approverà la "
-            "richiesta.") in final
-    assert "Gestione Dati Autori" in final
+    assert "Vuoi chiedere di modificare il professionista «Downey, Allen B.»?" in question
+    assert ("Richiesta registrata: il professionista «Downey, Allen B.» sarà modificato quando l'amministratore "
+            "approverà la richiesta.") in final
+    assert "Gestione Dati Professionisti" in final
     assert "Data di nascita — 01/01/1967" in browser.text("/richieste/mie")
     assert data.request_data(data.request_id("Downey, Allen B.")) == {"birth_date": "1967-01-01"}
+    # a translator: the same form, with surname, name and birth date
+    _question, final = ask(browser, f"/dati/professionisti/{gallo}/modifica",
+                           {"last_name": "Gallo", "first_name": "Marco A.", "birth_date": ""})
+    assert "Richiesta registrata: il professionista «Gallo, Marco» sarà modificato" in final
+    other_browser.login("admin")
+    page = other_browser.text("/richieste")
+    assert "Modifica di un professionista Gallo, Marco" in page and "Dato Prima Dopo Nome Marco Marco A." in page
+    for name in ("Downey, Allen B.", "Gallo, Marco"):
+        assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{data.request_id(name)}/approva"))
+    assert data.professional("Gallo", "Marco A.") == gallo
+    assert "Traduttore(i) Marco A. Gallo" in browser.text(f"/libri/{data.book('Reti di calcolatori')}")
 
 
 def test_rf18_2_modifica_non_corretta(browser, data):
     browser.login("giulia.bianchi")
-    url = f"/dati/autori/{data.author('Bianchi', 'Anna')}/modifica"
+    url = f"/dati/professionisti/{data.professional('Bianchi', 'Anna')}/modifica"
     page = page_text(browser.post(url, {"last_name": "Rossi", "first_name": "Mario", "birth_date": ""}))
-    assert "Esiste già un autore con lo stesso nome e cognome" in page
+    assert HOMONYM in page
     page = page_text(browser.post(url, {"last_name": "pike", "first_name": "rob", "birth_date": ""}))
-    assert "Esiste già un autore simile: «Pike, Rob». Vuoi proseguire?" in page
+    assert "Esiste già un professionista simile: «Pike, Rob». Vuoi proseguire?" in page
     page = page_text(browser.post(url, {"last_name": "Bianchi", "first_name": "Anna", "birth_date": ""}))
-    assert "Non hai cambiato nessun dato dell'autore." in page
+    assert "Non hai cambiato nessun dato del professionista." in page
+    assert data.count("requests") == 7
 
 
-def test_rf19_1_elimina_autore(browser, data):
+def test_rf19_1_elimina_professionista(browser, other_browser, data):
     browser.login("giulia.bianchi")
-    url = f"/dati/autori/{data.author('Bianchi', 'Anna')}/elimina"
-    assert "Vuoi chiedere di eliminare l'autore «Bianchi, Anna»?" in browser.text(url)
-    assert ("Richiesta registrata: l'autore «Bianchi, Anna» sarà eliminato quando l'amministratore approverà la "
-            "richiesta.") in page_text(browser.post(url))
+    bianchi, moretti = data.professional("Bianchi", "Anna"), data.professional("Moretti", "Francesca")
+    url = f"/dati/professionisti/{bianchi}/elimina"
+    assert ("Eliminazione di un professionista Vuoi chiedere di eliminare il professionista «Bianchi, Anna»?"
+            in browser.text(url))
+    page = page_text(browser.post(url))
+    assert ("Richiesta registrata: il professionista «Bianchi, Anna» sarà eliminato quando l'amministratore "
+            "approverà la richiesta.") in page and "Gestione Dati Professionisti" in page
+    page = page_text(browser.post(f"/dati/professionisti/{moretti}/elimina"))
+    assert "Richiesta registrata: il professionista «Moretti, Francesca» sarà eliminato" in page
+    other_browser.login("admin")
+    for name in ("Bianchi, Anna", "Moretti, Francesca"):
+        assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{data.request_id(name)}/approva"))
+    assert data.professional("Bianchi", "Anna") is None and data.professional("Moretti", "Francesca") is None
 
 
-def test_rf19_2_autore_con_libri(browser, data):
+def test_rf19_2_professionista_con_libri(browser, data):
     browser.login("giulia.bianchi")
-    page = browser.text(f"/dati/autori/{data.author('Knuth', 'Donald E.')}/elimina")
-    assert "L'autore «Knuth, Donald E.» non può essere eliminato: è autore di 1 libro." in page
-    page = browser.text(f"/dati/autori/{data.author('Kernighan', 'Brian W.')}/elimina")
-    assert "è autore di 3 libri." in page
+    cases = [(("Knuth", "Donald E."), "Il professionista «Knuth, Donald E.» non può essere eliminato: è autore di "
+                                      "1 libro."),
+             (("Kernighan", "Brian W."), "Il professionista «Kernighan, Brian W.» non può essere eliminato: è autore "
+                                         "di 3 libri."),
+             (("Valli", "Giorgio"), "Il professionista «Valli, Giorgio» non può essere eliminato: è curatore di "
+                                    "2 libri."),
+             (("Ferri", "Laura"), "Il professionista «Ferri, Laura» non può essere eliminato: è traduttore di 2 libri.")]
+    for name, message in cases:
+        url = f"/dati/professionisti/{data.professional(*name)}/elimina"
+        assert message in browser.text(url), name
+        assert message in page_text(browser.post(url)), name
+    # a professional with more roles has them all in the message
+    reti = data.book("Reti di calcolatori")
+    data.all("INSERT INTO book_translators (book_id, professional_id) VALUES (?, ?)", reti,
+             data.professional("Knuth", "Donald E."))
+    page = browser.text(f"/dati/professionisti/{data.professional('Knuth', 'Donald E.')}/elimina")
+    assert "è autore di 1 libro e traduttore di 1 libro." in page
+    assert "Knuth Donald E. 10/01/1938 2" in browser.text("/dati/professionisti")
     assert data.count("requests") == 7
 
 
@@ -163,82 +222,6 @@ def test_rf25_1_elimina_donatore(browser, data):
     assert "Richiesta registrata: il donatore «Mario Rossi» sarà eliminato" in page
     page = browser.text(f"/dati/donatori/{data.donor('Biblioteca del DIBRIS')}/elimina")
     assert "Il donatore «Biblioteca del DIBRIS» non può essere eliminato: ha donato 2 libri." in page
-
-
-# --- Curators and translators (RF-23..RF-25) -----------------------------------------------------
-
-def test_rf23_2_curatore_e_traduttore(browser, other_browser, data):
-    browser.login("giulia.bianchi")
-    page = browser.text("/dati/curatori")
-    assert "Autori Curatori Traduttori Editori Donatori Locazioni Tag" in page  # the tabs
-    assert "Curatori + Aggiungi un curatore" in page
-    assert "Nome Libri Azioni Giorgio Valli 2 Modifica Elimina Paola Conti 0 Modifica Elimina" in page
-    page = browser.text("/dati/traduttori")
-    assert "Francesca Moretti 0 Modifica Elimina Laura Ferri 2 Modifica Elimina Marco Gallo 2 Modifica Elimina" in page
-    question, final = ask(browser, "/dati/curatori/nuovo", {"name": "Carlo Fontana"})
-    assert ("Vuoi chiedere di inserire il curatore «Carlo Fontana»? Il curatore sarà inserito quando l'amministratore "
-            "approverà la richiesta.") in question
-    assert ("Richiesta registrata: il curatore «Carlo Fontana» sarà inserito quando l'amministratore approverà la "
-            "richiesta.") in final
-    page = page_text(browser.post("/dati/curatori/nuovo", {"name": "Giorgio Valli"}))
-    assert "Esiste già un curatore con questo nome." in page
-    page = page_text(browser.post("/dati/curatori/nuovo", {"name": "giorgio valli"}))
-    assert "Esiste già un curatore con un nome simile: «Giorgio Valli». Vuoi proseguire?" in page
-    _question, final = ask(browser, "/dati/traduttori/nuovo", {"name": "Teresa Galli"})
-    assert "Richiesta registrata: il traduttore «Teresa Galli» sarà inserito" in final
-    page = page_text(browser.post("/dati/traduttori/nuovo", {"name": "Laura Ferri"}))
-    assert "Esiste già un traduttore con questo nome." in page
-    page = page_text(browser.post("/dati/traduttori/nuovo", {"name": "laura ferri"}))
-    assert "Esiste già un traduttore con un nome simile: «Laura Ferri». Vuoi proseguire?" in page
-    other_browser.login("admin")
-    page = other_browser.text("/richieste")
-    assert "Aggiunta di un curatore Carlo Fontana" in page and "Aggiunta di un traduttore Teresa Galli" in page
-    for name, word in (("Carlo Fontana", "il curatore"), ("Teresa Galli", "il traduttore")):
-        page = page_text(other_browser.post(f"/richieste/{data.request_id(name)}/approva"))
-        assert f"Richiesta approvata: {word} «{name}» è stato inserito." in page
-    assert "Carlo Fontana 0" in browser.text("/dati/curatori") and "Teresa Galli 0" in browser.text("/dati/traduttori")
-
-
-def test_rf24_2_curatore_e_traduttore(browser, other_browser, data):
-    browser.login("giulia.bianchi")
-    conti, gallo = data.curator("Paola Conti"), data.translator("Marco Gallo")
-    page = page_text(browser.post(f"/dati/curatori/{conti}/modifica", {"name": "Giorgio Valli"}))
-    assert "Esiste già un curatore con questo nome." in page
-    assert data.count("requests") == 7
-    _question, final = ask(browser, f"/dati/curatori/{conti}/modifica", {"name": "Paola Conti Rossi"})
-    assert ("Richiesta registrata: il curatore «Paola Conti» sarà modificato quando l'amministratore approverà la "
-            "richiesta.") in final
-    _question, final = ask(browser, f"/dati/traduttori/{gallo}/modifica", {"name": "Marco A. Gallo"})
-    assert "Richiesta registrata: il traduttore «Marco Gallo» sarà modificato" in final
-    other_browser.login("admin")
-    page = other_browser.text("/richieste")
-    assert "Modifica di un traduttore Marco Gallo" in page and "Dato Prima Dopo Nome Marco Gallo Marco A. Gallo" in page
-    for name in ("Paola Conti", "Marco Gallo"):
-        assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{data.request_id(name)}/approva"))
-    assert data.curator("Paola Conti Rossi") == conti and data.translator("Marco A. Gallo") == gallo
-    assert "Traduttore(i) Marco A. Gallo" in browser.text(f"/libri/{data.book('Reti di calcolatori')}")
-
-
-def test_rf25_2_curatore_e_traduttore(browser, other_browser, data):
-    browser.login("giulia.bianchi")
-    conti, moretti = data.curator("Paola Conti"), data.translator("Francesca Moretti")
-    question = page_text(browser.get(f"/dati/curatori/{conti}/elimina"))
-    assert "Eliminazione di un curatore Vuoi chiedere di eliminare il curatore «Paola Conti»?" in question
-    page = page_text(browser.post(f"/dati/curatori/{conti}/elimina"))
-    assert "Richiesta registrata: il curatore «Paola Conti» sarà eliminato" in page and "Curatori" in page
-    page = browser.text(f"/dati/curatori/{data.curator('Giorgio Valli')}/elimina")
-    assert "Il curatore «Giorgio Valli» non può essere eliminato: è curatore di 2 libri." in page
-    question = page_text(browser.get(f"/dati/traduttori/{moretti}/elimina"))
-    assert "Eliminazione di un traduttore Vuoi chiedere di eliminare il traduttore «Francesca Moretti»?" in question
-    page = page_text(browser.post(f"/dati/traduttori/{moretti}/elimina"))
-    assert "Richiesta registrata: il traduttore «Francesca Moretti» sarà eliminato" in page
-    page = browser.text(f"/dati/traduttori/{data.translator('Laura Ferri')}/elimina")
-    assert "Il traduttore «Laura Ferri» non può essere eliminato: è traduttore di 2 libri." in page
-    assert data.count("requests") == 9
-    other_browser.login("admin")
-    for name in ("Paola Conti", "Francesca Moretti"):
-        assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{data.request_id(name)}/approva"))
-    assert data.curator("Paola Conti") is None and data.translator("Francesca Moretti") is None
 
 
 # --- Locations ---------------------------------------------------------------------------------
@@ -325,8 +308,23 @@ def test_rf28_locazioni_speciali_all_approvazione(browser, data):
 
 
 def test_gestione_dati_solo_contributori(browser):
-    assert "Accedi per continuare." in browser.text("/dati/autori")
+    assert "Accedi per continuare." in browser.text("/dati/professionisti")
     browser.login("admin")
-    for url in ("/dati/autori", "/dati/curatori", "/dati/traduttori/nuovo", "/dati/editori", "/dati/donatori/nuovo",
+    for url in ("/dati/professionisti", "/dati/professionisti/nuovo", "/dati/editori", "/dati/donatori/nuovo",
                 "/dati/locazioni", "/dati/tag/nuovo"):
         assert browser.get(url).status_code == 403, url
+
+
+def test_schede_autori_curatori_traduttori_tolte(browser):
+    """Since 18/11/2026 the authors, curators and translators are all in the tab «Professionisti»: the pages of the
+    old tabs do not exist any more, and «Gestione Dati» opens on «Professionisti»."""
+    browser.login("giulia.bianchi")
+    for url in ("/dati/autori", "/dati/curatori", "/dati/traduttori", "/dati/autori/nuovo", "/dati/curatori/nuovo",
+                "/dati/traduttori/1/modifica"):
+        assert browser.get(url).status_code == 404, url
+    response = browser.get("/dati/", follow=False)
+    assert response.status_code == 302 and response.location == "/dati/professionisti"
+    for url in ("/dati/professionisti", "/dati/editori", "/dati/donatori", "/dati/locazioni", "/dati/tag"):
+        page = browser.text(url)
+        assert "Professionisti Editori Donatori Locazioni Tag" in page, url
+        assert "Autori" not in page and "Curatori" not in page and "Traduttori" not in page, url

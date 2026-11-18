@@ -11,7 +11,7 @@ from clid.exporting import COLUMNS
 SAMPLE_PASSWORD = "Prova.2026"
 CONTRIBUTORS = [("giulia.bianchi", True), ("luca.neri", True), ("sara.gialli", True), ("marco.verdi", False)]
 
-AUTHORS = [  # surname, name, birth date
+PROFESSIONALS = [  # surname, name, birth date: the authors, then the curators and translators
     ("Knuth", "Donald E.", "1938-01-10"), ("Kernighan", "Brian W.", None), ("Ritchie", "Dennis M.", None),
     ("Pike", "Rob", None), ("Cormen", "Thomas H.", None), ("Leiserson", "Charles E.", None),
     ("Rivest", "Ronald L.", None), ("Stein", "Clifford", None), ("Crockford", "Douglas", None),
@@ -21,9 +21,9 @@ AUTHORS = [  # surname, name, birth date
     ("Wetherall", "David J.", None), ("Patterson", "David A.", None), ("Hennessy", "John L.", None),
     ("Deitel", "Paul", None), ("Deitel", "Harvey", None), ("Bianchi", "Anna", None),
     ("Rossi", "Mario", "1960-03-12"), ("Rossi", "Mario", "1975-07-05"),
+    ("Valli", "Giorgio", None), ("Conti", "Paola", None), ("Ferri", "Laura", None), ("Gallo", "Marco", None),
+    ("Moretti", "Francesca", None),
 ]
-CURATORS = ["Giorgio Valli", "Paola Conti"]
-TRANSLATORS = ["Laura Ferri", "Marco Gallo", "Francesca Moretti"]
 PUBLISHERS = ["Addison-Wesley", "Prentice Hall", "Pearson", "MIT Press", "O'Reilly Media", "No Starch Press",
               "McGraw Hill", "Morgan Kaufmann", "Apogeo", "Green Tea Press", "Jackson Libri"]
 DONORS = ["Biblioteca del DIBRIS", "Prof. Giovanni Verdi", "Mario Rossi"]
@@ -64,7 +64,7 @@ BOOKS = [  # their codes are A001, A002, ... in this order
     _book("Il linguaggio C", [("Kernighan", "Brian W."), ("Ritchie", "Dennis M.")], 2, 2004,
           "978-88-7192-200-3", "italiano", "stampa", "Pearson", "Sala lettura, scaffale B2",
           ["C", "Istituto tecnico", "Laurea triennale"], periods=[(2019, 2022), (2024, 2024)],
-          original="The C Programming Language", written_year=1988, translators=["Laura Ferri"]),
+          original="The C Programming Language", written_year=1988, translators=[("Ferri", "Laura")]),
     _book("Introduction to Algorithms", [("Cormen", "Thomas H."), ("Leiserson", "Charles E."),
                                          ("Rivest", "Ronald L."), ("Stein", "Clifford")], 3, 2009,
           "978-0-262-03384-8", "inglese", "stampa", "MIT Press", "Sala lettura, scaffale A3",
@@ -94,12 +94,12 @@ BOOKS = [  # their codes are A001, A002, ... in this order
           notes="In prestito per una tesi."),
     _book("Java. Fondamenti di programmazione", [("Deitel", "Paul"), ("Deitel", "Harvey")], 3, 2011,
           "978-88-503-2988-5", "italiano", "stampa", "Apogeo", "Sala lettura, scaffale B2",
-          ["Java", "Istituto tecnico"], periods=[(2022, 2024)], curators=["Giorgio Valli"],
-          translators=["Marco Gallo", "Laura Ferri"]),
+          ["Java", "Istituto tecnico"], periods=[(2022, 2024)], curators=[("Valli", "Giorgio")],
+          translators=[("Gallo", "Marco"), ("Ferri", "Laura")]),
     _book("Reti di calcolatori", [("Tanenbaum", "Andrew S."), ("Wetherall", "David J.")], 5, 2011,
           "978-88-7192-640-7", "italiano", "stampa", "Pearson", "Sala lettura, scaffale B3",
           ["Reti", "Laurea triennale"], periods=[(2012, 2016), (2019, 2019)], written_year=2010,
-          curators=["Giorgio Valli"], translators=["Marco Gallo"]),
+          curators=[("Valli", "Giorgio")], translators=[("Gallo", "Marco")]),
 ]
 
 
@@ -117,9 +117,9 @@ def load(db):
                 "VALUES (?, ?, ?, 'contributore', ?, ?)",
                 (username, f"{username}@example.it", users.hash_password(SAMPLE_PASSWORD), int(active),
                  secrets.token_hex(16))).lastrowid
-        db.executemany("INSERT INTO authors (last_name, first_name, birth_date) VALUES (?, ?, ?)", AUTHORS)
-        for table, names in (("curators", CURATORS), ("translators", TRANSLATORS), ("publishers", PUBLISHERS),
-                             ("donors", DONORS), ("locations", LOCATIONS)):
+        db.executemany("INSERT INTO professionals (last_name, first_name, birth_date) VALUES (?, ?, ?)",
+                       PROFESSIONALS)
+        for table, names in (("publishers", PUBLISHERS), ("donors", DONORS), ("locations", LOCATIONS)):
             db.executemany(f"INSERT INTO {table} (name) VALUES (?)", [(name,) for name in names])
         for name, kind, _ in SUB_TAGS:
             db.execute("INSERT INTO tags (name, kind) VALUES (?, ?)", (name, kind))
@@ -127,15 +127,14 @@ def load(db):
         for name, _, parents in SUB_TAGS:
             db.executemany("INSERT INTO tag_parents (tag_id, parent_id) VALUES (?, ?)",
                            [(tag_ids[name], tag_ids[parent]) for parent in parents])
-        author_ids = {(row["last_name"], row["first_name"]): row["id"] for row in db.execute("SELECT * FROM authors")}
+        people = {(row["last_name"], row["first_name"]): row["id"] for row in db.execute("SELECT * FROM professionals")}
         publishers, donors, locations = _ids(db, "publishers"), _ids(db, "donors"), _ids(db, "locations")
-        curators, translators = _ids(db, "curators"), _ids(db, "translators")
         book_ids = {}
         for number, book in enumerate(BOOKS, start=1):
             values = {"code": f"A{number:03d}", "title": book["title"],
-                      "authors": [author_ids[a] for a in book["authors"]],
-                      "curators": [curators[name] for name in book["curators"]],
-                      "translators": [translators[name] for name in book["translators"]],
+                      "authors": [people[name] for name in book["authors"]],
+                      "curators": [people[name] for name in book["curators"]],
+                      "translators": [people[name] for name in book["translators"]],
                       "edition": book["edition"], "year": book["year"], "written_year": book["written_year"],
                       "isbn": book["isbn"], "language": book["language"], "format": book["book_format"],
                       "publisher": publishers[book["publisher"]], "location": locations[book["location"]],
@@ -179,17 +178,17 @@ def _requests(db, user_ids, book_ids, tag_ids, publishers, donors, locations):
 # --- Example file for the import (acceptance test RF-36.1) -------------------------------------
 
 IMPORT_EXAMPLE_ROWS = [  # in the order of COLUMNS
-    ["B001", "Programmare in Python", "Verdi, Lucia", "Carlo Fontana", "Laura Ferri", 1, 2021, 2020, "stampa",
+    ["B001", "Programmare in Python", "Verdi, Lucia", "Fontana, Carlo", "Ferri, Laura", 1, 2021, 2020, "stampa",
      "italiano", "978-88-04-12345-3", "Hoepli", "Sala lettura, scaffale C1", "Python; Didattica dell'informatica",
      "Liceo scientifico", None, "2022/23-2024/25", "Associazione Amici della Biblioteca",
      "Importato dal foglio di esempio."],
-    ["B002", "Libro del futuro", "Rossi, Paolo", None, "Teresa Galli", 1, 2050, None, "stampa", "italiano", None,
+    ["B002", "Libro del futuro", "Rossi, Paolo", None, "Galli, Teresa", 1, 2050, None, "stampa", "italiano", None,
      "Hoepli", "Sala lettura, scaffale A2", "Programmazione", "Università", None, None, None, None],
     ["B003", "Python Crash Course", "Matthes, Eric", None, None, 3, 2023, None, "stampa", "inglese", None,
      "No Starch Press", "Sala lettura, scaffale A2", "Python", "Laurea triennale", None, None, None, "Seconda copia."],
     ["B004", "Il linguaggio C (ristampa)", "Kernighan, Brian W.; Ritchie, Dennis M.", None, None, 2, 2010, None,
-     "stampa", "italiano", None, "Pearson", "Sala lettura, scaffale B2", "C", "Istituto tecnico", "978-88-386-5123-6",
-     None, None, None],
+     "stampa", "italiano", None, "Pearson", "Sala lettura, scaffale B2", "C", "Istituto tecnico",
+     "A002 - The C Programming Language", None, None, None],
     ["B005", "Algoritmi", "Bianchi, Anna", None, None, 1, 2020, None, "digitale", "italiano", None, "Apogeo",
      "Archivio digitale", "Università", None, None, None, None, None],
     ["B006", "Basi di dati: esercizi", "Atzeni, Paolo", None, None, 1, 2019, None, "stampa", "italiano", None,

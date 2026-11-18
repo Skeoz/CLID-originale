@@ -3,7 +3,7 @@ import io
 
 from flask import Blueprint, abort, render_template, request, send_file, session, url_for
 
-from clid import catalog, entities, exporting, rules, tags
+from clid import books, catalog, entities, exporting, rules, tags
 from clid.db import get_db
 from clid.text import int_list, sort_key, to_int
 
@@ -27,15 +27,32 @@ def home():
                            required=required, forbidden=forbidden, text=request.args.get("q", ""))
 
 
+def _order(args):
+    """The order of the selected books: (data, descending); by title if none is chosen."""
+    return (args.get("ordine") if args.get("ordine") in catalog.SORT_ORDERS else "titolo"), args.get("verso") == "desc"
+
+
 def _selected(db, args):
     """The selected books of the search in `args`, in the chosen order: (books, search, errors)."""
     search, errors = catalog.parse_search(args)
     if errors:
         return [], search, errors
     found = catalog.search_books(catalog.load_books(db), search, tags.load(db))
-    order = args.get("ordine") if args.get("ordine") in catalog.SORT_ORDERS else "titolo"
-    catalog.sort_books(found, order, args.get("verso") == "desc")
+    catalog.sort_books(found, *_order(args))
     return found, search, errors
+
+
+def _exported(db, args):
+    """The selected books to export (RF-11, RF-12), in the order of the list or of the codes, as chosen:
+    (books, search, description of the order). A search that is not complete is refused."""
+    found, search, errors = _selected(db, args)
+    if errors:
+        abort(400)
+    export_order = args.get("ordine_esportazione") if args.get("ordine_esportazione") in catalog.EXPORT_ORDERS \
+        else "lista"
+    if export_order == "codice":
+        catalog.sort_by_code(found)
+    return found, search, catalog.order_description(export_order, *_order(args))
 
 
 def _url(endpoint, **changes):
@@ -65,11 +82,16 @@ def selected_books():
     query = request.query_string.decode("ascii", "replace")
     if len(query) < 1500:
         session["last_search"] = query  # the detail of a book opened from here goes back here
-    order = request.args.get("ordine") if request.args.get("ordine") in catalog.SORT_ORDERS else "titolo"
+    order, descending = _order(request.args)
+    # the search of this page, sent again by the form of the exports (without the page and the chosen order, and
+    # without the names starting with "_", as in _url)
+    export_args = [(key, value) for key, values in request.args.lists()
+                   if key not in ("pagina", "per_pagina", "ordine_esportazione") and not key.startswith("_")
+                   for value in values]
     return render_template(
         "books.html", books=found[(page - 1) * per_page: page * per_page], total=len(found), page=page,
         pages=pages, per_page=per_page, per_page_choices=PER_PAGE_CHOICES, order=order,
-        descending=request.args.get("verso") == "desc", search=search,
+        descending=descending, search=search, export_args=export_args, export_orders=catalog.EXPORT_ORDERS,
         summary=catalog.describe_search(db, search, tags.load(db)), url=_url,
         page_numbers=_page_numbers(page, pages), first=(page - 1) * per_page + 1,
         last=min(page * per_page, len(found)))
@@ -90,24 +112,33 @@ def _page_numbers(page, pages):
 def _conditions_form(errors):
     db = get_db()
     args = request.args
-    chosen_authors = [a for a in (entities.get_author(db, i) for i in int_list(args.getlist("autore"))) if a]
-    chosen = {name: [row for row in (entities.get_named(db, kind, i) for i in int_list(args.getlist(name))) if row]
-              for name, kind in (("curatore", "curator"), ("traduttore", "translator"))}
-    original = db.execute("SELECT id, title, year FROM books WHERE id = ?", (to_int(args.get("traduzione")),)).fetchone()
+    # authors, curators and translators are chosen among all the professionals
+    chosen = {name: books.people_options(db, int_list(args.getlist(name)))
+              for name in ("autore", "curatore", "traduttore")}
+    original = book_option(db, to_int(args.get("traduzione")))
     return render_template(
-        "search.html", args=args, errors=errors, authors=entities.list_authors(db),
-        chosen_authors=chosen_authors, curators=entities.list_named(db, "curator"),
-        translators=entities.list_named(db, "translator"), chosen_curators=chosen["curatore"],
-        chosen_translators=chosen["traduttore"], original=original, book_options=book_options(db),
+        "search.html", args=args, errors=errors,
+        people=[books.person_option(person) for person in entities.list_professionals(db)], chosen=chosen,
+        original=original, book_options=book_options(db),
         publishers=entities.list_named(db, "publisher"), donors=entities.list_named(db, "donor"),
         locations=entities.list_named(db, "location"), years=rules.academic_year_choices(),
         languages=rules.LANGUAGES, formats=rules.FORMATS)
 
 
+def _book_option(row):
+    """A book where it is chosen («Traduzione di»): its code and title, as in the exports, and its year."""
+    return {"id": row["id"], "label": f"{books.book_label(row['code'], row['title'])} ({row['year']})"}
+
+
+def book_option(db, book_id):
+    """The chosen book as an option, or None."""
+    row = db.execute("SELECT id, code, title, year FROM books WHERE id = ?", (book_id,)).fetchone()
+    return _book_option(row) if row else None
+
+
 def book_options(db):
-    rows = db.execute("SELECT id, title, year FROM books").fetchall()
-    return sorted(({"id": r["id"], "label": f"{r['title']} ({r['year']})"} for r in rows),
-                  key=lambda option: sort_key(option["label"]))
+    rows = db.execute("SELECT id, code, title, year FROM books").fetchall()
+    return sorted((_book_option(row) for row in rows), key=lambda option: sort_key(option["label"]))
 
 
 @bp.route("/ricerca")
@@ -122,7 +153,8 @@ def book_detail(book_id):
     book = catalog.get_book(db, book_id)
     if book is None:
         abort(404)
-    translations = db.execute("SELECT id, title FROM books WHERE original_id = ? ORDER BY title", (book_id,)).fetchall()
+    translations = [{"id": row["id"], "label": books.book_label(row["code"], row["title"])} for row in db.execute(
+        "SELECT id, code, title FROM books WHERE original_id = ? ORDER BY title", (book_id,))]
     return render_template("book_detail.html", book=book, translations=translations, back_url=selected_books_url())
 
 
@@ -149,20 +181,16 @@ def _export_description(search, db):
 
 @bp.route("/libri/excel")
 def export_excel():
-    """RF-11: all the selected books, in their order."""
-    found, _search, errors = _selected(get_db(), request.args)
-    if errors:
-        abort(400)
+    """RF-11: all the selected books, in their order or in the order of the codes."""
+    found, _search, _order_text = _exported(get_db(), request.args)
     return send_file(io.BytesIO(exporting.excel(found)), as_attachment=True, download_name="libri-selezionati.xlsx",
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 
 @bp.route("/libri/pdf")
 def export_pdf():
-    """RF-12: all the selected books, in their order, with all their data."""
+    """RF-12: all the selected books, in their order or in the order of the codes, with all their data."""
     db = get_db()
-    found, search, errors = _selected(db, request.args)
-    if errors:
-        abort(400)
-    return send_file(io.BytesIO(exporting.pdf(found, _export_description(search, db))), as_attachment=True,
-                     download_name="libri-selezionati.pdf", mimetype="application/pdf")
+    found, search, order_text = _exported(db, request.args)
+    return send_file(io.BytesIO(exporting.pdf(found, _export_description(search, db), order_text)),
+                     as_attachment=True, download_name="libri-selezionati.pdf", mimetype="application/pdf")

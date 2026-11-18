@@ -7,7 +7,7 @@ from clid import db
 from clid.views import auth
 from helpers import page_text
 
-CONTRIBUTOR_PAGES = ["/libri/nuovo", "/dati/autori", "/dati/editori/nuovo", "/dati/tag", "/richieste/mie"]
+CONTRIBUTOR_PAGES = ["/libri/nuovo", "/dati/professionisti", "/dati/editori/nuovo", "/dati/tag", "/richieste/mie"]
 ADMIN_PAGES = ["/tag", "/richieste", "/importa", "/contributori", "/contributori/nuovo"]
 
 
@@ -71,16 +71,26 @@ def test_testi_degli_utenti_non_diventano_codice(app, browser, data):
     browser.post("/libri/nuovo", {**form, "azione": "conferma"})
     html = browser.get("/richieste/mie").get_data(as_text=True)
     assert "<img src=x" not in html and "&lt;img src=x" in html
-    # also new curators and translators of a book (RF-15), in their fields and in the requests
-    curator = browser.post("/libri/curatore-nuovo", {"name": name}).get_json()["option"]
-    translator = browser.post("/libri/traduttore-nuovo", {"name": name}).get_json()["option"]
+    # also new professionals of a book (RF-15), in their fields and in the requests
+    curator = browser.post("/libri/professionista-nuovo", {"last_name": name}).get_json()["option"]
+    translator = browser.post("/libri/professionista-nuovo", {"last_name": "Neri", "first_name": name}).get_json()
     form = data.new_book_form(title="Libro curato", code="A016", isbn="", curator=[curator["id"]],
-                              translator=[translator["id"]])
+                              translator=[translator["option"]["id"]])
     html = browser.post("/libri/nuovo", form).get_data(as_text=True)
     assert "<img src=x" not in html and html.count("&lt;img src=x") >= 2
     browser.post("/libri/nuovo", {**form, "azione": "conferma"})
     html = browser.get("/richieste/mie").get_data(as_text=True)
-    assert "<img src=x" not in html and "&lt;img src=x onerror=alert(1)&gt; (curatore nuovo)" in html
+    assert "<img src=x" not in html and "&lt;img src=x onerror=alert(1)&gt; (professionista nuovo)" in html
+    # in the message of the request and in «Gestione Dati» → «Professionisti», after the approval
+    html = browser.post("/dati/professionisti/nuovo", {"last_name": name, "azione": "conferma"}).get_data(as_text=True)
+    assert "<img src=x" not in html and "&lt;img src=x" in html
+    browser.logout()
+    browser.login("admin")
+    browser.post(f"/richieste/{data.request_id(name)}/approva")
+    browser.logout()
+    browser.login("giulia.bianchi")
+    html = browser.get("/dati/professionisti").get_data(as_text=True)
+    assert "<img src=x" not in html and "&lt;img src=x" in html
     # also in the windows of the questions (UI-5)
     html = browser.get(f"/libri/{data.book('<script>alert(1)</script>')}/elimina").get_data(as_text=True)
     assert "data-modal" in html and "<script>alert(1)</script>" not in html
@@ -132,7 +142,7 @@ def test_uscita_solo_con_il_modulo(browser):
 def test_rnf01_1_italiano(browser, other_browser, data):
     pages = ["/", "/libri?q=", "/ricerca", f"/libri/{data.book('Think Python')}", "/accedi"]
     browser.login("giulia.bianchi")
-    pages_contributor = ["/libri/nuovo", "/dati/autori", "/dati/editori", "/dati/tag/nuovo", "/richieste/mie",
+    pages_contributor = ["/libri/nuovo", "/dati/professionisti", "/dati/editori", "/dati/tag/nuovo", "/richieste/mie",
                          "/account"]
     other_browser.login("admin")
     pages_admin = ["/tag", f"/tag/{data.tag('Python')}", "/richieste", "/importa", "/contributori",

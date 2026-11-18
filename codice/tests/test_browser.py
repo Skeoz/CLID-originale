@@ -1,11 +1,15 @@
-"""Acceptance tests that need a real browser (the JavaScript of the pages): RF-07.3, RF-13.7, RF-15, RF-44, UI-1,
-UI-4, UI-5.
+"""Acceptance tests that need a real browser (the JavaScript of the pages): RF-07.3, RF-11.4, RF-13.7, RF-15, RF-44,
+RNF-04, UI-1, UI-4, UI-5.
 Each test runs in Microsoft Edge and Google Chrome (those installed on the computer) and in Firefox
 (installed for the tests with: python -m playwright install firefox). A missing browser is skipped."""
+import io
 import threading
 
 import pytest
 from werkzeug.serving import make_server
+
+from openpyxl import load_workbook
+from pypdf import PdfReader
 
 from clid.exporting import COLUMNS
 from helpers import ADMIN_PASSWORD, SAMPLE_PASSWORD
@@ -167,21 +171,22 @@ def test_rf15_1_finestra_nuovo_autore(page):
     error = window.locator('[data-error="last_name"]')
     error.wait_for()
     assert error.inner_text() == "Scrivi il cognome."  # RF-15.2
-    page.fill("#na-last", "knuth")
-    page.fill("#na-first", "donald e")
+    page.fill("#new-author-last", "knuth")
+    page.fill("#new-author-first", "donald e")
     add.click()
     window.locator("[data-warning]").wait_for()  # RF-15.3
-    assert "Esiste già un autore simile: «Knuth, Donald E. (10/01/1938)»" in window.locator("[data-warning]").inner_text()
+    assert ("Esiste già un professionista simile: «Knuth, Donald E. (10/01/1938)»"
+            in window.locator("[data-warning]").inner_text())
     assert add.inner_text() == "Prosegui"
-    page.fill("#na-last", "Martin")  # changed data are checked again
-    page.fill("#na-first", "Robert C.")
-    page.fill("#na-birth", "1952-12-05")
+    page.fill("#new-author-last", "Martin")  # changed data are checked again
+    page.fill("#new-author-first", "Robert C.")
+    page.fill("#new-author-birth", "1952-12-05")
     assert window.locator("[data-warning]").is_hidden() and add.inner_text() == "Aggiungi l'autore"
     add.click()
     window.wait_for(state="hidden")  # the window closes
     page.click('[aria-controls="new-author"]')
-    assert page.input_value("#na-last") == ""  # the window starts empty
-    page.fill("#na-last", "Elkner")
+    assert page.input_value("#new-author-last") == ""  # the window starts empty
+    page.fill("#new-author-last", "Elkner")
     page.keyboard.press("Enter")  # Enter adds the author, it does not send the book
     window.wait_for(state="hidden")  # the window closes
     chips = page.locator('[data-name="author"] .picker-chosen .chip-label')
@@ -200,7 +205,8 @@ def test_rf15_1_finestra_nuovo_autore(page):
     page.click('dialog[data-modal] button[value="conferma"]')
     page.wait_for_selector(".alert-success")
     page.goto(page.site + "/richieste/mie")
-    assert "Robert C. Martin (autore nuovo), Elkner (autore nuovo)" in page.locator("main").inner_text()
+    assert ("Robert C. Martin (professionista nuovo), Elkner (professionista nuovo)"
+            in page.locator("main").inner_text())
 
 
 def chosen_option(page, select):
@@ -348,15 +354,15 @@ def test_ui_5_finestra_in_primo_piano(page, data):
     page.wait_for_url(page.site + "/")  # the detail was opened after the home page: back there (RF-16.4)
     assert "Richiesta registrata" in page.locator(".alert-success").inner_text()
 
-    page.goto(page.site + "/dati/autori/nuovo")
-    page.fill("#a-last", "knuth")
-    page.fill("#a-first", "donald e")
+    page.goto(page.site + "/dati/professionisti/nuovo")
+    page.fill("#p-last", "knuth")
+    page.fill("#p-first", "donald e")
     page.click('button[name="azione"][value="verifica"]')
     assert is_modal(page) and window.locator("h2").inner_text() == "Attenzione"
     with page.expect_navigation():
         page.keyboard.press("Escape")  # the same as «Torna al modulo»: the data written stay
     assert page.locator("dialog[data-modal]").count() == 0
-    assert (page.input_value("#a-last"), page.input_value("#a-first")) == ("knuth", "donald e")
+    assert (page.input_value("#p-last"), page.input_value("#p-first")) == ("knuth", "donald e")
     logout(page)
 
     login(page, "admin", ADMIN_PASSWORD)
@@ -408,8 +414,9 @@ def chips(page, name):
 
 
 def test_rf15_11_finestre_curatore_traduttore(page):
-    """RF-15: new curators and translators written in their windows, without leaving the form of the book;
-    more of them can be chosen, also among those in the catalogue."""
+    """RF-15: new curators and translators (professionals) written in their windows, the same as «Nuovo autore»,
+    without leaving the form of the book; more of them can be chosen, also among those in the catalogue. A new
+    professional of the book can be chosen also in the other roles (RF-15.14)."""
     expect = sync_api.expect
     login(page, "giulia.bianchi")
     page.goto(page.site + "/libri/nuovo")
@@ -417,44 +424,64 @@ def test_rf15_11_finestre_curatore_traduttore(page):
 
     window = page.locator("#new-curator")
     add, error, warning = (window.locator(selector) for selector in
-                           ('button[type="submit"]', '[data-error="name"]', "[data-warning]"))
+                           ('button[type="submit"]', '[data-error="last_name"]', "[data-warning]"))
     page.click('[aria-controls="new-curator"]')
     assert window.evaluate("dialog => dialog.open && dialog.matches(':modal')")
     assert window.locator("h2").inner_text() == "Nuovo curatore"
     add.click()
-    expect(error).to_have_text("Scrivi il nome.")  # RF-15.12
-    page.fill("#new-curator-name", "Giorgio Valli")
+    expect(error).to_have_text("Scrivi il cognome.")  # RF-15.12
+    page.fill("#new-curator-last", "Valli")
+    page.fill("#new-curator-first", "Giorgio")
     add.click()
-    expect(error).to_have_text("Esiste già un curatore con questo nome.")
-    page.fill("#new-curator-name", "giorgio valli.")
+    expect(error).to_contain_text("Esiste già un professionista con lo stesso nome e cognome")
+    page.fill("#new-curator-first", "giorgio.")
     add.click()
-    expect(warning).to_have_text("Esiste già un curatore con un nome simile: «Giorgio Valli». Vuoi proseguire?")
+    expect(warning).to_have_text("Esiste già un professionista simile: «Valli, Giorgio». Vuoi proseguire?")
     assert add.inner_text() == "Prosegui"
-    page.fill("#new-curator-name", "Carlo Fontana")  # changed data are checked again
+    page.fill("#new-curator-last", "Fontana")  # changed data are checked again
+    page.fill("#new-curator-first", "Carlo")
     assert warning.is_hidden() and add.inner_text() == "Aggiungi il curatore"
     add.click()
     window.wait_for(state="hidden")  # the window closes
-    assert chips(page, "curator") == ["Carlo Fontana · nuovo"]
+    assert chips(page, "curator") == ["Fontana, Carlo · nuovo"]
 
     choose(page, "#f-translators", "ferri")  # one in the catalogue
     window = page.locator("#new-translator")
     page.click('[aria-controls="new-translator"]')
-    assert page.input_value("#new-translator-name") == ""
-    page.fill("#new-translator-name", "Teresa Galli")
+    assert page.input_value("#new-translator-last") == ""
+    page.fill("#new-translator-last", "Galli")
+    page.fill("#new-translator-first", "Teresa")
     page.keyboard.press("Enter")  # Enter adds the translator, it does not send the book
     window.wait_for(state="hidden")
     page.click('[aria-controls="new-translator"]')
-    page.fill("#new-translator-name", "Teresa Galli")  # the same new translator twice
+    page.fill("#new-translator-last", "Galli")  # a homonym of the new translator, with a birth date
+    page.fill("#new-translator-first", "Teresa")
+    page.fill("#new-translator-birth", "1970-02-01")
     page.keyboard.press("Enter")
-    expect(window.locator('[data-error="name"]')).to_have_text("Esiste già un traduttore con questo nome.")
+    expect(window.locator('[data-error="last_name"]')).to_contain_text("due professionisti omonimi")
     window.locator("[data-cancel]").click()  # «Annulla»: nothing is added
     window.wait_for(state="hidden")
-    assert chips(page, "translator") == ["Laura Ferri", "Teresa Galli · nuovo"]
+    assert chips(page, "translator") == ["Ferri, Laura", "Galli, Teresa · nuovo"]
     page.locator('[data-name="translator"] .chip').nth(0).locator("[data-remove]").click()
-    assert chips(page, "translator") == ["Teresa Galli · nuovo"]
+    assert chips(page, "translator") == ["Galli, Teresa · nuovo"]
     assert page.input_value("#f-title") == "Algoritmi e programmazione" and page.url.endswith("/libri/nuovo")
 
-    choose(page, "#f-authors", "bianchi")
+    # RF-15.14: a new author can be chosen also among the translators, without writing it again
+    page.click('[aria-controls="new-author"]')
+    page.fill("#new-author-last", "Neri")
+    page.fill("#new-author-first", "Anna")
+    page.keyboard.press("Enter")
+    page.locator("#new-author").wait_for(state="hidden")
+    choose(page, "#f-translators", "neri")
+    assert chips(page, "author") == ["Neri, Anna · nuovo"]
+    assert chips(page, "translator") == ["Galli, Teresa · nuovo", "Neri, Anna · nuovo"]
+    page.click('[aria-controls="new-curator"]')  # written again: the same professional, chosen once
+    page.fill("#new-curator-last", "Neri")
+    page.fill("#new-curator-first", "Anna")
+    page.keyboard.press("Enter")
+    page.locator("#new-curator").wait_for(state="hidden")
+    assert chips(page, "curator") == ["Fontana, Carlo · nuovo", "Neri, Anna · nuovo"]
+
     page.fill("#f-edition", "1")
     page.fill("#f-year", "2020")
     page.select_option("#f-language", "italiano")
@@ -469,7 +496,8 @@ def test_rf15_11_finestre_curatore_traduttore(page):
     page.wait_for_selector(".alert-success")
     page.goto(page.site + "/richieste/mie")
     main = page.locator("main").inner_text()
-    assert "Carlo Fontana (curatore nuovo)" in main and "Teresa Galli (traduttore nuovo)" in main
+    assert "Carlo Fontana (professionista nuovo)" in main and "Teresa Galli (professionista nuovo)" in main
+    assert main.count("Anna Neri (professionista nuovo)") == 3  # author, curator and translator
 
 
 def test_rf44_finestra_informazioni(page):
@@ -549,3 +577,42 @@ def test_rnf03_etichette_maiuscole(page, data):
     page.goto(page.site + f"/libri/{data.book('Java. Fondamenti di programmazione')}")
     assert page.locator(".fields-grid dt").all_inner_texts()[:4] == ["AUTORE(i)", "CURATORE(i)", "TRADUTTORE(i)",
                                                                      "CODICE"]
+
+
+def test_rnf04_riga_in_fondo_alla_pagina(page, data):
+    """RNF-04: the line with who created the application, the tool and the version is at the bottom of every page,
+    also of a short page (at the bottom of the window), and on a phone."""
+    line = "Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.3"
+    footer = page.locator("footer.site-footer")
+    for width, height in ((1280, 900), (390, 800)):
+        page.set_viewport_size({"width": width, "height": height})
+        for url in ("/accedi", "/", f"/libri/{data.book('Think Python')}", "/libri?q="):
+            page.goto(page.site + url)
+            assert footer.inner_text().strip() == line, url
+            box, main = footer.bounding_box(), page.locator("main").bounding_box()
+            document = page.evaluate("document.documentElement.scrollHeight")
+            assert box["y"] >= main["y"] + main["height"] - 1, url  # below the content
+            assert abs(box["y"] + box["height"] - max(document, height)) <= 1, (url, width)  # at the bottom
+            assert page.evaluate("document.documentElement.scrollWidth") <= width, url  # no side scrolling
+
+
+def test_rf11_4_scelta_ordine_nel_browser(page):
+    """RF-11, RF-12: next to the buttons of the exports the order is chosen; the file has the books in that order."""
+    page.goto(page.site + "/libri?q=kernighan&ordine=anno&verso=asc")
+    assert page.locator("#export-order").input_value() == "lista"
+    with page.expect_download() as download:
+        page.click("text=Esporta in Excel")
+    rows = list(load_workbook(io.BytesIO(download.value.path().read_bytes())).active.iter_rows(values_only=True))
+    assert [row[0] for row in rows[1:]] == ["A007", "A002", "A003"]  # the order of the list
+    page.select_option("#export-order", "codice")
+    with page.expect_download() as download:
+        page.click("text=Esporta in Excel")
+    rows = list(load_workbook(io.BytesIO(download.value.path().read_bytes())).active.iter_rows(values_only=True))
+    assert [row[0] for row in rows[1:]] == ["A002", "A003", "A007"]  # the order of the codes
+    with page.expect_download() as download:
+        page.click("text=Esporta in PDF")
+    assert download.value.suggested_filename == "libri-selezionati.pdf"
+    text = "\n".join(pdf_page.extract_text() for pdf_page in PdfReader(download.value.path()).pages)
+    assert text.index("1. The C Programming Language") < text.index("3. The UNIX Programming Environment")
+    assert "in ordine di codice" in text
+    assert page.url.endswith("/libri?q=kernighan&ordine=anno&verso=asc")  # the page stays the same

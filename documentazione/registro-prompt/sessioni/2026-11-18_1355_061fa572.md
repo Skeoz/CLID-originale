@@ -1,0 +1,353 @@
+# Sessione 18/11/2026 13:55 — Professionisti, esportazioni e footer
+
+- **ID sessione:** `061fa572-7498-4a2f-bf57-383191087846`
+- **Durata:** 13:55 → 15:12 (76 min)
+- **Prompt:** 3
+- **Modello:** claude-opus-5-5
+- **Token totali:** 75.814.028 (input 328, cache write 634.590, cache read 74.915.151, output 263.959)
+
+| # | Ora | Durata | Modello | Input | Cache write | Cache read | Output | Totale |
+|---|-----|--------|---------|------:|------------:|-----------:|-------:|-------:|
+| 1 | 13:55:32 | 2947s | claude-opus-5-5 | 272 | 600.440 | 57.967.902 | 241.224 | 58.809.838 |
+| 2 | 14:56:12 | 435s | claude-opus-5-5 | 48 | 32.872 | 14.948.180 | 21.594 | 15.002.694 |
+| 3 | 15:11:52 | 14s | claude-opus-5-5 | 8 | 1.278 | 1.999.069 | 1.141 | 2.001.496 |
+
+## Prompt 1 — 13:55:32 · claude-opus-5-5
+
+```text
+Ho cambiato di nuovo i requisiti e il class diagram. Rileggili e confrontali con
+la versione salvata prima, poi porta nell'applicazione tutto ciò che è cambiato:
+
+1. Autori, curatori e traduttori ora sono un unico elenco, i «professionisti».
+   Un professionista ha nome, cognome e data di nascita (nome e data facoltativi)
+   e può essere autore di un libro e curatore o traduttore di un altro.
+   In «Gestione Dati» le schede Autori, Curatori e Traduttori diventano una sola
+   scheda «Professionisti».
+   I curatori e i traduttori già salvati sul sito hanno solo il nome: non devono
+   andare persi. Dimmi con quale regola li hai trasformati in professionisti.
+
+2. Esportazioni in Excel e PDF: chi esporta deve poter scegliere se tenere
+   l'ordine della lista che vede oppure mettere i libri in ordine di codice.
+
+3. «Traduzione di»: nel foglio Excel e nel PDF il libro originale va indicato con
+   il codice e il titolo (per esempio «A001 - Titolo»), non con l'ISBN, che non
+   tutti i libri hanno. Anche l'import da Excel deve riconoscerlo dal codice.
+
+4. L'applicazione deve mostrare una riga con il mio nome (Andrea), lo strumento
+   con cui è stata sviluppata (Claude Code) e la versione attuale(1.3) Mettila in fondo alla pagina.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\doc_professionisti.py` (+104 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_data_view.py` (+190 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_export.py` (+67 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_import.py` (+175 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_test_books.py` (+305 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_test_browser.py` (+189 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_test_catalog.py` (+55 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_test_data.py` (+203 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_test_export.py` (+111 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_test_import.py` (+115 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_test_interface.py` (+81 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\fix_test_server.py` (+298 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\screens.py` (+71 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\smoke.py` (+47 / -0 righe)
+- `codice\clid\__init__.py` (+13 / -26 righe)
+- `codice\clid\about.py` (+10 / -2 righe)
+- `codice\clid\books.py` (+202 / -181 righe)
+- `codice\clid\catalog.py` (+21 / -4 righe)
+- `codice\clid\db.py` (+173 / -76 righe)
+- `codice\clid\entities.py` (+274 / -1 righe)
+- `codice\clid\static\app.js` (+38 / -29 righe)
+- `codice\clid\templates\admin\import.html` (+8 / -8 righe)
+- `codice\clid\templates\base.html` (+8 / -4 righe)
+- `codice\clid\templates\book_detail.html` (+9 / -10 righe)
+- `codice\clid\templates\book_form.html` (+32 / -56 righe)
+- `codice\clid\templates\books.html` (+10 / -5 righe)
+- `codice\clid\templates\data\professional_form.html` (+34 / -0 righe)
+- `codice\clid\templates\data\professionals.html` (+35 / -0 righe)
+- `codice\clid\templates\macros.html` (+47 / -16 righe)
+- `codice\clid\templates\search.html` (+7 / -7 righe)
+- `codice\clid\views\books.py` (+55 / -57 righe)
+- `codice\clid\views\public.py` (+93 / -65 righe)
+- `codice\tests\helpers.py` (+4 / -9 righe)
+- `codice\tests\test_books.py` (+1 / -1 righe)
+- `codice\tests\test_interface.py` (+16 / -8 righe)
+- `codice\tests\test_security.py` (+23 / -13 righe)
+- `documentazione\stato-sviluppo.md` (+88 / -17 righe)
+- `documentazione\test-accettazione.md` (+152 / -96 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Inizio leggendo la struttura del progetto e confrontando requisiti e class diagram con la versione precedente.
+
+Rileggo per intero requisiti, class diagram e stato dello sviluppo (regola 14).
+
+Ora leggo il codice dell'applicazione, a partire dal database e dai moduli principali.
+
+Sto ancora leggendo il codice (database, libri, richieste, esportazioni, import) per capire dove intervenire; poi scriverò i test di accettazione e farò le modifiche.
+
+Ho finito di leggere il codice principale; ora guardo i test esistenti che toccano autori, curatori e traduttori, poi passo a scrivere i test di accettazione e le modifiche.
+
+Ho finito l'analisi: so cosa cambiare in database, pagine, esportazioni, import e test. Ora scrivo i test di accettazione nel documento, poi passo al codice.
+
+Ho tutto il quadro. Guardo ancora la pagina dell'import e lo stile, poi inizio a modificare.
+
+Prima di cambiare il codice salvo l'impronta del database vero (regola 22), così alla fine verifico che i test non l'abbiano toccato.
+
+Ora scrivo i test di accettazione (regola 4) in `test-accettazione.md`, aggiornando quelli che cambiano e aggiungendo i nuovi.
+
+Ora le esportazioni (RF-11, RF-12) con la scelta dell'ordine e «Traduzione di» con codice e titolo.
+
+Ora i test RF-14.12 e RF-15 (dati nuovi del libro, con i professionisti).
+
+Ora la sezione «Gestione Dati»: RF-17…RF-19 diventano i professionisti, RF-23…RF-25 restano solo per i donatori.
+
+Lo script è troppo lungo per la riga di comando: lo salvo in un file temporaneo e lo eseguo.
+
+Ora l'import (RF-36), RNF-03/04, UI-2/UI-11 e il database esistente (SRV-6, SRV-8).
+
+Ora SRV-6 e il nuovo SRV-8 (aggiornamento del database del sito con i curatori e traduttori salvati).
+
+I test di accettazione sono scritti. Ora passo al codice, partendo dallo schema del database.
+
+Ora il modulo dei dati (`entities.py`): i professionisti al posto di autori, curatori e traduttori, e la regola di conversione dei nomi.
+
+Gli script lunghi nella riga di comando non funzionano bene qui: riscrivo direttamente il file completo.
+
+Ho notato un errore mio nel messaggio della locazione: lo rimetto com'era.
+
+Ora il modulo dei libri (`books.py`): autori, curatori e traduttori scelti tra i professionisti, con i professionisti nuovi controllati insieme.
+
+Scrivo le parti nuove di `books.py` una alla volta.
+
+Ora la validazione del libro: la parte su autori, curatori e traduttori.
+
+Ora `catalog.py`: lettura dei libri con i professionisti, ricerca per testo e riepilogo della ricerca.
+
+Ora le richieste (`change_requests.py`): «professionista» al posto di autore, curatore e traduttore.
+
+Ora l'aggiornamento automatico del database (`db.py`): autori, curatori e traduttori diventano professionisti, senza perdere niente.
+
+Ora i dati di esempio e il file di esempio per l'import.
+
+Ora l'import da Excel: professionisti nelle tre colonne e «Traduzione di» riconosciuta dal codice.
+
+La riga di comando non accetta questo script: lo scrivo in un file e lo eseguo.
+
+Ora le esportazioni (`exporting.py`): professionisti nella stessa forma degli autori, «Traduzione di» con codice e titolo, riga con l'ordine nel PDF.
+
+Ora la scelta dell'ordine nelle esportazioni (`catalog.py` e le pagine pubbliche).
+
+Ora la pagina del modulo del libro (`views/books.py`).
+
+Ora «Gestione Dati» (`views/data.py`): la scheda «Professionisti» al posto di Autori, Curatori e Traduttori.
+
+Ora gli aiuti per le pagine e la riga in fondo (RNF-04): `__init__.py` e `about.py`.
+
+Ora le macro comuni (scelta dei professionisti, finestra del professionista nuovo, schede di «Gestione Dati»).
+
+Ora il modulo del libro (`book_form.html`).
+
+Ora la ricerca per condizioni, il dettaglio del libro, l'elenco dei libri e la pagina iniziale.
+
+Ora le due pagine della scheda «Professionisti» (elenco e modulo), che prendono il posto di quelle degli autori.
+
+Ora la pagina dell'import, poi il JavaScript e lo stile.
+
+Il codice principale è cambiato. Prima di aggiornare i test faccio una prova veloce: creo un database di esempio in una cartella temporanea e apro le pagine principali.
+
+Le pagine funzionano. Ora aggiorno i test automatici, a partire dagli aiuti comuni (`helpers.py`).
+
+Ora riscrivo i test di «Gestione Dati» per i professionisti (`test_data.py`).
+
+I test di «Gestione Dati» passano. Ora eseguo i test dei libri per vedere cosa va aggiornato.
+
+Aggiorno i test dei libri che riguardano i dati nuovi (RF-15) e curatori/traduttori, e aggiungo i nuovi test RF-13.17 e RF-15.14.
+
+I test dei libri passano. Ora gli altri file di test (esclusi quelli nel browser, che faccio dopo).
+
+Aggiorno i test del catalogo (dettaglio con codice e titolo, ricerca per curatore e traduttore).
+
+Ora i test delle esportazioni, con i nuovi test sulla scelta dell'ordine.
+
+Ora i test dell'import e il file di esempio da importare.
+
+Ora i test dell'interfaccia (`test_interface.py`).
+
+Il controllo «non nelle esportazioni» che ho scritto non è affidabile (i file sono compressi): lo correggo leggendo davvero il foglio Excel e il testo del PDF.
+
+Il test di sicurezza sui link mi segnala un punto da sistemare: il modulo delle esportazioni ricopiava anche i parametri speciali dell'indirizzo. Li escludo, come già fa il resto della pagina.
+
+Ora i test nel browser (Edge, Chrome, Firefox). Guardo le parti da aggiornare.
+
+Il file scaricato dal browser non ha l'estensione `.xlsx` e la libreria lo rifiuta: lo leggo dai byte.
+
+I test nel browser passano in Edge, Chrome e Firefox. Ora eseguo tutti i test insieme.
+
+Tutti i 288 test passano e il database vero non è cambiato. Ora il controllo visivo (regola 19): faccio le immagini delle pagine cambiate e del PDF.
+
+Elenco ed esportazione a posto, la riga in fondo sta in fondo anche nella pagina corta. Guardo il dettaglio e la ricerca.
+
+Nella ricerca il suggerimento nella casella «È la traduzione di» che avevo allungato non ci sta: rimetto il testo di prima (si può comunque scrivere anche il codice).
+
+La scheda «Professionisti» è a posto. Guardo il modulo del libro con la finestra «Nuovo curatore» e la vista telefono.
+
+Finestra e vista telefono a posto. Ora il PDF esportato in ordine di codice.
+
+Tutto pulito. Aggiorno gli esiti in `test-accettazione.md`: seguendo la convenzione del documento, «superato» vuol dire che il test automatico passa.
+
+Ora aggiorno `stato-sviluppo.md` con quanto fatto, le scelte prese e le differenze dai mockup.
+
+Ultimo passo: rileggo le mie modifiche al codice cercando errori e problemi di sicurezza (regola 6).
+
+Ho portato nell'applicazione tutti i cambiamenti di requisiti e class diagram. I 288 test automatici passano (anche quelli nel browser, in Edge, Chrome e Firefox) e il database vero del computer non è cambiato.
+
+**Confronto con la versione precedente:** ho riletto per intero requisiti e class diagram e li ho confrontati con la versione salvata in git. Cambiano i punti 1–4 che hai elencato; in più RF-23…RF-25 ora riguardano solo i donatori. Tra requisiti e class diagram non ci sono vincoli in contrasto da segnalarti.
+
+## Cosa ho fatto
+1. **Professionisti** (RF-15, RF-17…RF-19, RF-36). In «Gestione Dati» c'è una sola scheda «Professionisti» (cognome, nome, data di nascita, numero di libri) al posto di Autori, Curatori e Traduttori.
+   - Nel modulo del libro le tre caselle propongono tutti i professionisti.
+   - I tre bottoni «+ Nuovo autore / curatore / traduttore» aprono la stessa finestra (cognome, nome, data di nascita).
+   - Un professionista nuovo aggiunto come autore si può scegliere subito anche come traduttore dello stesso libro, e resta un solo professionista.
+   - Un professionista non si può eliminare se è autore, curatore o traduttore di un libro; il messaggio elenca i suoi ruoli.
+2. **Ordine delle esportazioni** (RF-11, RF-12). Accanto a «Esporta in Excel» ed «Esporta in PDF» c'è la scelta «nell'ordine della lista» / «in ordine di codice». Il PDF scrive sotto il titolo l'ordine usato.
+3. **«Traduzione di»** compare come «A002 - The C Programming Language» nel foglio Excel e nel PDF. L'import riconosce il libro originale dal codice; un foglio vecchio con l'ISBN in quella colonna dà un messaggio che spiega cosa scrivere. Per coerenza ho usato la stessa forma anche nel dettaglio del libro, nelle richieste, nel riepilogo della ricerca e nelle caselle dove si sceglie il libro originale.
+4. **RNF-04:** in fondo a ogni pagina c'è la riga «Creata da Andrea · Sviluppata con Claude Code · Versione 1.3». Non compare nel foglio Excel e nel PDF.
+
+Ho controllato a vista le pagine e il PDF: ogni dato compare una sola volta.
+
+## Regola usata per curatori e traduttori già salvati
+Il database del sito si aggiorna da solo al primo avvio, senza perdere nulla:
+- Gli **autori** diventano professionisti identici, con gli stessi numeri.
+- Ogni **curatore o traduttore** diventa un professionista, senza data di nascita:
+  - se il nome ha una virgola, prima della virgola c'è il cognome e dopo il nome: «De Luca, Maria»;
+  - altrimenti l'ultima parola è il cognome e le altre sono il nome: «Giorgio Valli» → Valli, Giorgio;
+  - un nome di una sola parola diventa il cognome.
+- Se esiste già un professionista con lo stesso cognome e nome (per esempio un autore, o lo stesso nome tra curatori e traduttori), il curatore o traduttore diventa quel professionista, così non nascono doppioni.
+- Ogni libro tiene gli stessi autori, curatori e traduttori. Le richieste in attesa diventano richieste sui professionisti, con gli stessi dati.
+
+**Limite della regola:** un cognome di più parole scritto senza virgola («Maria De Luca») diventa cognome «Luca» e nome «Maria De». Va corretto a mano con «Modifica» nella scheda «Professionisti».
+
+## Come avviare e provare (PowerShell, dalla cartella `codice`)
+```powershell
+cd codice
+python initialize.py
+python start.py
+python -m pytest
+```
+`initialize.py` ricrea i dati di esempio (rispondi `s`), poi apri http://127.0.0.1:5000. I test da provare a mano sono in `documentazione/test-accettazione.md`: quelli nuovi o cambiati sono RF-11.4, RF-12.3, RF-13.17, RF-15.14, RF-17…RF-19, RF-36.7, RNF-04.1 e SRV-8.
+
+## Sito su PythonAnywhere (non si aggiorna da solo)
+L'aggiornamento trasforma le tabelle del database e non si può annullare, quindi prima conviene fare una copia del database del sito.
+1. In PythonAnywhere apri una console «Bash» e copia `clid.sqlite3` (nella cartella `instance`, o in quella indicata da `CLID_DATA_DIR`) con un altro nome, per esempio `clid-copia-prima-1.3.sqlite3`.
+2. Sul computer, dalla cartella `codice`, esegui `python make_zip.py`.
+3. Carica `CLID-codice.zip` nella pagina «Files» di PythonAnywhere.
+4. Nella console Bash, dalla cartella che contiene `codice`, esegui `unzip -o CLID-codice.zip`.
+5. Nella pagina «Web» premi «Reload».
+
+## Cosa manca o va notato
+- SRV-8 va verificato a mano sul sito: l'ho provato con un test automatico e su una copia del database del computer, ma il database del computer non aveva curatori né traduttori.
+- Un collegamento salvato a una ricerca per curatore o traduttore fatta prima dell'aggiornamento può indicare un altro professionista, perché i curatori e i traduttori hanno ricevuto numeri nuovi.
+- In git risultano cambiati due file in `.claude` (`settings.sospeso.json` tolto, `settings.json` nuovo): non li ho toccati io.
+
+Quando avrai provato e accettato le modifiche, ti proporrò le regole da aggiungere a CLAUDE.md.
+
+</details>
+
+---
+
+## Prompt 2 — 14:56:12 · claude-opus-5-5
+
+```text
+[immagine allegata]
+[immagine allegata]
+[immagine allegata]
+[immagine allegata]
+Accetto il lavoro svolto. Vorrei cambiare però queste cose. La prima è il titolo della sezione in "ricerca per condizioni". Vorrei si chiamasse "Professionisti". Inoltre nella pagina dedicati ai professionisti in "Gestione Dati" ci deve essere una riga che spiega che quelli che si vedono sotto possono essere appunto un autore, un traduttore e un curatore. anche nel pop up di informazioni deve essere specificato che possono essere scelti dalla lista "professionisti". Infine nel footer scrivi Applicazione creata da Peri Andrea. il resto del footer va bene.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\061fa572-7498-4a2f-bf57-383191087846\scratchpad\screens2.py` (+49 / -0 righe)
+- `codice\clid\about.py` (+12 / -8 righe)
+- `codice\clid\templates\data\professionals.html` (+4 / -2 righe)
+- `codice\tests\test_interface.py` (+49 / -5 righe)
+- `documentazione\stato-sviluppo.md` (+5 / -4 righe)
+- `documentazione\test-accettazione.md` (+33 / -3 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Ricevuto. Prima di cambiare il codice scrivo i nuovi test di accettazione UI (regola 15), poi faccio le modifiche.
+
+Per coerenza (regola 16): il titolo «Autore(i), curatore(i) e traduttore(i)» c'è in due punti, la «Ricerca per condizioni» e il modulo del libro (quello della tua prima immagine). Lo cambio in tutti e due.
+
+Il database del computer è stato aggiornato correttamente (professionisti al posto degli autori, controlli di integrità a posto). Ora scrivo i test UI nuovi.
+
+Ora le modifiche al codice: titolo dei due riquadri, riga di spiegazione, informazioni e riga in fondo.
+
+I testi sono giusti (i caratteri strani sono solo della finestra del terminale). Ora aggiorno i test automatici e aggiungo quelli per UI-15, UI-16 e UI-17.
+
+I test passano. Ora il controllo visivo delle quattro modifiche.
+
+La riga in fondo l'ho fotografata nel punto sbagliato (da collegati, «Accedi» porta alla pagina iniziale). La rifaccio in fondo alla pagina «Ricerca per condizioni».
+
+Sto finendo di sistemare il documento sullo stato dello sviluppo: tolgo una frase sul mockup che non ho potuto verificare. Poi eseguo tutti i test.
+
+Ho fatto le quattro modifiche. Tutti i 291 test passano, anche nel browser (Edge, Chrome e Firefox), e i test non hanno toccato il database vero.
+
+## Cosa è cambiato
+1. **UI-15:** il riquadro con «Autore(i) comprende», «Curatore(i) comprende» e «Traduttore(i) comprende» ora si chiama **«Professionisti»**. Per coerenza (regola 16) ho cambiato allo stesso modo l'unico altro punto con quel titolo: il riquadro del modulo del libro (inserimento e modifica, quello della tua prima immagine). Le caselle dentro tengono i loro nomi.
+2. **UI-16:** nella scheda «Professionisti» di «Gestione Dati», prima dell'elenco, c'è la riga «Ogni professionista dell'elenco può essere autore, curatore o traduttore di un libro, anche con ruoli diversi in libri diversi.». Solo in questa scheda.
+3. **UI-17:** nella finestra delle informazioni, il significato di Autore(i), Curatore(i) e Traduttore(i) finisce con «Si scelgono dall'elenco «Professionisti».».
+4. **UI-18:** la riga in fondo è «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.3».
+
+Ho guardato a vista le quattro modifiche. In `test-accettazione.md` ci sono i test UI-15…UI-18, con la nota che li hai chiesti tu. In `stato-sviluppo.md` i requisiti del 18/11 risultano ora accettati, e UI-15…UI-18 sono in attesa della tua prova.
+
+Il database del computer era già cambiato prima di questo lavoro: provando l'applicazione l'hai avviata, e all'avvio si è aggiornato ai professionisti. L'ho controllato su una copia e l'aggiornamento è corretto.
+
+## Come provare (PowerShell)
+```powershell
+cd codice
+python start.py
+python -m pytest
+```
+Se vuoi ripartire dai dati di esempio, prima esegui `python initialize.py`.
+
+Il sito su PythonAnywhere non si aggiorna da solo:
+1. Fai una copia di `clid.sqlite3` sul sito: l'aggiornamento trasforma autori, curatori e traduttori e non si annulla.
+2. Sul computer, dalla cartella `codice`: `python make_zip.py`.
+3. Carica `CLID-codice.zip` nella pagina «Files».
+4. Nella console Bash, dalla cartella che contiene `codice`: `unzip -o CLID-codice.zip`.
+5. Nella pagina «Web» premi «Reload».
+
+Non c'è niente che non funzioni.
+
+## Regole da aggiungere a CLAUDE.md (le aggiungo solo con il tuo OK)
+- **Nella sezione «Interfaccia»:** «Autori, curatori e traduttori si scelgono dall'elenco «Professionisti»; il riquadro che li raggruppa, nei moduli e nella ricerca, si chiama «Professionisti».»
+- **Nelle «Regole per lo sviluppo», regola 17:** «Quando dati che avevano solo un nome diventano dati con più parti (per esempio cognome e nome), Claude li converte con una regola semplice, la scrive in stato-sviluppo.md, la dice all'utente con i casi da correggere a mano, e prova l'aggiornamento con un database della versione precedente che contenga anche richieste in attesa.»
+- **Sempre nelle «Regole per lo sviluppo»:** «La riga in fondo alle pagine ha il nome «Peri Andrea» e la versione dell'applicazione: Claude non cambia la versione da solo, la decide l'utente.»
+
+</details>
+
+---
+
+## Prompt 3 — 15:11:52 · claude-opus-5-5
+
+```text
+Accetto il lavoro. Aggiorna stato-sviluppo. Aspetta per le regole di claude.md
+```
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Ho aggiornato `documentazione/stato-sviluppo.md`:
+- nel riepilogo, le modifiche UI-15…UI-18 (riquadro «Professionisti», riga di spiegazione nella scheda «Professionisti», professionisti nella finestra delle informazioni, «Applicazione creata da Peri Andrea») ora sono tra quelle sviluppate e accettate il 18/11/2026;
+- «In corso» e «Da sviluppare» sono vuoti;
+- la sezione con le richieste fatte dopo la prova dei professionisti ora dice che sono sviluppate e accettate.
+
+Non ho toccato `CLAUDE.md`: le regole proposte restano in attesa finché non mi dici quali aggiungere.
+
+Ho cambiato solo il documento, non il codice, quindi i test non andavano rieseguiti. Il sito su PythonAnywhere va ancora aggiornato con i passi che ti ho dato prima, partendo dalla copia del database del sito.
+
+</details>
+
+---

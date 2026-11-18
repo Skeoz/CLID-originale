@@ -6,11 +6,10 @@
 <article class="card book-detail">
   <h1 class="book-title">{{ book.title }}</h1>
   <dl class="fields-grid">
-    <div class="wide"><dt>{{ 'Autore(i)'|data_label }}</dt><dd>
-      {%- for author in book.authors %}{{ author_full_name(author) }}{% if author.birth_date %} ({{ author.birth_date|date_it }}){% endif %}{{ ', ' if not loop.last }}{% endfor -%}
-    </dd></div>
-    <div><dt>{{ 'Curatore(i)'|data_label }}</dt><dd>{{ book.curators|names_text or '—' }}</dd></div>
-    <div><dt>{{ 'Traduttore(i)'|data_label }}</dt><dd>{{ book.translators|names_text or '—' }}</dd></div>
+    {# authors, curators and translators are professionals: written in the same way, with the birth date #}
+    <div class="wide"><dt>{{ 'Autore(i)'|data_label }}</dt><dd>{{ book.authors|people_text(dates=True) }}</dd></div>
+    <div><dt>{{ 'Curatore(i)'|data_label }}</dt><dd>{{ book.curators|people_text(dates=True) or '—' }}</dd></div>
+    <div><dt>{{ 'Traduttore(i)'|data_label }}</dt><dd>{{ book.translators|people_text(dates=True) or '—' }}</dd></div>
     <div><dt>Codice</dt><dd>{{ book.code or '—' }}</dd></div>
     <div><dt>Edizione</dt><dd>{{ book.edition }}</dd></div>
     <div><dt>Anno di pubblicazione</dt><dd>{{ book.year }}</dd></div>
@@ -22,11 +21,11 @@
     <div><dt>Locazione</dt><dd>{{ book.location_name }}</dd></div>
     <div><dt>Donatore</dt><dd>{{ book.donor_name or '—' }}</dd></div>
     <div><dt>Traduzione di</dt><dd>
-      {%- if book.original_id %}<a href="{{ url_for('public.book_detail', book_id=book.original_id) }}">{{ book.original_title }}</a>{% else %}—{% endif -%}
+      {%- if book.original_id %}<a href="{{ url_for('public.book_detail', book_id=book.original_id) }}">{{ book.original_label }}</a>{% else %}—{% endif -%}
     </dd></div>
     {% if translations %}
     <div><dt>Traduzioni</dt><dd>
-      {%- for translation in translations %}<a href="{{ url_for('public.book_detail', book_id=translation.id) }}">{{ translation.title }}</a>{{ ', ' if not loop.last }}{% endfor -%}
+      {%- for translation in translations %}<a href="{{ url_for('public.book_detail', book_id=translation.id) }}">{{ translation.label }}</a>{{ ', ' if not loop.last }}{% endfor -%}
     </dd></div>
     {% endif %}
     <div class="wide"><dt>Anni accademici di utilizzo</dt><dd>{{ book.periods|periods_text or '—' }}</dd></div>

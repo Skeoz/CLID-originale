@@ -1,5 +1,5 @@
-"""«Gestione Dati» of the contributor: requests about authors, curators, translators, publishers, donors, locations
-and new tags (RF-17..RF-28, RT-01)."""
+"""«Gestione Dati» of the contributor: requests about professionals (authors, curators and translators of the
+books), publishers, donors, locations and new tags (RF-17..RF-28, RT-01)."""
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from clid import change_requests, entities, tags
@@ -9,11 +9,6 @@ from clid.views.helpers import ask, confirm_box, form_step, role_required, simil
 bp = Blueprint("data", __name__, url_prefix="/dati")
 
 NAMED_PAGES = {
-    "curatori": {"kind": "curator", "title": "Curatori", "add": "+ Aggiungi un curatore", "new": "Nuovo curatore",
-                 "edit": "Modifica di un curatore", "delete": "Eliminazione di un curatore"},
-    "traduttori": {"kind": "translator", "title": "Traduttori", "add": "+ Aggiungi un traduttore",
-                   "new": "Nuovo traduttore", "edit": "Modifica di un traduttore",
-                   "delete": "Eliminazione di un traduttore"},
     "editori": {"kind": "publisher", "title": "Editori", "add": "+ Aggiungi un editore", "new": "Nuovo editore",
                 "edit": "Modifica di un editore", "delete": "Eliminazione di un editore"},
     "donatori": {"kind": "donor", "title": "Donatori", "add": "+ Aggiungi un donatore", "new": "Nuovo donatore",
@@ -50,82 +45,86 @@ def _register(operation, entity, target_id, name, data, list_url):
 @bp.route("/")
 @role_required("contributore")
 def index():
-    return redirect(url_for("data.authors"))
+    return redirect(url_for("data.professionals"))
 
 
-# --- Authors ---------------------------------------------------------------------------------
+# --- Professionals -----------------------------------------------------------------------------
 
-@bp.route("/autori")
+@bp.route("/professionisti")
 @role_required("contributore")
-def authors():
-    return render_template("data/authors.html", tab="autori", authors=entities.list_authors(get_db()))
+def professionals():
+    return render_template("data/professionals.html", tab="professionisti",
+                           professionals=entities.list_professionals(get_db()))
 
 
-@bp.route("/autori/nuovo", methods=["GET", "POST"])
+@bp.route("/professionisti/nuovo", methods=["GET", "POST"])
 @role_required("contributore")
-def new_author():
-    return _author_form(None)
+def new_professional():
+    return _professional_form(None)
 
 
-@bp.route("/autori/<int:author_id>/modifica", methods=["GET", "POST"])
+@bp.route("/professionisti/<int:professional_id>/modifica", methods=["GET", "POST"])
 @role_required("contributore")
-def edit_author(author_id):
-    return _author_form(author_id)
+def edit_professional(professional_id):
+    return _professional_form(professional_id)
 
 
-def _author_form(author_id):
+def _professional_form(professional_id):
     """RF-17 and RF-18."""
     db = get_db()
-    author = entities.get_author(db, author_id) if author_id is not None else None
-    if author_id is not None and author is None:
+    person = entities.get_professional(db, professional_id) if professional_id is not None else None
+    if professional_id is not None and person is None:
         abort(404)
     if request.method == "GET":
-        values = {key: (author[key] or "") if author else "" for key in ("last_name", "first_name", "birth_date")}
+        values = {key: (person[key] or "") if person else "" for key in ("last_name", "first_name", "birth_date")}
     else:
-        values = entities.author_values(request.form)
+        values = entities.professional_values(request.form)
 
     def render(**extra):
-        return render_template("data/author_form.html", tab="autori", values=values, author=author,
+        return render_template("data/professional_form.html", tab="professionisti", values=values, person=person,
                                errors=extra.pop("errors", {}), **extra)
 
     if request.method == "GET":
         return render()
-    data, errors = entities.validate_author(db, values, author_id)
-    changes = {key: value for key, value in data.items() if author[key] != value} if author else data
-    if author and not errors and not changes:
-        return render(alert="Non hai cambiato nessun dato dell'autore.")
-    similar = [entities.author_label(a) for a in entities.similar_authors(db, data, author_id)] if not errors else []
-    warning = similar_warning("Esiste già un autore simile", "Esistono già autori simili", similar) if similar else None
-    operation = "edit" if author else "add"
-    name = entities.author_name(author) if author else entities.author_name(data)
-    return _steps(render, errors, warning, change_requests.confirm_question(operation, "author", name),
-                  change_requests.confirm_button(operation, "author"),
-                  lambda: _register(operation, "author", author_id, name, changes, url_for("data.authors")))
+    data, errors = entities.validate_professional(db, values, professional_id)
+    changes = {key: value for key, value in data.items() if person[key] != value} if person else data
+    if person and not errors and not changes:
+        return render(alert="Non hai cambiato nessun dato del professionista.")
+    similar = ([entities.professional_label(other) for other in entities.similar_professionals(db, data, professional_id)]
+               if not errors else [])
+    warning = (similar_warning("Esiste già un professionista simile", "Esistono già professionisti simili", similar)
+               if similar else None)
+    operation = "edit" if person else "add"
+    name = entities.professional_name(person if person else data)
+    return _steps(render, errors, warning, change_requests.confirm_question(operation, "professional", name),
+                  change_requests.confirm_button(operation, "professional"),
+                  lambda: _register(operation, "professional", professional_id, name, changes,
+                                    url_for("data.professionals")))
 
 
-@bp.route("/autori/<int:author_id>/elimina", methods=["GET", "POST"])
+@bp.route("/professionisti/<int:professional_id>/elimina", methods=["GET", "POST"])
 @role_required("contributore")
-def delete_author(author_id):
-    """RF-19: refused if the author has books."""
+def delete_professional(professional_id):
+    """RF-19: refused if the professional is author, curator or translator of a book."""
     db = get_db()
-    author = entities.get_author(db, author_id)
-    if author is None:
+    person = entities.get_professional(db, professional_id)
+    if person is None:
         abort(404)
-    problem = entities.author_delete_error(db, author)
+    problem = entities.professional_delete_error(db, person)
     if problem:
         flash(problem, "error")
-        return redirect(url_for("data.authors"))
-    name = entities.author_name(author)
+        return redirect(url_for("data.professionals"))
+    name = entities.professional_name(person)
     if request.method == "POST":
-        return _register("delete", "author", author_id, name, {}, url_for("data.authors"))
-    ask("Eliminazione di un autore", change_requests.confirm_question("delete", "author", name),
-        change_requests.confirm_button("delete", "author"), url_for("data.authors"))
-    return authors()
+        return _register("delete", "professional", professional_id, name, {}, url_for("data.professionals"))
+    ask("Eliminazione di un professionista", change_requests.confirm_question("delete", "professional", name),
+        change_requests.confirm_button("delete", "professional"), url_for("data.professionals"))
+    return professionals()
 
 
-# --- Curators, translators, publishers, donors, locations -------------------------------------
+# --- Publishers, donors, locations -------------------------------------------------------------
 
-_NAMED_PAGE = "<any(curatori, traduttori, editori, donatori, locazioni):page>"  # a page of NAMED_PAGES
+_NAMED_PAGE = "<any(editori, donatori, locazioni):page>"  # a page of NAMED_PAGES
 
 
 def _page(page):
@@ -153,7 +152,7 @@ def edit_named(page, item_id):
 
 
 def _named_form(page, item_id):
-    """RF-20, RF-21, RF-23, RF-24, RF-26, RF-27 (curators and translators: RF-23, RF-24)."""
+    """RF-20, RF-21, RF-23, RF-24, RF-26, RF-27."""
     info, kind = _page(page)
     db = get_db()
     item = entities.get_named(db, kind, item_id) if item_id is not None else None

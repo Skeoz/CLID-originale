@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from clid import books, clock, create_app, db, exporting
+from clid import books, clock, create_app, db, entities, exporting
 from clid.views import auth
 from helpers import ADMIN_PASSWORD, Browser, Data, page_text
 import server
@@ -244,69 +244,289 @@ def test_srv_5_nessuna_targa_nei_testi():
     assert found == []
 
 
+# The tables of the authors, curators and translators of version 1.2 (until 18/11/2026), as its schema.sql wrote them.
+TABLES_1_2 = """
+CREATE TABLE authors (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    last_name  TEXT NOT NULL CHECK (last_name <> ''),
+    first_name TEXT,
+    birth_date TEXT
+);
+CREATE TABLE book_authors (
+    book_id   INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
+    author_id INTEGER NOT NULL REFERENCES authors (id),
+    position  INTEGER NOT NULL,
+    PRIMARY KEY (book_id, author_id)
+);
+"""
+CURATORS_1_2 = """
+CREATE TABLE curators (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE CHECK (name <> '')
+);
+CREATE TABLE translators (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE CHECK (name <> '')
+);
+CREATE TABLE book_curators (
+    book_id    INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
+    curator_id INTEGER NOT NULL REFERENCES curators (id),
+    PRIMARY KEY (book_id, curator_id)
+);
+CREATE TABLE book_translators (
+    book_id       INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
+    translator_id INTEGER NOT NULL REFERENCES translators (id),
+    PRIMARY KEY (book_id, translator_id)
+);
+"""
+# The professionals of the sample data that were curators and translators in version 1.2: the others were authors.
+NOT_AUTHORS = ("Valli", "Conti", "Ferri", "Gallo", "Moretti")
+
+
+def old_version(old, curators=None, translators=None):
+    """Turn the sample database (connection `old`) into a database of version 1.2: authors, curators and
+    translators in separate tables, curators and translators with only a name ({name: [titles of their books]});
+    with curators=None, a database of the versions before curators and translators (before 16/11/2026). The
+    deleted authors had the ids up to 40."""
+    book = {row["title"]: row["id"] for row in old.execute("SELECT id, title FROM books")}
+    authors = old.execute("SELECT * FROM professionals WHERE last_name NOT IN (?, ?, ?, ?, ?) ORDER BY id",
+                          NOT_AUTHORS).fetchall()
+    links = old.execute("SELECT book_id, professional_id, position FROM book_authors").fetchall()
+    requests = [dict(row) for row in old.execute("SELECT * FROM requests ORDER BY id")]
+    next_request = old.execute("SELECT seq FROM sqlite_sequence WHERE name = 'requests'").fetchone()[0]
+    for table in ("book_authors", "book_curators", "book_translators", "professionals", "requests"):
+        old.execute(f"DROP TABLE {table}")
+    old.execute("DELETE FROM sqlite_sequence WHERE name IN ('professionals', 'requests')")
+    old.executescript(TABLES_1_2 + (CURATORS_1_2 if curators is not None else ""))
+    old.executemany("INSERT INTO authors (id, last_name, first_name, birth_date) VALUES (?, ?, ?, ?)",
+                    [tuple(row) for row in authors])
+    old.execute("UPDATE sqlite_sequence SET seq = 40 WHERE name = 'authors'")
+    old.executemany("INSERT INTO book_authors (book_id, author_id, position) VALUES (?, ?, ?)",
+                    [tuple(row) for row in links])
+    kinds = "'book', 'author', 'curator', 'translator'" if curators is not None else "'book', 'author'"
+    old.execute(db.schema_statement("requests").replace("'book', 'professional'", kinds))
+    columns = list(requests[0])
+    old.executemany(f"INSERT INTO requests ({', '.join(columns)}) VALUES ({', '.join('?' * len(columns))})",
+                    [[row[column] for column in columns] for row in requests])
+    old.execute("UPDATE sqlite_sequence SET seq = ? WHERE name = 'requests'", (next_request,))
+    for kind, names in (("curator", curators), ("translator", translators)):
+        for number, (name, titles) in enumerate((names or {}).items(), start=1):
+            old.execute(f"INSERT INTO {kind}s (id, name) VALUES (?, ?)", (number, name))
+            old.executemany(f"INSERT INTO book_{kind}s (book_id, {kind}_id) VALUES (?, ?)",
+                            [(book[title], number) for title in titles])
+
+
+def add_request(old, username, operation, entity, target, name, data, status="pending"):
+    old.execute("INSERT INTO requests (user_id, created_at, operation, entity, target_id, name, data, status) VALUES "
+                "((SELECT id FROM users WHERE username = ?), '2026-11-17T10:00:00', ?, ?, ?, ?, ?, ?)",
+                (username, operation, entity, target, name, json.dumps(data), status))
+
+
+def dump(path):
+    """All the rows of all the tables, and the next ids: to see that a second start changes nothing."""
+    connection = db.connect(path)
+    try:
+        tables = [row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+        return {table: [tuple(row) for row in connection.execute(f"SELECT * FROM {table}")] for table in tables}
+    finally:
+        connection.close()
+
+
 def test_srv_6_curatori_e_traduttori_nel_database_esistente(sample_database, tmp_path):
-    """A database of the version without curators and translators gets their tables, and its table of the requests
-    accepts requests about them; no value changes, also in the pending requests."""
+    """A database of the versions without curators and translators (before 16/11/2026): its authors become
+    professionals, with the same ids and data; no other value changes, also in the pending requests."""
     path = tmp_path / "clid.sqlite3"
     shutil.copy(sample_database, path)
-    old = db.connect(path)  # the database as the version without curators and translators left it
+    old = db.connect(path)  # the database as the versions without curators and translators left it
     try:
+        old.execute("DELETE FROM book_curators")
+        old.execute("DELETE FROM book_translators")
         book = old.execute("SELECT id FROM books WHERE title = 'Il linguaggio C'").fetchone()[0]
-        request = dict(books.load_data(old, book), title="Un libro chiesto prima", code="B001", isbn=None, original=None)
+        request = dict(books.load_data(old, book), title="Un libro chiesto prima", code="B001", isbn=None,
+                       original=None)
         del request["curators"], request["translators"]  # an addition asked before curators and translators existed
-        old.execute("INSERT INTO requests (user_id, created_at, operation, entity, name, data) VALUES "
-                    "((SELECT id FROM users WHERE username = 'luca.neri'), '2026-10-27T10:00:00', 'add', 'book', "
-                    "'Un libro chiesto prima', ?)", (json.dumps(request),))
-        for table in ("book_curators", "book_translators", "curators", "translators"):
-            old.execute(f"DROP TABLE {table}")
-        statement = db.schema_statement("requests")
-        old_statement = statement.replace("'curator', 'translator', ", "")
-        assert old_statement != statement
-        old.execute(old_statement.replace("CREATE TABLE requests", "CREATE TABLE requests_old"))
-        old.execute("INSERT INTO requests_old SELECT * FROM requests")
-        old.execute("DROP TABLE requests")
-        old.execute("ALTER TABLE requests_old RENAME TO requests")
-        old.execute("DELETE FROM sqlite_sequence WHERE name LIKE 'requests%'")
-        old.execute("INSERT INTO sqlite_sequence (name, seq) VALUES ('requests', 20)")  # requests deleted before
+        old_version(old)
+        add_request(old, "luca.neri", "add", "book", None, "Un libro chiesto prima", request)
+        old.execute("UPDATE sqlite_sequence SET seq = 20 WHERE name = 'requests'")  # requests deleted before
         with pytest.raises(sqlite3.IntegrityError):  # the old table refuses the requests about a curator
-            old.execute("INSERT INTO requests (user_id, created_at, operation, entity, name, data) VALUES "
-                        "(1, '2026-10-27T10:00:00', 'add', 'curator', 'Carlo Fontana', '{}')")
+            add_request(old, "luca.neri", "add", "curator", None, "Carlo Fontana", {})
+        authors_before = [tuple(row) for row in old.execute("SELECT * FROM authors ORDER BY id")]
+        links_before = [tuple(row) for row in old.execute("SELECT * FROM book_authors ORDER BY book_id, position")]
         books_before = [dict(row) for row in old.execute("SELECT * FROM books ORDER BY id")]
         requests_before = [dict(row) for row in old.execute("SELECT * FROM requests ORDER BY id")]
     finally:
         old.close()
 
     app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    after_first_start = dump(path)
     create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
+    assert dump(path) == after_first_start
     data, browser = Data(app), Browser(app)
+    assert [tuple(row) for row in data.all("SELECT * FROM professionals ORDER BY id")] == authors_before
+    assert [tuple(row) for row in data.all("SELECT * FROM book_authors ORDER BY book_id, position")] == links_before
     assert [dict(row) for row in data.all("SELECT * FROM books ORDER BY id")] == books_before
     assert [dict(row) for row in data.all("SELECT * FROM requests ORDER BY id")] == requests_before
-    for table in ("curators", "translators", "book_curators", "book_translators"):
-        assert data.count(table) == 0, table
-    assert "'curator', 'translator'" in data.value("SELECT sql FROM sqlite_master WHERE name = 'requests'")
+    assert data.count("book_curators") == 0 and data.count("book_translators") == 0
+    assert "'professional'" in data.value("SELECT sql FROM sqlite_master WHERE name = 'requests'")
     assert data.value("SELECT seq FROM sqlite_sequence WHERE name = 'requests'") == 20  # ids are not used again
+    assert data.value("SELECT seq FROM sqlite_sequence WHERE name = 'professionals'") == 40
     assert data.all("PRAGMA foreign_key_check") == []
 
     assert "Curatore(i) — Traduttore(i) — Codice A003" in browser.text(f"/libri/{book}")
     browser.login("giulia.bianchi")
-    assert "Nessun dato." in browser.text("/dati/curatori") and "Nessun dato." in browser.text("/dati/traduttori")
-    browser.post("/dati/curatori/nuovo", {"name": "Carlo Fontana", "azione": "conferma"})
-    browser.post("/dati/traduttori/nuovo", {"name": "Teresa Galli", "azione": "conferma"})
-    assert data.value("SELECT MIN(id) FROM requests WHERE name = 'Carlo Fontana'") == 21
-    translator = browser.post("/libri/traduttore-nuovo", {"name": "Anna Neri"}).get_json()["option"]["id"]
+    assert "Kernighan Brian W. 3" in browser.text("/dati/professionisti")
+    browser.post("/dati/professionisti/nuovo", {"last_name": "Fontana", "first_name": "Carlo", "azione": "conferma"})
+    assert data.value("SELECT MIN(id) FROM requests WHERE name = 'Fontana, Carlo'") == 21
+    translator = browser.post("/libri/professionista-nuovo", {"last_name": "Neri", "first_name": "Anna"}).get_json()
     os_book = data.book("Modern Operating Systems")
-    browser.post(f"/libri/{os_book}/modifica", {**data.book_form(os_book, translator=[translator]), "azione": "conferma"})
+    browser.post(f"/libri/{os_book}/modifica", {**data.book_form(os_book, translator=[translator["option"]["id"]]),
+                                                "azione": "conferma"})
     browser.logout()
     browser.login("admin")
-    assert "Un libro chiesto prima" in browser.text("/richieste")
     assert "Curatore(i) — Traduttore(i) — Codice B001" in browser.text("/richieste")
     for row in data.all("SELECT id, name FROM requests WHERE status = 'pending' ORDER BY id"):
         page = page_text(browser.post(f"/richieste/{row['id']}/approva"))
         assert "Richiesta approvata" in page, (row["name"], page)
     assert data.count("requests", "status = 'pending'") == 0
-    assert data.curator("Carlo Fontana") and data.translator("Teresa Galli")
-    assert data.book_data(os_book)["translators"] == [data.translator("Anna Neri")]
+    assert data.professional("Fontana", "Carlo") > 40  # the ids of the deleted authors are not used again
+    assert data.book_data(os_book)["translators"] == [data.professional("Neri", "Anna")]
     assert data.book_data(data.book("Un libro chiesto prima"))["translators"] == []
+
+
+def test_srv_8_professionisti_nel_database_esistente(sample_database, tmp_path):
+    """A database of version 1.2, with authors, curators and translators in separate tables and the curators and
+    translators with only a name: they all become professionals, without losing anything (asked by the user)."""
+    path = tmp_path / "clid.sqlite3"
+    shutil.copy(sample_database, path)
+    old = db.connect(path)
+    try:
+        title = {row["title"]: row["id"] for row in old.execute("SELECT id, title FROM books")}
+        java, reti, unix = title["Java. Fondamenti di programmazione"], title["Reti di calcolatori"], \
+            title["The UNIX Programming Environment"]
+        downey = old.execute("SELECT id FROM professionals WHERE last_name = 'Downey'").fetchone()[0]
+        template = dict(books.load_data(old, title["Il linguaggio C"]), isbn=None, original=None)
+        old_version(old, curators={"Giorgio Valli": ["Java. Fondamenti di programmazione", "Reti di calcolatori"],
+                                   "Paola Conti": [], "Brian W. Kernighan": ["The UNIX Programming Environment"]},
+                    translators={"Laura Ferri": ["Il linguaggio C", "Java. Fondamenti di programmazione"],
+                                 "Marco Gallo": ["Java. Fondamenti di programmazione", "Reti di calcolatori"],
+                                 "Francesca Moretti": [], "Giorgio Valli": ["Modern Operating Systems"],
+                                 "De Luca, Maria": ["Basi di dati"], "Zanichelli": ["Think Python"]})
+        # requests made with version 1.2 (curator 1 is Giorgio Valli, 2 Paola Conti; translator 1 is Laura Ferri,
+        # 2 Marco Gallo)
+        add_request(old, "luca.neri", "add", "curator", None, "Carlo Fontana", {"name": "Carlo Fontana"})
+        add_request(old, "giulia.bianchi", "edit", "translator", 2, "Marco Gallo", {"name": "Marco A. Gallo"})
+        add_request(old, "giulia.bianchi", "delete", "curator", 2, "Paola Conti", {})
+        add_request(old, "sara.gialli", "add", "book", None, "Un libro curato",
+                    dict(template, title="Un libro curato", code="B001", curators=[1, {"name": "Teresa Galli"}],
+                         translators=[1]))
+        add_request(old, "giulia.bianchi", "edit", "book", java, "Java. Fondamenti di programmazione",
+                    {"translators": [2, {"name": "Anna Neri"}]})
+        add_request(old, "giulia.bianchi", "edit", "author", downey, "Downey, Allen B.", {"birth_date": "1967-01-01"})
+        add_request(old, "luca.neri", "add", "book", None, "Un libro senza curatore",
+                    dict(template, title="Un libro senza curatore", code="B002", curators=[99], translators=[]))
+        add_request(old, "giulia.bianchi", "add", "curator", None, "Giorgio Valli", {"name": "Giorgio Valli"},
+                    status="approved")
+        authors_before = [tuple(row) for row in old.execute("SELECT * FROM authors ORDER BY id")]
+        links_before = [tuple(row) for row in old.execute("SELECT * FROM book_authors ORDER BY book_id, position")]
+        books_before = [dict(row) for row in old.execute("SELECT * FROM books ORDER BY id")]
+        requests_before = {row["id"]: dict(row) for row in old.execute("SELECT * FROM requests")}
+        next_request = old.execute("SELECT seq FROM sqlite_sequence WHERE name = 'requests'").fetchone()[0]
+    finally:
+        old.close()
+
+    app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    after_first_start = dump(path)
+    create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
+    assert dump(path) == after_first_start
+    data, browser = Data(app), Browser(app)
+    tables = {row[0] for row in data.all("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    assert not tables & {"authors", "curators", "translators"} and "professionals" in tables
+    assert data.all("PRAGMA foreign_key_check") == [] and data.value("PRAGMA integrity_check") == "ok"
+    # the authors are the same, with the same ids; the books do not change
+    assert [tuple(row) for row in data.all("SELECT * FROM professionals WHERE id <= 40 ORDER BY id")] == authors_before
+    assert [tuple(row) for row in data.all("SELECT * FROM book_authors ORDER BY book_id, position")] == links_before
+    assert [dict(row) for row in data.all("SELECT * FROM books ORDER BY id")] == books_before
+    # the curators and translators, with the rule: the last word is the surname, or "Cognome, Nome"; the same
+    # surname and name are the same professional (also an author); the ids of the deleted authors are not used
+    converted = [tuple(row) for row in data.all("SELECT * FROM professionals WHERE id > 40 ORDER BY id")]
+    assert converted == [(41, "Valli", "Giorgio", None), (42, "Conti", "Paola", None), (43, "Ferri", "Laura", None),
+                         (44, "Gallo", "Marco", None), (45, "Moretti", "Francesca", None),
+                         (46, "De Luca", "Maria", None), (47, "Zanichelli", None, None)]
+    kernighan = data.professional("Kernighan", "Brian W.")
+    assert kernighan < 40 and data.count("professionals", "last_name = 'Kernighan'") == 1
+    assert data.book_data(unix)["curators"] == [kernighan]
+    assert data.book_data(java)["curators"] == [41] and data.book_data(java)["translators"] == [43, 44]
+    assert data.book_data(data.book("Modern Operating Systems"))["translators"] == [41]  # curator and translator
+    assert data.value("SELECT seq FROM sqlite_sequence WHERE name = 'requests'") == next_request
+    pages = {f"/libri/{java}": "Curatore(i) Giorgio Valli Traduttore(i) Laura Ferri, Marco Gallo Codice A013",
+             f"/libri/{reti}": "Curatore(i) Giorgio Valli Traduttore(i) Marco Gallo Codice A014",
+             f"/libri/{unix}": "Curatore(i) Brian W. Kernighan Traduttore(i) — Codice A007",
+             f"/libri/{data.book('Basi di dati')}": "Traduttore(i) Maria De Luca Codice A010",
+             f"/libri/{data.book('Think Python')}": "Traduttore(i) Zanichelli Codice A008"}
+    for url, text in pages.items():
+        assert text in browser.text(url), url
+
+    # the requests: about professionals, with the same data
+    after = {row["id"]: dict(row) for row in data.all("SELECT * FROM requests")}
+    assert set(after) == set(requests_before)
+    changed = {}
+    for request_id, row in after.items():
+        before = requests_before[request_id]
+        assert {key: value for key, value in row.items() if key not in ("entity", "target_id", "data")} == \
+            {key: value for key, value in before.items() if key not in ("entity", "target_id", "data")}
+        if row != before:
+            changed[row["name"]] = (row["entity"], row["target_id"], json.loads(row["data"]))
+    assert changed == {
+        "Carlo Fontana": ("professional", None, {"last_name": "Fontana", "first_name": "Carlo", "birth_date": None}),
+        "Marco Gallo": ("professional", 44, {"first_name": "Marco A."}),  # only what changes
+        "Paola Conti": ("professional", 42, {}),
+        "Un libro curato": ("book", None, dict(json.loads(requests_before[max(
+            i for i, r in requests_before.items() if r["name"] == "Un libro curato")]["data"]),
+            curators=[41, {"last_name": "Galli", "first_name": "Teresa", "birth_date": None}], translators=[43])),
+        "Java. Fondamenti di programmazione": ("book", java, {"translators": [
+            44, {"last_name": "Neri", "first_name": "Anna", "birth_date": None}]}),
+        "Downey, Allen B.": ("professional", downey, {"birth_date": "1967-01-01"}),
+        "Un libro senza curatore": ("book", None, dict(json.loads(requests_before[max(
+            i for i, r in requests_before.items() if r["name"] == "Un libro senza curatore")]["data"]),
+            curators=[0])),
+        "Giorgio Valli": ("professional", None, {"last_name": "Valli", "first_name": "Giorgio", "birth_date": None}),
+    }
+
+    browser.login("giulia.bianchi")
+    page = browser.text("/richieste/mie")
+    assert ("Modifica di un professionista Marco Gallo Chiesta il 17/11/2026 alle 10:00 Ritira Dato Prima Dopo "
+            "Nome Marco Marco A. Gli altri dati del professionista non cambiano.") in page
+    assert "Eliminazione di un professionista Paola Conti" in page
+    page = browser.text("/dati/professionisti")
+    assert "Valli Giorgio 3" in page and "Zanichelli 1" in page and "De Luca Maria 1" in page
+    browser.logout()
+    browser.login("admin")
+    assert "Curatore(i) Teresa Galli (professionista nuovo), Giorgio Valli Traduttore(i) Laura Ferri" in \
+        browser.text("/richieste")
+    for row in data.all("SELECT id, name FROM requests WHERE status = 'pending' ORDER BY id"):
+        page = page_text(browser.post(f"/richieste/{row['id']}/approva"))
+        if row["name"] == "Un libro senza curatore":  # it named a curator deleted before: as before, not approved
+            assert "Un curatore scelto non esiste più" in page, page
+        else:
+            assert "Richiesta approvata" in page, (row["name"], page)
+    assert data.professional("Fontana", "Carlo") > 47 and data.professional("Gallo", "Marco A.") == 44
+    assert data.professional("Conti", "Paola") is None
+    assert data.value("SELECT birth_date FROM professionals WHERE id = ?", downey) == "1967-01-01"
+    assert data.book_data(java)["translators"] == [44, data.professional("Neri", "Anna")]
+    assert data.book_data(data.book("Un libro curato"))["curators"] == [41, data.professional("Galli", "Teresa")]
+
+
+def test_srv_8_regola_per_i_nomi():
+    """The rule that turns the name of a curator or translator of version 1.2 into a professional."""
+    rule = entities.professional_from_name
+    assert rule("Giorgio Valli") == {"last_name": "Valli", "first_name": "Giorgio", "birth_date": None}
+    assert rule("  Anna   Maria  Neri ") == {"last_name": "Neri", "first_name": "Anna Maria", "birth_date": None}
+    assert rule("De Luca, Maria") == {"last_name": "De Luca", "first_name": "Maria", "birth_date": None}
+    assert rule("Zanichelli") == {"last_name": "Zanichelli", "first_name": None, "birth_date": None}
+    assert rule("Valli,") == {"last_name": "Valli", "first_name": None, "birth_date": None}
+    assert rule(", Mario") == {"last_name": ", Mario", "first_name": None, "birth_date": None}
+    # a surname of more words without the comma: only the last word is the surname (to correct with «Modifica»)
+    assert rule("Maria De Luca") == {"last_name": "Luca", "first_name": "Maria De", "birth_date": None}
 
 
 def test_srv_7_non_presente_al_momento_nel_database_esistente(sample_database, tmp_path):

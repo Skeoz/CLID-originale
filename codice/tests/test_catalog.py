@@ -117,12 +117,12 @@ def test_rf04_1_dettaglio(browser, data):
     for item in ("Il linguaggio C", "Autore(i) Brian W. Kernighan, Dennis M. Ritchie Curatore(i) — "
                  "Traduttore(i) Laura Ferri Codice A003", "Edizione 2", "Anno di pubblicazione 2004",
                  "Anno di scrittura 1988", "ISBN 978-88-7192-200-3", "Lingua italiano", "Formato stampa", "Editore Pearson",
-                 "Locazione Sala lettura, scaffale B2", "Traduzione di The C Programming Language",
+                 "Locazione Sala lettura, scaffale B2", "Traduzione di A002 - The C Programming Language",
                  "Istituto tecnico", "Laurea triennale", "Anni accademici di utilizzo 2019/20–2022/23, 2024/25",
                  "← Libri selezionati"):
         assert item in page
-    # the original shows its translations
-    assert "Traduzioni Il linguaggio C" in browser.text(f"/libri/{data.book('The C Programming Language')}")
+    # the original shows its translations; both with the code and the title, as in the exports (RF-12)
+    assert "Traduzioni A003 - Il linguaggio C" in browser.text(f"/libri/{data.book('The C Programming Language')}")
     # the year of writing is optional
     assert "Anno di scrittura —" in browser.text(f"/libri/{data.book('Modern Operating Systems')}")
 
@@ -133,11 +133,16 @@ def test_rf04_3_curatori_e_traduttori(browser, data):
         assert f'<dt>{name}<span class="plural">(i)</span></dt>' in html, name
     page = browser.text(f"/libri/{data.book('Java. Fondamenti di programmazione')}")
     assert ("Autore(i) Paul Deitel, Harvey Deitel Curatore(i) Giorgio Valli Traduttore(i) Laura Ferri, Marco Gallo "
-            "Codice A013") in page  # in alphabetical order (they were given as Marco Gallo, Laura Ferri)
+            "Codice A013") in page  # in alphabetical order of surname (they were given as Marco Gallo, Laura Ferri)
     for name in ("Autore(i)", "Curatore(i)", "Traduttore(i)", "Giorgio Valli", "Laura Ferri", "Marco Gallo"):
         assert page.count(name) == 1, name
     page = browser.text(f"/libri/{data.book('Modern Operating Systems')}")
     assert "Autore(i) Andrew S. Tanenbaum Curatore(i) — Traduttore(i) — Codice A011" in page
+    # curators and translators are professionals: written as the authors, with the birth date if they have it
+    data.all("INSERT INTO book_curators (book_id, professional_id) VALUES (?, ?)",
+             data.book("Modern Operating Systems"), data.professional("Knuth", "Donald E."))
+    page = browser.text(f"/libri/{data.book('Modern Operating Systems')}")
+    assert "Curatore(i) Donald E. Knuth (10/01/1938) Traduttore(i) —" in page
 
 
 def test_rf04_2_dettaglio_in_evidenza(browser, data, monkeypatch):
@@ -271,7 +276,7 @@ def test_rf07_tag_con_piu_super_tag(browser, data):
 
 
 def test_rf08_1_condizioni(browser, data):
-    url = (f"/libri?autore={data.author('Kernighan', 'Brian W.')}&anno_op=tra&anno=1980&anno_a=2010"
+    url = (f"/libri?autore={data.professional('Kernighan', 'Brian W.')}&anno_op=tra&anno=1980&anno_a=2010"
            "&lingua=inglese&edizione_op=&edizione=&titolo=")
     response = browser.get(url)
     assert titles(response) == ["The C Programming Language", "The UNIX Programming Environment"]
@@ -297,12 +302,12 @@ def test_rf08_2_altre_condizioni(browser, data):
     assert found(f"locazione={data.location('Non presente al momento')}") == {"Computer Organization and Design"}
     assert found("isbn=7192") == {"Il linguaggio C", "Reti di calcolatori"}
     assert found("note=tesi") == {"Computer Organization and Design"}
-    assert found(f"autore={data.author('Tanenbaum', 'Andrew S.')}&autore={data.author('Wetherall', 'David J.')}") \
+    assert found(f"autore={data.professional('Tanenbaum', 'Andrew S.')}&autore={data.professional('Wetherall', 'David J.')}") \
         == {"Reti di calcolatori"}
 
 
 def test_rf08_3_modifica_ricerca(browser, data):
-    kernighan = data.author("Kernighan", "Brian W.")
+    kernighan = data.professional("Kernighan", "Brian W.")
     query = f"autore={kernighan}&anno_op=tra&anno=1980&anno_a=2010&lingua=inglese"
     html = browser.get(f"/libri?{query}").get_data(as_text=True)
     assert f'href="/ricerca?{query.replace("&", "&amp;")}"' in html
@@ -348,9 +353,9 @@ def test_rf08_5_codice_e_anno_di_scrittura(browser):
 
 
 def test_rf08_6_curatori_e_traduttori(browser, data):
-    valli, ferri, gallo = data.curator("Giorgio Valli"), data.translator("Laura Ferri"), data.translator("Marco Gallo")
+    valli, ferri, gallo = data.professional("Valli", "Giorgio"), data.professional("Ferri", "Laura"), data.professional("Gallo", "Marco")
     form = browser.text("/ricerca")
-    assert ("Autore(i), curatore(i) e traduttore(i) Autore(i) comprende Curatore(i) comprende Traduttore(i) comprende "
+    assert ("Professionisti Autore(i) comprende Curatore(i) comprende Traduttore(i) comprende "
             "Editore, donatore, locazione, traduzione") in form
     assert titles(browser.get(f"/libri?curatore={valli}")) == ["Java. Fondamenti di programmazione",
                                                                "Reti di calcolatori"]
@@ -358,15 +363,20 @@ def test_rf08_6_curatori_e_traduttori(browser, data):
                                                                  "Java. Fondamenti di programmazione"]
     response = browser.get(f"/libri?traduttore={ferri}&traduttore={gallo}")  # it must have both
     assert titles(response) == ["Java. Fondamenti di programmazione"]
-    assert "Ricerca per condizioni Traduttore(i) comprende Laura Ferri; Marco Gallo" in page_text(response)
+    assert "Ricerca per condizioni Traduttore(i) comprende Ferri, Laura; Gallo, Marco" in page_text(response)
     response = browser.get(f"/libri?traduttore={ferri}&curatore={valli}")
     assert titles(response) == ["Java. Fondamenti di programmazione"]
     page = page_text(response)
-    assert "Curatore(i) comprende Giorgio Valli" in page and "Traduttore(i) comprende Laura Ferri" in page
+    assert "Curatore(i) comprende Valli, Giorgio" in page and "Traduttore(i) comprende Ferri, Laura" in page
     form = browser.get(f"/ricerca?traduttore={ferri}&curatore={valli}").get_data(as_text=True)  # «Modifica la ricerca»
     assert f'<input type="hidden" name="curatore" value="{valli}">' in form
     assert f'<input type="hidden" name="traduttore" value="{ferri}">' in form
-    assert '<span class="chip-label">Laura Ferri</span>' in form
+    assert '<span class="chip-label">Ferri, Laura</span>' in form
+    # the three fields propose all the professionals: Knuth (an author) can be chosen as curator, with 0 books
+    knuth = data.professional("Knuth", "Donald E.")
+    assert form.count('{"id": %d, "label": "Knuth, Donald E. (10/01/1938)"}' % knuth) == 3
+    response = browser.get(f"/libri?curatore={knuth}")
+    assert titles(response) == [] and "Curatore(i) comprende Knuth, Donald E. (10/01/1938)" in page_text(response)
 
 
 def test_rf09_1_pagina_iniziale(browser):

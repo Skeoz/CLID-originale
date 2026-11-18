@@ -8,11 +8,10 @@ from clid import books, clock, entities, tags
 from clid.text import format_date
 
 OPERATION_WORDS = {"add": "Aggiunta", "edit": "Modifica", "delete": "Eliminazione"}
-ENTITY_WORDS = {"book": "di un libro", "author": "di un autore", "curator": "di un curatore",
-                "translator": "di un traduttore", "publisher": "di un editore", "donor": "di un donatore",
-                "location": "di una locazione", "tag": "di un tag"}
-_SUBJECTS = {"book": "il libro", "author": "l'autore", "curator": "il curatore", "translator": "il traduttore",
-             "publisher": "l'editore", "donor": "il donatore", "location": "la locazione", "tag": "il tag"}
+ENTITY_WORDS = {"book": "di un libro", "professional": "di un professionista", "publisher": "di un editore",
+                "donor": "di un donatore", "location": "di una locazione", "tag": "di un tag"}
+_SUBJECTS = {"book": "il libro", "professional": "il professionista", "publisher": "l'editore",
+             "donor": "il donatore", "location": "la locazione", "tag": "il tag"}
 _VERBS = {"add": "inserire", "edit": "modificare", "delete": "eliminare"}
 _PARTICIPLES = {"add": "inserito", "edit": "modificato", "delete": "eliminato"}
 _BUTTONS = {"add": "Chiedi l'inserimento", "edit": "Chiedi la modifica", "delete": "Chiedi l'eliminazione"}
@@ -143,8 +142,8 @@ def _execute(db, request):
     data = json.loads(request["data"])
     if entity == "book":
         _execute_book(db, operation, target, data)
-    elif entity == "author":
-        _execute_author(db, operation, target, data)
+    elif entity == "professional":
+        _execute_professional(db, operation, target, data)
     elif entity == "tag":
         data, errors = tags.validate_new(db, data)
         _check(errors)
@@ -175,24 +174,25 @@ def _execute_book(db, operation, book_id, data):
         books.delete(db, book_id)
 
 
-def _execute_author(db, operation, author_id, data):
+def _execute_professional(db, operation, professional_id, data):
     if operation == "add":
-        clean, errors = entities.validate_author(db, data)
+        clean, errors = entities.validate_professional(db, data)
         _check(errors)
-        entities.insert_author(db, clean)
+        entities.insert_professional(db, clean)
         return
-    author = entities.get_author(db, author_id)
-    if author is None:
-        raise RequestError(["L'autore non esiste più."])
+    person = entities.get_professional(db, professional_id)
+    if person is None:
+        raise RequestError(["Il professionista non esiste più."])
     if operation == "edit":
-        clean, errors = entities.validate_author(db, {**entities.author_data(author), **data}, author_id)
+        clean, errors = entities.validate_professional(db, {**entities.professional_data(person), **data},
+                                                       professional_id)
         _check(errors)
-        entities.update_author(db, author_id, clean)
+        entities.update_professional(db, professional_id, clean)
     else:
-        problem = entities.author_delete_error(db, author)
+        problem = entities.professional_delete_error(db, person)
         if problem:
             raise RequestError([problem])
-        entities.delete_author(db, author_id)
+        entities.delete_professional(db, professional_id)
 
 
 def _execute_named(db, kind, operation, item_id, data):
@@ -220,10 +220,10 @@ def _execute_named(db, kind, operation, item_id, data):
 
 # --- Showing a request ------------------------------------------------------------------------
 
-_AUTHOR_LABELS = {"last_name": "Cognome", "first_name": "Nome", "birth_date": "Data di nascita"}
+_PROFESSIONAL_LABELS = {"last_name": "Cognome", "first_name": "Nome", "birth_date": "Data di nascita"}
 
 
-def _author_value(key, value):
+def _professional_value(key, value):
     if not value:
         return "—"
     return format_date(value) if key == "birth_date" else value
@@ -253,18 +253,19 @@ def view(db, request):
             shown["note"] = "Gli altri dati del libro non cambiano."
         else:
             shown["fields"] = [(label, books.describe(db, key, current[key])) for key, label in books.FIELDS[1:]]
-    elif entity == "author":
-        current = entities.get_author(db, target) if target else None
+    elif entity == "professional":
+        current = entities.get_professional(db, target) if target else None
+        labels = _PROFESSIONAL_LABELS
         if operation == "add":
-            shown["fields"] = [(label, _author_value(key, data[key])) for key, label in _AUTHOR_LABELS.items()]
+            shown["fields"] = [(label, _professional_value(key, data.get(key))) for key, label in labels.items()]
         elif current is None:
-            shown["note"] = "L'autore non esiste più."
+            shown["note"] = "Il professionista non esiste più."
         elif operation == "edit":
-            shown["changes"] = [(_AUTHOR_LABELS[key], _author_value(key, current[key]), _author_value(key, value))
-                                for key, value in data.items()]
-            shown["note"] = "Gli altri dati dell'autore non cambiano."
+            shown["changes"] = [(labels[key], _professional_value(key, current[key]), _professional_value(key, value))
+                                for key, value in data.items() if key in labels]
+            shown["note"] = "Gli altri dati del professionista non cambiano."
         else:
-            shown["fields"] = [(label, _author_value(key, current[key])) for key, label in _AUTHOR_LABELS.items()]
+            shown["fields"] = [(label, _professional_value(key, current[key])) for key, label in labels.items()]
     elif entity == "tag":
         parents = [tags.get_tag(db, tag_id) for tag_id in data["parents"]]
         names = ", ".join(p["name"] if p else "(tag non più presente)" for p in parents) or "nessuno"

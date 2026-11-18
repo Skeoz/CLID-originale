@@ -8,7 +8,13 @@ from clid.db import transaction
 from clid.exporting import COLUMNS
 from clid.text import clean_line, clean_text, parse_date, to_int
 
-_AUTHOR = re.compile(r"(?P<name>.*?)\s*(?:\((?P<date>\d{1,2}/\d{1,2}/\d{4})\))?")
+_PERSON = re.compile(r"(?P<name>.*?)\s*(?:\((?P<date>\d{1,2}/\d{1,2}/\d{4})\))?")
+# «Traduzione di»: the code of the original book, then (only for who reads the sheet) a dash and its title.
+_ORIGINAL = re.compile(r"(?P<code>[A-Za-z][0-9]{3})(?:\s*[-–—]\s*.*)?", re.S)
+# The columns of the professionals of a book, with the words of their messages.
+_PEOPLE_COLUMNS = {"authors": ("Autore(i)", "dell'autore", "L'autore"),
+                   "curators": ("Curatore(i)", "del curatore", "Il curatore"),
+                   "translators": ("Traduttore(i)", "del traduttore", "Il traduttore")}
 _PERIOD = re.compile(r"(\d{4})/(\d{2})(?:\s*[-–]\s*(\d{4})/(\d{2}))?")
 
 
@@ -56,26 +62,29 @@ def _split(value):
     return [part for part in (clean_line(piece) for piece in _text(value).split(";")) if part]
 
 
-def _parse_authors(value, reasons):
-    authors = []
-    for part in _split(value):
-        match = _AUTHOR.fullmatch(part)
+def _parse_people(row, key, reasons):
+    """The professionals of a column (authors, curators or translators): "Cognome, Nome" or "Cognome", then the
+    birth date in brackets if there is one, separated by semicolons."""
+    column, of_the, the = _PEOPLE_COLUMNS[key]
+    people = []
+    for part in _split(row[column]):
+        match = _PERSON.fullmatch(part)
         last_name, _, first_name = match.group("name").partition(",")
         birth_date = None
         if match.group("date"):
             parsed = parse_date(match.group("date"))
             if parsed is None:
-                reasons.append(f"La data di nascita dell'autore «{part}» non è valida.")
+                reasons.append(f"La data di nascita {of_the} «{part}» non è valida.")
                 continue
             birth_date = parsed.isoformat()
         if not clean_line(last_name):
-            reasons.append(f"L'autore «{part}» non ha il cognome.")
+            reasons.append(f"{the} «{part}» non ha il cognome.")
             continue
-        authors.append({"last_name": clean_line(last_name), "first_name": clean_line(first_name) or None,
-                        "birth_date": birth_date})
-    if not authors and not reasons:
+        people.append({"last_name": clean_line(last_name), "first_name": clean_line(first_name) or None,
+                       "birth_date": birth_date})
+    if key == "authors" and not people and not reasons:
         reasons.append("Manca l'autore.")
-    return authors
+    return people
 
 
 def _parse_periods(value, reasons):
@@ -92,16 +101,47 @@ def _parse_periods(value, reasons):
     return periods
 
 
-def _find_author(db, author):
-    return db.execute("SELECT id FROM authors WHERE last_name = ? AND COALESCE(first_name, '') = ? "
-                      "AND COALESCE(birth_date, '') = ?",
-                      (author["last_name"], author["first_name"] or "", author["birth_date"] or "")).fetchone()
+def _professional_ids(db, people, reasons):
+    """Ids of the professionals of a column, adding those that do not exist (RF-36: a professional exists if there
+    is one with the same name, surname and birth date, in any role); one written twice counts once."""
+    ids = []
+    for person in people:
+        row = db.execute("SELECT id FROM professionals WHERE last_name = ? AND COALESCE(first_name, '') = ? "
+                         "AND COALESCE(birth_date, '') = ?",
+                         (person["last_name"], person["first_name"] or "", person["birth_date"] or "")).fetchone()
+        if row is None:
+            data, errors = entities.validate_professional(db, person)
+            if errors:
+                reasons.append(f"Non si può aggiungere il professionista «{entities.professional_label(person)}»: "
+                               + " ".join(errors.values()))
+                continue
+            row = {"id": entities.insert_professional(db, data)}
+        if row["id"] not in ids:
+            ids.append(row["id"])
+    return ids
+
+
+def _original_id(db, value, reasons):
+    """The book of «Traduzione di», recognized from its code ("A001 - Titolo"), or None."""
+    text = _text(value)
+    if not text:
+        return None
+    match = _ORIGINAL.fullmatch(text)
+    if not match:
+        reasons.append("In «Traduzione di» scrivi il codice e il titolo del libro originale, nella forma "
+                       f"«A001 - Titolo» (trovato «{text}»).")
+        return None
+    found = db.execute("SELECT id FROM books WHERE code = ?", (match.group("code").upper(),)).fetchone()
+    if found is None:
+        reasons.append(f"Il libro indicato in «Traduzione di» ({text}) non è nel catalogo.")
+        return None
+    return found["id"]
 
 
 def _named_id(db, kind, name, reasons):
-    """Id of the curator, translator, publisher, donor or location with this name, adding it if it does not exist.
-    A special location is found also if written with other capital letters (for example all in small letters, as
-    in the requirements)."""
+    """Id of the publisher, donor or location with this name, adding it if it does not exist. A special location
+    is found also if written with other capital letters (for example all in small letters, as in the
+    requirements)."""
     row = entities.find_named(db, kind, name) or (entities.find_special_location(db, name) if kind == "location"
                                                   else None)
     if row:
@@ -109,17 +149,6 @@ def _named_id(db, kind, name, reasons):
     data, errors = entities.validate_named(db, kind, {"name": name})
     reasons.extend(errors.values())
     return None if errors else entities.insert_named(db, kind, data)
-
-
-def _named_ids(db, kind, value, reasons):
-    """Ids of the curators or translators of a cell (names separated by semicolons), adding those that do not exist;
-    a name written twice counts once."""
-    ids = []
-    for name in _split(value):
-        item_id = _named_id(db, kind, name, reasons)
-        if item_id is not None and item_id not in ids:
-            ids.append(item_id)
-    return ids
 
 
 def _tag_ids(db, names, kind, column, reasons):
@@ -136,10 +165,10 @@ def _tag_ids(db, names, kind, column, reasons):
 
 
 def import_row(db, row):
-    """Add the book of a row and the authors, curators, translators, publishers, donors, locations and tags it needs.
+    """Add the book of a row and the professionals, publishers, donors, locations and tags it needs.
     Must run inside a transaction: on RowError nothing must be kept."""
     reasons = []
-    authors = _parse_authors(row["Autore(i)"], reasons)
+    people = {key: _parse_people(row, key, reasons) for key in _PEOPLE_COLUMNS}
     periods = _parse_periods(row["Anni accademici di utilizzo"], reasons)
     language, book_format = _text(row["Lingua"]).lower(), _text(row["Formato"]).lower()
     if language not in rules.LANGUAGES:
@@ -151,38 +180,14 @@ def import_row(db, row):
         reasons.append("Manca l'editore.")
     if not location_name:
         reasons.append("Manca la locazione.")
-    original = None
-    original_isbn = _text(row["Traduzione di"])
-    if original_isbn:
-        if rules.isbn_error(original_isbn):
-            reasons.append(f"L'ISBN di «Traduzione di» ({original_isbn}) non è valido.")
-        else:
-            digits = rules.isbn_digits(rules.normalize_isbn(original_isbn))
-            found = db.execute("SELECT id FROM books WHERE replace(isbn, '-', '') = ?", (digits,)).fetchone()
-            if found:
-                original = found["id"]
-            else:
-                reasons.append(f"Il libro indicato in «Traduzione di» ({original_isbn}) non è nel catalogo.")
+    original = _original_id(db, row["Traduzione di"], reasons)
     if reasons:
         raise RowError(reasons)
 
-    author_ids = []
-    for author in authors:
-        existing = _find_author(db, author)
-        if existing:
-            author_ids.append(existing["id"])
-            continue
-        data, errors = entities.validate_author(db, author)
-        if errors:
-            reasons.append(f"Non si può aggiungere l'autore «{entities.author_label(author)}»: "
-                           + " ".join(errors.values()))
-        else:
-            author_ids.append(entities.insert_author(db, data))
     donor_name = _text(row["Donatore"])
     values = {
-        "code": _text(row["Codice"]), "title": _text(row["Titolo"]), "authors": author_ids,
-        "curators": _named_ids(db, "curator", row["Curatore(i)"], reasons),
-        "translators": _named_ids(db, "translator", row["Traduttore(i)"], reasons),
+        "code": _text(row["Codice"]), "title": _text(row["Titolo"]),
+        **{key: _professional_ids(db, people[key], reasons) for key in _PEOPLE_COLUMNS},
         "edition": to_int(_text(row["Edizione"])),
         "year": to_int(_text(row["Anno di pubblicazione"])), "written_year": _text(row["Anno di scrittura"]),
         "isbn": _text(row["ISBN"]), "language": language, "format": book_format,

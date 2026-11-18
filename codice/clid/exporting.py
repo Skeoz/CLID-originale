@@ -19,20 +19,10 @@ logging.getLogger("fontTools").setLevel(logging.ERROR)  # font subsetting notes 
 WIDTHS = [8, 40, 35, 25, 25, 10, 12, 12, 10, 10, 20, 20, 25, 25, 25, 20, 25, 20, 30]
 
 
-def authors_cell(authors):
-    """"Cognome, Nome" or "Cognome", then the birth date in brackets, separated by semicolons."""
-    parts = []
-    for author in authors:
-        text = entities.author_name(author)
-        if author["birth_date"]:
-            text += f" ({format_date(author['birth_date'])})"
-        parts.append(text)
-    return "; ".join(parts)
-
-
-def names(items, separator="; "):
-    """The names of the curators or translators of a book (in alphabetical order)."""
-    return separator.join(item["name"] for item in items)
+def people_cell(people):
+    """Authors, curators or translators: "Cognome, Nome" or "Cognome", then the birth date in brackets,
+    separated by semicolons (the same form for the three columns)."""
+    return "; ".join(entities.professional_label(person) for person in people)
 
 
 def tags_cell(book, kind):
@@ -45,11 +35,11 @@ def periods_cell(periods):
 
 
 def excel_row(book):
-    return [book["code"], book["title"], authors_cell(book["authors"]), names(book["curators"]),
-            names(book["translators"]), book["edition"], book["year"],
+    return [book["code"], book["title"], people_cell(book["authors"]), people_cell(book["curators"]),
+            people_cell(book["translators"]), book["edition"], book["year"],
             book["written_year"], book["format"], book["language"], book["isbn"], book["publisher_name"],
             book["location_name"], tags_cell(book, "argomento"), tags_cell(book, "tipo di istruzione"),
-            book["original_isbn"], periods_cell(book["periods"]), book["donor_name"], book["notes"]]
+            book["original_label"], periods_cell(book["periods"]), book["donor_name"], book["notes"]]
 
 
 def excel(books):
@@ -143,14 +133,14 @@ class _Pdf(FPDF):
         self.set_text_color(*_MUTED)
         self.cell(0, 5, f"Pagina {self.page_no()} di {{nb}}", align="C")
 
-    def title_block(self, description, count):
+    def title_block(self, description, details):
         self.set_font(self.body_font, "B", 18)
         self.set_text_color(*_BLUE)
         self.cell(0, 9, "Libri selezionati", new_x="LMARGIN", new_y="NEXT")
         self.set_font(self.body_font, size=9.5)
         self.set_text_color(*_MUTED)
         self.multi_cell(0, 5, self.safe(description), align="L", new_x="LMARGIN", new_y="NEXT")
-        self.cell(0, 5, self.safe(f"{count} · esportato il {format_date(clock.today())}"),
+        self.cell(0, 5, self.safe(f"{details} · esportato il {format_date(clock.today())}"),
                   new_x="LMARGIN", new_y="NEXT")
         self.ln(4)
 
@@ -215,14 +205,14 @@ class _Pdf(FPDF):
 
 def pdf_rows(book):
     """Names and values of the data of a book, without the empty ones."""
-    rows = [("Autore(i)", "; ".join(entities.author_label(a) for a in book["authors"])),
-            ("Curatore(i)", names(book["curators"], ", ")), ("Traduttore(i)", names(book["translators"], ", ")),
+    rows = [("Autore(i)", people_cell(book["authors"])), ("Curatore(i)", people_cell(book["curators"])),
+            ("Traduttore(i)", people_cell(book["translators"])),
             ("Codice", book["code"]),
             ("Edizione", book["edition"]), ("Anno di pubblicazione", book["year"]),
             ("Anno di scrittura", book["written_year"]), ("ISBN", book["isbn"]), ("Lingua", book["language"]),
             ("Formato", book["format"]),
             ("Editore", book["publisher_name"]), ("Locazione", book["location_name"]),
-            ("Donatore", book["donor_name"]), ("Traduzione di", book["original_title"]),
+            ("Donatore", book["donor_name"]), ("Traduzione di", book["original_label"]),
             ("Argomenti", tags_cell(book, "argomento").replace("; ", ", ")),
             ("Tipi di istruzione", tags_cell(book, "tipo di istruzione").replace("; ", ", ")),
             ("Anni accademici di utilizzo", ", ".join(rules.period_label(p) for p in book["periods"])),
@@ -241,12 +231,13 @@ def pdf_lines(rows):
     return lines
 
 
-def pdf(books, description):
-    """Bytes of a PDF file with all the data of the books, in the given order."""
+def pdf(books, description, order):
+    """Bytes of a PDF file with all the data of the books, in the given order (`order` says which, for example
+    "in ordine di codice")."""
     document = _Pdf()
     document.set_title("CLID - Libri selezionati")
     document.add_page()
-    document.title_block(description, f"{len(books)} {'libro' if len(books) == 1 else 'libri'}")
+    document.title_block(description, f"{len(books)} {'libro' if len(books) == 1 else 'libri'} · {order}")
     for number, book in enumerate(books, start=1):
         document.book(number, book)
     return bytes(document.output())

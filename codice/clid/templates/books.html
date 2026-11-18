@@ -48,11 +48,16 @@
     <a class="page-chip{{ ' active' if n == per_page }}" href="{{ url('public.selected_books', per_pagina=n, pagina=None) }}"{% if n == per_page %} aria-current="true"{% endif %}>{{ n }}</a>
     {% endfor %}
   </div>
-  <div class="exports">
-    <span class="muted small">{{ 'Il libro selezionato' if total == 1 else 'I ' ~ total ~ ' libri selezionati' }}, in quest'ordine</span>
-    <a class="btn btn-outline" href="{{ url('public.export_excel', pagina=None, per_pagina=None) }}">Esporta in Excel</a>
-    <a class="btn btn-outline" href="{{ url('public.export_pdf', pagina=None, per_pagina=None) }}">Esporta in PDF</a>
-  </div>
+  {# RF-11, RF-12: all the selected books (the same search), in the order of the list or in the order of the codes #}
+  <form class="exports" action="{{ url_for('public.export_excel') }}" method="get" autocomplete="off">
+    {% for key, value in export_args %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label class="muted small" for="export-order">{{ 'Il libro selezionato' if total == 1 else 'I ' ~ total ~ ' libri selezionati' }}</label>
+    <select id="export-order" name="ordine_esportazione">
+      {% for value, label in export_orders.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline">Esporta in Excel</button>
+    <button type="submit" class="btn btn-outline" formaction="{{ url_for('public.export_pdf') }}">Esporta in PDF</button>
+  </form>
 </div>
 
 <div class="table-wrap">
@@ -75,7 +80,7 @@
       {% for book in books %}
       <tr>
         <td class="title-cell"><a href="{{ url_for('public.book_detail', book_id=book.id) }}">{{ book.title }}</a></td>
-        <td>{{ book.authors|authors_text }}</td>
+        <td>{{ book.authors|people_text }}</td>
         <td>{{ book.year }}</td>
         <td>{{ book.publisher_name }}</td>
         <td class="tags-cell">{% for tag in book.tags %}{{ tag_chip(tag) }} {% endfor %}</td>

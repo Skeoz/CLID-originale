@@ -88,7 +88,7 @@ def test_rf13_5_periodi(browser, data):
 
 def test_rf13_6_libro_corretto(browser, data):
     browser.login("giulia.bianchi")
-    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.professional("Bianchi", "Anna")],
                               edition="1", year="2020", isbn="", language="italiano", format="digitale",
                               publisher=data.publisher("Apogeo"), location=data.location("Archivio digitale"),
                               donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
@@ -143,7 +143,7 @@ def test_rf14_2_traduzione_circolare(browser, data):
 def test_rf14_3_duplicato(browser, data):
     browser.login("giulia.bianchi")
     book = data.book("JavaScript: The Good Parts")
-    form = data.book_form(book, title="Python Crash Course", author=[data.author("Matthes", "Eric")], edition="3",
+    form = data.book_form(book, title="Python Crash Course", author=[data.professional("Matthes", "Eric")], edition="3",
                           year="2023", isbn="")
     page = page_text(browser.post(f"/libri/{book}/modifica", form))
     assert "Possibile duplicato: nel catalogo c'è già «Python Crash Course»" in page
@@ -166,7 +166,7 @@ def test_rf13_8_anno_di_scrittura(browser, other_browser, data):
     browser.login("giulia.bianchi")
     html = browser.get("/libri/nuovo").get_data(as_text=True)
     assert '<label for="f-written-year">Anno di scrittura</label>' in html  # optional: no asterisk
-    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.professional("Bianchi", "Anna")],
                               edition="1", year="2020", isbn="", language="italiano", format="digitale",
                               publisher=data.publisher("Apogeo"), location=data.location("Archivio digitale"),
                               donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
@@ -251,7 +251,7 @@ def c_language_form(data, **changes):
     """The first edition of «The C Programming Language»: same title as the book in the catalogue (2nd edition,
     1988, with ISBN), except for the case; same authors, in the other order."""
     return data.new_book_form(title="the c programming language",
-                              author=[data.author("Ritchie", "Dennis M."), data.author("Kernighan", "Brian W.")],
+                              author=[data.professional("Ritchie", "Dennis M."), data.professional("Kernighan", "Brian W.")],
                               edition="1", year="1978", isbn="978-0-13-110163-0",
                               publisher=data.publisher("Prentice Hall"), tag=[data.tag("C")],
                               period_first=[], period_last=[], **changes)
@@ -279,7 +279,7 @@ def test_rf13_9_duplicato_con_due_dati_diversi(browser, data):
 def test_rf13_9_dati_nuovi_sono_diversi(browser, data):
     """A new author or publisher (RF-15) is different from those of every book in the catalogue."""
     browser.login("giulia.bianchi")
-    author = new_author(browser, last_name="Matthes", first_name="E.")["option"]["id"]
+    author = new_person(browser, last_name="Matthes", first_name="E.")["option"]["id"]
     publisher = new_named(browser, "/libri/editore-nuovo", "No Starch")["option"]["id"]
     page = page_text(browser.post("/libri/nuovo", data.new_book_form(author=[author])))
     assert ("«Python Crash Course» di Eric Matthes (No Starch Press, edizione 3, 2023, inglese, a stampa, "
@@ -304,7 +304,7 @@ def test_rf13_9_primo_caso_con_tre_dati_diversi(browser, data):
 
 def test_rf13_10_libro_a_stampa_in_archivio_digitale(browser, data):
     browser.login("giulia.bianchi")
-    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.professional("Bianchi", "Anna")],
                               edition="1", year="2020", isbn="", language="italiano", format="stampa",
                               publisher=data.publisher("Apogeo"), location=data.location("Archivio digitale"),
                               donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
@@ -363,7 +363,7 @@ DIGITAL_LOCATIONS = "Un libro digitale può avere come locazione solo «Archivio
 
 def test_rf13_11_libro_digitale_fuori_dall_archivio(browser, data):
     browser.login("giulia.bianchi")
-    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.professional("Bianchi", "Anna")],
                               edition="1", year="2020", isbn="", language="italiano", format="digitale",
                               publisher=data.publisher("Apogeo"), location=data.location("Sala lettura, scaffale A2"),
                               donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
@@ -413,7 +413,7 @@ def test_rf14_10_libro_digitale_all_approvazione(browser, other_browser, data):
 
 def correct_book_form(data, **changes):
     """The book of RF-13.6: correct, not a possible duplicate, with the code suggested for the sample data."""
-    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.author("Bianchi", "Anna")],
+    form = data.new_book_form(title="Algoritmi e programmazione", author=[data.professional("Bianchi", "Anna")],
                               edition="1", year="2020", isbn="", language="italiano", format="digitale",
                               publisher=data.publisher("Apogeo"), location=data.location("Archivio digitale"),
                               donor=data.donor("Mario Rossi"), period_first=[], period_last=[],
@@ -526,9 +526,9 @@ def test_rf13_15_curatori_e_traduttori(browser, other_browser, data):
     assert '<label for="f-authors">Autore(i) <span class="req">*</span></label>' in html
     assert '<label for="f-curators">Curatore(i)</label>' in html  # optional: no asterisk
     assert '<label for="f-translators">Traduttore(i)</label>' in html
-    assert '<legend>Autore(i), curatore(i) e traduttore(i)</legend>' in html
-    valli = data.curator("Giorgio Valli")
-    moretti, gallo = data.translator("Francesca Moretti"), data.translator("Marco Gallo")
+    assert '<legend>Professionisti</legend>' in html  # UI-15
+    valli = data.professional("Valli", "Giorgio")
+    moretti, gallo = data.professional("Moretti", "Francesca"), data.professional("Gallo", "Marco")
     form = correct_book_form(data, curator=[valli], translator=[moretti, gallo])
     response = browser.post("/libri/nuovo", form)
     assert "Vuoi chiedere di inserire il libro «Algoritmi e programmazione» (2020)?" in page_text(response)
@@ -536,20 +536,41 @@ def test_rf13_15_curatori_e_traduttori(browser, other_browser, data):
     assert f'<input type="hidden" name="curator" value="{valli}">' in html
     assert f'<input type="hidden" name="translator" value="{moretti}">' in html
     browser.post("/libri/nuovo", {**form, "azione": "conferma"})
-    assert "Curatore(i) Giorgio Valli Traduttore(i) Francesca Moretti, Marco Gallo Codice A015" in \
+    assert "Curatore(i) Giorgio Valli Traduttore(i) Marco Gallo, Francesca Moretti Codice A015" in \
         browser.text("/richieste/mie")
     other_browser.login("admin")
     other_browser.post(f"/richieste/{data.request_id('Algoritmi e programmazione')}/approva")
     book = data.book("Algoritmi e programmazione")
     assert data.book_data(book)["curators"] == [valli]
     assert data.book_data(book)["translators"] == sorted([moretti, gallo])
-    assert "Curatore(i) Giorgio Valli Traduttore(i) Francesca Moretti, Marco Gallo" in browser.text(f"/libri/{book}")
+    assert "Curatore(i) Giorgio Valli Traduttore(i) Marco Gallo, Francesca Moretti" in browser.text(f"/libri/{book}")
+
+
+def test_rf13_17_stesso_professionista_in_ruoli_diversi(browser, other_browser, data):
+    """Authors, curators and translators are chosen among the same professionals (requirements of 18/11/2026)."""
+    browser.login("giulia.bianchi")
+    kernighan, bianchi = data.professional("Kernighan", "Brian W."), data.professional("Bianchi", "Anna")
+    html = browser.get("/libri/nuovo").get_data(as_text=True)
+    # the three fields propose all the professionals, also those who were only authors until now
+    assert html.count('{"id": %d, "label": "Kernighan, Brian W."}' % kernighan) == 3
+    assert html.count('{"id": %d, "label": "Valli, Giorgio"}' % data.professional("Valli", "Giorgio")) == 3
+    form = correct_book_form(data, curator=[kernighan], translator=[bianchi])
+    assert "Richiesta registrata" in page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
+    other_browser.login("admin")
+    other_browser.post(f"/richieste/{data.request_id('Algoritmi e programmazione')}/approva")
+    book = data.book("Algoritmi e programmazione")
+    assert data.book_data(book)["authors"] == [bianchi] and data.book_data(book)["translators"] == [bianchi]
+    assert ("Autore(i) Anna Bianchi Curatore(i) Brian W. Kernighan Traduttore(i) Anna Bianchi"
+            in browser.text(f"/libri/{book}"))
+    page = browser.text("/dati/professionisti")
+    assert "Kernighan Brian W. 4" in page and "Bianchi Anna 1" in page
+    assert data.count("professionals", "last_name = 'Kernighan'") == 1
 
 
 def test_rf14_12_curatori_e_traduttori(browser, other_browser, data):
     browser.login("giulia.bianchi")
     book = data.book("Reti di calcolatori")
-    valli, ferri, gallo = data.curator("Giorgio Valli"), data.translator("Laura Ferri"), data.translator("Marco Gallo")
+    valli, ferri, gallo = data.professional("Valli", "Giorgio"), data.professional("Ferri", "Laura"), data.professional("Gallo", "Marco")
     html = browser.get(f"/libri/{book}/modifica").get_data(as_text=True)
     assert f'<input type="hidden" name="curator" value="{valli}">' in html
     assert f'<input type="hidden" name="translator" value="{gallo}">' in html
@@ -568,7 +589,7 @@ def test_rf14_12_curatori_e_traduttori(browser, other_browser, data):
     other_browser.login("admin")
     assert "Richiesta approvata" in page_text(other_browser.post(f"/richieste/{request}/approva"))
     assert "Curatore(i) — Traduttore(i) Laura Ferri, Marco Gallo Codice A014" in browser.text(f"/libri/{book}")
-    assert data.curator("Giorgio Valli") == valli  # still among the curators
+    assert data.professional("Valli", "Giorgio") == valli  # still among the professionals
 
 
 def test_rf16_1_eliminazione(browser, data):
@@ -629,9 +650,14 @@ def test_rf16_3_solo_contributori(browser, data):
 
 # --- RF-15: a new author added while a book is inserted or changed ---------------------------------------
 
-def new_author(client, **fields):
-    """The answer (JSON) of the window «Nuovo autore» of the book form."""
-    return client.post("/libri/autore-nuovo", {"last_name": "", "first_name": "", "birth_date": "", **fields}).get_json()
+HOMONYM = ("Esiste già un professionista con lo stesso nome e cognome: due professionisti omonimi devono avere "
+           "entrambi la data di nascita, e date diverse.")
+
+
+def new_person(client, **fields):
+    """The answer (JSON) of the window «Nuovo autore» («Nuovo curatore», «Nuovo traduttore») of the book form."""
+    return client.post("/libri/professionista-nuovo",
+                       {"last_name": "", "first_name": "", "birth_date": "", **fields}).get_json()
 
 
 def test_rf15_1_autore_nuovo(browser, other_browser, data):
@@ -639,7 +665,7 @@ def test_rf15_1_autore_nuovo(browser, other_browser, data):
     page = browser.text("/libri/nuovo")
     assert ("Autore(i) * + Nuovo autore Curatore(i) + Nuovo curatore Traduttore(i) + Nuovo traduttore Editore"
             in page)  # no explanation under the buttons, as asked by the user
-    answer = new_author(browser, last_name="Martin", first_name="Robert C.", birth_date="1952-12-05")
+    answer = new_person(browser, last_name="Martin", first_name="Robert C.", birth_date="1952-12-05")
     assert answer["option"]["label"] == "Martin, Robert C. (05/12/1952) · nuovo"
     form = data.new_book_form(title="Clean Code", author=[answer["option"]["id"]], edition="1", year="2008",
                               isbn="978-0-13-235088-4", publisher=data.publisher("Prentice Hall"),
@@ -650,83 +676,90 @@ def test_rf15_1_autore_nuovo(browser, other_browser, data):
     assert "Martin, Robert C. (05/12/1952) · nuovo" in page  # still among the authors of the form
     page = page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
     assert "Richiesta registrata: il libro «Clean Code» sarà inserito" in page
-    assert "Autore(i) Robert C. Martin (autore nuovo) Curatore(i) — Traduttore(i) —" in browser.text("/richieste/mie")
-    assert data.author("Martin", "Robert C.") is None  # only in the request, for now
-    assert "Martin" not in browser.text("/dati/autori")
+    assert ("Autore(i) Robert C. Martin (professionista nuovo) Curatore(i) — Traduttore(i) —"
+            in browser.text("/richieste/mie"))
+    assert data.professional("Martin", "Robert C.") is None  # only in the request, for now
+    assert "Martin" not in browser.text("/dati/professionisti")
     other_browser.login("admin")
-    assert "Autore(i) Robert C. Martin (autore nuovo)" in other_browser.text("/richieste")
+    assert "Autore(i) Robert C. Martin (professionista nuovo)" in other_browser.text("/richieste")
     page = page_text(other_browser.post(f"/richieste/{data.request_id('Clean Code')}/approva"))
     assert "Richiesta approvata: il libro «Clean Code» è stato inserito nel catalogo." in page
-    author = data.author("Martin", "Robert C.")
+    author = data.professional("Martin", "Robert C.")
     assert data.book_data(data.book("Clean Code"))["authors"] == [author]
-    assert data.value("SELECT birth_date FROM authors WHERE id = ?", author) == "1952-12-05"
+    assert data.value("SELECT birth_date FROM professionals WHERE id = ?", author) == "1952-12-05"
+    assert "Martin Robert C. 05/12/1952 1" in browser.text("/dati/professionisti")
 
 
 def test_rf15_2_autore_nuovo_non_corretto(browser, data):
     browser.login("giulia.bianchi")
-    assert new_author(browser) == {"errors": {"last_name": "Scrivi il cognome."}}
-    homonym = ("Esiste già un autore con lo stesso nome e cognome: due autori omonimi devono avere entrambi la data "
-               "di nascita, e date diverse.")
-    assert new_author(browser, last_name="Rossi", first_name="Mario") == {"errors": {"last_name": homonym}}
-    assert new_author(browser, last_name="Futuro", birth_date="2030-01-01") == \
+    assert new_person(browser) == {"errors": {"last_name": "Scrivi il cognome."}}
+    assert new_person(browser, last_name="Rossi", first_name="Mario") == {"errors": {"last_name": HOMONYM}}
+    assert new_person(browser, last_name="Futuro", birth_date="2030-01-01") == \
         {"errors": {"birth_date": "La data di nascita non può essere nel futuro."}}
-    # the new authors of the same book are checked also between them
-    hopper = new_author(browser, last_name="Hopper", first_name="Grace")["option"]["id"]
-    assert new_author(browser, last_name="Hopper", first_name="Grace", altro=[hopper]) == \
-        {"errors": {"last_name": homonym}}
+    # the new professionals of the same book are checked also between them
+    hopper = new_person(browser, last_name="Hopper", first_name="Grace")["option"]["id"]
+    assert new_person(browser, last_name="Hopper", first_name="Grace", birth_date="1906-12-09", altro=[hopper]) == \
+        {"errors": {"last_name": HOMONYM}}
+    # the same data are the same professional (for example in another role of the book): no error
+    assert new_person(browser, last_name="Hopper", first_name="Grace", altro=[hopper])["option"]["id"] == hopper
     # and again when the book is sent, also if the page was changed by hand
-    page = page_text(browser.post("/libri/nuovo", data.new_book_form(isbn="", author=[hopper, hopper])))
-    assert f"L'autore nuovo «Hopper, Grace» non è corretto: {homonym}" in page
+    dated = 'nuovo:{"birth_date": "1906-12-09", "first_name": "Grace", "last_name": "Hopper"}'
+    page = page_text(browser.post("/libri/nuovo", data.new_book_form(isbn="", author=[hopper, dated])))
+    assert f"Il professionista nuovo «Hopper, Grace» non è corretto: {HOMONYM}" in page
     page = page_text(browser.post("/libri/nuovo", data.new_book_form(isbn="", author=["nuovo:{non valido"])))
     assert "Scegli almeno un autore." in page
-    assert data.count("requests") == 7
+    # the same new professional twice counts once
+    browser.post("/libri/nuovo", {**data.new_book_form(title="Il libro di Grace", isbn="", author=[hopper, hopper]),
+                                  "azione": "conferma"})
+    assert data.request_data(data.request_id("Il libro di Grace"))["authors"] == [
+        {"last_name": "Hopper", "first_name": "Grace", "birth_date": None}]
+    assert data.count("requests") == 8
 
 
 def test_rf15_3_autore_simile(browser):
     browser.login("giulia.bianchi")
-    assert new_author(browser, last_name="knuth", first_name="donald e") == \
-        {"warning": "Esiste già un autore simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?"}
-    answer = new_author(browser, last_name="knuth", first_name="donald e", azione="prosegui")
+    assert new_person(browser, last_name="knuth", first_name="donald e") == \
+        {"warning": "Esiste già un professionista simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?"}
+    answer = new_person(browser, last_name="knuth", first_name="donald e", azione="prosegui")
     assert answer["option"]["label"] == "knuth, donald e · nuovo"
 
 
 def test_rf15_4_autore_nuovo_nella_modifica(browser, other_browser, data):
     browser.login("giulia.bianchi")
-    book, downey = data.book("Think Python"), data.author("Downey", "Allen B.")
-    elkner = new_author(browser, last_name="Elkner", first_name="Jeffrey")["option"]["id"]
+    book, downey = data.book("Think Python"), data.professional("Downey", "Allen B.")
+    elkner = new_person(browser, last_name="Elkner", first_name="Jeffrey")["option"]["id"]
     form = data.book_form(book, author=[downey, elkner])
     assert "Vuoi chiedere di modificare il libro «Think Python» (2015)?" in page_text(
         browser.post(f"/libri/{book}/modifica", form))
     browser.post(f"/libri/{book}/modifica", {**form, "azione": "conferma"})
     page = browser.text("/richieste/mie")
-    assert ("Dato Prima Dopo Autore(i) Allen B. Downey Allen B. Downey, Jeffrey Elkner (autore nuovo) "
+    assert ("Dato Prima Dopo Autore(i) Allen B. Downey Allen B. Downey, Jeffrey Elkner (professionista nuovo) "
             "Gli altri dati del libro non cambiano.") in page
     other_browser.login("admin")
     other_browser.post(f"/richieste/{data.request_id('Think Python')}/approva")
-    assert data.book_data(book)["authors"] == [downey, data.author("Elkner", "Jeffrey")]
+    assert data.book_data(book)["authors"] == [downey, data.professional("Elkner", "Jeffrey")]
 
 
 def test_rf15_5_autore_non_piu_corretto(browser, other_browser, data):
     browser.login("giulia.bianchi")
-    browser.post("/dati/autori/nuovo", {"last_name": "Hopper", "first_name": "Grace", "birth_date": "",
-                                        "azione": "conferma"})
+    browser.post("/dati/professionisti/nuovo", {"last_name": "Hopper", "first_name": "Grace", "birth_date": "",
+                                                "azione": "conferma"})
     other_browser.login("luca.neri")
-    hopper = new_author(other_browser, last_name="Hopper", first_name="Grace")["option"]["id"]
+    hopper = new_person(other_browser, last_name="Hopper", first_name="Grace")["option"]["id"]
     form = data.new_book_form(title="Il libro di Grace", isbn="", author=[hopper])
     other_browser.post("/libri/nuovo", {**form, "azione": "conferma"})
     browser.logout()
     browser.login("admin")
     browser.post(f"/richieste/{data.request_id('Hopper, Grace')}/approva")
     page = page_text(browser.post(f"/richieste/{data.request_id('Il libro di Grace')}/approva"))
-    assert ("La richiesta non può essere approvata perché i dati non sono più corretti: L'autore nuovo «Hopper, "
-            "Grace» non è corretto: Esiste già un autore con lo stesso nome e cognome") in page
-    assert data.book("Il libro di Grace") is None and data.count("authors", "last_name = 'Hopper'") == 1
+    assert ("La richiesta non può essere approvata perché i dati non sono più corretti: Il professionista nuovo "
+            "«Hopper, Grace» non è corretto: Esiste già un professionista con lo stesso nome e cognome") in page
+    assert data.book("Il libro di Grace") is None and data.count("professionals", "last_name = 'Hopper'") == 1
     assert data.request_id("Il libro di Grace") is not None  # still pending
 
 
 def test_rf15_solo_contributori(browser):
-    urls = ["/libri/autore-nuovo", "/libri/curatore-nuovo", "/libri/traduttore-nuovo", "/libri/editore-nuovo",
-            "/libri/locazione-nuova", "/libri/donatore-nuovo"]
+    urls = ["/libri/professionista-nuovo", "/libri/editore-nuovo", "/libri/locazione-nuova", "/libri/donatore-nuovo"]
     fields = {"last_name": "Hopper", "name": "Hoepli"}
     for url in urls:
         assert browser.post(url, fields, follow=False).status_code == 302, url
@@ -758,7 +791,7 @@ def test_rf15_6_editore_locazione_donatore_nuovi(browser, other_browser, data):
     donor = new_named(browser, "/libri/donatore-nuovo", "Associazione Amici della Biblioteca")["option"]
     assert [publisher["label"], location["label"], donor["label"]] == [
         "Hoepli · nuovo", "Sala lettura, scaffale C1 · nuova", "Associazione Amici della Biblioteca · nuovo"]
-    form = data.new_book_form(title="Programmare in Python", author=[data.author("Bianchi", "Anna")], edition="1",
+    form = data.new_book_form(title="Programmare in Python", author=[data.professional("Bianchi", "Anna")], edition="1",
                               year="2024", isbn="", language="italiano", publisher=publisher["id"],
                               location=location["id"], donor=donor["id"], tag=[data.tag("Python")],
                               period_first=[], period_last=[])
@@ -864,105 +897,137 @@ def test_rf15_10_dato_nuovo_non_piu_corretto(browser, other_browser, data):
 
 def test_rf15_11_curatore_e_traduttore_nuovi(browser, other_browser, data):
     browser.login("giulia.bianchi")
-    page = browser.text("/libri/nuovo")
+    response = browser.get("/libri/nuovo")
     # only the buttons, without explanations, as for the authors
-    assert "Curatore(i) + Nuovo curatore Traduttore(i) + Nuovo traduttore Editore, locazione" in page
-    curator = new_named(browser, "/libri/curatore-nuovo", "Carlo Fontana")["option"]
-    ferri = data.translator("Laura Ferri")
-    translator = new_named(browser, "/libri/traduttore-nuovo", "Teresa Galli", altro=[str(ferri)])["option"]
-    assert [curator["label"], translator["label"]] == ["Carlo Fontana · nuovo", "Teresa Galli · nuovo"]
+    assert "Curatore(i) + Nuovo curatore Traduttore(i) + Nuovo traduttore Editore, locazione" in page_text(response)
+    html = response.get_data(as_text=True)
+    for role, title, button in (("author", "Nuovo autore", "Aggiungi l&#39;autore"),
+                                ("curator", "Nuovo curatore", "Aggiungi il curatore"),
+                                ("translator", "Nuovo traduttore", "Aggiungi il traduttore")):
+        # the same window for the three roles: surname, name and birth date of a new professional
+        window = html[html.index(f'<dialog class="modal" id="new-{role}"'):]
+        window = window[:window.index("</dialog>")]
+        assert 'data-url="/libri/professionista-nuovo"' in window and f">{title}</h2>" in window, role
+        for field in ('name="last_name"', 'name="first_name"', 'name="birth_date"', f">{button}</button>"):
+            assert field in window, (role, field)
+    curator = new_person(browser, last_name="Fontana", first_name="Carlo")["option"]
+    ferri = data.professional("Ferri", "Laura")
+    translator = new_person(browser, last_name="Galli", first_name="Teresa", altro=[curator["id"]])["option"]
+    assert [curator["label"], translator["label"]] == ["Fontana, Carlo · nuovo", "Galli, Teresa · nuovo"]
     form = correct_book_form(data, curator=[curator["id"]], translator=[ferri, translator["id"]])
     response = browser.post("/libri/nuovo", form)
     assert "Vuoi chiedere di inserire il libro «Algoritmi e programmazione» (2020)?" in page_text(response)
     html = response.get_data(as_text=True)  # still among the curators and translators of the form
-    assert '<span class="chip-label">Carlo Fontana · nuovo</span>' in html
-    assert '<span class="chip-label">Laura Ferri</span>' in html
-    assert '<span class="chip-label">Teresa Galli · nuovo</span>' in html
+    assert '<span class="chip-label">Fontana, Carlo · nuovo</span>' in html
+    assert '<span class="chip-label">Ferri, Laura</span>' in html
+    assert '<span class="chip-label">Galli, Teresa · nuovo</span>' in html
     assert "Richiesta registrata" in page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
     page = browser.text("/richieste/mie")
-    assert ("Curatore(i) Carlo Fontana (curatore nuovo) Traduttore(i) Laura Ferri, Teresa Galli (traduttore nuovo)"
-            in page)
+    assert ("Curatore(i) Carlo Fontana (professionista nuovo) Traduttore(i) Laura Ferri, Teresa Galli (professionista "
+            "nuovo)") in page
     request = data.request_data(data.request_id("Algoritmi e programmazione"))
-    assert request["curators"] == [{"name": "Carlo Fontana"}]
-    assert request["translators"] == [ferri, {"name": "Teresa Galli"}]
+    assert request["curators"] == [{"last_name": "Fontana", "first_name": "Carlo", "birth_date": None}]
+    assert request["translators"] == [ferri, {"last_name": "Galli", "first_name": "Teresa", "birth_date": None}]
     # only in the request, for now
-    assert data.curator("Carlo Fontana") is None and "Fontana" not in browser.text("/dati/curatori")
-    assert data.translator("Teresa Galli") is None and "Galli" not in browser.text("/dati/traduttori")
+    assert data.professional("Fontana", "Carlo") is None and "Fontana" not in browser.text("/dati/professionisti")
+    assert data.professional("Galli", "Teresa") is None and "Galli" not in browser.text("/dati/professionisti")
 
     other_browser.login("admin")
-    assert "Curatore(i) Carlo Fontana (curatore nuovo)" in other_browser.text("/richieste")
+    assert "Curatore(i) Carlo Fontana (professionista nuovo)" in other_browser.text("/richieste")
     page = page_text(other_browser.post(f"/richieste/{data.request_id('Algoritmi e programmazione')}/approva"))
     assert "Richiesta approvata: il libro «Algoritmi e programmazione» è stato inserito nel catalogo." in page
     book = data.book_data(data.book("Algoritmi e programmazione"))
-    assert book["curators"] == [data.curator("Carlo Fontana")] and data.curator("Carlo Fontana") is not None
-    assert book["translators"] == sorted([ferri, data.translator("Teresa Galli")])
-    assert "Carlo Fontana 1" in browser.text("/dati/curatori")  # name and number of books
-    assert "Teresa Galli 1" in browser.text("/dati/traduttori")
+    assert book["curators"] == [data.professional("Fontana", "Carlo")] and data.professional("Fontana", "Carlo")
+    assert book["translators"] == sorted([ferri, data.professional("Galli", "Teresa")])
+    page = browser.text("/dati/professionisti")
+    assert "Fontana Carlo 1" in page and "Galli Teresa 1" in page  # name and number of books
 
     # the same in the change of a book
     java = data.book("Java. Fondamenti di programmazione")
-    translator = new_named(browser, "/libri/traduttore-nuovo", "Anna Neri")["option"]["id"]
+    translator = new_person(browser, last_name="Neri", first_name="Anna")["option"]["id"]
     form = data.book_form(java, translator=data.book_data(java)["translators"] + [translator])
     browser.post(f"/libri/{java}/modifica", {**form, "azione": "conferma"})
-    assert ("Traduttore(i) Laura Ferri, Marco Gallo Anna Neri (traduttore nuovo), Laura Ferri, Marco Gallo"
+    assert ("Traduttore(i) Laura Ferri, Marco Gallo Laura Ferri, Marco Gallo, Anna Neri (professionista nuovo)"
             in browser.text("/richieste/mie"))
     other_browser.post(f"/richieste/{data.request_id('Java. Fondamenti di programmazione')}/approva")
-    assert data.translator("Anna Neri") in data.book_data(java)["translators"]
+    assert data.professional("Neri", "Anna") in data.book_data(java)["translators"]
 
 
 def test_rf15_12_curatore_e_traduttore_non_corretti(browser, data):
     browser.login("giulia.bianchi")
-    assert new_named(browser, "/libri/curatore-nuovo", " ") == {"errors": {"name": "Scrivi il nome."}}
-    assert new_named(browser, "/libri/curatore-nuovo", "Giorgio Valli") == \
-        {"errors": {"name": "Esiste già un curatore con questo nome."}}
-    assert new_named(browser, "/libri/curatore-nuovo", "giorgio valli.") == \
-        {"warning": "Esiste già un curatore con un nome simile: «Giorgio Valli». Vuoi proseguire?"}
-    answer = new_named(browser, "/libri/curatore-nuovo", "giorgio valli.", azione="prosegui")
-    assert answer["option"]["label"] == "giorgio valli. · nuovo"
-    assert new_named(browser, "/libri/traduttore-nuovo", "Laura Ferri") == \
-        {"errors": {"name": "Esiste già un traduttore con questo nome."}}
-    # the new translators of the same book are checked also between them
-    galli = new_named(browser, "/libri/traduttore-nuovo", "Teresa Galli")["option"]["id"]
-    assert new_named(browser, "/libri/traduttore-nuovo", "Teresa Galli", altro=[galli]) == \
-        {"errors": {"name": "Esiste già un traduttore con questo nome."}}
-    assert new_named(browser, "/libri/traduttore-nuovo", "teresa  galli", altro=[galli]) == \
-        {"warning": "Esiste già un traduttore con un nome simile: «Teresa Galli». Vuoi proseguire?"}
+    assert new_person(browser, first_name="Giorgio") == {"errors": {"last_name": "Scrivi il cognome."}}
+    # Giorgio Valli is already among the professionals: it is enough to choose him
+    assert new_person(browser, last_name="Valli", first_name="Giorgio") == {"errors": {"last_name": HOMONYM}}
+    assert new_person(browser, last_name="valli", first_name="giorgio.") == \
+        {"warning": "Esiste già un professionista simile: «Valli, Giorgio». Vuoi proseguire?"}
+    answer = new_person(browser, last_name="valli", first_name="giorgio.", azione="prosegui")
+    assert answer["option"]["label"] == "valli, giorgio. · nuovo"
+    # the new professionals of the same book are checked also between them
+    galli = new_person(browser, last_name="Galli", first_name="Teresa")["option"]["id"]
+    assert new_person(browser, last_name="Galli", first_name="Teresa", birth_date="1970-02-01", altro=[galli]) == \
+        {"errors": {"last_name": HOMONYM}}
+    assert new_person(browser, last_name="galli", first_name="teresa", altro=[galli]) == \
+        {"warning": "Esiste già un professionista simile: «Galli, Teresa». Vuoi proseguire?"}
     # and again when the book is sent, also if the page was changed by hand
-    page = page_text(browser.post("/libri/nuovo", correct_book_form(data, translator=[galli, galli])))
+    dated = 'nuovo:{"birth_date": "1970-02-01", "first_name": "Teresa", "last_name": "Galli"}'
+    page = page_text(browser.post("/libri/nuovo", correct_book_form(data, translator=[galli, dated])))
     assert "Il libro non è corretto" in page
-    assert "Il traduttore nuovo «Teresa Galli» non è corretto: Esiste già un traduttore con questo nome." in page
-    form = correct_book_form(data, curator=['nuovo:{"name": "Giorgio Valli"}', "nuovo:{non valido"])
+    assert f"Il professionista nuovo «Galli, Teresa» non è corretto: {HOMONYM}" in page
+    form = correct_book_form(data, curator=['nuovo:{"last_name": "Valli", "first_name": "Giorgio"}',
+                                            "nuovo:{non valido"])
     page = page_text(browser.post("/libri/nuovo", form))
-    assert "Il curatore nuovo «Giorgio Valli» non è corretto: Esiste già un curatore con questo nome." in page
+    assert f"Il professionista nuovo «Valli, Giorgio» non è corretto: {HOMONYM}" in page
     page = page_text(browser.post("/libri/nuovo", correct_book_form(data, curator=["9999"])))
     assert "Un curatore scelto non esiste più: toglilo e sceglilo di nuovo." in page
+    page = page_text(browser.post("/libri/nuovo", correct_book_form(data, translator=["9999"])))
+    assert "Un traduttore scelto non esiste più: toglilo e sceglilo di nuovo." in page
     assert data.count("requests") == 7
 
 
 def test_rf15_13_curatore_nuovo_non_piu_corretto(browser, other_browser, data):
     browser.login("giulia.bianchi")
-    browser.post("/dati/curatori/nuovo", {"name": "Carlo Fontana", "azione": "conferma"})
+    browser.post("/dati/professionisti/nuovo", {"last_name": "Fontana", "first_name": "Carlo", "azione": "conferma"})
     browser.logout()
     browser.login("luca.neri")
-    curator = new_named(browser, "/libri/curatore-nuovo", "Carlo Fontana")["option"]["id"]
+    curator = new_person(browser, last_name="Fontana", first_name="Carlo")["option"]["id"]
     browser.post("/libri/nuovo", {**correct_book_form(data, curator=[curator]), "azione": "conferma"})
     other_browser.login("admin")
-    approved = other_browser.post(f"/richieste/{data.request_id('Carlo Fontana')}/approva")
-    assert "Richiesta approvata: il curatore «Carlo Fontana» è stato inserito." in page_text(approved)
+    approved = other_browser.post(f"/richieste/{data.request_id('Fontana, Carlo')}/approva")
+    assert "Richiesta approvata: il professionista «Fontana, Carlo» è stato inserito." in page_text(approved)
     page = page_text(other_browser.post(f"/richieste/{data.request_id('Algoritmi e programmazione')}/approva"))
-    assert ("La richiesta non può essere approvata perché i dati non sono più corretti: Il curatore nuovo «Carlo "
-            "Fontana» non è corretto: Esiste già un curatore con questo nome.") in page
-    assert data.book("Algoritmi e programmazione") is None and data.count("curators", "name = 'Carlo Fontana'") == 1
+    assert ("La richiesta non può essere approvata perché i dati non sono più corretti: Il professionista nuovo "
+            f"«Fontana, Carlo» non è corretto: {HOMONYM}") in page
+    assert data.book("Algoritmi e programmazione") is None
+    assert data.count("professionals", "last_name = 'Fontana'") == 1
     assert data.request_id("Algoritmi e programmazione") is not None  # still pending
 
+
+def test_rf15_14_professionista_nuovo_in_due_ruoli(browser, other_browser, data):
+    """RF-15: the new datum is a professional, that can be an author and also a translator of the same book."""
+    browser.login("giulia.bianchi")
+    neri = new_person(browser, last_name="Neri", first_name="Anna")["option"]
+    # written again in the window of another role, it is recognized as the same professional (no warning)
+    assert new_person(browser, last_name="Neri", first_name="Anna", altro=[neri["id"]]) == {"option": neri}
+    form = correct_book_form(data, author=[neri["id"]], translator=[neri["id"]])
+    response = browser.post("/libri/nuovo", form)
+    html = response.get_data(as_text=True)
+    # in the form sent again the new professional can be chosen in every role, also where it is not chosen yet
+    assert html.count(r'"label": "Neri, Anna \u00b7 nuovo"') == 3  # in JSON the dot is written \u00b7
+    assert "Richiesta registrata" in page_text(browser.post("/libri/nuovo", {**form, "azione": "conferma"}))
+    other_browser.login("admin")
+    other_browser.post(f"/richieste/{data.request_id('Algoritmi e programmazione')}/approva")
+    book = data.book_data(data.book("Algoritmi e programmazione"))
+    neri_id = data.professional("Neri", "Anna")
+    assert data.count("professionals", "last_name = 'Neri'") == 1
+    assert book["authors"] == [neri_id] and book["translators"] == [neri_id] and book["curators"] == []
 
 
 def test_rf13_16_curatori_e_traduttori_nei_duplicati(browser, data):
     """Curators and translators count for the possible duplicates, like the authors (asked by the user)."""
     browser.login("giulia.bianchi")
-    ferri, gallo, valli = data.translator("Laura Ferri"), data.translator("Marco Gallo"), data.curator("Giorgio Valli")
-    form = data.new_book_form(title="Il linguaggio C", author=[data.author("Kernighan", "Brian W."),
-                                                               data.author("Ritchie", "Dennis M.")],
+    ferri, gallo, valli = data.professional("Ferri", "Laura"), data.professional("Gallo", "Marco"), data.professional("Valli", "Giorgio")
+    form = data.new_book_form(title="Il linguaggio C", author=[data.professional("Kernighan", "Brian W."),
+                                                               data.professional("Ritchie", "Dennis M.")],
                               edition="2", year="2004", isbn="", language="italiano", publisher=data.publisher("Pearson"),
                               location=data.location("Sala lettura, scaffale B2"), tag=[data.tag("C")],
                               translator=[ferri], period_first=[], period_last=[])
@@ -976,7 +1041,8 @@ def test_rf13_16_curatori_e_traduttori_nei_duplicati(browser, data):
         ({"translator": [gallo], "curator": [valli], "edition": "1", "year": "1989"}, None),
         ({"edition": "1", "year": "1989"},
          ", diverso solo per l'edizione e l'anno di pubblicazione. Vuoi proseguire con l'inserimento?"),
-        ({"translator": ['nuovo:{"name": "Teresa Galli"}']},  # a new translator is different from all the others
+        ({"translator": ['nuovo:{"birth_date": null, "first_name": "Teresa", "last_name": "Galli"}']},
+         # a new translator is different from all the others
          ", diverso solo per i traduttori. Vuoi proseguire con l'inserimento?"),
     ]
     for changes, end in cases:

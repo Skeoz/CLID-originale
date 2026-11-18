@@ -4,7 +4,7 @@ from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template
 from clid import books, catalog, change_requests, entities, rules, tags
 from clid.db import get_db, transaction
 from clid.views.helpers import ask, confirm_box, form_step, role_required, similar_warning
-from clid.views.public import book_detail, book_options, selected_books_url
+from clid.views.public import book_detail, book_option, book_options, selected_books_url
 
 bp = Blueprint("books", __name__)
 
@@ -14,16 +14,15 @@ NOT_CORRECT = "Il libro non è corretto: correggi i dati segnalati."
 def _render_form(values, book_id=None, errors=None, alert=None, warning=None, confirm=None):
     db = get_db()
     hierarchy = tags.load(db)
-    original = db.execute("SELECT id, title, year FROM books WHERE id = ?", (values["original"],)).fetchone()
     options = [option for option in book_options(db) if option["id"] != book_id]
+    # authors, curators and translators are chosen among all the professionals, and the new ones of the book
+    people = [books.person_option(person) for person in entities.list_professionals(db)]
     return render_template(
         "book_form.html", values=values, book_id=book_id, errors=errors or {}, alert=alert, warning=warning,
         confirm=confirm, forest=hierarchy.forest(), tag_info=hierarchy.tags,
-        chosen_authors=books.author_options(db, values["authors"]), new_options=books.new_named_options(values),
-        chosen_curators=books.named_options(db, "curator", values["curators"]),
-        chosen_translators=books.named_options(db, "translator", values["translators"]),
-        curators=entities.list_named(db, "curator"), translators=entities.list_named(db, "translator"),
-        original=original, authors=entities.list_authors(db), book_options=options,
+        people=people + books.new_people_options(values), new_options=books.new_named_options(values),
+        chosen={key: books.people_options(db, values[key]) for key in books.PEOPLE},
+        original=book_option(db, values["original"]), book_options=options,
         publishers=entities.list_named(db, "publisher"), donors=entities.list_named(db, "donor"),
         locations=entities.list_named(db, "location"), years=rules.academic_year_choices(),
         current_academic_year=rules.current_academic_year(), languages=rules.LANGUAGES, formats=rules.FORMATS)
@@ -55,40 +54,39 @@ def new_book():
     return redirect(url_for("books.new_book"))  # an empty form, to insert another book
 
 
-@bp.route("/libri/autore-nuovo", methods=["POST"])
+@bp.route("/libri/professionista-nuovo", methods=["POST"])
 @role_required("contributore")
-def check_new_author():
-    """RF-15: the data of a new author, written in the window «Nuovo autore» of the book form, checked as in
-    RF-17; the other new authors of the same book are sent as "altro". The answer (JSON) has the errors, or
-    the warning about similar authors, or the author to add to the book ("option")."""
+def check_new_professional():
+    """RF-15: the data of a new professional, written in the window «Nuovo autore» («Nuovo curatore», «Nuovo
+    traduttore») of the book form, checked as in RF-17; the other new professionals of the same book, in any role,
+    are sent as "altro" (the same data are the same professional). The answer (JSON) has the errors, or the
+    warning about similar professionals, or the professional to add to the book ("option")."""
     db = get_db()
-    others = [author for author in books.parse_authors(request.form.getlist("altro")) if isinstance(author, dict)]
-    data, errors = entities.validate_author(db, entities.author_values(request.form), others=others)
+    others = [person for person in books.parse_people(request.form.getlist("altro")) if isinstance(person, dict)]
+    data, errors = entities.validate_professional(db, entities.professional_values(request.form), others=others)
     if errors:
         return jsonify(errors=errors)
-    similar = [entities.author_label(a) for a in entities.similar_authors(db, data, others=others)]
-    if similar and form_step() != "prosegui":
-        return jsonify(warning=similar_warning("Esiste già un autore simile", "Esistono già autori simili", similar))
-    return jsonify(option=books.new_author_option(data))
+    similar = [entities.professional_label(person)
+               for person in entities.similar_professionals(db, data, others=others)]
+    if similar and data not in others and form_step() != "prosegui":
+        return jsonify(warning=similar_warning("Esiste già un professionista simile",
+                                               "Esistono già professionisti simili", similar))
+    return jsonify(option=books.new_person_option(data))
 
 
-@bp.route("/libri/curatore-nuovo", methods=["POST"], defaults={"kind": "curator"})
-@bp.route("/libri/traduttore-nuovo", methods=["POST"], defaults={"kind": "translator"})
 @bp.route("/libri/editore-nuovo", methods=["POST"], defaults={"kind": "publisher"})
 @bp.route("/libri/donatore-nuovo", methods=["POST"], defaults={"kind": "donor"})
 @bp.route("/libri/locazione-nuova", methods=["POST"], defaults={"kind": "location"})
 @role_required("contributore")
 def check_new_named(kind):
-    """RF-15: a new curator, translator, publisher, donor or location, written in its window of the book form,
-    checked as in RF-20, RF-23 and RF-26; the other new curators (or translators) of the same book are sent as
-    "altro". The answer (JSON) has the errors, or the warning about similar names, or the item to choose in the
-    book ("option")."""
+    """RF-15: a new publisher, donor or location, written in its window of the book form, checked as in RF-20,
+    RF-23 and RF-26. The answer (JSON) has the errors, or the warning about similar names, or the item to choose
+    in the book ("option")."""
     db = get_db()
-    others = [item for item in books.parse_named_list(request.form.getlist("altro")) if isinstance(item, dict)]
-    data, errors = entities.validate_named(db, kind, {"name": request.form.get("name", "")}, others=others)
+    data, errors = entities.validate_named(db, kind, {"name": request.form.get("name", "")})
     if errors:
         return jsonify(errors=errors)
-    similar = [item["name"] for item in entities.similar_named(db, kind, data["name"], others=others)]
+    similar = [item["name"] for item in entities.similar_named(db, kind, data["name"])]
     if similar and form_step() != "prosegui":
         return jsonify(warning=similar_warning(*entities.SIMILAR[kind], similar))
     return jsonify(option=books.new_named_option(kind, data))
