@@ -71,8 +71,8 @@ Un foglio Excel con una riga per libro e, nella prima riga, i nomi di queste col
 - **Codice**;
 - **Titolo**;
 - **Autore(i)**: nell'ordine, separati da punto e virgola, ognuno nella forma "Cognome, Nome" oppure "Cognome", seguita, se l'autore ha la data di nascita, dalla data tra parentesi nella forma GG/MM/AAAA;
-- **Curatore(i)**: i nomi, separati da punto e virgola;
-- **Traduttore(i)**: i nomi, separati da punto e virgola;
+- **Curatore(i)**: separati da punto e virgola, ognuno nella stessa forma di Autore(i);
+- **Traduttore(i)**: separati da punto e virgola, ognuno nella stessa forma di Autore(i);
 - **Edizione**;
 - **Anno di pubblicazione**;
 - **Anno di scrittura**;
@@ -83,7 +83,7 @@ Un foglio Excel con una riga per libro e, nella prima riga, i nomi di queste col
 - **Locazione**;
 - **Argomenti**: i tag di tipo argomento, separati da punto e virgola;
 - **Tipi di istruzione**: i tag di tipo tipo di istruzione, separati da punto e virgola;
-- **Traduzione di**: l'ISBN del libro di cui è la traduzione;
+- **Traduzione di**: il codice e il titolo del libro di cui è la traduzione, nella forma "A001 - Titolo";
 - **Anni accademici di utilizzo**: i periodi, separati da punto e virgola, ognuno nella forma AAAA/AA oppure AAAA/AA-AAAA/AA;
 - **Donatore**;
 - **Note**.
@@ -94,19 +94,16 @@ Una riga di un foglio Excel dei libri è **corretta** se:
 - il libro è corretto;
 - il libro indicato in "Traduzione di", se c'è, è nel catalogo;
 - i tag già esistenti della colonna Argomenti sono di tipo argomento e quelli della colonna Tipi di istruzione sono di tipo tipo di istruzione;
-- gli autori, curatori, traduttori, editori, donatori e locazioni da aggiungere sono corretti;
+- i professionisti, gli editori, i donatori e le locazioni da aggiungere sono corretti;
 - dopo l'aggiunta dei tag la gerarchia dei tag è ben formata.
 
-### 2.3 Autori, curatori, traduttori, editori, donatori e locazioni
+### 2.3 Professionisti, editori, donatori e locazioni
 
-**Autore corretto**  
-Un autore è **corretto** se, per ogni altro autore con lo stesso nome e lo stesso cognome, entrambi hanno la data di nascita e le due date sono diverse.
+**Professionisti**  
+Gli autori, i curatori e i traduttori dei libri sono scelti tra gli stessi **professionisti**: per esempio, un professionista può essere autore di un libro e traduttore di un altro.
 
-**Curatore corretto**  
-Un curatore è **corretto** se nessun altro curatore ha lo stesso nome.
-
-**Traduttore corretto**  
-Un traduttore è **corretto** se nessun altro traduttore ha lo stesso nome.
+**Professionista corretto**  
+Un professionista è **corretto** se, per ogni altro professionista con lo stesso nome e lo stesso cognome, entrambi hanno la data di nascita e le due date sono diverse.
 
 **Editore corretto**  
 Un editore è **corretto** se nessun altro editore ha lo stesso nome.
@@ -118,7 +115,7 @@ Un donatore è **corretto** se nessun altro donatore ha lo stesso nome.
 Una locazione è **corretta** se nessun'altra locazione ha lo stesso nome.
 
 **Nomi simili**  
-Due nomi sono **simili** se sono uguali ignorando maiuscole e minuscole, accenti, spazi e punteggiatura. Due autori sono simili se hanno cognomi simili e nomi simili, oppure cognomi simili ed entrambi nessun nome.
+Due nomi sono **simili** se sono uguali ignorando maiuscole e minuscole, accenti, spazi e punteggiatura. Due professionisti sono simili se hanno cognomi simili e nomi simili, oppure cognomi simili ed entrambi nessun nome.
 
 ### 2.4 Tag
 
@@ -147,7 +144,7 @@ Tag senza super-tag presenti all'installazione:
 ### 2.5 Richieste
 
 **Richiesta in attesa**  
-Ogni inserimento, modifica o eliminazione di libri, autori, curatori, traduttori, editori, donatori, locazioni e tag chiesta da un contributore diventa una **richiesta in attesa**, e viene eseguita solo quando l'amministratore approva la richiesta.
+Ogni inserimento, modifica o eliminazione di libri, professionisti, editori, donatori, locazioni e tag chiesta da un contributore diventa una **richiesta in attesa**, e viene eseguita solo quando l'amministratore approva la richiesta.
 
 **Richiesta conclusa**  
 Una richiesta è **conclusa** quando l'amministratore l'ha approvata o rifiutata.
@@ -174,7 +171,7 @@ Chiunque può vedere tutti i dati di un libro selezionato o del libro in evidenz
 Chiunque può vedere tutti i libri, con una ricerca senza condizioni: i libri selezionati diventano tutti i libri.
 
 **RF-06 Ricerca per testo**  
-Chiunque può cercare un testo: i libri selezionati diventano tutti i libri che lo contengono, senza distinguere maiuscole e minuscole, nel codice, nel titolo, nel nome o cognome di un autore, nel nome di un curatore o di un traduttore, nell'edizione, nell'anno di pubblicazione, nell'anno di scrittura, nella locazione, nell'editore, nell'ISBN, nel titolo del libro di cui sono la traduzione, nel donatore o nelle note.
+Chiunque può cercare un testo: i libri selezionati diventano tutti i libri che lo contengono, senza distinguere maiuscole e minuscole, nel codice, nel titolo, nel nome o cognome di un autore, di un curatore o di un traduttore, nell'edizione, nell'anno di pubblicazione, nell'anno di scrittura, nella locazione, nell'editore, nell'ISBN, nel titolo del libro di cui sono la traduzione, nel donatore o nelle note.
 
 **RF-07 Ricerca per tag**  
 Chiunque può cercare indicando tag richiesti e tag vietati: i libri selezionati diventano tutti i libri che rientrano in tutti i tag richiesti e in nessun tag vietato.
@@ -196,10 +193,10 @@ Chiunque, dopo una ricerca, può tornare alla pagina iniziale.
 Chiunque può ordinare i libri selezionati, in ordine crescente o decrescente, per titolo, autori (cognome del primo autore), anno di pubblicazione o editore.
 
 **RF-11 Esportare in Excel**  
-Chiunque può esportare tutti i libri selezionati, nel loro ordine, in un foglio Excel dei libri.
+Chiunque può esportare tutti i libri selezionati in un foglio Excel dei libri, a sua scelta nel loro ordine oppure in ordine di codice.
 
 **RF-12 Esportare in PDF**  
-Chiunque può esportare tutti i libri selezionati, nel loro ordine e con tutti i loro dati, in un file PDF.
+Chiunque può esportare tutti i libri selezionati, con tutti i loro dati, in un file PDF, a sua scelta nel loro ordine oppure in ordine di codice. Il libro di cui un libro è la traduzione è indicato con il codice e il titolo.
 
 ### 3.3 Libri
 
@@ -210,21 +207,21 @@ Un contributore può chiedere di inserire un libro, con autori, curatori, tradut
 Un contributore può chiedere di modificare tutti i dati di un libro, con autori, curatori, traduttori, editore, donatore, locazione, tag e libro di cui è la traduzione scelti tra quelli presenti; autori, curatori, traduttori, editore, donatore e locazione possono essere anche nuovi. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se il libro modificato è un possibile duplicato di un altro libro, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
 **RF-15 Aggiungere dati nuovi a un libro**  
-Mentre chiede di inserire o modificare un libro, un contributore può aggiungere un autore, un curatore, un traduttore, un editore, un donatore o una locazione che non è presente, senza interrompere l'inserimento o la modifica del libro. Se i dati sono corretti, il dato nuovo diventa uno degli autori, dei curatori o dei traduttori, l'editore, il donatore o la locazione del libro; altrimenti l'applicazione rifiuta l'aggiunta e chiede di correggere i dati. Se esiste un autore simile, o un curatore, un traduttore, un editore, un donatore o una locazione con un nome simile, l'applicazione lo segnala e chiede se proseguire. Il dato nuovo fa parte della stessa richiesta in attesa del libro e viene inserito solo se la richiesta è approvata.
+Mentre chiede di inserire o modificare un libro, un contributore può aggiungere un professionista, un editore, un donatore o una locazione che non è presente, senza interrompere l'inserimento o la modifica del libro. Se i dati sono corretti, il dato nuovo diventa uno degli autori, dei curatori o dei traduttori, l'editore, il donatore o la locazione del libro; altrimenti l'applicazione rifiuta l'aggiunta e chiede di correggere i dati. Se esiste un professionista simile, o un editore, un donatore o una locazione con un nome simile, l'applicazione lo segnala e chiede se proseguire. Il dato nuovo fa parte della stessa richiesta in attesa del libro e viene inserito solo se la richiesta è approvata.
 
 **RF-16 Eliminare un libro**  
 Un contributore può chiedere di eliminare un libro. Se nessun altro libro è la traduzione del libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
-### 3.4 Autori
+### 3.4 Professionisti
 
-**RF-17 Inserire un autore**  
-Un contributore può chiedere di inserire un autore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un autore simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+**RF-17 Inserire un professionista**  
+Un contributore può chiedere di inserire un professionista. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un professionista simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-18 Modificare un autore**  
-Un contributore può chiedere di modificare il nome, il cognome e la data di nascita di un autore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro autore simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+**RF-18 Modificare un professionista**  
+Un contributore può chiedere di modificare il nome, il cognome e la data di nascita di un professionista. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro professionista simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-19 Eliminare un autore**  
-Un contributore può chiedere di eliminare un autore. Se l'autore non è autore di nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
+**RF-19 Eliminare un professionista**  
+Un contributore può chiedere di eliminare un professionista. Se il professionista non è autore, curatore o traduttore di nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
 ### 3.5 Editori
 
@@ -237,16 +234,16 @@ Un contributore può chiedere di modificare il nome di un editore. Se i dati mod
 **RF-22 Eliminare un editore**  
 Un contributore può chiedere di eliminare un editore. Se l'editore non è editore di nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
-### 3.6 Donatori, curatori e traduttori
+### 3.6 Donatori
 
-**RF-23 Inserire un donatore, un curatore o un traduttore**  
-Un contributore può chiedere di inserire un donatore, un curatore o un traduttore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste, rispettivamente, un donatore, un curatore o un traduttore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+**RF-23 Inserire un donatore**  
+Un contributore può chiedere di inserire un donatore. Se i dati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un donatore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-24 Modificare un donatore, un curatore o un traduttore**  
-Un contributore può chiedere di modificare il nome di un donatore, di un curatore o di un traduttore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste, rispettivamente, un altro donatore, curatore o traduttore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
+**RF-24 Modificare un donatore**  
+Un contributore può chiedere di modificare il nome di un donatore. Se i dati modificati sono corretti, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione e chiede di correggere i dati. Se esiste un altro donatore con un nome simile, prima della conferma l'applicazione lo segnala e chiede se proseguire.
 
-**RF-25 Eliminare un donatore, un curatore o un traduttore**  
-Un contributore può chiedere di eliminare un donatore, un curatore o un traduttore. Se non è, rispettivamente, donatore, curatore o traduttore di nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
+**RF-25 Eliminare un donatore**  
+Un contributore può chiedere di eliminare un donatore. Se il donatore non ha donato nessun libro, l'applicazione chiede conferma e registra la richiesta in attesa; altrimenti rifiuta l'operazione.
 
 ### 3.7 Locazioni
 
@@ -299,7 +296,7 @@ L'amministratore può rifiutare una richiesta in attesa, con un messaggio facolt
 ### 3.10 Import da Excel
 
 **RF-36 Importare libri da Excel**  
-L'amministratore può importare libri da un foglio Excel dei libri. L'applicazione chiede conferma e importa le righe nell'ordine del foglio, senza richieste in attesa. Per ogni riga corretta, aggiunge il libro e gli autori, curatori, traduttori, editori, donatori, locazioni e tag che non esistono ancora; un autore esiste già se c'è un autore con lo stesso nome, cognome e data di nascita; un tag aggiunto prende il tipo della sua colonna e non ha super-tag. Una riga non corretta non aggiunge niente. Alla fine l'applicazione mostra un resoconto con i libri importati, le righe non importate con il motivo e i libri importati che sono un possibile duplicato.
+L'amministratore può importare libri da un foglio Excel dei libri. L'applicazione chiede conferma e importa le righe nell'ordine del foglio, senza richieste in attesa. Per ogni riga corretta, aggiunge il libro e i professionisti, gli editori, i donatori, le locazioni e i tag che non esistono ancora; un professionista esiste già se c'è un professionista con lo stesso nome, cognome e data di nascita; un tag aggiunto prende il tipo della sua colonna e non ha super-tag. Una riga non corretta non aggiunge niente. Alla fine l'applicazione mostra un resoconto con i libri importati, le righe non importate con il motivo e i libri importati che sono un possibile duplicato.
 
 ### 3.11 Utenti e password
 
@@ -339,4 +336,7 @@ Ogni operazione che va a buon fine mostra un messaggio di conferma.
 
 **RNF-03**  
 Nell'interfaccia e nelle esportazioni gli autori, i curatori e i traduttori di un libro si chiamano Autore(i), Curatore(i) e Traduttore(i).
+
+**RNF-04**  
+L'applicazione mostra una riga con il nome di chi l'ha creata, lo strumento con cui è stata sviluppata e la versione attuale.
 

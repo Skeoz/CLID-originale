@@ -17,8 +17,9 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 
 ## Il dominio (riassunto — i dettagli sono in `documentazione/Input/Requisiti/requisiti.md`)
 - Un libro ha: codice (unico, per esempio A001), titolo, autore(i), curatore(i)
-  e traduttore(i) (facoltativi, anche più di uno, solo il nome, senza ordine),
-  edizione, anno di pubblicazione, anno di
+  e traduttore(i) (facoltativi, anche più di uno, senza ordine); autori,
+  curatori e traduttori sono scelti tra gli stessi professionisti, con nome, cognome
+  e data di nascita facoltativa; edizione, anno di pubblicazione, anno di
   scrittura (facoltativo), editore, tag (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
   che scuola si può usare), locazione (dove si trova), traduzione di (un altro
   libro), anni accademici di utilizzo, donatore (chi lo ha donato alla biblioteca).
@@ -27,7 +28,7 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Il catalogo si consulta **senza login**: il **visitatore** (non ha un account)
   consulta, cerca, filtra, ordina, esporta e vede il dettaglio dei libri.
 - Ruoli degli utenti (servono il login): **contributore** (inserisce, modifica ed
-  elimina libri, autori, curatori, traduttori, editori, donatori e locazioni;
+  elimina libri, professionisti, editori, donatori e locazioni;
   aggiunge tag),
   **amministratore** (uno solo: gestisce i contributori; rinomina, sposta ed
   elimina i tag; non gestisce i libri).

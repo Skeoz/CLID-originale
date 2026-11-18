@@ -41,11 +41,9 @@
 
 **Altri dati**
 
-- Due autori con lo stesso nome e lo stesso cognome hanno entrambi la data di
-  nascita, e le due date sono diverse.
+- Due professionisti con lo stesso nome e lo stesso cognome hanno entrambi la
+  data di nascita, e le due date sono diverse.
 - Tutti i donatori hanno nomi diversi.
-- Tutti i curatori hanno nomi diversi.
-- Tutti i traduttori hanno nomi diversi.
 - Tutte le locazioni hanno nomi diversi.
 - Tra le locazioni ci sono sempre le locazioni speciali "non presente al
   momento" e "Archivio digitale", che non si possono rinominare né eliminare.
