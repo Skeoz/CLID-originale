@@ -2,12 +2,12 @@
 
 Diario ricostruito a posteriori da queste fonti:
 
-- la storia di git dal commit `5a204ba` (29/10/2026) al commit `bc5ed04`
-  (16/11/2026), più le modifiche del 16/11 non ancora salvate in un commit;
-- il registro dei prompt in `documentazione/registro-prompt/` (8 sessioni,
-  37 prompt);
-- per le chat non registrate del 13/11 e del 16/11, le conversazioni salvate
-  da Claude Code sul computer;
+- la storia di git dal commit `5a204ba` (29/10/2026) al commit `47fddbb`
+  (18/11/2026);
+- il registro dei prompt in `documentazione/registro-prompt/` (9 sessioni,
+  40 prompt);
+- per le chat non registrate del 13/11, 16/11, 17/11 e 18/11, le
+  conversazioni salvate da Claude Code sul computer;
 - le differenze di `documentazione/Input/Requisiti/requisiti.md` tra il tag
   `v0-inizio-sviluppo` («Requisiti prima dello sviluppo», posto sul commit
   `5a204ba`) e la versione attuale.
@@ -38,7 +38,9 @@ Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
 | 09/11/2026 | `bb477842` | 5 | `cbae49f`, `72835d8`, `4c31790` | 229 |
 | 11/11/2026 | `ce8f990c` | 5 | `1942a5e`, `cce61ef`, `fc0a88c` | 239 |
 | 13/11/2026 | `ce811573` (e `3f93f226`, `3d8aa2ab`, non registrate) | 2 (+4) | `1c2a1bf`, `4f3d704` | 243 |
-| 16/11/2026 | `ad35585d` (e `595804e1`, non registrata) | 3 (+5) | `bc5ed04` e modifiche successive non ancora salvate in un commit | 276 |
+| 16/11/2026 | `ad35585d` (e `595804e1`, non registrata) | 3 (+5) | `bc5ed04`, `f710a40` | 276 |
+| 17/11/2026 | nessuna (`1e46858b`, non registrata) | — (+4) | `fbfaf8f` | 276 |
+| 18/11/2026 | `061fa572` (e `595804e1`, non registrata) | 3 (+4) | `4d25b81`, `47fddbb` | 291 |
 
 ---
 
@@ -629,7 +631,7 @@ conversazione salvata da Claude Code), usata per i documenti; sessione
 `2026-11-16_1449_ad35585d` «Curatori, traduttori e pop-up Informazioni»
 (14:49 → 16:15, 3 prompt), usata per lo sviluppo. Le due chat sono andate
 avanti in parallelo. Commit `bc5ed04` (14:46: requisiti, class diagram e
-`CLAUDE.md`); il resto non è ancora in un commit.
+`CLAUDE.md`) e `f710a40` (16:33: codice e documenti).
 
 **Cosa ho chiesto: i documenti (chat non registrata)**
 1. **(14:24)** Aggiungere a requisiti e class diagram, senza ancora
@@ -715,6 +717,161 @@ registrata).
   quella sul pop-up delle informazioni, che c'era solo in `CLAUDE.md`) e di
   togliere da `stato-sviluppo.md` la nota che indicava la maiuscola di «Non
   presente al momento» come differenza dai requisiti, che ora la usano.
+- Ho poi fatto togliere da `stato-sviluppo.md` i rimandi alle istruzioni del
+  README che non ci sono più, e mi sono fatto dare il comando per creare lo
+  zip con `make_zip.py`.
+
+---
+
+## 17 novembre 2026 — LEGGIMI.md aggiornato e le domande della professoressa
+
+**Fonti:** la sessione in cui è stato aggiornato questo diario (non
+registrata), commit `fbfaf8f` (14:16); chat `1e46858b` (16:37 → 16:42,
+4 prompt, non registrata: letta dalla conversazione salvata da Claude Code).
+
+**Cosa ho chiesto**
+1. Controllare che `CLAUDE.md` e `CLAUDE-prove.md` fossero allineati. Lo
+   erano: oltre al riassunto del dominio e alle «Scelte confermate», le
+   differenze erano quelle volute fin dall'inizio, cioè niente tecnologie,
+   file e pubblicazione del sito realizzato in `CLAUDE-prove.md`. In
+   `CLAUDE.md` ho fatto aggiungere curatori e traduttori al ruolo del
+   contributore; in `CLAUDE-prove.md` la riga sui mockup dice ora che sono
+   superati e che prima di usarli va letto `LEGGIMI.md`.
+2. Aggiornare `LEGGIMI.md` dei mockup, che non parlava di niente di quanto
+   fatto dopo il 09/11: codice del libro, curatore(i) e traduttore(i), nomi
+   Autore(i), Curatore(i), Traduttore(i), bottone «i», «Ricerca per testo» una
+   sola volta. Claude ha controllato sul codice com'era l'applicazione e sulle
+   immagini dei mockup 02 e 03 cosa mostravano (commit `fbfaf8f`).
+3. **(16:37, chat non registrata)** Le domande della professoressa: come
+   viene gestita l'evoluzione dei dati nel database? Il database con i dati
+   vecchi era sul server o in locale? Claude ha spiegato che l'applicazione
+   aggiorna da sola il database a ogni avvio, aggiungendo solo quello che
+   manca, in un'unica operazione che si può ripetere senza danni e con un
+   test automatico per ogni modifica; e che i database sono due e
+   indipendenti, uno sul computer e uno su PythonAnywhere, perché lo zip
+   caricato sul server non contiene il database. Poi, su mia richiesta, ha
+   preparato una risposta breve e informale da scrivere su Teams e ha spiegato
+   perché i database sono due: uno per sviluppare e provare, l'altro per il
+   sito pubblicato, separati apposta.
+
+**Errori e correzioni**
+- *Verifica sul server mai fatta:* rispondendo alle domande della
+  professoressa, Claude ha detto con onestà che l'aggiornamento automatico era
+  stato provato solo con i test e su copie del database del computer: per il
+  database del sito i documenti dicono «va verificato a mano», ma né il diario
+  né i test registrano questa verifica. Mi ha suggerito come controllarla sul
+  sito prima di rispondere.
+
+---
+
+## 18 novembre 2026 — Professionisti, esportazioni e riga in fondo
+
+**Fonti:** il seguito della chat `595804e1` (13:17 → 13:51, 4 prompt, non
+registrata), usata per i documenti; sessione `2026-11-18_1355_061fa572`
+«Professionisti, esportazioni e footer» (13:55 → 15:12, 3 prompt), usata per
+lo sviluppo; commit `4d25b81` (13:52: requisiti, class diagram e `CLAUDE.md`)
+e `47fddbb` (15:13: codice e documenti).
+
+**Cosa ho chiesto: i documenti (chat non registrata)**
+1. **(13:17)** Definire curatori e traduttori come gli autori (nome, cognome e
+   data di nascita facoltativa), presi con gli autori da un unico elenco, e
+   aggiungere un requisito per una riga con chi ha creato l'applicazione, lo
+   strumento con cui è stata sviluppata e la versione, senza dire come
+   appare. Solo documenti, KISS e solo testo, poi rigenerare immagine e PDF.
+   Claude ha introdotto le «persone» e RNF-04; RF-23…RF-25 sono tornati a
+   riguardare solo i donatori.
+2. **(13:26)** Aggiornare il riassunto del dominio in `CLAUDE.md`; il nome
+   «persona» non mi convinceva. Claude ha spiegato che sarebbe diventato il
+   nome di una scheda di «Gestione Dati» e ha proposto alternative.
+3. **(13:36)** Chiamarli «professionisti» e sistemare il class diagram, che nel
+   PDF risultava allungato. Poi due modifiche alle esportazioni: scegliere se
+   esportare nell'ordine della lista o in ordine di codice, e correggere il
+   problema dell'Excel con le traduzioni (vedi sotto).
+4. **(13:51)** Preparare il prompt per la chat di sviluppo, breve e senza
+   termini tecnici.
+
+**Cosa ho chiesto: lo sviluppo (sessione registrata)**
+1. **(13:55)** Con il prompt preparato, indicando la versione 1.3. Claude ha:
+   - fatto un'unica scheda «Professionisti» in «Gestione Dati»; nel modulo del
+     libro le tre caselle propongono tutti i professionisti e i tre bottoni
+     «+ Nuovo …» aprono la stessa finestra;
+   - messo accanto alle esportazioni la scelta «nell'ordine della lista» / «in
+     ordine di codice»; il PDF scrive sotto il titolo l'ordine usato;
+   - scritto «Traduzione di» come «A002 - The C Programming Language» in Excel
+     e nel PDF e, per coerenza, anche nel dettaglio, nelle richieste e nella
+     ricerca; l'import riconosce il libro originale dal codice;
+   - aggiunto in fondo a ogni pagina «Creata da Andrea · Sviluppata con Claude
+     Code · Versione 1.3», non nelle esportazioni.
+
+   I curatori e i traduttori già salvati (solo con il nome) diventano
+   professionisti con una regola che Claude mi ha dichiarato: se c'è una
+   virgola, prima viene il cognome; altrimenti l'ultima parola è il cognome;
+   un nome uguale a un professionista già presente diventa quel
+   professionista. Limite dichiarato: un cognome di più parole scritto senza
+   virgola («Maria De Luca») va corretto a mano. Prima di aggiornare il sito
+   Claude ha consigliato una copia del suo database, perché questo
+   aggiornamento non si può annullare. 288 test; il database vero non è
+   cambiato (Claude ne ha salvato l'impronta all'inizio, come chiede la regola
+   22).
+2. **(14:56)** Con quattro screenshot ho accettato il lavoro e chiesto:
+   riquadro «Professionisti» nella ricerca per condizioni (Claude l'ha
+   cambiato anche nel modulo del libro, per coerenza); una riga di
+   spiegazione nella scheda «Professionisti»; nel pop-up delle informazioni,
+   che autori, curatori e traduttori si scelgono dall'elenco «Professionisti»;
+   in fondo alla pagina «Applicazione creata da Peri Andrea». Test UI-15…UI-18;
+   291 test. Claude ha proposto tre regole per `CLAUDE.md`.
+3. **(15:11)** Ho accettato il lavoro, lasciando in attesa le regole.
+
+**Errori e correzioni**
+- *Il problema dell'esportazione in Excel:* fin dal primo giorno la
+  definizione del «Foglio Excel dei libri» nei requisiti diceva che la colonna
+  «Traduzione di» contiene l'ISBN del libro originale, e l'applicazione faceva
+  esattamente questo. Ma l'ISBN è facoltativo: se il libro originale non
+  l'aveva, la cella restava vuota e il legame di traduzione si perdeva nel
+  foglio, e reimportando quel foglio il libro non risultava più una
+  traduzione. Il PDF, invece, mostrava il titolo del libro originale, quindi
+  le due esportazioni non erano nemmeno coerenti tra loro. Me ne sono accorto
+  io e l'ho fatto correggere prima nei requisiti (codice e titolo, «A001 -
+  Titolo», in Excel e nel PDF; import dal codice) e poi nell'applicazione. Era
+  un difetto dei requisiti, non del codice: i test, ricavati dai requisiti,
+  seguivano la stessa regola e non potevano accorgersene (ricavato). Un foglio
+  esportato prima del 18/11, con l'ISBN in quella colonna, all'import dà ora un
+  messaggio che spiega cosa scrivere.
+- *Curatori e traduttori, avanti e indietro:* il 16/11 avevo deciso che fossero
+  come i donatori, con il solo nome; il 18/11 sono diventati come gli autori.
+  Le fonti non dicono perché ho cambiato idea. La conseguenza è stata la
+  conversione dei dati già salvati, con il limite dei cognomi di più parole.
+- *Class diagram allungato:* nel PDF del class diagram l'immagine era
+  allargata (proporzioni 1,48 invece di 1,33), perché lo stile di stampa la
+  forzava a tutta larghezza. L'ho notato io; Claude l'ha corretto.
+- *PDF dei requisiti:* con RNF-04 il testo non entrava più in 9 pagine e
+  l'ultima conteneva solo «e la versione attuale.». Claude ha fatto in modo che
+  un requisito non sia mai diviso tra due pagine.
+- *Errori trovati e corretti da Claude durante lo sviluppo:* un messaggio
+  sulle locazioni cambiato per sbaglio e rimesso com'era; il modulo delle
+  esportazioni ricopiava anche dei parametri speciali dell'indirizzo, trovato
+  da un test di sicurezza e corretto; un suggerimento troppo lungo nella
+  casella «È la traduzione di», visto nel controllo visivo e rimesso com'era.
+- *Database del computer:* prima del secondo prompt era già cambiato, perché
+  avevo avviato l'applicazione e all'avvio si era aggiornato ai
+  professionisti. Claude l'ha controllato su una copia: l'aggiornamento era
+  corretto.
+- *Link salvati:* un link a una ricerca per curatore o traduttore fatta prima
+  dell'aggiornamento può indicare un altro professionista, perché curatori e
+  traduttori hanno ricevuto numeri nuovi. Claude l'ha dichiarato come limite.
+- *Regole per CLAUDE.md:* tre proposte, aggiunte dopo la sessione (vedi
+  sotto).
+
+### Dopo la sessione
+
+**Fonti:** la sessione in cui è stato aggiornato questo diario (non
+registrata).
+
+- Ho chiesto di aggiornare il diario, compreso il problema dell'Excel, e di
+  aggiungere a `CLAUDE.md` le tre regole proposte il 18/11: il riquadro
+  «Professionisti» (sezione «Interfaccia»), la conversione dei dati che
+  avevano solo un nome (regola 17), la riga in fondo con «Peri Andrea» e la
+  versione decisa da me (nuova regola 23).
 
 ---
 
@@ -833,7 +990,7 @@ Modifiche scritte da Claude con il mio consenso esplicito (prompt delle
     *Motivo:* le fonti non lo dicono; i prompt chiedono solo di cambiare il
     nome.
 
-### 16 novembre 2026 (commit `bc5ed04` e modifiche non ancora salvate)
+### 16 novembre 2026 (commit `bc5ed04` e `f710a40`)
 
 17. **Curatore(i) e traduttore(i) (nuovi):** dati facoltativi del libro, anche
     più di uno, con il solo nome. Nuove definizioni di curatore e traduttore
@@ -853,13 +1010,43 @@ Modifiche scritte da Claude con il mio consenso esplicito (prompt delle
     richiesta (prompt delle 14:24); che sia un pop-up aperto dal bottone «i» è
     scritto in `CLAUDE.md`, non nei requisiti, per mia scelta.
 20. **Possibili duplicati anche con curatori e traduttori** (prompt delle
-    15:50, non ancora in un commit): nel primo caso servono anche gli stessi
+    15:50, commit `f710a40`): nel primo caso servono anche gli stessi
     curatori e traduttori, nel secondo sono tra i dati che possono essere
     diversi. *Motivo:* ho rifiutato la scelta di Claude di lasciarli fuori.
 21. **«Non presente al momento» con la maiuscola** nella definizione di «libro
-    corretto», in RF-27 e in RF-28 (prompt delle 16:19, non ancora in un
-    commit). Il class diagram resta con la minuscola, per mia scelta.
+    corretto», in RF-27 e in RF-28 (prompt delle 16:19, commit `f710a40`). Il
+    class diagram resta con la minuscola, per mia scelta.
     *Motivo:* le fonti non lo dicono; il prompt chiede solo la maiuscola.
+
+### 18 novembre 2026 (commit `4d25b81`)
+
+22. **Professionisti:** autori, curatori e traduttori si scelgono tutti da un
+    unico elenco di professionisti, con nome (facoltativo), cognome e data di
+    nascita (facoltativa). «Autore corretto» diventa «Professionista
+    corretto», con la stessa regola; spariscono le definizioni di curatore e
+    traduttore corretti. RF-17…RF-19 diventano «Inserire / Modificare /
+    Eliminare un professionista» (sezione 3.4 «Professionisti»); RF-23…RF-25
+    tornano a riguardare solo i donatori; nel foglio Excel curatori e
+    traduttori hanno la stessa forma degli autori; cambiano di conseguenza
+    RF-06, RF-15, RF-36 e le richieste in attesa. Modificato anche il class
+    diagram, con la classe Professionista. *Motivo:* mia richiesta (prompt delle
+    13:17): curatori e traduttori come gli autori e un elenco unico; il nome
+    «professionisti» al posto di «persone» (prompt delle 13:36). Perché si sia
+    tornati indietro rispetto alla decisione del 16/11 non è scritto nelle
+    fonti.
+23. **Esportazioni con scelta dell'ordine** (RF-11, RF-12): nell'ordine della
+    lista oppure in ordine di codice. *Motivo:* mia richiesta (prompt delle
+    13:36).
+24. **«Traduzione di» con codice e titolo:** nel foglio Excel il libro
+    originale si indica nella forma «A001 - Titolo» invece che con l'ISBN, e
+    anche RF-12 dice che nel PDF si indica con codice e titolo. *Motivo:*
+    l'ISBN è facoltativo, quindi nel foglio Excel il legame di traduzione si
+    perdeva per i libri originali senza ISBN (vedi il 18/11); la regola
+    sull'ISBN era nei requisiti fin dal primo giorno.
+25. **RNF-04 (nuovo):** l'applicazione mostra una riga con chi l'ha creata, lo
+    strumento con cui è stata sviluppata e la versione attuale. *Motivo:* mia
+    richiesta (prompt delle 13:17); il testo della riga (Peri Andrea, Claude
+    Code, versione 1.3) l'ho dato nel prompt di sviluppo, non nei requisiti.
 
 ### Proposta non diventata una correzione
 

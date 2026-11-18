@@ -88,6 +88,9 @@ Valgono anche dove i mockup mostrano altro.
   compare una sola volta: il riepilogo a sinistra, a tutta larghezza. Il
   riquadro a destra per cercare un testo c'è solo dopo una ricerca per tag,
   per condizioni o «Tutti i libri».
+- Autori, curatori e traduttori si scelgono dall'elenco «Professionisti»; il
+  riquadro che li raggruppa, nei moduli e nella ricerca, si chiama
+  «Professionisti».
 
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
@@ -179,7 +182,11 @@ Regole:
     cambiati senza dirlo all'utente. Se il dato nuovo è obbligatorio, i dati
     già salvati lo ricevono da soli all'aggiornamento, con una regola semplice
     (per esempio in ordine di inserimento), e Claude dice all'utente quale
-    regola ha usato.
+    regola ha usato. Quando dati che avevano solo un nome diventano dati con
+    più parti (per esempio cognome e nome), Claude li converte con una regola
+    semplice, la scrive in stato-sviluppo.md, la dice all'utente con i casi da
+    correggere a mano, e prova l'aggiornamento con un database della versione
+    precedente che contenga anche richieste in attesa.
 18. Browser: i test che provano le pagine nel browser girano in Edge, Chrome
     e Firefox; una modifica è finita solo se passano in tutti e tre.
 19. Controllo visivo: per le modifiche che si vedono (schermate, PDF, Excel),
@@ -200,3 +207,6 @@ Regole:
     database e i file della cartella codice/instance, ma lavorano sempre su
     copie temporanee. Prima di dire che il lavoro è finito, Claude controlla
     che dopo i test quel database non sia cambiato.
+23. Riga in fondo alle pagine: ha il nome «Peri Andrea» e la versione
+    dell'applicazione. Claude non cambia la versione da solo: la decide
+    l'utente.
