@@ -51,7 +51,7 @@ classDiagram
         contributore
         amministratore
     }
-    class Professionista {
+    class Persona {
         nome : String [0..1]
         cognome : String
         data di nascita : Date [0..1]
@@ -81,9 +81,9 @@ classDiagram
     Tag <|-- Argomento
     Tag <|-- TipoDiIstruzione
 
-    Libro "libri scritti *" -- "autore(i) 1..* {ordinati}" Professionista
-    Libro "libri curati *" -- "curatore(i) *" Professionista
-    Libro "libri tradotti *" -- "traduttore(i) *" Professionista
+    Libro "libri scritti *" -- "autore(i) 1..* {ordinati}" Persona
+    Libro "libri curati *" -- "curatore(i) *" Persona
+    Libro "libri tradotti *" -- "traduttore(i) *" Persona
     Libro "libri *" -- "editore 1" Editore
     Libro "libri *" -- "donatore 0..1" Donatore
     Libro "libri *" -- "locazione 1" Locazione

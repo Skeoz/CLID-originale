@@ -41,8 +41,8 @@
 
 **Altri dati**
 
-- Due professionisti con lo stesso nome e lo stesso cognome hanno entrambi la
-  data di nascita, e le due date sono diverse.
+- Due persone con lo stesso nome e lo stesso cognome hanno entrambe la data di
+  nascita, e le due date sono diverse.
 - Tutti i donatori hanno nomi diversi.
 - Tutte le locazioni hanno nomi diversi.
 - Tra le locazioni ci sono sempre le locazioni speciali "non presente al

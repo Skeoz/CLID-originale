@@ -18,7 +18,7 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 ## Il dominio (riassunto — i dettagli sono in `documentazione/Input/Requisiti/requisiti.md`)
 - Un libro ha: codice (unico, per esempio A001), titolo, autore(i), curatore(i)
   e traduttore(i) (facoltativi, anche più di uno, senza ordine); autori,
-  curatori e traduttori sono scelti tra gli stessi professionisti, con nome, cognome
+  curatori e traduttori sono scelti tra le stesse persone, con nome, cognome
   e data di nascita facoltativa; edizione, anno di pubblicazione, anno di
   scrittura (facoltativo), editore, tag (argomenti come programmazione, basi di dati…, e tipi di istruzione, cioè in
   che scuola si può usare), locazione (dove si trova), traduzione di (un altro
@@ -28,7 +28,7 @@ sviluppo viene fatto con Claude Code e documentato per la tesi.
 - Il catalogo si consulta **senza login**: il **visitatore** (non ha un account)
   consulta, cerca, filtra, ordina, esporta e vede il dettaglio dei libri.
 - Ruoli degli utenti (servono il login): **contributore** (inserisce, modifica ed
-  elimina libri, professionisti, editori, donatori e locazioni;
+  elimina libri, persone, editori, donatori e locazioni;
   aggiunge tag),
   **amministratore** (uno solo: gestisce i contributori; rinomina, sposta ed
   elimina i tag; non gestisce i libri).
@@ -88,9 +88,9 @@ Valgono anche dove i mockup mostrano altro.
   compare una sola volta: il riepilogo a sinistra, a tutta larghezza. Il
   riquadro a destra per cercare un testo c'è solo dopo una ricerca per tag,
   per condizioni o «Tutti i libri».
-- Autori, curatori e traduttori si scelgono dall'elenco «Professionisti»; il
+- Autori, curatori e traduttori si scelgono dall'elenco «Persone»; il
   riquadro che li raggruppa, nei moduli e nella ricerca, si chiama
-  «Professionisti».
+  «Persone».
 
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
