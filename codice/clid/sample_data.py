@@ -1,17 +1,18 @@
 """Sample data, the same as in the mockups: to try the application and for the automated tests."""
 import json
 import secrets
+from datetime import date, datetime, timedelta
 
 from openpyxl import Workbook
 
-from clid import books, users
+from clid import books, clock, users
 from clid.db import transaction
 from clid.exporting import COLUMNS
 
 SAMPLE_PASSWORD = "Prova.2026"
 CONTRIBUTORS = [("giulia.bianchi", True), ("luca.neri", True), ("sara.gialli", True), ("marco.verdi", False)]
 
-PROFESSIONALS = [  # surname, name, birth date: the authors, then the curators and translators
+PEOPLE = [  # surname, name, birth date: the authors, then the curators and translators
     ("Knuth", "Donald E.", "1938-01-10"), ("Kernighan", "Brian W.", None), ("Ritchie", "Dennis M.", None),
     ("Pike", "Rob", None), ("Cormen", "Thomas H.", None), ("Leiserson", "Charles E.", None),
     ("Rivest", "Ronald L.", None), ("Stein", "Clifford", None), ("Crockford", "Douglas", None),
@@ -117,8 +118,8 @@ def load(db):
                 "VALUES (?, ?, ?, 'contributore', ?, ?)",
                 (username, f"{username}@example.it", users.hash_password(SAMPLE_PASSWORD), int(active),
                  secrets.token_hex(16))).lastrowid
-        db.executemany("INSERT INTO professionals (last_name, first_name, birth_date) VALUES (?, ?, ?)",
-                       PROFESSIONALS)
+        db.executemany("INSERT INTO people (last_name, first_name, birth_date) VALUES (?, ?, ?)",
+                       PEOPLE)
         for table, names in (("publishers", PUBLISHERS), ("donors", DONORS), ("locations", LOCATIONS)):
             db.executemany(f"INSERT INTO {table} (name) VALUES (?)", [(name,) for name in names])
         for name, kind, _ in SUB_TAGS:
@@ -127,7 +128,7 @@ def load(db):
         for name, _, parents in SUB_TAGS:
             db.executemany("INSERT INTO tag_parents (tag_id, parent_id) VALUES (?, ?)",
                            [(tag_ids[name], tag_ids[parent]) for parent in parents])
-        people = {(row["last_name"], row["first_name"]): row["id"] for row in db.execute("SELECT * FROM professionals")}
+        people = {(row["last_name"], row["first_name"]): row["id"] for row in db.execute("SELECT * FROM people")}
         publishers, donors, locations = _ids(db, "publishers"), _ids(db, "donors"), _ids(db, "locations")
         book_ids = {}
         for number, book in enumerate(BOOKS, start=1):
@@ -148,7 +149,18 @@ def load(db):
         _requests(db, user_ids, book_ids, tag_ids, publishers, donors, locations)
 
 
+# The day of the mockups: the dates of the sample requests are those of the mockups if the sample data are loaded on
+# this day; on another day they move by the same number of days, so that no concluded request is older than a month
+# (RF-32: it would be deleted).
+MOCKUP_DAY = date(2026, 10, 27)
+
+
+def _moved(moment, days):
+    return None if moment is None else (datetime.fromisoformat(moment) + timedelta(days=days)).isoformat()
+
+
 def _requests(db, user_ids, book_ids, tag_ids, publishers, donors, locations):
+    days = (clock.today() - MOCKUP_DAY).days
     rows = [  # user, created at, operation, entity, target, name, data, status, concluded at, message
         ("giulia.bianchi", "2026-10-24T16:05:00", "edit", "book", book_ids["Il linguaggio C"], "Il linguaggio C",
          {"location": locations["Sala lettura, scaffale B3"], "periods": [[2019, 2022], [2024, 2025]]},
@@ -171,8 +183,8 @@ def _requests(db, user_ids, book_ids, tag_ids, publishers, donors, locations):
     for user, created, operation, entity, target, name, data, status, concluded, message in rows:
         db.execute("INSERT INTO requests (user_id, created_at, operation, entity, target_id, name, data, status, "
                    "concluded_at, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                   (user_ids[user], created, operation, entity, target, name, json.dumps(data), status,
-                    concluded, message))
+                   (user_ids[user], _moved(created, days), operation, entity, target, name, json.dumps(data), status,
+                    _moved(concluded, days), message))
 
 
 # --- Example file for the import (acceptance test RF-36.1) -------------------------------------

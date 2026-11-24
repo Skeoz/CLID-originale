@@ -1,64 +1,64 @@
-"""Professionals, publishers, donors and locations (section 2.3, RF-17..RF-28).
-The authors, curators and translators of the books are chosen among the same professionals."""
+"""People, publishers, donors and locations (section 2.3, RF-17..RF-28).
+The authors, curators and translators of the books are chosen among the same people."""
 from clid import clock
 from clid.text import clean_line, format_date, parse_date, similar_key, sort_key
 
-# --- Professionals ------------------------------------------------------------------------
+# --- People ------------------------------------------------------------------------
 
-# The roles of a professional in the books: {key in the data of a book: table of the links}.
+# The roles of a person in the books: {key in the data of a book: table of the links}.
 ROLES = {"authors": "book_authors", "curators": "book_curators", "translators": "book_translators"}
 _ROLE_WORDS = {"authors": "autore", "curators": "curatore", "translators": "traduttore"}
 
 
-def professional_name(person):
+def person_name(person):
     """"Knuth, Donald E." (surname first, as in lists and in the Excel sheet)."""
     if person["first_name"]:
         return f"{person['last_name']}, {person['first_name']}"
     return person["last_name"]
 
 
-def professional_label(person):
+def person_label(person):
     """Name with the birth date, to tell homonyms apart: "Rossi, Mario (12/03/1960)"."""
     if person["birth_date"]:
-        return f"{professional_name(person)} ({format_date(person['birth_date'])})"
-    return professional_name(person)
+        return f"{person_name(person)} ({format_date(person['birth_date'])})"
+    return person_name(person)
 
 
-def professional_full_name(person):
+def person_full_name(person):
     """"Donald E. Knuth" (as on the cover)."""
     return " ".join(part for part in (person["first_name"], person["last_name"]) if part)
 
 
-def professional_order(person):
+def person_order(person):
     """Alphabetical order: surname, name, birth date."""
     return sort_key(person["last_name"]), sort_key(person["first_name"]), person["birth_date"] or ""
 
 
-def list_professionals(db):
-    """All the professionals, each with the number of books where they are author, curator or translator."""
+def list_people(db):
+    """All the people, each with the number of books where they are author, curator or translator."""
     rows = db.execute(
-        "SELECT p.*, (SELECT COUNT(*) FROM (SELECT book_id FROM book_authors WHERE professional_id = p.id "
-        "UNION SELECT book_id FROM book_curators WHERE professional_id = p.id "
-        "UNION SELECT book_id FROM book_translators WHERE professional_id = p.id)) AS books "
-        "FROM professionals p").fetchall()
-    return sorted(rows, key=professional_order)
+        "SELECT p.*, (SELECT COUNT(*) FROM (SELECT book_id FROM book_authors WHERE person_id = p.id "
+        "UNION SELECT book_id FROM book_curators WHERE person_id = p.id "
+        "UNION SELECT book_id FROM book_translators WHERE person_id = p.id)) AS books "
+        "FROM people p").fetchall()
+    return sorted(rows, key=person_order)
 
 
-def get_professional(db, professional_id):
-    return db.execute("SELECT * FROM professionals WHERE id = ?", (professional_id,)).fetchone()
+def get_person(db, person_id):
+    return db.execute("SELECT * FROM people WHERE id = ?", (person_id,)).fetchone()
 
 
-def professional_values(form):
+def person_values(form):
     return {key: form.get(key, "") for key in ("last_name", "first_name", "birth_date")}
 
 
-def professional_data(person):
+def person_data(person):
     return {"last_name": person["last_name"], "first_name": person["first_name"],
             "birth_date": person["birth_date"]}
 
 
-def clean_professional(values):
-    """(data, errors) of the fields of a professional, without looking at the other professionals."""
+def clean_person(values):
+    """(data, errors) of the fields of a person, without looking at the other people."""
     last_name = clean_line(values.get("last_name"))
     first_name = clean_line(values.get("first_name")) or None
     typed_date = clean_line(values.get("birth_date"))
@@ -77,30 +77,30 @@ def clean_professional(values):
     return {"last_name": last_name, "first_name": first_name, "birth_date": birth_date}, errors
 
 
-def validate_professional(db, values, professional_id=None, others=()):
-    """(data, errors) of a professional; correct if every homonym has a different birth date (RF-17, RF-18).
-    `others` are the other new professionals of the same book (RF-15), that will be inserted with it; one with
-    the same data is the same professional (in another role of the book), not a homonym."""
-    data, errors = clean_professional(values)
+def validate_person(db, values, person_id=None, others=()):
+    """(data, errors) of a person; correct if every homonym has a different birth date (RF-17, RF-18).
+    `others` are the other new people of the same book (RF-15), that will be inserted with it; one with
+    the same data is the same person (in another role of the book), not a homonym."""
+    data, errors = clean_person(values)
     if not errors:
         same_name = (data["last_name"], data["first_name"] or "")
         homonyms = [row["birth_date"] for row in db.execute(
-            "SELECT birth_date FROM professionals WHERE last_name = ? AND COALESCE(first_name, '') = ? "
-            "AND id IS NOT ?", (*same_name, professional_id))]
+            "SELECT birth_date FROM people WHERE last_name = ? AND COALESCE(first_name, '') = ? "
+            "AND id IS NOT ?", (*same_name, person_id))]
         homonyms += [other["birth_date"] for other in others
                      if (other["last_name"], other["first_name"] or "") == same_name and other != data]
         birth_date = data["birth_date"]
         if any(not (birth_date and other and other != birth_date) for other in homonyms):
-            errors["last_name"] = ("Esiste già un professionista con lo stesso nome e cognome: due professionisti "
-                                   "omonimi devono avere entrambi la data di nascita, e date diverse.")
+            errors["last_name"] = ("Esiste già una persona con lo stesso nome e cognome: due persone "
+                                   "omonime devono avere entrambe la data di nascita, e date diverse.")
     return data, errors
 
 
-def similar_professionals(db, data, professional_id=None, others=()):
-    """Professionals with similar surnames and similar names (or both without a name), also among `others`
-    (but not the same new professional: see validate_professional)."""
+def similar_people(db, data, person_id=None, others=()):
+    """People with similar surnames and similar names (or both without a name), also among `others`
+    (but not the same new person: see validate_person)."""
     last_key, first_key = similar_key(data["last_name"]), similar_key(data["first_name"] or "")
-    candidates = list(db.execute("SELECT * FROM professionals WHERE id IS NOT ?", (professional_id,)))
+    candidates = list(db.execute("SELECT * FROM people WHERE id IS NOT ?", (person_id,)))
     candidates += [other for other in others if other != data]
     return [person for person in candidates
             if similar_key(person["last_name"]) == last_key and similar_key(person["first_name"] or "") == first_key]
@@ -115,34 +115,34 @@ def _join(words):
     return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} e {words[-1]}"
 
 
-def professional_delete_error(db, person):
-    """RF-19: a professional can be deleted only if no book has them as author, curator or translator."""
+def person_delete_error(db, person):
+    """RF-19: a person can be deleted only if no book has them as author, curator or translator."""
     roles = []
     for key, table in ROLES.items():
-        books = db.execute(f"SELECT COUNT(*) FROM {table} WHERE professional_id = ?", (person["id"],)).fetchone()[0]
+        books = db.execute(f"SELECT COUNT(*) FROM {table} WHERE person_id = ?", (person["id"],)).fetchone()[0]
         if books:
             roles.append(f"{_ROLE_WORDS[key]} di {_count(books)}")
     if not roles:
         return None
-    return f"Il professionista «{professional_name(person)}» non può essere eliminato: è {_join(roles)}."
+    return f"La persona «{person_name(person)}» non può essere eliminata: è {_join(roles)}."
 
 
-def insert_professional(db, data):
-    return db.execute("INSERT INTO professionals (last_name, first_name, birth_date) VALUES (?, ?, ?)",
+def insert_person(db, data):
+    return db.execute("INSERT INTO people (last_name, first_name, birth_date) VALUES (?, ?, ?)",
                       (data["last_name"], data["first_name"], data["birth_date"])).lastrowid
 
 
-def update_professional(db, professional_id, data):
-    db.execute("UPDATE professionals SET last_name = ?, first_name = ?, birth_date = ? WHERE id = ?",
-               (data["last_name"], data["first_name"], data["birth_date"], professional_id))
+def update_person(db, person_id, data):
+    db.execute("UPDATE people SET last_name = ?, first_name = ?, birth_date = ? WHERE id = ?",
+               (data["last_name"], data["first_name"], data["birth_date"], person_id))
 
 
-def delete_professional(db, professional_id):
-    db.execute("DELETE FROM professionals WHERE id = ?", (professional_id,))
+def delete_person(db, person_id):
+    db.execute("DELETE FROM people WHERE id = ?", (person_id,))
 
 
-def professional_from_name(name):
-    """The professional of a curator or translator of version 1.2, that had only a name (upgrade of the
+def person_from_name(name):
+    """The person of a curator or translator of version 1.2, that had only a name (upgrade of the
     database): "Cognome, Nome" if the name has a comma, otherwise the last word is the surname and the words
     before it are the name; a name of one word is only the surname. There is no birth date."""
     name = clean_line(name)

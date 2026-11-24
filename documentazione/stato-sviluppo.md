@@ -7,7 +7,7 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti: RF-01…RF-44, RT-01…RT-04, RNF-01…RNF-04, compresi i requisiti del 18/11/2026 (accettati dall'utente il 18/11/2026): professionisti (autori, curatori e traduttori scelti tra gli stessi professionisti: sezione 2.3, RF-15, RF-17…RF-19, RF-36), esportazioni nell'ordine della lista o in ordine di codice (RF-11, RF-12), «Traduzione di» con il codice e il titolo nel foglio Excel, nel PDF e nell'import (sezione 2.2, RF-12, RF-36), riga con chi ha creato l'applicazione, lo strumento e la versione (RNF-04), RF-23…RF-25 solo per i donatori, e le modifiche all'interfaccia chieste dopo la prova dei professionisti (riquadro «Professionisti», UI-15; riga di spiegazione nella scheda «Professionisti», UI-16; professionisti nella finestra delle informazioni, UI-17; «Applicazione creata da Peri Andrea» nella riga in fondo, UI-18), accettate il 18/11/2026; inoltre i curatori e i traduttori del libro e i nomi «Autore(i)», «Curatore(i)», «Traduttore(i)» (requisiti del 16/11/2026), le informazioni sull'applicazione nella finestra del bottone «i» nella riga del menu (RF-44, UI-13), l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi; curatori e traduttori contano come gli autori), la locazione speciale «Non presente al momento» scritta con la maiuscola (UI-14), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «Non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
+| Sviluppati e accettati | tutti: RF-01…RF-44, RT-01…RT-04, RNF-01…RNF-04, compresi i requisiti del 24/11/2026 (accettati dall'utente il 24/11/2026): autori, curatori e traduttori scelti tra le persone (sezione 2.3, RF-15, RF-17…RF-19, RF-36; prima si chiamavano «professionisti»), tag nuovo nel modulo del libro (RF-13, RF-14, RF-15), eliminazione di tutte le richieste concluse ed eliminazione automatica dopo un mese (RF-32), versione 1.4 nella riga in fondo (RNF-04); i requisiti del 18/11/2026 (accettati dall'utente il 18/11/2026): professionisti (autori, curatori e traduttori scelti tra gli stessi professionisti: sezione 2.3, RF-15, RF-17…RF-19, RF-36), esportazioni nell'ordine della lista o in ordine di codice (RF-11, RF-12), «Traduzione di» con il codice e il titolo nel foglio Excel, nel PDF e nell'import (sezione 2.2, RF-12, RF-36), riga con chi ha creato l'applicazione, lo strumento e la versione (RNF-04), RF-23…RF-25 solo per i donatori, e le modifiche all'interfaccia chieste dopo la prova dei professionisti (riquadro «Professionisti», UI-15; riga di spiegazione nella scheda «Professionisti», UI-16; professionisti nella finestra delle informazioni, UI-17; «Applicazione creata da Peri Andrea» nella riga in fondo, UI-18), accettate il 18/11/2026; inoltre i curatori e i traduttori del libro e i nomi «Autore(i)», «Curatore(i)», «Traduttore(i)» (requisiti del 16/11/2026), le informazioni sull'applicazione nella finestra del bottone «i» nella riga del menu (RF-44, UI-13), l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi; curatori e traduttori contano come gli autori), la locazione speciale «Non presente al momento» scritta con la maiuscola (UI-14), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «Non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
 | In corso | nessuno |
 | Da sviluppare | nessuno |
 
@@ -18,10 +18,10 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 | Accesso | RF-01 | «Accedi», menu dell'account («Esci») |
 | Consultazione | RF-02…RF-10 | pagina iniziale (con il libro in evidenza scelto a caso), «Tutti i libri», «Ricerca per condizioni» (anche «Curatore(i) comprende» e «Traduttore(i) comprende»), «Libri selezionati», dettaglio del libro (con Curatore(i) e Traduttore(i)) |
 | Esportazione | RF-11, RF-12 | «Esporta in Excel», «Esporta in PDF» nei libri selezionati, con accanto la scelta «nell'ordine della lista» / «in ordine di codice» (con le colonne e le righe Curatore(i) e Traduttore(i)) |
-| Libri | RF-13…RF-16 | «Inserisci libro» (con il codice proposto); «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo curatore», «+ Nuovo traduttore» (tutti per un professionista nuovo), «+ Nuovo editore», «+ Nuova locazione» e «+ Nuovo donatore» nel modulo del libro |
-| Professionisti, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati», schede Professionisti, Editori, Donatori, Locazioni (le locazioni speciali «Non presente al momento» e «Archivio digitale» non hanno «Modifica» né «Elimina») |
+| Libri | RF-13…RF-16 | «Inserisci libro» (con il codice proposto); «Modifica» ed «Elimina» nel dettaglio del libro; «+ Nuovo autore», «+ Nuovo curatore», «+ Nuovo traduttore» (tutti per una persona nuova), «+ Nuovo editore», «+ Nuova locazione», «+ Nuovo donatore» e «+ Nuovo tag» nel modulo del libro |
+| Persone, editori, donatori, locazioni | RF-17…RF-28 | «Gestione Dati», schede Persone, Editori, Donatori, Locazioni (le locazioni speciali «Non presente al momento» e «Archivio digitale» non hanno «Modifica» né «Elimina») |
 | Tag | RT-01 (contributore), RT-02…RT-04 (amministratore) | «Gestione Dati» → «Tag»; «Tag» |
-| Richieste | RF-29…RF-35 | «Le mie richieste» (schede «In attesa» ed «Esiti»); «Richieste in attesa» |
+| Richieste | RF-29…RF-35 | «Le mie richieste» (schede «In attesa» ed «Esiti», con «Elimina» su ogni richiesta conclusa ed «Elimina tutte»); «Richieste in attesa» |
 | Import da Excel | RF-36 | «Importa da Excel» |
 | Utenti e password | RF-37…RF-43 | «Contributori»; «Il mio account» |
 | Informazioni | RF-44 | bottone «i» in ogni pagina, nella riga del menu, a destra (sotto «Accedi», o sotto il nome e il ruolo di chi ha fatto l'accesso), che apre la finestra «Informazioni su CLID» |
@@ -146,6 +146,9 @@ accettate il 16/11/2026):
 
 ## Professionisti, esportazioni e versione (18/11/2026)
 
+(Dal 24/11/2026 i professionisti si chiamano di nuovo **persone**: vedi la sezione seguente. Questa sezione
+racconta le scelte del 18/11/2026 con i nomi di allora.)
+
 Requisiti e class diagram del 18/11/2026, confrontati con la versione
 precedente (git): autori, curatori e traduttori sono scelti tra gli stessi
 **professionisti** (cognome, nome facoltativo, data di nascita facoltativa);
@@ -231,6 +234,86 @@ Chieste dall'utente dopo la prova dei professionisti (sviluppate e accettate il
   (UI-17);
 - la riga in fondo a ogni pagina inizia con «Applicazione creata da Peri
   Andrea» (UI-18).
+
+## Persone, richieste concluse e tag nuovi (24/11/2026)
+
+Requisiti e class diagram del 24/11/2026, confrontati con la versione
+precedente (git, commit del 24/11/2026 rispetto al precedente) e riletti per
+intero:
+
+- autori, curatori e traduttori sono scelti tra le stesse **persone** (sezione
+  2.3, RF-15, RF-17…RF-19, RF-36 e la classe «Persona» del class diagram);
+  prima si chiamavano «professionisti»;
+- RF-13, RF-14, RF-15: anche i tag del libro possono essere nuovi; un tag nuovo
+  ha nome, tipo e super-tag come in RT-01 ed è corretto se dopo l'aggiunta la
+  gerarchia dei tag è ben formata;
+- RF-32: il contributore può eliminare tutte le proprie richieste concluse con
+  un'unica operazione; una richiesta conclusa che non ha eliminato viene
+  eliminata dall'applicazione un mese dopo la sua conclusione.
+
+Nessun requisito è stato tolto o rinumerato. Tra requisiti e class diagram non
+ci sono vincoli diversi da segnalare: «due persone omonime hanno entrambe la
+data di nascita, e date diverse» è in tutti e due; l'eliminazione dopo un mese
+riguarda il comportamento dell'applicazione e non i dati, quindi non è nel
+class diagram.
+
+Scelte prese, accettate dall'utente con la prova del 24/11/2026:
+
+- **Il nome «persone» dappertutto**: pagine, messaggi, scheda «Persone» di
+  «Gestione Dati», riquadro «Persone» (UI-15), riga di spiegazione della
+  scheda («Ogni persona dell'elenco può essere autore, curatore o traduttore di
+  un libro, anche con ruoli diversi in libri diversi.», UI-16), finestra
+  «Informazioni» («Si scelgono dall'elenco «Persone».», UI-17), import da
+  Excel, test e nomi nel codice e nel database. Le frasi sono al femminile:
+  «la persona «Hopper, Grace» sarà inserita», «(persona nuova)». Un test
+  automatico controlla che la parola vecchia non compaia più (SRV-9). Il
+  foglio Excel e il PDF non usavano la parola: non cambiano.
+- **Database già in uso** (anche quello del sito pubblicato, versione 1.3): si
+  aggiorna da solo all'avvio. La tabella delle persone e i collegamenti ai
+  libri prendono i nomi nuovi; ogni persona tiene lo stesso numero e gli
+  stessi dati, ogni libro gli stessi autori (nello stesso ordine), curatori e
+  traduttori; le richieste in attesa e concluse sui professionisti diventano
+  richieste sulle persone con gli stessi dati. Nessun valore cambia (SRV-9).
+  Un database ancora più vecchio (versione 1.2) passa direttamente alle
+  persone (SRV-8).
+- **Tag nuovo nel modulo del libro**: sotto gli alberi dei tag c'è il bottone
+  «+ Nuovo tag», come «+ Nuovo editore»; apre la finestra «Nuovo tag» con nome,
+  tipo e super-tag (solo quelli del tipo scelto, come in «Gestione Dati» →
+  «Tag»), senza frasi di spiegazione. Il tag nuovo compare tra i «Tag scelti»
+  come «Robotica · nuovo», con × per toglierlo, e nelle richieste come
+  «Robotica (tag nuovo)». I super-tag di un tag nuovo si scelgono tra i tag
+  già presenti (come in RT-01). Un libro può avere più tag nuovi, ma con nomi
+  diversi; un tag nuovo di tipo argomento basta per avere «almeno un tag tra
+  gli argomenti». Come gli altri dati nuovi, il tag nuovo è controllato di
+  nuovo quando l'amministratore approva: se nel frattempo è stato aggiunto un
+  tag con lo stesso nome, la richiesta non si approva e resta in attesa.
+  Per i tag non c'è l'avviso dei nomi simili, perché RF-15 e RT-01 non lo
+  chiedono.
+- **Elimina tutte**: nella scheda «Esiti», accanto al titolo, c'è il bottone
+  «Elimina tutte» (solo se ci sono richieste concluse); chiede conferma in una
+  finestra («Vuoi eliminare tutte le tue 3 richieste concluse? Non
+  compariranno più nell'elenco.») e poi mostra «Richieste concluse eliminate:
+  3.». Le richieste in attesa non vengono toccate.
+- **Un mese dopo**: una richiesta conclusa viene eliminata allo stesso giorno
+  e alla stessa ora del mese dopo la conclusione (per esempio dal 16/10 alle
+  10:00 al 16/11 alle 10:00); se quel giorno non esiste, l'ultimo giorno del
+  mese (31/10 → 30/11). L'applicazione le elimina quando si avvia e ogni volta
+  che un contributore apre la scheda «Esiti», cioè l'unico posto dove le
+  richieste concluse si vedono. Le richieste in attesa non scadono mai.
+- **Dati di esempio**: le date delle richieste sono quelle dei mockup se i dati
+  si caricano il 27/10/2026; caricati un altro giorno, tutte le date si
+  spostano degli stessi giorni, altrimenti le richieste concluse (di ottobre)
+  sarebbero eliminate subito. I test automatici usano sempre il 27/10/2026.
+- **Versione**: la riga in fondo è «Applicazione creata da Peri Andrea ·
+  Sviluppata con Claude Code · Versione 1.4», come chiesto dall'utente.
+
+Differenze dai mockup:
+
+- nel modulo del libro (mockup 07) c'è il bottone «+ Nuovo tag» sotto gli
+  alberi dei tag, con la sua finestra;
+- nella scheda «Esiti» delle richieste (mockup 10) c'è il bottone «Elimina
+  tutte» accanto al titolo;
+- in «Gestione Dati» la scheda si chiama «Persone» (nel mockup «Autori»).
 
 ## Pubblicazione
 

@@ -1,7 +1,10 @@
 """Acceptance tests RF-29..RF-35: requests."""
 import re
+import shutil
+from datetime import date, datetime
 
-from helpers import page_text
+from clid import clock, create_app, db, sample_data
+from helpers import ADMIN_PASSWORD, Data, page_text
 
 
 def test_rf29_1_mie_richieste(browser):
@@ -28,7 +31,7 @@ def test_rf31_1_esiti(browser):
     browser.login("giulia.bianchi")
     response = browser.get("/richieste/esiti")
     page = page_text(response)
-    assert "Le mie richieste In attesa Esiti Esiti delle richieste 3 concluse" in page
+    assert "Le mie richieste In attesa Esiti Esiti delle richieste 3 concluse Elimina tutte" in page
     assert "Esito: Approvata Rifiutata" in page
     html = response.get_data(as_text=True)
     assert '<a href="/richieste/esiti" class="active">Esiti</a>' in html
@@ -39,7 +42,7 @@ def test_rf31_1_esiti(browser):
     assert ("Messaggio dell'amministratore Sui libri del catalogo l'editore è stampato come «McGraw Hill»: lasciamo "
             "il nome com'è.") in page
     assert "Eliminazione di un donatore Mario Rossi Chiesta il 15/10/2026 alle 17:30 Rifiutata il 16/10/2026" in page
-    assert len(re.findall(r"\bElimina\b", page)) == 3
+    assert len(re.findall(r"\bElimina\b(?! tutte)", page)) == 3  # one for each request, and «Elimina tutte»
     assert "Il linguaggio C" not in page and "Ritira" not in page  # the pending requests are not here
     assert "Zanichelli" not in page and "Rust" not in page  # requests of other contributors
     assert '<p class="back-link"><a href="/">← Pagina iniziale</a></p>' in html
@@ -70,6 +73,89 @@ def test_rf32_1_elimina_conclusa(browser, data):
     assert browser.post(f"/richieste/{data.request_id('Il linguaggio C')}/elimina").status_code == 404
     rejected = data.request_id("Mario Rossi", status="rejected")
     assert browser.post(f"/richieste/{rejected}/ritira").status_code == 404
+
+
+def test_rf32_2_elimina_tutte(browser, other_browser, data):
+    """RF-32 (requirements of 24/11/2026): all the concluded requests of the contributor with one operation."""
+    other_browser.login("admin")  # luca.neri has a concluded request too
+    other_browser.post(f"/richieste/{data.request_id('Rust')}/rifiuta", {"messaggio": ""})
+    browser.login("giulia.bianchi")
+    page = browser.text("/richieste/esiti?elimina=tutte")
+    assert ("Eliminazione delle richieste concluse Vuoi eliminare tutte le tue 3 richieste concluse? Non compariranno "
+            "più nell'elenco. Annulla Elimina tutte") in page
+    assert data.count("requests", "status <> 'pending'") == 4  # only a question: nothing deleted
+    page = page_text(browser.post("/richieste/esiti/elimina-tutte"))
+    assert "Richieste concluse eliminate: 3." in page
+    assert "Esiti delle richieste 0 concluse" in page and "Non hai richieste concluse." in page
+    assert "Elimina tutte" not in page  # nothing to delete
+    assert "Eliminazione delle richieste concluse" not in browser.text("/richieste/esiti?elimina=tutte")
+    giulia = data.user("giulia.bianchi")
+    assert data.count("requests", "user_id = ? AND status <> 'pending'", giulia) == 0
+    assert data.count("requests", "user_id = ? AND status = 'pending'", giulia) == 2  # the pending ones stay
+    assert data.count("requests", "user_id = ? AND status = 'rejected'", data.user("luca.neri")) == 1
+    # with one concluded request the question says so; nothing to delete: no message
+    other_browser.post(f"/richieste/{data.request_id('Il linguaggio C')}/rifiuta", {"messaggio": ""})
+    assert "Vuoi eliminare la tua richiesta conclusa?" in browser.text("/richieste/esiti?elimina=tutte")
+    browser.post("/richieste/esiti/elimina-tutte")
+    page = page_text(browser.post("/richieste/esiti/elimina-tutte"))
+    assert "Richieste concluse eliminate" not in page and "Non hai richieste concluse." in page
+    # only contributors
+    assert other_browser.post("/richieste/esiti/elimina-tutte").status_code == 403
+
+
+def test_rf32_3_eliminazione_dopo_un_mese(browser, data, monkeypatch):
+    """RF-32 (requirements of 24/11/2026): a concluded request that the contributor did not delete is deleted by the
+    application one month after it was concluded; the pending requests stay."""
+    def at(moment):
+        monkeypatch.setattr(clock, "now", lambda: datetime.fromisoformat(moment))
+        return page_text(browser.get("/richieste/esiti"))
+
+    browser.login("giulia.bianchi")
+    assert "3 concluse" in at("2026-11-16T09:59:59")
+    page = at("2026-11-16T10:00:00")  # Mario Rossi: rejected on 16/10/2026 at 10:00
+    assert "2 concluse" in page and "Mario Rossi" not in page
+    page = at("2026-11-22T11:30:00")  # McGraw Hill: rejected on 22/10/2026 at 11:30
+    assert "1 conclusa" in page and "McGraw Hill" not in page and "Apogeo" in page
+    page = at("2026-11-23T09:15:00")  # Apogeo: approved on 23/10/2026 at 9:15
+    assert "Non hai richieste concluse." in page
+    assert data.count("requests", "status <> 'pending'") == 0
+    assert "2 in attesa" in browser.text("/richieste/mie")  # made more than a month ago, but pending
+    assert data.count("requests", "status = 'pending'") == 4
+
+
+def test_rf32_3_un_mese_dopo():
+    """The day one month after: the same day of the next month, or its last day if the month is shorter."""
+    assert clock.one_month_after(datetime(2026, 10, 16, 10, 0)) == datetime(2026, 11, 16, 10, 0)
+    assert clock.one_month_after(datetime(2026, 10, 31, 8, 30)) == datetime(2026, 11, 30, 8, 30)
+    assert clock.one_month_after(datetime(2026, 12, 15, 0, 0)) == datetime(2027, 1, 15, 0, 0)
+    assert clock.one_month_after(datetime(2028, 1, 31, 12, 0)) == datetime(2028, 2, 29, 12, 0)  # leap year
+
+
+def test_rf32_3_eliminazione_all_avvio(sample_database, tmp_path, monkeypatch):
+    """The concluded requests older than a month are deleted also when the application starts."""
+    path = tmp_path / "clid.sqlite3"
+    shutil.copy(sample_database, path)
+    monkeypatch.setattr(clock, "now", lambda: datetime(2026, 11, 22, 12, 0))
+    data = Data(create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True}))
+    assert [row["name"] for row in data.all("SELECT name FROM requests WHERE status <> 'pending'")] == ["Apogeo"]
+    assert data.count("requests", "status = 'pending'") == 4
+
+
+def test_dati_di_esempio_caricati_un_altro_giorno(tmp_path, monkeypatch):
+    """Sample data loaded on another day: the dates of the requests move by the same days, so that no concluded
+    request is older than a month (it would be deleted at once)."""
+    monkeypatch.setattr(clock, "today", lambda: date(2026, 12, 7))  # 41 days after the day of the mockups
+    path = tmp_path / "clid.sqlite3"
+    db.create_database(path, ADMIN_PASSWORD)
+    connection = db.connect(path)
+    try:
+        sample_data.load(connection)
+        rows = {row["name"]: (row["created_at"], row["concluded_at"]) for row in connection.execute(
+            "SELECT name, created_at, concluded_at FROM requests")}
+    finally:
+        connection.close()
+    assert rows["Mario Rossi"] == ("2026-11-25T17:30:00", "2026-11-26T10:00:00")
+    assert rows["Il linguaggio C"] == ("2026-12-04T16:05:00", None)
 
 
 def test_rf33_1_richieste_in_attesa(browser):

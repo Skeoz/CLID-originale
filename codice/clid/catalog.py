@@ -20,9 +20,9 @@ def load_books(db, book_id=None):
         LEFT JOIN books o ON o.id = b.original_id {where}""", params).fetchall()
     books = {row["id"]: dict(row, authors=[], curators=[], translators=[], tags=[], periods=[]) for row in rows}
     book_filter = "WHERE x.book_id = ?" if book_id is not None else ""
-    for key, table in entities.ROLES.items():  # authors, curators and translators: professionals
+    for key, table in entities.ROLES.items():  # authors, curators and translators: people
         order = "x.position" if key == "authors" else "x.book_id"
-        for row in db.execute(f"SELECT x.book_id, p.* FROM {table} x JOIN professionals p ON p.id = x.professional_id "
+        for row in db.execute(f"SELECT x.book_id, p.* FROM {table} x JOIN people p ON p.id = x.person_id "
                               f"{book_filter} ORDER BY x.book_id, {order}", params):
             books[row["book_id"]][key].append(dict(row))
     for row in db.execute(f"SELECT x.book_id, t.id, t.name, t.kind FROM book_tags x JOIN tags t ON t.id = x.tag_id "
@@ -34,7 +34,7 @@ def load_books(db, book_id=None):
     for book in books.values():
         book["tags"].sort(key=lambda tag: (tag["kind"] != "argomento", sort_key(tag["name"])))
         for key in ("curators", "translators"):  # they have no order: alphabetical order
-            book[key].sort(key=entities.professional_order)
+            book[key].sort(key=entities.person_order)
         # «Traduzione di» shows the code and the title of the original book (RF-12)
         book["original_label"] = (book_rules.book_label(book["original_code"], book["original_title"])
                                   if book["original_id"] else None)
@@ -180,7 +180,7 @@ def matches_text(book, text):
     fields = [book["code"], book["title"], book["edition"], book["year"], book["written_year"],
               book["location_name"], book["publisher_name"], book["original_title"], book["donor_name"], book["notes"]]
     for person in book["authors"] + book["curators"] + book["translators"]:
-        fields += [person["first_name"], person["last_name"], entities.professional_full_name(person)]
+        fields += [person["first_name"], person["last_name"], entities.person_full_name(person)]
     return any(_contains(field, text) for field in fields) or _isbn_contains(book["isbn"], text)
 
 
@@ -282,8 +282,8 @@ def describe_search(db, search, hierarchy):
     for name, label in (("autore", "Autore(i) comprende"), ("curatore", "Curatore(i) comprende"),
                         ("traduttore", "Traduttore(i) comprende")):
         if name in conditions:
-            names = [entities.professional_label(person) if person else "(professionista non presente)"
-                     for person in (entities.get_professional(db, item) for item in conditions[name])]
+            names = [entities.person_label(person) if person else "(persona non presente)"
+                     for person in (entities.get_person(db, item) for item in conditions[name])]
             lines.append((label, "; ".join(names)))
     for name, kind, label in (("editore", "publisher", "L'editore è"), ("donatore", "donor", "Il donatore è"),
                               ("locazione", "location", "La locazione è")):

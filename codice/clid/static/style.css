@@ -121,6 +121,13 @@ a:hover { color: var(--blue-hover); }
 .modal-warning { background: var(--ochre-bg); border-left: 4px solid var(--ochre); color: #5c4612; padding: 10px 14px; margin: 16px 0 0; }
 .modal .field-error[data-error="general"] { margin-top: 12px; }
 .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+/* RF-15: the window «Nuovo tag» is wider, for the trees of the super-tags. */
+.modal-wide { width: min(760px, calc(100% - 32px)); }
+.modal-form .radio-row .radio { margin: 0; }
+.modal-form .tags-fieldset { margin: 18px 0 0; border: 1px solid var(--border); border-radius: 4px; padding: 14px 20px 18px; min-width: 0; }
+.modal-form .tags-fieldset legend { font-family: var(--serif); font-weight: bold; color: var(--blue); font-size: 1.15rem; padding: 0 8px; }
+/* RF-15: a new tag among the chosen tags of a book, with × to take it away. */
+.new-tag-chip { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
 /* The information (RF-44): a longer text that scrolls, while «Chiudi» stays visible below it. */
 .modal-info { width: min(760px, calc(100% - 32px)); border-top-color: var(--blue); overflow: hidden; }
 .modal-info[open] { display: flex; flex-direction: column; }

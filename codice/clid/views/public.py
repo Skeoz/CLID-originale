@@ -112,13 +112,13 @@ def _page_numbers(page, pages):
 def _conditions_form(errors):
     db = get_db()
     args = request.args
-    # authors, curators and translators are chosen among all the professionals
+    # authors, curators and translators are chosen among all the people
     chosen = {name: books.people_options(db, int_list(args.getlist(name)))
               for name in ("autore", "curatore", "traduttore")}
     original = book_option(db, to_int(args.get("traduzione")))
     return render_template(
         "search.html", args=args, errors=errors,
-        people=[books.person_option(person) for person in entities.list_professionals(db)], chosen=chosen,
+        people=[books.person_option(person) for person in entities.list_people(db)], chosen=chosen,
         original=original, book_options=book_options(db),
         publishers=entities.list_named(db, "publisher"), donors=entities.list_named(db, "donor"),
         locations=entities.list_named(db, "location"), years=rules.academic_year_choices(),

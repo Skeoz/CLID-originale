@@ -118,7 +118,7 @@ def test_rf13_7_scelte_nel_modulo(page):
     row(page, "Python").locator("input").check()
     row(page, "Università").locator(".tree-toggle").click()
     row(page, "Laurea triennale").locator("input").check()
-    assert page.locator("[data-chosen]").inner_text().split() == ["Python", "Laurea", "triennale"]
+    assert page.locator("#book-form [data-chosen]").inner_text().split() == ["Python", "Laurea", "triennale"]
 
     page.click("[data-add-period]")
     page.click("[data-add-period]")
@@ -175,7 +175,7 @@ def test_rf15_1_finestra_nuovo_autore(page):
     page.fill("#new-author-first", "donald e")
     add.click()
     window.locator("[data-warning]").wait_for()  # RF-15.3
-    assert ("Esiste già un professionista simile: «Knuth, Donald E. (10/01/1938)»"
+    assert ("Esiste già una persona simile: «Knuth, Donald E. (10/01/1938)»"
             in window.locator("[data-warning]").inner_text())
     assert add.inner_text() == "Prosegui"
     page.fill("#new-author-last", "Martin")  # changed data are checked again
@@ -205,7 +205,7 @@ def test_rf15_1_finestra_nuovo_autore(page):
     page.click('dialog[data-modal] button[value="conferma"]')
     page.wait_for_selector(".alert-success")
     page.goto(page.site + "/richieste/mie")
-    assert ("Robert C. Martin (professionista nuovo), Elkner (professionista nuovo)"
+    assert ("Robert C. Martin (persona nuova), Elkner (persona nuova)"
             in page.locator("main").inner_text())
 
 
@@ -354,7 +354,7 @@ def test_ui_5_finestra_in_primo_piano(page, data):
     page.wait_for_url(page.site + "/")  # the detail was opened after the home page: back there (RF-16.4)
     assert "Richiesta registrata" in page.locator(".alert-success").inner_text()
 
-    page.goto(page.site + "/dati/professionisti/nuovo")
+    page.goto(page.site + "/dati/persone/nuovo")
     page.fill("#p-last", "knuth")
     page.fill("#p-first", "donald e")
     page.click('button[name="azione"][value="verifica"]')
@@ -414,9 +414,9 @@ def chips(page, name):
 
 
 def test_rf15_11_finestre_curatore_traduttore(page):
-    """RF-15: new curators and translators (professionals) written in their windows, the same as «Nuovo autore»,
+    """RF-15: new curators and translators (people) written in their windows, the same as «Nuovo autore»,
     without leaving the form of the book; more of them can be chosen, also among those in the catalogue. A new
-    professional of the book can be chosen also in the other roles (RF-15.14)."""
+    person of the book can be chosen also in the other roles (RF-15.14)."""
     expect = sync_api.expect
     login(page, "giulia.bianchi")
     page.goto(page.site + "/libri/nuovo")
@@ -433,10 +433,10 @@ def test_rf15_11_finestre_curatore_traduttore(page):
     page.fill("#new-curator-last", "Valli")
     page.fill("#new-curator-first", "Giorgio")
     add.click()
-    expect(error).to_contain_text("Esiste già un professionista con lo stesso nome e cognome")
+    expect(error).to_contain_text("Esiste già una persona con lo stesso nome e cognome")
     page.fill("#new-curator-first", "giorgio.")
     add.click()
-    expect(warning).to_have_text("Esiste già un professionista simile: «Valli, Giorgio». Vuoi proseguire?")
+    expect(warning).to_have_text("Esiste già una persona simile: «Valli, Giorgio». Vuoi proseguire?")
     assert add.inner_text() == "Prosegui"
     page.fill("#new-curator-last", "Fontana")  # changed data are checked again
     page.fill("#new-curator-first", "Carlo")
@@ -458,7 +458,7 @@ def test_rf15_11_finestre_curatore_traduttore(page):
     page.fill("#new-translator-first", "Teresa")
     page.fill("#new-translator-birth", "1970-02-01")
     page.keyboard.press("Enter")
-    expect(window.locator('[data-error="last_name"]')).to_contain_text("due professionisti omonimi")
+    expect(window.locator('[data-error="last_name"]')).to_contain_text("due persone omonime")
     window.locator("[data-cancel]").click()  # «Annulla»: nothing is added
     window.wait_for(state="hidden")
     assert chips(page, "translator") == ["Ferri, Laura", "Galli, Teresa · nuovo"]
@@ -475,7 +475,7 @@ def test_rf15_11_finestre_curatore_traduttore(page):
     choose(page, "#f-translators", "neri")
     assert chips(page, "author") == ["Neri, Anna · nuovo"]
     assert chips(page, "translator") == ["Galli, Teresa · nuovo", "Neri, Anna · nuovo"]
-    page.click('[aria-controls="new-curator"]')  # written again: the same professional, chosen once
+    page.click('[aria-controls="new-curator"]')  # written again: the same person, chosen once
     page.fill("#new-curator-last", "Neri")
     page.fill("#new-curator-first", "Anna")
     page.keyboard.press("Enter")
@@ -496,8 +496,8 @@ def test_rf15_11_finestre_curatore_traduttore(page):
     page.wait_for_selector(".alert-success")
     page.goto(page.site + "/richieste/mie")
     main = page.locator("main").inner_text()
-    assert "Carlo Fontana (professionista nuovo)" in main and "Teresa Galli (professionista nuovo)" in main
-    assert main.count("Anna Neri (professionista nuovo)") == 3  # author, curator and translator
+    assert "Carlo Fontana (persona nuova)" in main and "Teresa Galli (persona nuova)" in main
+    assert main.count("Anna Neri (persona nuova)") == 3  # author, curator and translator
 
 
 def test_rf44_finestra_informazioni(page):
@@ -582,7 +582,7 @@ def test_rnf03_etichette_maiuscole(page, data):
 def test_rnf04_riga_in_fondo_alla_pagina(page, data):
     """RNF-04: the line with who created the application, the tool and the version is at the bottom of every page,
     also of a short page (at the bottom of the window), and on a phone."""
-    line = "Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.3"
+    line = "Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.4"
     footer = page.locator("footer.site-footer")
     for width, height in ((1280, 900), (390, 800)):
         page.set_viewport_size({"width": width, "height": height})
@@ -616,3 +616,91 @@ def test_rf11_4_scelta_ordine_nel_browser(page):
     assert text.index("1. The C Programming Language") < text.index("3. The UNIX Programming Environment")
     assert "in ordine di codice" in text
     assert page.url.endswith("/libri?q=kernighan&ordine=anno&verso=asc")  # the page stays the same
+
+
+def test_rf15_15_finestra_nuovo_tag(page):
+    """RF-15 (requirements of 24/11/2026): a new tag written in its window, with name, kind and super-tags, without
+    leaving the form of the book; it is among the chosen tags and can be taken away."""
+    expect = sync_api.expect
+    login(page, "giulia.bianchi")
+    page.goto(page.site + "/libri/nuovo")
+    page.fill("#f-title", "Algoritmi e programmazione")
+    chosen = page.locator("#book-form .selection-line .tag")  # the chosen tags, the new ones last
+    assert chosen.count() == 0 and page.locator("#book-form [data-chosen]").inner_text() == "nessun tag scelto"
+
+    window = page.locator("#new-tag")
+    add = window.locator('button[type="submit"]')
+    page.click('[aria-controls="new-tag"]')
+    assert window.evaluate("dialog => dialog.open && dialog.matches(':modal')")
+    add.click()
+    expect(window.locator('[data-error="name"]')).to_have_text("Scrivi il nome.")  # RF-15.16
+    expect(window.locator('[data-error="kind"]')).to_have_text("Scegli il tipo.")
+    page.fill("#new-tag-name", "Python")
+    window.locator('input[name="kind"][value="argomento"]').check()
+    add.click()
+    expect(window.locator('[data-error="name"]')).to_have_text("Esiste già un tag con questo nome.")
+    assert window.locator('[data-error="kind"]').is_hidden()
+    # the super-tags of the chosen kind only, as in «Gestione Dati» → «Tag»
+    assert window.locator('.tag-block[data-kind="tipo di istruzione"]').is_hidden()
+    page.fill("#new-tag-name", "Robotica")
+    window.locator('.tree-row[data-tag-name="Programmazione"] input').check()
+    expect(window.locator(".selection-line")).to_have_text("Super-tag scelti: Programmazione")
+    add.click()
+    window.wait_for(state="hidden")  # the window closes
+    expect(chosen).to_have_text(["Robotica · nuovo"])
+    assert page.input_value("#f-title") == "Algoritmi e programmazione" and page.url.endswith("/libri/nuovo")
+
+    page.click('[aria-controls="new-tag"]')  # the window starts empty again
+    assert page.input_value("#new-tag-name") == "" and window.locator("input:checked").count() == 0
+    expect(window.locator(".selection-line")).to_have_text("Super-tag scelti: nessuno")
+    assert window.locator('.tag-block[data-kind="tipo di istruzione"]').is_visible()
+    page.fill("#new-tag-name", "Robotica")
+    window.locator('input[name="kind"][value="tipo di istruzione"]').check()
+    add.click()
+    expect(window.locator('[data-error="name"]')).to_have_text("Esiste già un tag con questo nome.")  # 2 new tags
+    window.locator("[data-cancel]").click()
+    window.wait_for(state="hidden")
+    page.click('[aria-controls="new-tag"]')
+    page.fill("#new-tag-name", "Corsi serali")
+    window.locator('input[name="kind"][value="tipo di istruzione"]').check()
+    page.keyboard.press("Enter")  # Enter adds the tag, it does not send the book
+    window.wait_for(state="hidden")
+    expect(chosen).to_have_text(["Robotica · nuovo", "Corsi serali · nuovo"])
+    page.click('[aria-label="Togli Corsi serali · nuovo"]')  # × takes a new tag away
+    expect(chosen).to_have_text(["Robotica · nuovo"])
+    assert "nessun tag scelto" not in page.locator("#book-form [data-chosen]").inner_text()
+    row(page, "Università").locator("input").check()
+    expect(chosen).to_have_text(["Università", "Robotica · nuovo"])
+
+    choose(page, "#f-authors", "bianchi")
+    page.fill("#f-edition", "1")
+    page.fill("#f-year", "2020")
+    page.select_option("#f-language", "italiano")
+    page.check('input[name="format"][value="stampa"]')
+    page.select_option("#f-publisher", label="Apogeo")
+    page.select_option("#f-location", label="Sala lettura, scaffale A2")
+    page.click('button[name="azione"][value="verifica"]')
+    assert "Vuoi chiedere di inserire il libro «Algoritmi e programmazione» (2020)?" in \
+        page.locator("dialog[data-modal]").inner_text()
+    expect(chosen).to_have_text(["Università", "Robotica · nuovo"])  # still chosen in the form below
+    page.click('dialog[data-modal] button[value="conferma"]')
+    page.wait_for_selector(".alert-success")
+    page.goto(page.site + "/richieste/mie")
+    assert "TAG\nRobotica (tag nuovo), Università" in page.locator("main").inner_text()  # names in capitals
+
+
+def test_rf32_2_finestra_elimina_tutte(page):
+    """RF-32 (requirements of 24/11/2026): «Elimina tutte» asks in a window; Esc is «Annulla»."""
+    login(page, "giulia.bianchi")
+    page.goto(page.site + "/richieste/esiti")
+    page.click("text=Elimina tutte")
+    assert is_modal(page)
+    assert "Vuoi eliminare tutte le tue 3 richieste concluse?" in page.locator("dialog[data-modal]").inner_text()
+    page.keyboard.press("Escape")  # the same as «Annulla»
+    page.wait_for_url(page.site + "/richieste/esiti")
+    assert "3 concluse" in page.locator("main").inner_text()
+    page.click("text=Elimina tutte")
+    page.click('dialog[data-modal] button[type="submit"]')
+    page.wait_for_selector(".alert-success")
+    main = page.locator("main").inner_text()
+    assert "Richieste concluse eliminate: 3." in main and "Non hai richieste concluse." in main

@@ -76,8 +76,8 @@ tabella: il primo codice che nessun libro ha è A015.
 **Anno di scrittura** — ce l'hanno solo «Il linguaggio C» (1988) e «Reti di
 calcolatori» (2010); gli altri libri non ce l'hanno.
 
-**Professionisti** — autori, curatori e traduttori sono scelti tra gli
-stessi professionisti (cognome, nome facoltativo, data di nascita
+**Persone** — autori, curatori e traduttori sono scelti tra le
+stesse persone (cognome, nome facoltativo, data di nascita
 facoltativa): gli autori della tabella, più «Valli, Giorgio», «Conti, Paola»,
 «Ferri, Laura», «Gallo, Marco» e «Moretti, Francesca».
 
@@ -90,7 +90,7 @@ non hanno curatori né traduttori.
 **Locazioni speciali** — «Non presente al momento» e «Archivio digitale» ci
 sono dall'installazione e non si possono rinominare né eliminare.
 
-**Senza libri**: i professionisti «Bianchi, Anna», due omonimi «Rossi, Mario»
+**Senza libri**: le persone «Bianchi, Anna», due omonimi «Rossi, Mario»
 (nati il 12/03/1960 e il 05/07/1975), «Conti, Paola» e «Moretti,
 Francesca»; gli editori «Green Tea Press» e «Jackson Libri»; il donatore
 «Mario Rossi»; le locazioni «Sala riunioni, armadio 2» e «Deposito,
@@ -109,6 +109,10 @@ libro: Il linguaggio C» (locazione da scaffale B2 a B3, un periodo in più);
 luca.neri «Aggiunta di un tag: Rust»; sara.gialli «Aggiunta di un editore:
 Zanichelli»; giulia.bianchi «Eliminazione di una locazione: Sala riunioni,
 armadio 2».
+**Date delle richieste** — sono quelle dei mockup, con oggi il 27/10/2026
+(come nei test automatici); se i dati di esempio si caricano un altro giorno,
+tutte le date delle richieste si spostano degli stessi giorni, così le
+richieste concluse non sono più vecchie di un mese (RF-32.3).
 **Richieste concluse** di giulia.bianchi: «Aggiunta di un editore: Apogeo»
 (approvata), «Modifica di un editore: McGraw Hill» (rifiutata, con
 messaggio), «Eliminazione di un donatore: Mario Rossi» (rifiutata, senza
@@ -195,7 +199,7 @@ messaggio).
 #### RF-04.3 · Curatore(i) e traduttore(i) nel dettaglio
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** aprire il dettaglio di «Java. Fondamenti di programmazione»; poi quello di «Modern Operating Systems».
-- **Risultato atteso:** subito dopo «Autore(i)» (Paul Deitel, Harvey Deitel) ci sono «Curatore(i)» con Giorgio Valli e «Traduttore(i)» con «Laura Ferri, Marco Gallo» (in ordine alfabetico di cognome), poi «Codice A013». Curatori e traduttori sono scritti come gli autori: nome e cognome, e la data di nascita tra parentesi se il professionista ce l'ha. «Modern Operating Systems» non ha curatori né traduttori: accanto a «Curatore(i)» e a «Traduttore(i)» c'è «—». Ogni dato compare una sola volta.
+- **Risultato atteso:** subito dopo «Autore(i)» (Paul Deitel, Harvey Deitel) ci sono «Curatore(i)» con Giorgio Valli e «Traduttore(i)» con «Laura Ferri, Marco Gallo» (in ordine alfabetico di cognome), poi «Codice A013». Curatori e traduttori sono scritti come gli autori: nome e cognome, e la data di nascita tra parentesi se la persona ce l'ha. «Modern Operating Systems» non ha curatori né traduttori: accanto a «Curatore(i)» e a «Traduttore(i)» c'è «—». Ogni dato compare una sola volta.
 - **Automatico:** `test_catalog.py::test_rf04_3_curatori_e_traduttori` · **Esito:** superato
 
 ### RF-05 Vedere tutti i libri
@@ -299,7 +303,7 @@ messaggio).
 #### RF-08.6 · Curatore(i) e traduttore(i)
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** «Ricerca per condizioni»; ricerche separate: in «Curatore(i) comprende» scrivere `vall` e scegliere «Valli, Giorgio»; in «Traduttore(i) comprende» scegliere «Ferri, Laura»; in «Traduttore(i) comprende» scegliere «Ferri, Laura» e «Gallo, Marco»; infine «Traduttore(i) comprende» «Ferri, Laura» insieme a «Curatore(i) comprende» «Valli, Giorgio». Poi «Modifica la ricerca». Infine in «Curatore(i) comprende» scrivere `knu`.
-- **Risultato atteso:** il modulo ha, nel riquadro «Professionisti» (UI-15), le caselle «Autore(i) comprende», «Curatore(i) comprende» e «Traduttore(i) comprende». Giorgio Valli: «Java. Fondamenti di programmazione» e «Reti di calcolatori»; Laura Ferri: «Il linguaggio C» e «Java. Fondamenti di programmazione»; Laura Ferri e Marco Gallo: solo «Java. Fondamenti di programmazione» (deve averli tutti e due); curatore e traduttore insieme: «Java. Fondamenti di programmazione». Il riepilogo mostra per esempio «Traduttore(i) comprende Ferri, Laura; Gallo, Marco»; «Modifica la ricerca» riapre il modulo con le scelte già fatte. Le tre caselle propongono tutti i professionisti: con `knu` in «Curatore(i) comprende» si può scegliere «Knuth, Donald E. (10/01/1938)», che è autore di un libro (nessun libro lo ha come curatore: 0 libri).
+- **Risultato atteso:** il modulo ha, nel riquadro «Persone» (UI-15), le caselle «Autore(i) comprende», «Curatore(i) comprende» e «Traduttore(i) comprende». Giorgio Valli: «Java. Fondamenti di programmazione» e «Reti di calcolatori»; Laura Ferri: «Il linguaggio C» e «Java. Fondamenti di programmazione»; Laura Ferri e Marco Gallo: solo «Java. Fondamenti di programmazione» (deve averli tutti e due); curatore e traduttore insieme: «Java. Fondamenti di programmazione». Il riepilogo mostra per esempio «Traduttore(i) comprende Ferri, Laura; Gallo, Marco»; «Modifica la ricerca» riapre il modulo con le scelte già fatte. Le tre caselle propongono tutti le persone: con `knu` in «Curatore(i) comprende» si può scegliere «Knuth, Donald E. (10/01/1938)», che è autore di un libro (nessun libro lo ha come curatore: 0 libri).
 - **Automatico:** `test_catalog.py::test_rf08_6_curatori_e_traduttori` · **Esito:** superato
 
 ### RF-09 Tornare alla pagina iniziale
@@ -335,7 +339,7 @@ messaggio).
 #### RF-11.3 · Curatore(i) e traduttore(i) nel foglio Excel
 - **Situazione di partenza:** ricerca per testo `ferri`.
 - **Azioni:** «Esporta in Excel» e aprire il file.
-- **Risultato atteso:** le colonne «Curatore(i)» e «Traduttore(i)» stanno subito dopo «Autore(i)» e scrivono i professionisti nella stessa forma di «Autore(i)» («Cognome, Nome», con la data di nascita tra parentesi se c'è). «Il linguaggio C»: Curatore(i) vuota, Traduttore(i) «Ferri, Laura». «Java. Fondamenti di programmazione»: Curatore(i) «Valli, Giorgio», Traduttore(i) «Ferri, Laura; Gallo, Marco» (più professionisti separati da punto e virgola).
+- **Risultato atteso:** le colonne «Curatore(i)» e «Traduttore(i)» stanno subito dopo «Autore(i)» e scrivono le persone nella stessa forma di «Autore(i)» («Cognome, Nome», con la data di nascita tra parentesi se c'è). «Il linguaggio C»: Curatore(i) vuota, Traduttore(i) «Ferri, Laura». «Java. Fondamenti di programmazione»: Curatore(i) «Valli, Giorgio», Traduttore(i) «Ferri, Laura; Gallo, Marco» (più persone separate da punto e virgola).
 - **Automatico:** `test_export.py::test_rf11_3_curatori_e_traduttori` · **Esito:** superato
 
 #### RF-11.4 · Scegliere l'ordine dei libri esportati
@@ -455,15 +459,15 @@ messaggio).
 #### RF-13.15 · Curatore(i) e traduttore(i) scelti tra quelli presenti
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Inserisci libro» con i dati di RF-13.6; in «Curatore(i)» scrivere `vall` e scegliere «Valli, Giorgio»; in «Traduttore(i)» scrivere `moret` e scegliere «Moretti, Francesca», poi `gall` e «Gallo, Marco»; «Inserisci»; «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
-- **Risultato atteso:** nel modulo, nel riquadro «Professionisti» (UI-15), ci sono le tre caselle «Autore(i)» (con l'asterisco: obbligatorio), «Curatore(i)» e «Traduttore(i)» (senza asterisco: facoltativi; in RF-13.6 sono vuote e il libro è corretto). Si possono scegliere più curatori e più traduttori; ognuno si toglie con ×. La richiesta è registrata e in «Le mie richieste» mostra «Curatore(i) Giorgio Valli» e «Traduttore(i) Francesca Moretti, Marco Gallo». Dopo l'approvazione il dettaglio di «Algoritmi e programmazione» mostra gli stessi curatore e traduttori.
+- **Risultato atteso:** nel modulo, nel riquadro «Persone» (UI-15), ci sono le tre caselle «Autore(i)» (con l'asterisco: obbligatorio), «Curatore(i)» e «Traduttore(i)» (senza asterisco: facoltativi; in RF-13.6 sono vuote e il libro è corretto). Si possono scegliere più curatori e più traduttori; ognuno si toglie con ×. La richiesta è registrata e in «Le mie richieste» mostra «Curatore(i) Giorgio Valli» e «Traduttore(i) Francesca Moretti, Marco Gallo». Dopo l'approvazione il dettaglio di «Algoritmi e programmazione» mostra gli stessi curatore e traduttori.
 - **Automatico:** `test_books.py::test_rf13_15_curatori_e_traduttori` · **Esito:** superato
 
-#### RF-13.17 · Lo stesso professionista in ruoli diversi
-- **Riferimento:** requisiti del 18/11/2026: autori, curatori e traduttori sono scelti tra gli stessi professionisti.
+#### RF-13.17 · La stessa persona in ruoli diversi
+- **Riferimento:** requisiti del 18/11/2026: autori, curatori e traduttori sono scelti tra le stesse persone.
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «Inserisci libro» con i dati di RF-13.6; in «Curatore(i)» scrivere `kern` e scegliere «Kernighan, Brian W.» (autore di tre libri); in «Traduttore(i)» scegliere «Bianchi, Anna», che è già l'autrice del libro; «Inserisci» e «Chiedi l'inserimento». Accesso come admin: approvare la richiesta. Poi, come giulia.bianchi, «Gestione Dati» → «Professionisti».
-- **Risultato atteso:** le caselle «Curatore(i)» e «Traduttore(i)» propongono tutti i professionisti, anche quelli che finora sono stati solo autori. La richiesta è registrata e, dopo l'approvazione, il dettaglio di «Algoritmi e programmazione» mostra Autore(i) «Anna Bianchi», Curatore(i) «Brian W. Kernighan» e Traduttore(i) «Anna Bianchi». Nell'elenco dei professionisti «Kernighan, Brian W.» c'è una sola volta, con 4 libri, e «Bianchi, Anna» con 1 libro.
-- **Automatico:** `test_books.py::test_rf13_17_stesso_professionista_in_ruoli_diversi` · **Esito:** superato
+- **Azioni:** «Inserisci libro» con i dati di RF-13.6; in «Curatore(i)» scrivere `kern` e scegliere «Kernighan, Brian W.» (autore di tre libri); in «Traduttore(i)» scegliere «Bianchi, Anna», che è già l'autrice del libro; «Inserisci» e «Chiedi l'inserimento». Accesso come admin: approvare la richiesta. Poi, come giulia.bianchi, «Gestione Dati» → «Persone».
+- **Risultato atteso:** le caselle «Curatore(i)» e «Traduttore(i)» propongono tutte le persone, anche quelle che finora sono state solo autori. La richiesta è registrata e, dopo l'approvazione, il dettaglio di «Algoritmi e programmazione» mostra Autore(i) «Anna Bianchi», Curatore(i) «Brian W. Kernighan» e Traduttore(i) «Anna Bianchi». Nell'elenco delle persone «Kernighan, Brian W.» c'è una sola volta, con 4 libri, e «Bianchi, Anna» con 1 libro.
+- **Automatico:** `test_books.py::test_rf13_17_stessa_persona_in_ruoli_diversi` · **Esito:** superato
 
 #### RF-13.16 · Curatori e traduttori nei possibili duplicati
 - **Riferimento:** richiesta dell'utente dopo la prova di curatori e traduttori: curatori e traduttori contano per i possibili duplicati, come gli autori (poi riportato nella sezione 2.2 dei requisiti, «Possibile duplicato»).
@@ -543,7 +547,7 @@ messaggio).
 #### RF-14.12 · Modifica di curatore(i) e traduttore(i)
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** dettaglio di «Reti di calcolatori» → «Modifica». Prima togliere «Marco Gallo» dai traduttori e sceglierlo di nuovo, poi «Salva le modifiche». Poi togliere il curatore «Giorgio Valli» e aggiungere il traduttore «Laura Ferri»; «Salva le modifiche»; «Chiedi la modifica». Accesso come admin: approvare la richiesta.
-- **Risultato atteso:** il modulo della modifica mostra il curatore e il traduttore del libro. La prima volta «Non hai cambiato nessun dato del libro.» (l'ordine dei curatori e dei traduttori non conta) e nessuna richiesta. Poi la richiesta, che in «Le mie richieste» mostra la tabella Dato / Prima / Dopo con solo due righe: Curatore(i), «Giorgio Valli» → «—»; Traduttore(i), «Marco Gallo» → «Laura Ferri, Marco Gallo». Dopo l'approvazione il dettaglio di «Reti di calcolatori» mostra Curatore(i) «—» e Traduttore(i) «Laura Ferri, Marco Gallo»; Giorgio Valli resta tra i professionisti.
+- **Risultato atteso:** il modulo della modifica mostra il curatore e il traduttore del libro. La prima volta «Non hai cambiato nessun dato del libro.» (l'ordine dei curatori e dei traduttori non conta) e nessuna richiesta. Poi la richiesta, che in «Le mie richieste» mostra la tabella Dato / Prima / Dopo con solo due righe: Curatore(i), «Giorgio Valli» → «—»; Traduttore(i), «Marco Gallo» → «Laura Ferri, Marco Gallo». Dopo l'approvazione il dettaglio di «Reti di calcolatori» mostra Curatore(i) «—» e Traduttore(i) «Laura Ferri, Marco Gallo»; Giorgio Valli resta tra le persone.
 - **Automatico:** `test_books.py::test_rf14_12_curatori_e_traduttori` · **Esito:** superato
 
 ### RF-15 Aggiungere dati nuovi a un libro
@@ -551,31 +555,31 @@ messaggio).
 #### RF-15.1 · Libro con un autore nuovo, dalla richiesta all'approvazione
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Inserisci libro»; titolo `Clean Code`, edizione 1, anno 2008, ISBN `978-0-13-235088-4`, lingua inglese, formato stampa, editore Prentice Hall, locazione Sala lettura, scaffale A2, tag «Programmazione» e «Laurea triennale». Negli autori «+ Nuovo autore»: cognome `Martin`, nome `Robert C.`, data di nascita 05/12/1952; «Aggiungi l'autore». Poi «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
-- **Risultato atteso:** sotto gli autori c'è solo «+ Nuovo autore», senza testi di spiegazione; si apre una finestra «Nuovo autore» sopra il modulo, con cognome, nome e data di nascita del professionista nuovo; dopo «Aggiungi l'autore» la finestra si chiude e negli autori compare «Martin, Robert C. (05/12/1952) · nuovo», mentre tutti gli altri dati scritti restano nel modulo. La richiesta è registrata e in «Le mie richieste» mostra negli autori «Robert C. Martin (professionista nuovo)»; finché la richiesta è in attesa il professionista non c'è in «Gestione Dati» → «Professionisti». Dopo l'approvazione il libro «Clean Code» è nel catalogo con l'autore Robert C. Martin, che ora c'è anche tra i professionisti.
+- **Risultato atteso:** sotto gli autori c'è solo «+ Nuovo autore», senza testi di spiegazione; si apre una finestra «Nuovo autore» sopra il modulo, con cognome, nome e data di nascita della persona nuova; dopo «Aggiungi l'autore» la finestra si chiude e negli autori compare «Martin, Robert C. (05/12/1952) · nuovo», mentre tutti gli altri dati scritti restano nel modulo. La richiesta è registrata e in «Le mie richieste» mostra negli autori «Robert C. Martin (persona nuova)»; finché la richiesta è in attesa la persona non c'è in «Gestione Dati» → «Persone». Dopo l'approvazione il libro «Clean Code» è nel catalogo con l'autore Robert C. Martin, che ora c'è anche tra le persone.
 - **Automatico:** `test_books.py::test_rf15_1_autore_nuovo` e, nel browser, `test_browser.py::test_rf15_1_finestra_nuovo_autore` (in Edge, Chrome e Firefox) · **Esito:** superato
 
-#### RF-15.2 · Professionista nuovo non corretto
+#### RF-15.2 · Persona nuova non corretta
 - **Situazione di partenza:** il modulo «Inserimento di un libro» con alcuni dati già scritti.
 - **Azioni:** «+ Nuovo autore» e «Aggiungi l'autore» con il cognome vuoto; poi cognome `Rossi`, nome `Mario`, senza data di nascita; poi cognome `Futuro` con data di nascita 01/01/2030. Poi aggiungere l'autore nuovo `Hopper` `Grace` senza data di nascita e, di nuovo con «+ Nuovo autore», `Hopper` `Grace` con data di nascita 09/12/1906.
-- **Risultato atteso:** la finestra resta aperta con l'errore accanto al dato: «Scrivi il cognome.»; «Esiste già un professionista con lo stesso nome e cognome: due professionisti omonimi devono avere entrambi la data di nascita, e date diverse.»; «La data di nascita non può essere nel futuro.». Il professionista non viene aggiunto e i dati del libro restano. Il secondo «Hopper, Grace» (con la data) non si può aggiungere: è un omonimo del primo, che non ha la data di nascita, ed è controllato insieme agli altri professionisti nuovi del libro.
+- **Risultato atteso:** la finestra resta aperta con l'errore accanto al dato: «Scrivi il cognome.»; «Esiste già una persona con lo stesso nome e cognome: due persone omonime devono avere entrambe la data di nascita, e date diverse.»; «La data di nascita non può essere nel futuro.». La persona non viene aggiunta e i dati del libro restano. Il secondo «Hopper, Grace» (con la data) non si può aggiungere: è un omonimo del primo, che non ha la data di nascita, ed è controllato insieme alle altre persone nuove del libro.
 - **Automatico:** `test_books.py::test_rf15_2_autore_nuovo_non_corretto` e, nel browser, `test_browser.py::test_rf15_1_finestra_nuovo_autore` · **Esito:** superato
 
-#### RF-15.3 · Professionista simile
+#### RF-15.3 · Persona simile
 - **Situazione di partenza:** il modulo «Inserimento di un libro».
 - **Azioni:** «+ Nuovo autore»: cognome `knuth`, nome `donald e`; «Aggiungi l'autore»; poi «Prosegui».
-- **Risultato atteso:** nella finestra «Esiste già un professionista simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?» con «Prosegui»; con «Prosegui» il professionista è aggiunto al libro come autore nuovo.
+- **Risultato atteso:** nella finestra «Esiste già una persona simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?» con «Prosegui»; con «Prosegui» la persona è aggiunta al libro come autore nuovo.
 - **Automatico:** `test_books.py::test_rf15_3_autore_simile` e, nel browser, `test_browser.py::test_rf15_1_finestra_nuovo_autore` · **Esito:** superato
 
 #### RF-15.4 · Autore nuovo nella modifica di un libro
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** dettaglio di «Think Python» → «Modifica»; «+ Nuovo autore»: cognome `Elkner`, nome `Jeffrey`; «Aggiungi l'autore»; «Salva le modifiche»; «Chiedi la modifica».
-- **Risultato atteso:** la richiesta di modifica mostra solo la riga Autore(i): prima «Allen B. Downey», dopo «Allen B. Downey, Jeffrey Elkner (professionista nuovo)». Dopo l'approvazione «Think Python» ha i due autori e Jeffrey Elkner è tra i professionisti.
+- **Risultato atteso:** la richiesta di modifica mostra solo la riga Autore(i): prima «Allen B. Downey», dopo «Allen B. Downey, Jeffrey Elkner (persona nuova)». Dopo l'approvazione «Think Python» ha i due autori e Jeffrey Elkner è tra le persone.
 - **Automatico:** `test_books.py::test_rf15_4_autore_nuovo_nella_modifica` · **Esito:** superato
 
-#### RF-15.5 · Professionista nuovo non più corretto all'approvazione
-- **Situazione di partenza:** giulia.bianchi ha chiesto di inserire il professionista «Hopper, Grace» da «Gestione Dati»; luca.neri ha chiesto di inserire un libro con l'autore nuovo «Hopper, Grace», tutti e due senza data di nascita; accesso come admin.
+#### RF-15.5 · Persona nuova non più corretta all'approvazione
+- **Situazione di partenza:** giulia.bianchi ha chiesto di inserire la persona «Hopper, Grace» da «Gestione Dati»; luca.neri ha chiesto di inserire un libro con l'autore nuovo «Hopper, Grace», tutti e due senza data di nascita; accesso come admin.
 - **Azioni:** approvare la richiesta di giulia.bianchi; poi quella di luca.neri.
-- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Il professionista nuovo «Hopper, Grace» non è corretto: Esiste già un professionista con lo stesso nome e cognome…» e resta in attesa; il libro non è inserito.
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: La persona nuova «Hopper, Grace» non è corretta: Esiste già una persona con lo stesso nome e cognome…» e resta in attesa; il libro non è inserito.
 - **Automatico:** `test_books.py::test_rf15_5_autore_non_piu_corretto` · **Esito:** superato
 
 #### RF-15.6 · Editore, locazione e donatore nuovi, dalla richiesta all'approvazione
@@ -611,27 +615,55 @@ messaggio).
 #### RF-15.11 · Curatore e traduttori nuovi, dalla richiesta all'approvazione
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Inserisci libro» con i dati di RF-13.6. Sotto «Curatore(i)» «+ Nuovo curatore»: cognome `Fontana`, nome `Carlo`, «Aggiungi il curatore». In «Traduttore(i)» scegliere «Ferri, Laura»; poi «+ Nuovo traduttore»: cognome `Galli`, nome `Teresa`, «Aggiungi il traduttore». «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
-- **Risultato atteso:** sotto «Curatore(i)» e «Traduttore(i)» c'è solo il bottone, senza testi di spiegazione, come «+ Nuovo autore»; ogni bottone apre sopra il modulo una finestra («Nuovo curatore», «Nuovo traduttore») uguale a quella di «+ Nuovo autore», con cognome, nome e data di nascita del professionista nuovo; dopo «Aggiungi…» la finestra si chiude e il professionista nuovo si aggiunge agli altri del suo campo: «Fontana, Carlo · nuovo»; «Ferri, Laura» e «Galli, Teresa · nuovo». Tutti gli altri dati scritti restano nel modulo. La richiesta è registrata e in «Le mie richieste» mostra «Curatore(i) Carlo Fontana (professionista nuovo)» e «Traduttore(i) Laura Ferri, Teresa Galli (professionista nuovo)»; finché la richiesta è in attesa i due professionisti nuovi non ci sono in «Gestione Dati». Dopo l'approvazione il libro è nel catalogo con questi curatore e traduttori, e Carlo Fontana e Teresa Galli ci sono anche in «Gestione Dati» → «Professionisti». Lo stesso vale nella modifica di un libro.
+- **Risultato atteso:** sotto «Curatore(i)» e «Traduttore(i)» c'è solo il bottone, senza testi di spiegazione, come «+ Nuovo autore»; ogni bottone apre sopra il modulo una finestra («Nuovo curatore», «Nuovo traduttore») uguale a quella di «+ Nuovo autore», con cognome, nome e data di nascita della persona nuova; dopo «Aggiungi…» la finestra si chiude e la persona nuova si aggiunge agli altri del suo campo: «Fontana, Carlo · nuovo»; «Ferri, Laura» e «Galli, Teresa · nuovo». Tutti gli altri dati scritti restano nel modulo. La richiesta è registrata e in «Le mie richieste» mostra «Curatore(i) Carlo Fontana (persona nuova)» e «Traduttore(i) Laura Ferri, Teresa Galli (persona nuova)»; finché la richiesta è in attesa le due persone nuove non ci sono in «Gestione Dati». Dopo l'approvazione il libro è nel catalogo con questi curatore e traduttori, e Carlo Fontana e Teresa Galli ci sono anche in «Gestione Dati» → «Persone». Lo stesso vale nella modifica di un libro.
 - **Automatico:** `test_books.py::test_rf15_11_curatore_e_traduttore_nuovi` e, nel browser, `test_browser.py::test_rf15_11_finestre_curatore_traduttore` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 #### RF-15.12 · Curatore o traduttore nuovi non corretti o simili
 - **Situazione di partenza:** il modulo «Inserimento di un libro» con alcuni dati già scritti.
 - **Azioni:** «+ Nuovo curatore» e «Aggiungi il curatore» con il cognome vuoto; poi cognome `Valli`, nome `Giorgio`; poi cognome `valli`, nome `giorgio.` e «Prosegui». «+ Nuovo traduttore» con cognome `Galli`, nome `Teresa` («Aggiungi il traduttore»); di nuovo «+ Nuovo traduttore» con `Galli` `Teresa` e data di nascita 01/02/1970; poi con `galli` `teresa` senza data.
-- **Risultato atteso:** la finestra resta aperta con l'errore accanto al dato: «Scrivi il cognome.»; «Esiste già un professionista con lo stesso nome e cognome: …» (Giorgio Valli c'è già tra i professionisti: basta sceglierlo nella casella). Con `valli` `giorgio.` la segnalazione «Esiste già un professionista simile: «Valli, Giorgio». Vuoi proseguire?» e il bottone diventa «Prosegui»; con «Prosegui» il curatore nuovo è aggiunto. Il secondo `Galli` `Teresa`, con la data, non si può aggiungere: è un omonimo della traduttrice nuova del libro, che non ha la data di nascita; `galli` `teresa` dà la segnalazione «Esiste già un professionista simile: «Galli, Teresa». Vuoi proseguire?». Anche quando si invia il libro i professionisti nuovi sono controllati di nuovo: due omonimi nuovi senza data rendono il libro non corretto.
+- **Risultato atteso:** la finestra resta aperta con l'errore accanto al dato: «Scrivi il cognome.»; «Esiste già una persona con lo stesso nome e cognome: …» (Giorgio Valli c'è già tra le persone: basta sceglierlo nella casella). Con `valli` `giorgio.` la segnalazione «Esiste già una persona simile: «Valli, Giorgio». Vuoi proseguire?» e il bottone diventa «Prosegui»; con «Prosegui» il curatore nuovo è aggiunto. Il secondo `Galli` `Teresa`, con la data, non si può aggiungere: è un omonimo della traduttrice nuova del libro, che non ha la data di nascita; `galli` `teresa` dà la segnalazione «Esiste già una persona simile: «Galli, Teresa». Vuoi proseguire?». Anche quando si invia il libro le persone nuove sono controllate di nuovo: due omonimi nuovi senza data rendono il libro non corretto.
 - **Automatico:** `test_books.py::test_rf15_12_curatore_e_traduttore_non_corretti` e, nel browser, `test_browser.py::test_rf15_11_finestre_curatore_traduttore` · **Esito:** superato
 
 #### RF-15.13 · Curatore nuovo non più corretto all'approvazione
-- **Situazione di partenza:** giulia.bianchi ha chiesto di inserire il professionista `Fontana` `Carlo` da «Gestione Dati»; luca.neri ha chiesto di inserire un libro con il curatore nuovo `Fontana` `Carlo`; accesso come admin.
+- **Situazione di partenza:** giulia.bianchi ha chiesto di inserire la persona `Fontana` `Carlo` da «Gestione Dati»; luca.neri ha chiesto di inserire un libro con il curatore nuovo `Fontana` `Carlo`; accesso come admin.
 - **Azioni:** approvare la richiesta di giulia.bianchi; poi quella di luca.neri.
-- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Il professionista nuovo «Fontana, Carlo» non è corretto: Esiste già un professionista con lo stesso nome e cognome…» e resta in attesa; il libro non è inserito e c'è un solo professionista «Fontana, Carlo».
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: La persona nuova «Fontana, Carlo» non è corretta: Esiste già una persona con lo stesso nome e cognome…» e resta in attesa; il libro non è inserito e c'è una sola persona «Fontana, Carlo».
 - **Automatico:** `test_books.py::test_rf15_13_curatore_nuovo_non_piu_corretto` · **Esito:** superato
 
-#### RF-15.14 · Un professionista nuovo in due ruoli dello stesso libro
-- **Riferimento:** requisiti del 18/11/2026 (RF-15: il dato nuovo è un professionista, che diventa uno degli autori, dei curatori o dei traduttori).
+#### RF-15.14 · Una persona nuova in due ruoli dello stesso libro
+- **Riferimento:** requisiti del 18/11/2026 (RF-15: il dato nuovo è una persona, che diventa uno degli autori, dei curatori o dei traduttori).
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Inserisci libro» con i dati di RF-13.6, senza autore. «+ Nuovo autore»: cognome `Neri`, nome `Anna`, «Aggiungi l'autore». Poi in «Traduttore(i)» scrivere `neri` e scegliere «Neri, Anna · nuovo». «Inserisci», «Chiedi l'inserimento»; accesso come admin e approvazione.
-- **Risultato atteso:** il professionista nuovo aggiunto come autore si può scegliere subito anche tra i curatori e i traduttori dello stesso libro, senza scriverlo di nuovo. Dopo l'approvazione c'è un solo professionista «Neri, Anna», autore e traduttore del libro. (Se lo si scrive di nuovo con «+ Nuovo traduttore», con gli stessi dati, è riconosciuto come lo stesso professionista.)
-- **Automatico:** `test_books.py::test_rf15_14_professionista_nuovo_in_due_ruoli` e, nel browser, `test_browser.py::test_rf15_11_finestre_curatore_traduttore` · **Esito:** superato
+- **Risultato atteso:** la persona nuova aggiunta come autore si può scegliere subito anche tra i curatori e i traduttori dello stesso libro, senza scriverla di nuovo. Dopo l'approvazione c'è una sola persona «Neri, Anna», autore e traduttore del libro. (Se la si scrive di nuovo con «+ Nuovo traduttore», con gli stessi dati, è riconosciuta come la stessa persona.)
+- **Automatico:** `test_books.py::test_rf15_14_persona_nuova_in_due_ruoli` e, nel browser, `test_browser.py::test_rf15_11_finestre_curatore_traduttore` · **Esito:** superato
+
+#### RF-15.15 · Tag nuovo, dalla richiesta all'approvazione
+- **Riferimento:** requisiti del 24/11/2026 (RF-13, RF-14, RF-15: anche i tag del libro possono essere nuovi; un tag nuovo ha nome, tipo e super-tag, come in RT-01).
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** «Inserisci libro» con i dati di RF-13.6, ma senza scegliere tag. Nel riquadro «Tag» «+ Nuovo tag»: nome `Robotica`, tipo argomento, super-tag «Programmazione»; «Aggiungi il tag». Poi scegliere anche il tag «Istituto tecnico»; «Inserisci» e «Chiedi l'inserimento». Infine accesso come admin: «Approva» sulla richiesta e conferma.
+- **Risultato atteso:** sotto gli alberi dei tag c'è solo il bottone «+ Nuovo tag», senza testi di spiegazione, come «+ Nuovo editore». Si apre sopra il modulo la finestra «Nuovo tag», con nome, tipo e super-tag come in «Gestione Dati» → «Tag» → «+ Aggiungi un tag»: scelto il tipo, si vedono solo i super-tag di quel tipo. Dopo «Aggiungi il tag» la finestra si chiude e in «Tag scelti» compare «Robotica · nuovo», con × per toglierlo; tutti gli altri dati scritti restano nel modulo. Il tag nuovo è un argomento, quindi il libro ha «almeno un tag tra gli argomenti». La richiesta è registrata e in «Le mie richieste» mostra «Tag Robotica (tag nuovo), Istituto tecnico»; finché la richiesta è in attesa «Robotica» non c'è in «Gestione Dati» → «Tag». Dopo l'approvazione il libro «Algoritmi e programmazione» è nel catalogo con i tag «Robotica» e «Istituto tecnico», e «Robotica» c'è tra i tag, sotto «Programmazione».
+- **Automatico:** `test_books.py::test_rf15_15_tag_nuovo` e, nel browser, `test_browser.py::test_rf15_15_finestra_nuovo_tag` (in Edge, Chrome e Firefox) · **Esito:** superato
+
+#### RF-15.16 · Tag nuovo non corretto
+- **Riferimento:** requisiti del 24/11/2026 (RF-15: per un tag, i dati sono corretti se dopo l'aggiunta la gerarchia dei tag è ben formata).
+- **Situazione di partenza:** il modulo «Inserimento di un libro» con alcuni dati già scritti.
+- **Azioni:** «+ Nuovo tag» e «Aggiungi il tag» senza nome e senza tipo; poi nome `Python`, tipo argomento. Poi aggiungere il tag nuovo `Robotica` di tipo argomento e, di nuovo con «+ Nuovo tag», `Robotica` di tipo tipo di istruzione.
+- **Risultato atteso:** la finestra resta aperta con gli errori accanto ai dati: «Scrivi il nome.» e «Scegli il tipo.»; «Esiste già un tag con questo nome.» (Python c'è già: basta sceglierlo negli alberi). Il secondo «Robotica» non si può aggiungere: «Esiste già un tag con questo nome.», perché due tag non hanno mai lo stesso nome, anche se sono tutti e due nuovi. Il tag non viene aggiunto e i dati del libro restano. Anche quando si invia il libro i tag nuovi sono controllati di nuovo (per esempio un super-tag di un altro tipo rende il libro non corretto).
+- **Automatico:** `test_books.py::test_rf15_16_tag_nuovo_non_corretto` e, nel browser, `test_browser.py::test_rf15_15_finestra_nuovo_tag` · **Esito:** superato
+
+#### RF-15.17 · Tag nuovo nella modifica di un libro
+- **Riferimento:** requisiti del 24/11/2026 (RF-14, RF-15).
+- **Situazione di partenza:** accesso come giulia.bianchi.
+- **Azioni:** dettaglio di «Think Python» → «Modifica»; «+ Nuovo tag»: nome `Didattica dell'informatica`, tipo argomento, nessun super-tag; «Aggiungi il tag»; «Salva le modifiche»; «Chiedi la modifica». Poi accesso come admin: «Approva».
+- **Risultato atteso:** la richiesta di modifica mostra solo la riga Tag: prima «Python, Laurea triennale», dopo «Didattica dell'informatica (tag nuovo), Python, Laurea triennale». Dopo l'approvazione «Think Python» ha i tre tag e «Didattica dell'informatica» c'è tra i tag, senza super-tag.
+- **Automatico:** `test_books.py::test_rf15_17_tag_nuovo_nella_modifica` · **Esito:** superato
+
+#### RF-15.18 · Tag nuovo non più corretto all'approvazione
+- **Riferimento:** requisiti del 24/11/2026 (RF-15: il tag nuovo è inserito solo se la richiesta è approvata).
+- **Situazione di partenza:** luca.neri ha chiesto di aggiungere il tag «Rust» (richiesta dei dati di esempio); giulia.bianchi ha chiesto di inserire un libro con il tag nuovo `Rust`, di tipo argomento, sotto «Linguaggi di programmazione»; accesso come admin.
+- **Azioni:** approvare la richiesta di luca.neri; poi quella di giulia.bianchi.
+- **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Il tag nuovo «Rust» non è corretto: Esiste già un tag con questo nome.» e resta in attesa; il libro non è inserito e c'è un solo tag «Rust».
+- **Automatico:** `test_books.py::test_rf15_18_tag_nuovo_non_piu_corretto` · **Esito:** superato
 
 ### RF-16 Eliminare un libro
 
@@ -659,67 +691,67 @@ messaggio).
 - **Risultato atteso:** il visitatore e l'amministratore non vedono «Modifica» ed «Elimina»; aprendo direttamente l'indirizzo della modifica il visitatore deve fare il login e l'amministratore riceve «Non hai il permesso di vedere questa pagina.».
 - **Automatico:** `test_books.py::test_rf16_3_solo_contributori` · **Esito:** superato
 
-## Professionisti, editori, donatori e locazioni
+## Persone, editori, donatori e locazioni
 
 Si raggiungono da «Gestione Dati» (contributore), con le schede
-Professionisti, Editori, Donatori, Locazioni e Tag. Dopo ogni richiesta
+Persone, Editori, Donatori, Locazioni e Tag. Dopo ogni richiesta
 (inserimento, modifica o eliminazione) si resta nell'elenco della stessa
 scheda, con il messaggio «Richiesta registrata: …» in alto; la richiesta si
 vede in «Le mie richieste» (UI-11).
 
-### RF-17 Inserire un professionista
+### RF-17 Inserire una persona
 
-#### RF-17.1 · Professionista corretto
+#### RF-17.1 · Persona corretta
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «Gestione Dati»: guardare le schede; «Professionisti» → «+ Aggiungi un professionista»; cognome `Hopper`, nome `Grace`, data di nascita 09/12/1906; «Aggiungi»; «Chiedi l'inserimento». Accesso come admin: guardare la richiesta in «Richieste in attesa» e approvarla.
-- **Risultato atteso:** le schede sono Professionisti, Editori, Donatori, Locazioni e Tag: non ci sono più le schede Autori, Curatori e Traduttori. L'elenco «Professionisti» ha cognome, nome, data di nascita e numero di libri di ogni professionista (autori, curatori e traduttori insieme, per esempio «Valli Giorgio … 2»). La richiesta di conferma «Vuoi chiedere di inserire il professionista «Hopper, Grace»? Il professionista sarà inserito quando l'amministratore approverà la richiesta.»; poi l'elenco dei professionisti con «Richiesta registrata: il professionista «Hopper, Grace» sarà inserito quando l'amministratore approverà la richiesta.». L'amministratore vede «Aggiunta di un professionista: Hopper, Grace»; dopo l'approvazione Grace Hopper è nell'elenco e si può scegliere come autore, curatore o traduttore di un libro.
-- **Automatico:** `test_data.py::test_rf17_1_professionista_corretto` · **Esito:** superato
+- **Azioni:** «Gestione Dati»: guardare le schede; «Persone» → «+ Aggiungi una persona»; cognome `Hopper`, nome `Grace`, data di nascita 09/12/1906; «Aggiungi»; «Chiedi l'inserimento». Accesso come admin: guardare la richiesta in «Richieste in attesa» e approvarla.
+- **Risultato atteso:** le schede sono Persone, Editori, Donatori, Locazioni e Tag: non ci sono più le schede Autori, Curatori e Traduttori. L'elenco «Persone» ha cognome, nome, data di nascita e numero di libri di ogni persona (autori, curatori e traduttori insieme, per esempio «Valli Giorgio … 2»). La richiesta di conferma «Vuoi chiedere di inserire la persona «Hopper, Grace»? La persona sarà inserita quando l'amministratore approverà la richiesta.»; poi l'elenco delle persone con «Richiesta registrata: la persona «Hopper, Grace» sarà inserita quando l'amministratore approverà la richiesta.». L'amministratore vede «Aggiunta di una persona: Hopper, Grace»; dopo l'approvazione Grace Hopper è nell'elenco e si può scegliere come autore, curatore o traduttore di un libro.
+- **Automatico:** `test_data.py::test_rf17_1_persona_corretta` · **Esito:** superato
 
-#### RF-17.2 · Professionista simile
+#### RF-17.2 · Persona simile
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** nuovo professionista con cognome `knuth`, nome `donald e`; «Aggiungi»; «Prosegui». Poi cognome `valli`, nome `giorgio`.
-- **Risultato atteso:** «Esiste già un professionista simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?» (la data di nascita aiuta a distinguere gli omonimi); con «Prosegui» la richiesta di conferma. Con `valli` `giorgio` «Esiste già un professionista simile: «Valli, Giorgio».»: i curatori e i traduttori sono professionisti come gli autori.
-- **Automatico:** `test_data.py::test_rf17_2_professionista_simile` · **Esito:** superato
+- **Azioni:** nuova persona con cognome `knuth`, nome `donald e`; «Aggiungi»; «Prosegui». Poi cognome `valli`, nome `giorgio`.
+- **Risultato atteso:** «Esiste già una persona simile: «Knuth, Donald E. (10/01/1938)». Vuoi proseguire?» (la data di nascita aiuta a distinguere gli omonimi); con «Prosegui» la richiesta di conferma. Con `valli` `giorgio` «Esiste già una persona simile: «Valli, Giorgio».»: i curatori e i traduttori sono persone come gli autori.
+- **Automatico:** `test_data.py::test_rf17_2_persona_simile` · **Esito:** superato
 
 #### RF-17.3 · Omonimo senza data di nascita
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** nuovo professionista con cognome `Rossi`, nome `Mario`, senza data di nascita; poi con data 12/03/1960; poi con data 01/01/1990. Poi cognome `Ferri`, nome `Laura`, senza data.
-- **Risultato atteso:** nei primi due casi l'errore «Esiste già un professionista con lo stesso nome e cognome: due professionisti omonimi devono avere entrambi la data di nascita, e date diverse.»; nel terzo caso la segnalazione di professionisti simili e poi la conferma. Anche `Ferri` `Laura` dà l'errore: Laura Ferri, traduttrice, c'è già.
+- **Azioni:** nuova persona con cognome `Rossi`, nome `Mario`, senza data di nascita; poi con data 12/03/1960; poi con data 01/01/1990. Poi cognome `Ferri`, nome `Laura`, senza data.
+- **Risultato atteso:** nei primi due casi l'errore «Esiste già una persona con lo stesso nome e cognome: due persone omonime devono avere entrambe la data di nascita, e date diverse.»; nel terzo caso la segnalazione di persone simili e poi la conferma. Anche `Ferri` `Laura` dà l'errore: Laura Ferri, traduttrice, c'è già.
 - **Automatico:** `test_data.py::test_rf17_3_omonimi` · **Esito:** superato
 
 #### RF-17.4 · Cognome mancante
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** nuovo professionista con solo il nome `Grace`; «Aggiungi».
+- **Azioni:** nuova persona con solo il nome `Grace`; «Aggiungi».
 - **Risultato atteso:** l'errore «Scrivi il cognome.».
 - **Automatico:** `test_data.py::test_rf17_4_cognome_mancante` · **Esito:** superato
 
-### RF-18 Modificare un professionista
+### RF-18 Modificare una persona
 
 #### RF-18.1 · Modifica corretta
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «Professionisti» → «Modifica» accanto a «Downey, Allen B.»; data di nascita 01/01/1967; «Salva le modifiche»; «Chiedi la modifica». Poi «Modifica» accanto a «Gallo, Marco» (traduttore); nome `Marco A.`; «Salva le modifiche»; «Chiedi la modifica». Accesso come admin: approvare le due richieste.
-- **Risultato atteso:** «Richiesta registrata: il professionista «Downey, Allen B.» sarà modificato quando l'amministratore approverà la richiesta.» e si resta nell'elenco dei professionisti; in «Le mie richieste» la tabella Dato / Prima / Dopo con solo «Data di nascita — 01/01/1967». Per Marco Gallo la tabella mostra «Nome Marco Marco A.». Dopo l'approvazione il dettaglio di «Reti di calcolatori» mostra Traduttore(i) «Marco A. Gallo».
-- **Automatico:** `test_data.py::test_rf18_1_modifica_professionista` · **Esito:** superato
+- **Azioni:** «Persone» → «Modifica» accanto a «Downey, Allen B.»; data di nascita 01/01/1967; «Salva le modifiche»; «Chiedi la modifica». Poi «Modifica» accanto a «Gallo, Marco» (traduttore); nome `Marco A.`; «Salva le modifiche»; «Chiedi la modifica». Accesso come admin: approvare le due richieste.
+- **Risultato atteso:** «Richiesta registrata: la persona «Downey, Allen B.» sarà modificata quando l'amministratore approverà la richiesta.» e si resta nell'elenco delle persone; in «Le mie richieste» la tabella Dato / Prima / Dopo con solo «Data di nascita — 01/01/1967». Per Marco Gallo la tabella mostra «Nome Marco Marco A.». Dopo l'approvazione il dettaglio di «Reti di calcolatori» mostra Traduttore(i) «Marco A. Gallo».
+- **Automatico:** `test_data.py::test_rf18_1_modifica_persona` · **Esito:** superato
 
-#### RF-18.2 · Modifica che crea un omonimo non corretto o un professionista simile
+#### RF-18.2 · Modifica che crea un omonimo non corretto o una persona simile
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** modificare «Bianchi, Anna» in cognome `Rossi`, nome `Mario`, senza data; poi in cognome `pike`, nome `rob`, senza data; poi lasciare `Bianchi` `Anna` come sono.
-- **Risultato atteso:** nel primo caso l'errore sugli omonimi; nel secondo «Esiste già un professionista simile: «Pike, Rob».» con «Prosegui» (i nomi sono simili ma non uguali: le maiuscole sono diverse); nel terzo «Non hai cambiato nessun dato del professionista.». Nessuna richiesta.
+- **Risultato atteso:** nel primo caso l'errore sugli omonimi; nel secondo «Esiste già una persona simile: «Pike, Rob».» con «Prosegui» (i nomi sono simili ma non uguali: le maiuscole sono diverse); nel terzo «Non hai cambiato nessun dato della persona.». Nessuna richiesta.
 - **Automatico:** `test_data.py::test_rf18_2_modifica_non_corretta` · **Esito:** superato
 
-### RF-19 Eliminare un professionista
+### RF-19 Eliminare una persona
 
-#### RF-19.1 · Professionista senza libri
+#### RF-19.1 · Persona senza libri
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Elimina» accanto a «Bianchi, Anna»; «Chiedi l'eliminazione». Poi «Elimina» accanto a «Moretti, Francesca» e «Chiedi l'eliminazione». Accesso come admin: approvare le due richieste.
-- **Risultato atteso:** la richiesta di conferma in una finestra «Eliminazione di un professionista»; «Richiesta registrata: il professionista «Bianchi, Anna» sarà eliminato quando l'amministratore approverà la richiesta.» e lo stesso per Francesca Moretti; si resta nell'elenco. Dopo l'approvazione i due professionisti non ci sono più.
-- **Automatico:** `test_data.py::test_rf19_1_elimina_professionista` · **Esito:** superato
+- **Risultato atteso:** la richiesta di conferma in una finestra «Eliminazione di una persona»; «Richiesta registrata: la persona «Bianchi, Anna» sarà eliminata quando l'amministratore approverà la richiesta.» e lo stesso per Francesca Moretti; si resta nell'elenco. Dopo l'approvazione le due persone non ci sono più.
+- **Automatico:** `test_data.py::test_rf19_1_elimina_persona` · **Esito:** superato
 
-#### RF-19.2 · Professionista autore, curatore o traduttore di un libro
+#### RF-19.2 · Persona autore, curatore o traduttore di un libro
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Elimina» accanto a «Knuth, Donald E.»; poi accanto a «Kernighan, Brian W.»; poi accanto a «Valli, Giorgio»; poi accanto a «Ferri, Laura».
-- **Risultato atteso:** nessuna richiesta, con i messaggi: «Il professionista «Knuth, Donald E.» non può essere eliminato: è autore di 1 libro.»; «… «Kernighan, Brian W.» … è autore di 3 libri.»; «… «Valli, Giorgio» … è curatore di 2 libri.»; «… «Ferri, Laura» … è traduttore di 2 libri.». Un professionista con più ruoli li ha tutti nel messaggio (per esempio «è autore di 1 libro e traduttore di 1 libro»).
-- **Automatico:** `test_data.py::test_rf19_2_professionista_con_libri` · **Esito:** superato
+- **Risultato atteso:** nessuna richiesta, con i messaggi: «La persona «Knuth, Donald E.» non può essere eliminata: è autore di 1 libro.»; «… «Kernighan, Brian W.» … è autore di 3 libri.»; «… «Valli, Giorgio» … è curatore di 2 libri.»; «… «Ferri, Laura» … è traduttore di 2 libri.». Una persona con più ruoli li ha tutti nel messaggio (per esempio «è autore di 1 libro e traduttore di 1 libro»).
+- **Automatico:** `test_data.py::test_rf19_2_persona_con_libri` · **Esito:** superato
 
 ### RF-20 Inserire un editore
 
@@ -889,13 +921,27 @@ vede in «Le mie richieste» (UI-11).
 - **Risultato atteso:** la scheda «Esiti» è evidenziata e mostra «Esiti delle richieste» con «3 concluse» e la legenda degli esiti; dalla più recente: «Aggiunta di un editore: Apogeo» «Approvata il 23/10/2026»; «Modifica di un editore: McGraw Hill» «Rifiutata il 22/10/2026» con il messaggio dell'amministratore; «Eliminazione di un donatore: Mario Rossi» «Rifiutata», senza messaggio; ognuna con «Elimina». Non ci sono le richieste in attesa né richieste di altri contributori. In alto il bottone «← Pagina iniziale»; con la scheda «In attesa» si torna alle richieste in attesa.
 - **Automatico:** `test_requests.py::test_rf31_1_esiti` · **Esito:** superato
 
-### RF-32 Eliminare una richiesta conclusa
+### RF-32 Eliminare le richieste concluse
 
 #### RF-32.1 · Eliminazione
 - **Situazione di partenza:** accesso come giulia.bianchi.
 - **Azioni:** «Le mie richieste» → scheda «Esiti»; «Elimina» sulla richiesta conclusa «Apogeo»; «Elimina» nella richiesta di conferma.
 - **Risultato atteso:** si resta nella scheda «Esiti» con «Richiesta eliminata.»; restano 2 richieste concluse.
 - **Automatico:** `test_requests.py::test_rf32_1_elimina_conclusa` · **Esito:** superato
+
+#### RF-32.2 · Eliminare tutte le richieste concluse
+- **Riferimento:** requisiti del 24/11/2026 (RF-32: tutte le proprie richieste concluse con un'unica operazione).
+- **Situazione di partenza:** accesso come giulia.bianchi, che ha 3 richieste concluse e 2 in attesa; luca.neri ha una richiesta conclusa.
+- **Azioni:** «Le mie richieste» → scheda «Esiti»; «Elimina tutte»; nella finestra «Annulla» (oppure il tasto Esc); di nuovo «Elimina tutte» e, nella finestra, «Elimina tutte».
+- **Risultato atteso:** accanto al titolo «Esiti delle richieste» c'è il bottone «Elimina tutte». Si apre una finestra in primo piano «Eliminazione delle richieste concluse» con la domanda «Vuoi eliminare tutte le tue 3 richieste concluse? Non compariranno più nell'elenco.»; con «Annulla» (o Esc) non cambia niente. Con «Elimina tutte» si resta nella scheda «Esiti» con «Richieste concluse eliminate: 3.» e «Non hai richieste concluse.»; il bottone «Elimina tutte» non c'è più (non c'è quando non ci sono richieste concluse). Le 2 richieste in attesa di giulia.bianchi restano, e resta anche la richiesta conclusa di luca.neri.
+- **Automatico:** `test_requests.py::test_rf32_2_elimina_tutte` e, nel browser, `test_browser.py::test_rf32_2_finestra_elimina_tutte` (in Edge, Chrome e Firefox) · **Esito:** superato
+
+#### RF-32.3 · Una richiesta conclusa sparisce da sola dopo un mese
+- **Riferimento:** requisiti del 24/11/2026 (RF-32: una richiesta conclusa che il contributore non ha eliminato viene eliminata dall'applicazione un mese dopo la sua conclusione).
+- **Situazione di partenza:** le richieste concluse di giulia.bianchi dei dati di esempio: «Mario Rossi» rifiutata il 16/10/2026 alle 10:00, «McGraw Hill» rifiutata il 22/10/2026 alle 11:30, «Apogeo» approvata il 23/10/2026 alle 9:15; le richieste in attesa sono state fatte dal 24/10/2026.
+- **Azioni:** come giulia.bianchi aprire «Le mie richieste» → «Esiti» il 16/11/2026 alle 9:59, poi il 16/11/2026 alle 10:00, poi il 22/11/2026 alle 11:30, poi il 23/11/2026 alle 9:15; ogni volta guardare anche la scheda «In attesa».
+- **Risultato atteso:** alle 9:59 del 16/11/2026 ci sono ancora 3 richieste concluse; dalle 10:00 la richiesta su «Mario Rossi» non c'è più (un mese esatto dopo la sua conclusione): restano 2 richieste concluse; dalle 11:30 del 22/11/2026 resta solo «Apogeo»; dalle 9:15 del 23/11/2026 «Non hai richieste concluse.». Le richieste in attesa restano sempre, anche se sono state fatte più di un mese prima. Un mese dopo il 31 di un mese che non ha il giorno 31 (per esempio 31/10 → 30/11) è l'ultimo giorno del mese. L'applicazione elimina le richieste concluse da più di un mese quando si avvia e ogni volta che un contributore apre la scheda «Esiti».
+- **Automatico:** `test_requests.py::test_rf32_3_eliminazione_dopo_un_mese` (il test sposta in avanti la data e l'ora dell'applicazione; a mano si può provare solo aspettando un mese) · **Esito:** superato
 
 ### RF-33 Vedere le richieste in attesa
 
@@ -940,7 +986,7 @@ vede in «Le mie richieste» (UI-11).
 #### RF-36.1 · Importazione con resoconto
 - **Situazione di partenza:** accesso come admin; il file di esempio `codice/esempi/libri-da-importare.xlsx` (8 righe di libri, con la colonna «Codice» per prima, le colonne «Curatore(i)» e «Traduttore(i)» dopo «Autore(i)», scritte nella stessa forma degli autori, e la colonna «Anno di scrittura» dopo «Anno di pubblicazione»; i codici vanno da B001 a B007, tranne l'ultima riga che ha A001; la riga 5, «Il linguaggio C (ristampa)», ha in «Traduzione di» «A002 - The C Programming Language»).
 - **Azioni:** «Importa da Excel»; scegliere il file; «Carica il file»; «Importa» nella richiesta di conferma.
-- **Risultato atteso:** la pagina «Importa da Excel» elenca le colonne del foglio, a partire da «Codice, Titolo, Autore(i), Curatore(i), Traduttore(i)» e compresa «Anno di scrittura», e spiega che Curatore(i) e Traduttore(i) si scrivono come Autore(i) e che «Traduzione di» è il codice e il titolo del libro originale, nella forma «A001 - Titolo». Il resoconto: importati 4 libri («Programmare in Python», «Python Crash Course», «Il linguaggio C (ristampa)», «Basi di dati: esercizi»); non importate 4 righe con il motivo (riga 3: anno successivo all'anno in corso; riga 6: il tag «Università» della colonna Argomenti è un tipo di istruzione; riga 8: l'anno di scrittura (2017) è successivo all'anno di pubblicazione (2015); riga 9: «Un altro libro ha già questo codice: «The Art of Computer Programming. Volume 1: Fundamental Algorithms».»); possibile duplicato: «Python Crash Course». Sono stati aggiunti i professionisti «Verdi, Lucia» (autrice) e «Fontana, Carlo» (curatore), l'editore «Hoepli», la locazione «Sala lettura, scaffale C1», il donatore «Associazione Amici della Biblioteca» e l'argomento «Didattica dell'informatica»; niente della riga 3 (per esempio i professionisti «Rossi, Paolo» e «Galli, Teresa»). «Programmare in Python» ha il codice B001, l'anno di scrittura 2020, il curatore Carlo Fontana e il traduttore Laura Ferri, che c'era già e non è stato aggiunto una seconda volta; «Il linguaggio C (ristampa)» è la traduzione di «The C Programming Language» (riconosciuto dal codice A002); gli altri libri importati non hanno l'anno di scrittura. Nessuna richiesta in attesa nuova.
+- **Risultato atteso:** la pagina «Importa da Excel» elenca le colonne del foglio, a partire da «Codice, Titolo, Autore(i), Curatore(i), Traduttore(i)» e compresa «Anno di scrittura», e spiega che Curatore(i) e Traduttore(i) si scrivono come Autore(i) e che «Traduzione di» è il codice e il titolo del libro originale, nella forma «A001 - Titolo». Il resoconto: importati 4 libri («Programmare in Python», «Python Crash Course», «Il linguaggio C (ristampa)», «Basi di dati: esercizi»); non importate 4 righe con il motivo (riga 3: anno successivo all'anno in corso; riga 6: il tag «Università» della colonna Argomenti è un tipo di istruzione; riga 8: l'anno di scrittura (2017) è successivo all'anno di pubblicazione (2015); riga 9: «Un altro libro ha già questo codice: «The Art of Computer Programming. Volume 1: Fundamental Algorithms».»); possibile duplicato: «Python Crash Course». Sono stati aggiunti le persone «Verdi, Lucia» (autrice) e «Fontana, Carlo» (curatore), l'editore «Hoepli», la locazione «Sala lettura, scaffale C1», il donatore «Associazione Amici della Biblioteca» e l'argomento «Didattica dell'informatica»; niente della riga 3 (per esempio le persone «Rossi, Paolo» e «Galli, Teresa»). «Programmare in Python» ha il codice B001, l'anno di scrittura 2020, il curatore Carlo Fontana e il traduttore Laura Ferri, che c'era già e non è stato aggiunto una seconda volta; «Il linguaggio C (ristampa)» è la traduzione di «The C Programming Language» (riconosciuto dal codice A002); gli altri libri importati non hanno l'anno di scrittura. Nessuna richiesta in attesa nuova.
 - **Automatico:** `test_import.py::test_rf36_1_importazione` · **Esito:** superato
 
 #### RF-36.2 · File sbagliato
@@ -970,7 +1016,7 @@ vede in «Le mie richieste» (UI-11).
 #### RF-36.6 · Curatore(i) e traduttore(i) nel foglio Excel
 - **Situazione di partenza:** accesso come admin; un foglio Excel dei libri con due righe: «Manuale di laboratorio» (codice C001, corretto, autore `Bianchi, Anna`) con Curatore(i) `Valli, Giorgio; Fontana, Carlo; Fontana, Carlo` e Traduttore(i) `Galli, Teresa (01/02/1970); Bianchi, Anna`; «Dispense di reti» (codice C002) con Curatore(i) `Lodi, Sara` ma senza argomenti (solo il tipo di istruzione «Università»).
 - **Azioni:** «Importa da Excel»; caricare il foglio; «Importa». Poi esportare in Excel la ricerca `manuale di laboratorio`.
-- **Risultato atteso:** «Importazione conclusa: 1 libro importato, 1 riga non importata.». «Manuale di laboratorio» ha i curatori Carlo Fontana e Giorgio Valli (il professionista che c'era già; il nome ripetuto conta una volta) e i traduttori Teresa Galli, aggiunta con la data di nascita, e Anna Bianchi, che è anche l'autrice: un professionista che esiste già (stesso cognome, nome e data di nascita) non viene aggiunto una seconda volta, in qualunque colonna sia. C'è un solo «Valli, Giorgio», un solo «Fontana, Carlo» e un solo «Bianchi, Anna». La riga 3 non è importata («Scegli almeno un tag tra gli argomenti.») e «Lodi, Sara» non è stata aggiunta. Nel foglio esportato il libro ha Curatore(i) «Fontana, Carlo; Valli, Giorgio» e Traduttore(i) «Bianchi, Anna; Galli, Teresa (01/02/1970)».
+- **Risultato atteso:** «Importazione conclusa: 1 libro importato, 1 riga non importata.». «Manuale di laboratorio» ha i curatori Carlo Fontana e Giorgio Valli (la persona che c'era già; il nome ripetuto conta una volta) e i traduttori Teresa Galli, aggiunta con la data di nascita, e Anna Bianchi, che è anche l'autrice: una persona che esiste già (stesso cognome, nome e data di nascita) non viene aggiunto una seconda volta, in qualunque colonna sia. C'è un solo «Valli, Giorgio», un solo «Fontana, Carlo» e un solo «Bianchi, Anna». La riga 3 non è importata («Scegli almeno un tag tra gli argomenti.») e «Lodi, Sara» non è stata aggiunta. Nel foglio esportato il libro ha Curatore(i) «Fontana, Carlo; Valli, Giorgio» e Traduttore(i) «Bianchi, Anna; Galli, Teresa (01/02/1970)».
 - **Automatico:** `test_import.py::test_rf36_6_curatori_e_traduttori` · **Esito:** superato
 
 #### RF-36.7 · «Traduzione di» con il codice del libro
@@ -1091,16 +1137,16 @@ menu dell'account.
 #### RNF-03.1 · I nomi dei dati nell'interfaccia e nelle esportazioni
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** guardare: l'intestazione della tabella dei libri selezionati; il dettaglio di un libro; il modulo «Inserimento di un libro» e quello della modifica (come giulia.bianchi); «Ricerca per condizioni» e il suo riepilogo; una richiesta di inserimento e una di modifica di un libro in «Le mie richieste» e in «Richieste in attesa»; il foglio Excel e il PDF dei libri selezionati; la pagina «Importa da Excel» (come admin); la finestra delle informazioni (RF-44).
-- **Risultato atteso:** in tutti questi punti gli autori, i curatori e i traduttori di un libro si chiamano «Autore(i)», «Curatore(i)» e «Traduttore(i)», con la maiuscola e la «(i)»; l'etichetta «Autori» per gli autori di un libro non compare più. Nei riquadri dove i nomi dei dati sono scritti tutti in maiuscolo (dettaglio del libro, dati delle richieste) si legge «AUTORE(i)», «CURATORE(i)», «TRADUTTORE(i)»: la «(i)» resta minuscola, per non sembrare un numero romano. In «Gestione Dati» autori, curatori e traduttori stanno tutti nella scheda «Professionisti» (dal 18/11/2026 non ci sono più le schede «Autori», «Curatori» e «Traduttori»); restano le parole nelle frasi (per esempio «Scegli almeno un autore.»).
+- **Risultato atteso:** in tutti questi punti gli autori, i curatori e i traduttori di un libro si chiamano «Autore(i)», «Curatore(i)» e «Traduttore(i)», con la maiuscola e la «(i)»; l'etichetta «Autori» per gli autori di un libro non compare più. Nei riquadri dove i nomi dei dati sono scritti tutti in maiuscolo (dettaglio del libro, dati delle richieste) si legge «AUTORE(i)», «CURATORE(i)», «TRADUTTORE(i)»: la «(i)» resta minuscola, per non sembrare un numero romano. In «Gestione Dati» autori, curatori e traduttori stanno tutti nella scheda «Persone» (dal 18/11/2026 non ci sono più le schede «Autori», «Curatori» e «Traduttori»); restano le parole nelle frasi (per esempio «Scegli almeno un autore.»).
 - **Automatico:** `test_interface.py::test_rnf03_1_nomi_dei_dati` (pagine), `test_export.py::test_rf11_3_curatori_e_traduttori` e `test_export.py::test_rf12_2_curatori_e_traduttori` (Excel e PDF) e, nel browser, `test_browser.py::test_rnf03_etichette_maiuscole` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 ### RNF-04 Chi ha creato l'applicazione, con che cosa e quale versione
 
 #### RNF-04.1 · La riga in fondo a ogni pagina
-- **Riferimento:** requisiti del 18/11/2026 (RNF-04) e richiesta dell'utente: la riga ha il nome Andrea, lo strumento Claude Code e la versione attuale 1.3, in fondo alla pagina.
+- **Riferimento:** requisiti del 18/11/2026 (RNF-04) e richiesta dell'utente: la riga ha il nome Andrea, lo strumento Claude Code e la versione attuale (1.4 dal 24/11/2026, decisa dall'utente), in fondo alla pagina.
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** aprire la pagina iniziale, «Tutti i libri», il dettaglio di un libro, «Accedi» e una pagina che non esiste; poi, come giulia.bianchi, «Inserisci libro» e «Gestione Dati»; come admin «Richieste in attesa». Guardare il fondo di ogni pagina, anche quando la pagina è corta (per esempio «Accedi») e con la finestra stretta come quella di un telefono.
-- **Risultato atteso:** in fondo a ogni pagina, sotto tutto il resto, c'è una sola riga: «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.3» (UI-18). Nelle pagine corte la riga sta in fondo alla finestra, non a metà pagina. La riga non compare nel foglio Excel e nel PDF.
+- **Risultato atteso:** in fondo a ogni pagina, sotto tutto il resto, c'è una sola riga: «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.4» (UI-18). Nelle pagine corte la riga sta in fondo alla finestra, non a metà pagina. La riga non compare nel foglio Excel e nel PDF.
 - **Automatico:** `test_interface.py::test_rnf04_1_riga_in_fondo` e, nel browser, `test_browser.py::test_rnf04_riga_in_fondo_alla_pagina` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 ## Interfaccia (correzioni chieste dopo la prima prova)
@@ -1184,8 +1230,8 @@ menu dell'account.
 #### UI-11 · Dopo una richiesta si resta dove si è
 - **Riferimento:** richiesta dell'utente: dopo una richiesta il contributore non deve essere portato a «Le mie richieste», ma restare dove sta lavorando, con il messaggio che la richiesta è stata registrata.
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** fare e confermare una richiesta di ogni tipo: inserire un libro; modificare un libro dal suo dettaglio; eliminare un libro dal suo dettaglio; in «Gestione Dati» inserire, modificare ed eliminare un professionista, un editore, un donatore e una locazione, e aggiungere un tag. Infine «Le mie richieste».
-- **Risultato atteso:** dopo ogni conferma compare in alto il messaggio verde «Richiesta registrata: …» e si resta: nel modulo «Inserimento di un libro», vuoto, per inserirne un altro; nel dettaglio del libro modificato; nell'elenco dei libri da cui si era aperto il libro eliminato (o nella pagina iniziale, RF-16.4); in «Gestione Dati», nell'elenco della scheda in cui si stava lavorando (Professionisti, Editori, Donatori, Locazioni o Tag). In nessun caso si va a «Le mie richieste», dove però ci sono tutte le richieste fatte.
+- **Azioni:** fare e confermare una richiesta di ogni tipo: inserire un libro; modificare un libro dal suo dettaglio; eliminare un libro dal suo dettaglio; in «Gestione Dati» inserire, modificare ed eliminare una persona, un editore, un donatore e una locazione, e aggiungere un tag. Infine «Le mie richieste».
+- **Risultato atteso:** dopo ogni conferma compare in alto il messaggio verde «Richiesta registrata: …» e si resta: nel modulo «Inserimento di un libro», vuoto, per inserirne un altro; nel dettaglio del libro modificato; nell'elenco dei libri da cui si era aperto il libro eliminato (o nella pagina iniziale, RF-16.4); in «Gestione Dati», nell'elenco della scheda in cui si stava lavorando (Persone, Editori, Donatori, Locazioni o Tag). In nessun caso si va a «Le mie richieste», dove però ci sono tutte le richieste fatte.
 - **Automatico:** `test_interface.py::test_ui_11_dopo_una_richiesta_si_resta_dove_si_e`, i test di RF-13…RF-28 e RT-01 e, nel browser, `test_browser.py::test_rf13_2_inserimento_dal_browser` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 #### UI-12 · La ricerca per testo compare una sola volta
@@ -1211,34 +1257,34 @@ menu dell'account.
 - **Risultato atteso:** dappertutto la locazione si chiama «Non presente al momento»: nel dettaglio, nell'elenco delle locazioni (dove resta una locazione speciale, senza «Modifica» né «Elimina»), nel modulo, nel messaggio «Un libro digitale può avere come locazione solo «Archivio digitale» o «Non presente al momento».», nella finestra delle informazioni, nel foglio Excel e nel PDF. La scritta con la minuscola non compare più. Nell'import la locazione scritta con le minuscole è la locazione speciale: il libro è importato lì e non viene aggiunta un'altra locazione.
 - **Automatico:** `test_interface.py::test_ui_14_non_presente_al_momento`, `test_import.py::test_ui_14_locazione_speciale_nell_import` · **Esito:** superato
 
-## Interfaccia (modifiche chieste dopo la prova dei professionisti)
+## Interfaccia (modifiche chieste dopo la prova del 18/11/2026)
 
-#### UI-15 · Il riquadro «Professionisti»
-- **Riferimento:** richiesta dell'utente dopo la prova dei professionisti (18/11/2026): il riquadro con autori, curatori e traduttori si chiama «Professionisti».
+#### UI-15 · Il riquadro «Persone»
+- **Riferimento:** richiesta dell'utente dopo la prova del 18/11/2026: il riquadro con autori, curatori e traduttori si chiama «Persone».
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** aprire «Ricerca per condizioni»; poi, come giulia.bianchi, «Inserisci libro» e la modifica di un libro.
-- **Risultato atteso:** nella ricerca per condizioni il riquadro con «Autore(i) comprende», «Curatore(i) comprende» e «Traduttore(i) comprende» si chiama «Professionisti»; allo stesso modo, nel modulo del libro, il riquadro con le caselle «Autore(i)», «Curatore(i)» e «Traduttore(i)» e i bottoni «+ Nuovo …» si chiama «Professionisti». Il titolo «Autore(i), curatore(i) e traduttore(i)» non c'è più; le caselle dentro il riquadro mantengono i loro nomi (RNF-03).
-- **Automatico:** `test_interface.py::test_ui_15_riquadro_professionisti` · **Esito:** superato
+- **Risultato atteso:** nella ricerca per condizioni il riquadro con «Autore(i) comprende», «Curatore(i) comprende» e «Traduttore(i) comprende» si chiama «Persone»; allo stesso modo, nel modulo del libro, il riquadro con le caselle «Autore(i)», «Curatore(i)» e «Traduttore(i)» e i bottoni «+ Nuovo …» si chiama «Persone». Il titolo «Autore(i), curatore(i) e traduttore(i)» non c'è più; le caselle dentro il riquadro mantengono i loro nomi (RNF-03).
+- **Automatico:** `test_interface.py::test_ui_15_riquadro_persone` · **Esito:** superato
 
-#### UI-16 · La spiegazione nella scheda «Professionisti»
-- **Riferimento:** richiesta dell'utente dopo la prova dei professionisti (18/11/2026).
+#### UI-16 · La spiegazione nella scheda «Persone»
+- **Riferimento:** richiesta dell'utente dopo la prova del 18/11/2026.
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** «Gestione Dati» → «Professionisti».
-- **Risultato atteso:** sotto il titolo «Professionisti», prima dell'elenco, c'è una riga che spiega che ogni professionista dell'elenco può essere autore, curatore o traduttore dei libri: «Ogni professionista dell'elenco può essere autore, curatore o traduttore di un libro, anche con ruoli diversi in libri diversi.». La riga c'è solo in questa scheda (non in Editori, Donatori, Locazioni e Tag).
-- **Automatico:** `test_interface.py::test_ui_16_spiegazione_professionisti` · **Esito:** superato
+- **Azioni:** «Gestione Dati» → «Persone».
+- **Risultato atteso:** sotto il titolo «Persone», prima dell'elenco, c'è una riga che spiega che ogni persona dell'elenco può essere autore, curatore o traduttore dei libri: «Ogni persona dell'elenco può essere autore, curatore o traduttore di un libro, anche con ruoli diversi in libri diversi.». La riga c'è solo in questa scheda (non in Editori, Donatori, Locazioni e Tag).
+- **Automatico:** `test_interface.py::test_ui_16_spiegazione_persone` · **Esito:** superato
 
-#### UI-17 · Professionisti nella finestra delle informazioni
-- **Riferimento:** richiesta dell'utente dopo la prova dei professionisti (18/11/2026).
+#### UI-17 · Persone nella finestra delle informazioni
+- **Riferimento:** richiesta dell'utente dopo la prova del 18/11/2026.
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** premere il bottone «i» e leggere, in «I dati di un libro», il significato di «Autore(i)», «Curatore(i)» e «Traduttore(i)».
-- **Risultato atteso:** il significato di ognuno dei tre dati finisce con «Si scelgono dall'elenco «Professionisti».»; gli altri dati non cambiano.
-- **Automatico:** `test_interface.py::test_ui_17_professionisti_nelle_informazioni` · **Esito:** superato
+- **Risultato atteso:** il significato di ognuno dei tre dati finisce con «Si scelgono dall'elenco «Persone».»; gli altri dati non cambiano.
+- **Automatico:** `test_interface.py::test_ui_17_persone_nelle_informazioni` · **Esito:** superato
 
 #### UI-18 · «Applicazione creata da Peri Andrea» nella riga in fondo
-- **Riferimento:** richiesta dell'utente dopo la prova dei professionisti (18/11/2026); il resto della riga di RNF-04 resta com'è.
+- **Riferimento:** richiesta dell'utente dopo la prova del 18/11/2026; il resto della riga di RNF-04 resta com'è.
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** guardare il fondo di una pagina qualsiasi.
-- **Risultato atteso:** la riga è «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.3»; la scritta di prima «Creata da Andrea» non c'è più.
+- **Risultato atteso:** la riga è «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.4»; la scritta di prima «Creata da Andrea» non c'è più.
 - **Automatico:** `test_interface.py::test_rnf04_1_riga_in_fondo` e, nel browser, `test_browser.py::test_rnf04_riga_in_fondo_alla_pagina` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 ## Pubblicazione su un server
@@ -1281,16 +1327,23 @@ menu dell'account.
 #### SRV-6 · Curatori e traduttori nel database esistente
 - **Riferimento:** nei requisiti e nel class diagram i libri hanno curatori e traduttori; il sito pubblicato ha già un database con libri, utenti e richieste.
 - **Situazione di partenza:** un database creato prima di questa modifica (per esempio quello del sito pubblicato o quello sul computer), senza curatori e traduttori, con le richieste in attesa dei dati di esempio e in più una richiesta di inserimento di un libro fatta prima dell'aggiornamento.
-- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire il dettaglio di un libro; come giulia.bianchi aprire «Gestione Dati» → «Professionisti», chiedere di inserire un professionista e modificare un libro aggiungendo un traduttore nuovo; come admin aprire «Richieste in attesa» e approvare tutte le richieste.
-- **Risultato atteso:** libri, utenti e richieste ci sono ancora e nessun dato cambia; gli autori sono diventati professionisti (gli stessi, con gli stessi dati); i libri non hanno curatori né traduttori («—» nel dettaglio) e li si può aggiungere con «Modifica»; la richiesta fatta prima dell'aggiornamento mostra «Curatore(i) —» e «Traduttore(i) —» e si può approvare, come le altre. Riavviando di nuovo non cambia niente. (Dal 18/11/2026 l'aggiornamento porta direttamente ai professionisti: SRV-8.)
+- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire il dettaglio di un libro; come giulia.bianchi aprire «Gestione Dati» → «Persone», chiedere di inserire una persona e modificare un libro aggiungendo un traduttore nuovo; come admin aprire «Richieste in attesa» e approvare tutte le richieste.
+- **Risultato atteso:** libri, utenti e richieste ci sono ancora e nessun dato cambia; gli autori sono diventati persone (gli stessi, con gli stessi dati); i libri non hanno curatori né traduttori («—» nel dettaglio) e li si può aggiungere con «Modifica»; la richiesta fatta prima dell'aggiornamento mostra «Curatore(i) —» e «Traduttore(i) —» e si può approvare, come le altre. Riavviando di nuovo non cambia niente. (Dal 18/11/2026 l'aggiornamento porta direttamente alle persone: SRV-8.)
 - **Automatico:** `test_server.py::test_srv_6_curatori_e_traduttori_nel_database_esistente` · **Esito:** superato
 
-#### SRV-8 · Professionisti nel database esistente
-- **Riferimento:** requisiti e class diagram del 18/11/2026: autori, curatori e traduttori diventano un unico elenco di professionisti; il sito pubblicato ha già un database in cui curatori e traduttori hanno solo il nome (richiesta dell'utente: non devono andare persi).
+#### SRV-8 · Persone nel database esistente
+- **Riferimento:** requisiti e class diagram del 18/11/2026: autori, curatori e traduttori diventano un unico elenco di persone; il sito pubblicato ha già un database in cui curatori e traduttori hanno solo il nome (richiesta dell'utente: non devono andare persi).
 - **Situazione di partenza:** un database della versione 1.2 (per esempio quello del sito pubblicato), con autori, curatori e traduttori in elenchi separati: tra i curatori «Giorgio Valli» e «Paola Conti», tra i traduttori «Laura Ferri», «Marco Gallo», «Francesca Moretti», e in più «Giorgio Valli» anche tra i traduttori, il curatore «Brian W. Kernighan» (che c'è già tra gli autori), il traduttore «De Luca, Maria» e il traduttore «Zanichelli»; con richieste in attesa fatte prima dell'aggiornamento (inserimento di un curatore, modifica di un traduttore, eliminazione di un curatore, modifica di un autore, inserimento e modifica di libri con curatori e traduttori, anche nuovi) e una richiesta conclusa su un curatore.
-- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire il dettaglio dei libri che hanno curatori e traduttori; come giulia.bianchi aprire «Gestione Dati» → «Professionisti» e «Le mie richieste»; come admin aprire «Richieste in attesa» e approvarle; riavviare di nuovo.
-- **Risultato atteso:** nessun libro, autore, curatore, traduttore o richiesta va perso. Gli autori diventano professionisti con gli stessi dati. Ogni curatore e traduttore diventa un professionista con questa regola: se il nome ha una virgola, prima della virgola c'è il cognome e dopo il nome («De Luca, Maria» → cognome De Luca, nome Maria); altrimenti l'ultima parola è il cognome e le parole prima sono il nome («Giorgio Valli» → cognome Valli, nome Giorgio); un nome di una sola parola diventa il cognome («Zanichelli»); la data di nascita resta vuota. Se c'è già un professionista con lo stesso cognome e lo stesso nome, il curatore o traduttore diventa quel professionista: «Giorgio Valli» curatore e traduttore è un solo professionista, e «Brian W. Kernighan» è lo stesso professionista dell'autore «Kernighan, Brian W.». Ogni libro ha gli stessi autori (nello stesso ordine), curatori e traduttori di prima. Le richieste in attesa diventano richieste sui professionisti («Aggiunta di un professionista: Carlo Fontana», ecc.) con gli stessi dati e si possono approvare; una richiesta che indicava un curatore che non esiste più resta non approvabile («Un curatore scelto non esiste più…»), come prima. I numeri dati alle richieste e ai professionisti eliminati non vengono riusati. Riavviando di nuovo non cambia niente.
-- **Automatico:** `test_server.py::test_srv_8_professionisti_nel_database_esistente` e `test_server.py::test_srv_8_regola_per_i_nomi` · **Esito:** superato (il test automatico, e una prova su una copia del database del computer; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
+- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire il dettaglio dei libri che hanno curatori e traduttori; come giulia.bianchi aprire «Gestione Dati» → «Persone» e «Le mie richieste»; come admin aprire «Richieste in attesa» e approvarle; riavviare di nuovo.
+- **Risultato atteso:** nessun libro, autore, curatore, traduttore o richiesta va perso. Gli autori diventano persone con gli stessi dati. Ogni curatore e traduttore diventa una persona con questa regola: se il nome ha una virgola, prima della virgola c'è il cognome e dopo il nome («De Luca, Maria» → cognome De Luca, nome Maria); altrimenti l'ultima parola è il cognome e le parole prima sono il nome («Giorgio Valli» → cognome Valli, nome Giorgio); un nome di una sola parola diventa il cognome («Zanichelli»); la data di nascita resta vuota. Se c'è già una persona con lo stesso cognome e lo stesso nome, il curatore o traduttore diventa quella persona: «Giorgio Valli» curatore e traduttore è una sola persona, e «Brian W. Kernighan» è la stessa persona dell'autore «Kernighan, Brian W.». Ogni libro ha gli stessi autori (nello stesso ordine), curatori e traduttori di prima. Le richieste in attesa diventano richieste sulle persone («Aggiunta di una persona: Carlo Fontana», ecc.) con gli stessi dati e si possono approvare; una richiesta che indicava un curatore che non esiste più resta non approvabile («Un curatore scelto non esiste più…»), come prima. I numeri dati alle richieste e alle persone eliminati non vengono riusati. Riavviando di nuovo non cambia niente.
+- **Automatico:** `test_server.py::test_srv_8_persone_dalla_versione_1_2` e `test_server.py::test_srv_8_regola_per_i_nomi` · **Esito:** superato (il test automatico, e una prova su una copia del database del computer; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
+
+#### SRV-9 · Le persone nel database esistente
+- **Riferimento:** requisiti e class diagram del 24/11/2026: gli autori, i curatori e i traduttori sono scelti tra le stesse **persone** (nella versione 1.3 avevano un altro nome); il sito pubblicato ha già un database della versione 1.3 (richiesta dell'utente: cambiare il nome dappertutto, anche nei dati già salvati sul sito, senza perdere niente).
+- **Situazione di partenza:** un database della versione 1.3 (per esempio quello del sito pubblicato), con libri che hanno autori, curatori e traduttori, con richieste in attesa fatte prima dell'aggiornamento (inserimento, modifica ed eliminazione di una persona; inserimento di un libro con un autore nuovo) e con richieste concluse.
+- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire il dettaglio dei libri; come giulia.bianchi aprire «Gestione Dati» → «Persone» e «Le mie richieste» (anche la scheda «Esiti»); come admin aprire «Richieste in attesa» e approvarle; esportare in Excel e in PDF; riavviare di nuovo.
+- **Risultato atteso:** nessun libro, persona o richiesta va perso e nessun valore cambia: ogni persona ha lo stesso numero, cognome, nome e data di nascita di prima; ogni libro ha gli stessi autori (nello stesso ordine), curatori e traduttori. Le richieste in attesa diventano richieste sulle persone («Aggiunta di una persona: …», «Modifica di una persona: …», «Eliminazione di una persona: …») con gli stessi dati e si possono approvare; l'autore nuovo del libro compare come «(persona nuova)». Le richieste concluse restano con il loro esito. I numeri dati alle persone e alle richieste eliminate non vengono riusati. Il nome usato nella versione 1.3 non compare più in nessuna pagina, messaggio, foglio Excel o PDF; anche i nomi nel database sono cambiati. Riavviando di nuovo non cambia niente.
+- **Automatico:** `test_server.py::test_srv_9_persone_dalla_versione_1_3` e `test_server.py::test_srv_9_nome_vecchio_non_compare` · **Esito:** superato
 
 #### SRV-7 · «Non presente al momento» nel database esistente
 - **Riferimento:** UI-14; il sito pubblicato ha già un database con la locazione speciale scritta «non presente al momento».

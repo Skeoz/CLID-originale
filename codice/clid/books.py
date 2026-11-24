@@ -1,12 +1,13 @@
 """Books: values of the form, rules of a correct book (section 2.2), possible duplicates, changes.
-The authors, curators and translators of a book (professionals), its publisher, donor and location are ids of items
+The authors, curators and translators of a book (people), its publisher, donor, location and tags are ids of items
 in the catalogue or, for new ones (RF-15), their data."""
 import json
 import re
 import string
 
 from clid import entities, rules
-from clid.text import clean_line, clean_text, int_list, sort_key, title_key, to_int
+from clid import tags as tag_rules
+from clid.text import clean_line, clean_text, sort_key, title_key, to_int
 
 # Data of a book, in the order used to show it. The title is the heading of a request.
 # Authors, curators and translators of a book are called «Autore(i)», «Curatore(i)», «Traduttore(i)» (RNF-03).
@@ -18,9 +19,9 @@ FIELDS = [("title", "Titolo"), ("authors", "Autore(i)"), ("curators", "Curatore(
           ("periods", "Anni accademici di utilizzo"), ("notes", "Note")]
 LABELS = dict(FIELDS)
 
-NEW = "nuovo:"  # value of a new professional, publisher... in the form: this prefix and its data in JSON
+NEW = "nuovo:"  # value of a new person, publisher, tag... in the form: this prefix and its data in JSON
 
-# The roles of the professionals of a book (the authors are in order, curators and translators are not), and the
+# The roles of the people of a book (the authors are in order, curators and translators are not), and the
 # data of a book that are one item with only a name (a select in the form): {key in the data: kind of the item}.
 PEOPLE = list(entities.ROLES)
 SINGLE_KINDS = {"publisher": "publisher", "donor": "donor", "location": "location"}
@@ -51,7 +52,7 @@ def form_values(form):
         "language": form.get("language", ""), "format": form.get("format", ""),
         "publisher": parse_named(form.get("publisher")), "location": parse_named(form.get("location")),
         "donor": parse_named(form.get("donor")),
-        "original": to_int(form.get("original")), "tags": int_list(form.getlist("tag")),
+        "original": to_int(form.get("original")), "tags": parse_tags(form.getlist("tag")),
         "periods": periods, "notes": form.get("notes", ""),
     }
 
@@ -66,18 +67,31 @@ def _new_data(raw):
 
 
 def parse_people(raw_values):
-    """Authors, curators or translators chosen in the form (the authors in order): ids of professionals in the
-    catalogue and data of new professionals."""
+    """Authors, curators or translators chosen in the form (the authors in order): ids of people in the
+    catalogue and data of new people."""
     people = []
     for raw in raw_values:
         if raw.startswith(NEW):
             values = _new_data(raw)
             if values is not None:
                 fields = {key: str(values.get(key) or "") for key in ("last_name", "first_name", "birth_date")}
-                people.append(entities.clean_professional(fields)[0])
+                people.append(entities.clean_person(fields)[0])
         elif to_int(raw) is not None:
             people.append(to_int(raw))
     return people
+
+
+def parse_tags(raw_values):
+    """Tags chosen in the form: ids of tags in the catalogue and data of new tags (RF-15)."""
+    chosen = []
+    for raw in raw_values:
+        if raw.startswith(NEW):
+            values = _new_data(raw)
+            if values is not None:
+                chosen.append(tag_rules.clean_new(values))
+        elif to_int(raw) is not None and to_int(raw) not in chosen:
+            chosen.append(to_int(raw))
+    return chosen
 
 
 def parse_named(raw):
@@ -95,14 +109,14 @@ def _new_option(data, label):
 
 
 def person_option(person):
-    """A professional as an option of the fields where authors, curators and translators are chosen."""
-    return {"id": person["id"], "label": entities.professional_label(person)}
+    """A person as an option of the fields where authors, curators and translators are chosen."""
+    return {"id": person["id"], "label": entities.person_label(person)}
 
 
 def new_person_option(data):
-    """A new professional as shown in the fields of the authors, curators and translators: its data are the value
-    sent with the form (the same for the same professional, also in another role)."""
-    return _new_option(data, f"{entities.professional_label(data)} · nuovo")
+    """A new person as shown in the fields of the authors, curators and translators: its data are the value
+    sent with the form (the same for the same person, also in another role)."""
+    return _new_option(data, f"{entities.person_label(data)} · nuovo")
 
 
 def new_named_option(kind, data):
@@ -116,19 +130,29 @@ def new_named_options(values):
             if isinstance(values[key], dict)}
 
 
+def new_tag_option(data):
+    """A new tag as shown among the chosen tags: its data are the value sent with the form."""
+    return dict(_new_option(data, f"{data['name']} · nuovo"), kind=data["kind"])
+
+
+def new_tag_options(values):
+    """The new tags chosen in the form."""
+    return [new_tag_option(item) for item in values["tags"] if isinstance(item, dict)]
+
+
 def people_options(db, items):
     """The chosen authors (curators, translators) as shown in their field."""
     options = []
     for item in items:
         if isinstance(item, dict):
             options.append(new_person_option(item))
-        elif (person := entities.get_professional(db, item)) is not None:
+        elif (person := entities.get_person(db, item)) is not None:
             options.append(person_option(person))
     return options
 
 
 def new_people_options(values):
-    """The new professionals chosen in any role of the form: they can be chosen also in the other roles."""
+    """The new people chosen in any role of the form: they can be chosen also in the other roles."""
     options = []
     for key in PEOPLE:
         for item in values[key]:
@@ -229,21 +253,21 @@ def _named(db, kind, item, errors):
 
 
 def _new_person(db, item, new, key, errors):
-    """A new professional of a book (RF-15): correct as when it is inserted alone, also with the other new
-    professionals of the book (`new`); the same data in another role (or twice) are the same professional."""
-    data, problems = entities.validate_professional(db, item, others=new)
+    """A new person of a book (RF-15): correct as when it is inserted alone, also with the other new
+    people of the book (`new`); the same data in another role (or twice) are the same person."""
+    data, problems = entities.validate_person(db, item, others=new)
     if data in new:
         return data
     if problems:
-        errors[key] = (f"Il professionista nuovo «{entities.professional_name(data)}» non è corretto: "
+        errors[key] = (f"La persona nuova «{entities.person_name(data)}» non è corretta: "
                        f"{' '.join(problems.values())}")
     new.append(data)
     return data
 
 
 def _people(db, values, errors):
-    """Authors, curators and translators of a book: ids of professionals in the catalogue, that must exist, and
-    data of new professionals. The authors are in order; curators and translators have no order: first the ids,
+    """Authors, curators and translators of a book: ids of people in the catalogue, that must exist, and
+    data of new people. The authors are in order; curators and translators have no order: first the ids,
     in increasing order, then the new ones in alphabetical order. (A request made before curators and translators
     existed does not have them.)"""
     new, people = [], {}
@@ -253,16 +277,43 @@ def _people(db, values, errors):
             person = _new_person(db, item, new, key, errors) if isinstance(item, dict) else to_int(item)
             if person is not None and person not in chosen:
                 chosen.append(person)
-        if any(isinstance(person, int) and not _exists(db, "professionals", person) for person in chosen):
+        if any(isinstance(person, int) and not _exists(db, "people", person) for person in chosen):
             errors[key] = _GONE[key]
         if key != "authors":
             chosen = (sorted(person for person in chosen if isinstance(person, int))
                       + sorted((person for person in chosen if isinstance(person, dict)),
-                               key=entities.professional_order))
+                               key=entities.person_order))
         people[key] = chosen
     if not people["authors"]:
         errors["authors"] = "Scegli almeno un autore."
     return people
+
+
+def _tags(db, items, errors):
+    """Tags of a book: ids of tags in the catalogue, that must exist, and data of new tags (RF-15), correct as when
+    one is added alone (RT-01), also with the other new tags of the book; at least one is a topic. First the ids,
+    in increasing order, then the new tags in alphabetical order."""
+    ids, new = [], []
+    for item in items:
+        if isinstance(item, dict):
+            data, problems = tag_rules.validate_new(db, item, others=new)
+            if data in new:  # the same new tag twice
+                continue
+            if problems:
+                errors["tags"] = f"Il tag nuovo «{data['name']}» non è corretto: {' '.join(problems.values())}"
+            new.append(data)
+        elif to_int(item) is not None and to_int(item) not in ids:
+            ids.append(to_int(item))
+    ids.sort()
+    kinds = {row["kind"] for row in db.execute(
+        f"SELECT kind FROM tags WHERE id IN ({','.join('?' * len(ids))})", ids)} if ids else set()
+    found = db.execute(f"SELECT COUNT(*) FROM tags WHERE id IN ({','.join('?' * len(ids))})",
+                       ids).fetchone()[0] if ids else 0
+    if found != len(ids):
+        errors["tags"] = "Un tag scelto non esiste più: scegli di nuovo i tag."
+    elif "tags" not in errors and "argomento" not in kinds | {tag["kind"] for tag in new}:
+        errors["tags"] = "Scegli almeno un tag tra gli argomenti."
+    return ids + sorted(new, key=lambda tag: sort_key(tag["name"]))
 
 
 def _location_error(db, book_format, location):
@@ -362,15 +413,7 @@ def validate(db, values, book_id=None):
             errors["original"] = ("Il libro scelto è già, direttamente o attraverso altre traduzioni, "
                                   "una traduzione di questo libro.")
 
-    tags = sorted(int_list(values.get("tags", [])))
-    kinds = {row["kind"] for row in db.execute(
-        f"SELECT kind FROM tags WHERE id IN ({','.join('?' * len(tags))})", tags)} if tags else set()
-    found = db.execute(f"SELECT COUNT(*) FROM tags WHERE id IN ({','.join('?' * len(tags))})",
-                       tags).fetchone()[0] if tags else 0
-    if found != len(tags):
-        errors["tags"] = "Un tag scelto non esiste più: scegli di nuovo i tag."
-    elif "argomento" not in kinds:
-        errors["tags"] = "Scegli almeno un tag tra gli argomenti."
+    tags = _tags(db, values.get("tags") or [], errors)
 
     periods = []
     for first, last in values.get("periods", []):
@@ -402,7 +445,7 @@ _DUPLICATE_NAMES = dict(DUPLICATE_FIELDS)
 
 def _compared(data):
     """The data compared to find possible duplicates. The order of the authors, curators and translators does not
-    matter; a new professional or publisher (RF-15) is different from all those in the catalogue."""
+    matter; a new person or publisher (RF-15) is different from all those in the catalogue."""
     compared = {key: data.get(key) for key, _ in DUPLICATE_FIELDS}
     for key in PEOPLE:
         compared[key] = frozenset(item if isinstance(item, int) else NEW + json.dumps(item, sort_keys=True)
@@ -442,7 +485,7 @@ def duplicate_message(db, duplicates, action):
     """Warning shown before the confirmation; `action` is "l'inserimento" or "la modifica"."""
     described = []
     for book in duplicates:
-        authors = ", ".join(entities.professional_full_name(a) for a in book_authors(db, book["id"]))
+        authors = ", ".join(entities.person_full_name(a) for a in book_authors(db, book["id"]))
         publisher = entities.get_named(db, "publisher", book["publisher_id"])["name"]
         book_format = "a stampa" if book["format"] == "stampa" else book["format"]
         isbn = f"con ISBN {book['isbn']}" if book["isbn"] else "senza ISBN"
@@ -457,13 +500,13 @@ def duplicate_message(db, duplicates, action):
 
 
 def book_authors(db, book_id):
-    return db.execute("SELECT p.* FROM book_authors ba JOIN professionals p ON p.id = ba.professional_id "
+    return db.execute("SELECT p.* FROM book_authors ba JOIN people p ON p.id = ba.person_id "
                       "WHERE ba.book_id = ? ORDER BY ba.position", (book_id,)).fetchall()
 
 
 def _list_ids(db, key, book_id):
     """Ids of the curators or translators of a book, in increasing order (as `validate` gives them)."""
-    return sorted(row[0] for row in db.execute(f"SELECT professional_id FROM {entities.ROLES[key]} WHERE book_id = ?",
+    return sorted(row[0] for row in db.execute(f"SELECT person_id FROM {entities.ROLES[key]} WHERE book_id = ?",
                                                (book_id,)))
 
 
@@ -512,17 +555,17 @@ def _columns(data):
 
 
 def _insert_new_items(db, data):
-    """The new professionals, publisher, donor and location of a request (RF-15) are inserted now, when the request
-    is approved: the data of the book get their ids. A new professional with more roles is inserted once."""
+    """The new people, publisher, donor, location and tags of a request (RF-15) are inserted now, when the request
+    is approved: the data of the book get their ids. A new person with more roles is inserted once."""
     data = dict(data)
-    inserted = []  # (data, id) of the new professionals
+    inserted = []  # (data, id) of the new people
 
     def person_id(item):
         if not isinstance(item, dict):
             return item
         found = next((new_id for person, new_id in inserted if person == item), None)
         if found is None:
-            found = entities.insert_professional(db, item)
+            found = entities.insert_person(db, item)
             inserted.append((item, found))
         return found
 
@@ -531,16 +574,17 @@ def _insert_new_items(db, data):
     for key, kind in SINGLE_KINDS.items():
         if isinstance(data[key], dict):
             data[key] = entities.insert_named(db, kind, data[key])
+    data["tags"] = [tag_rules.insert(db, tag) if isinstance(tag, dict) else tag for tag in data["tags"]]
     return data
 
 
 def _save_lists(db, book_id, data):
     for table in ("book_authors", "book_curators", "book_translators", "book_tags", "book_periods"):
         db.execute(f"DELETE FROM {table} WHERE book_id = ?", (book_id,))
-    db.executemany("INSERT INTO book_authors (book_id, professional_id, position) VALUES (?, ?, ?)",
+    db.executemany("INSERT INTO book_authors (book_id, person_id, position) VALUES (?, ?, ?)",
                    [(book_id, person_id, position) for position, person_id in enumerate(data["authors"])])
     for key in ("curators", "translators"):
-        db.executemany(f"INSERT INTO {entities.ROLES[key]} (book_id, professional_id) VALUES (?, ?)",
+        db.executemany(f"INSERT INTO {entities.ROLES[key]} (book_id, person_id) VALUES (?, ?)",
                        [(book_id, person_id) for person_id in data[key]])
     db.executemany("INSERT INTO book_tags (book_id, tag_id) VALUES (?, ?)",
                    [(book_id, tag_id) for tag_id in data["tags"]])
@@ -585,11 +629,7 @@ def describe(db, key, value):
         row = db.execute("SELECT code, title FROM books WHERE id = ?", (value,)).fetchone()
         return book_label(row["code"], row["title"]) if row else "(libro non più presente)"
     if key == "tags":
-        placeholders = ",".join("?" * len(value))
-        rows = db.execute(f"SELECT name, kind FROM tags WHERE id IN ({placeholders})", value).fetchall()
-        rows = sorted(rows, key=lambda r: (r["kind"] != "argomento", sort_key(r["name"])))
-        missing = len(value) - len(rows)
-        return ", ".join([r["name"] for r in rows] + ["(tag non più presente)"] * missing)
+        return _describe_tags(db, value)
     if key == "periods":
         return ", ".join(rules.period_label(period) for period in value)
     return str(value)
@@ -597,18 +637,29 @@ def describe(db, key, value):
 
 def _describe_people(db, key, items):
     """The authors (in order), curators or translators (without order: in alphabetical order, as in the detail of a
-    book) of a request; a new professional is marked as new."""
-    people = [(item, True) if isinstance(item, dict) else (entities.get_professional(db, item), False)
+    book) of a request; a new person is marked as new."""
+    people = [(item, True) if isinstance(item, dict) else (entities.get_person(db, item), False)
               for item in items]
     if key != "authors":
-        people.sort(key=lambda pair: (pair[0] is None, entities.professional_order(pair[0]) if pair[0] else ()))
+        people.sort(key=lambda pair: (pair[0] is None, entities.person_order(pair[0]) if pair[0] else ()))
     names = []
     for person, new in people:
         if person is None:
-            names.append("(professionista non più presente)")
+            names.append("(persona non più presente)")
         else:
-            names.append(entities.professional_full_name(person) + (" (professionista nuovo)" if new else ""))
+            names.append(entities.person_full_name(person) + (" (persona nuova)" if new else ""))
     return ", ".join(names)
+
+
+def _describe_tags(db, items):
+    """The tags of a request: topics first, in alphabetical order; a new tag is marked as new."""
+    ids = [item for item in items if not isinstance(item, dict)]
+    rows = db.execute(f"SELECT name, kind FROM tags WHERE id IN ({','.join('?' * len(ids))})",
+                      ids).fetchall() if ids else []
+    shown = [(row["kind"], row["name"], row["name"]) for row in rows]
+    shown += [(item["kind"], item["name"], f"{item['name']} (tag nuovo)") for item in items if isinstance(item, dict)]
+    shown.sort(key=lambda tag: (tag[0] != "argomento", sort_key(tag[1])))
+    return ", ".join([text for _, _, text in shown] + ["(tag non più presente)"] * (len(ids) - len(rows)))
 
 
 def _describe_named(db, kind, item):

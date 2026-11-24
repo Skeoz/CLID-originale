@@ -16,8 +16,8 @@ CREATE TABLE users (
 -- There is exactly one administrator.
 CREATE UNIQUE INDEX users_one_admin ON users (role) WHERE role = 'amministratore';
 
--- Authors, curators and translators of the books are chosen among the same professionals (class diagram).
-CREATE TABLE professionals (
+-- Authors, curators and translators of the books are chosen among the same people (class diagram).
+CREATE TABLE people (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     last_name  TEXT NOT NULL CHECK (last_name <> ''),
     first_name TEXT,
@@ -77,22 +77,22 @@ CREATE UNIQUE INDEX books_code ON books (code);
 
 -- The authors of a book are in order; its curators and translators have no order (class diagram).
 CREATE TABLE book_authors (
-    book_id         INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
-    professional_id INTEGER NOT NULL REFERENCES professionals (id),
-    position        INTEGER NOT NULL,
-    PRIMARY KEY (book_id, professional_id)
+    book_id   INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
+    person_id INTEGER NOT NULL REFERENCES people (id),
+    position  INTEGER NOT NULL,
+    PRIMARY KEY (book_id, person_id)
 );
 
 CREATE TABLE book_curators (
-    book_id         INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
-    professional_id INTEGER NOT NULL REFERENCES professionals (id),
-    PRIMARY KEY (book_id, professional_id)
+    book_id   INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
+    person_id INTEGER NOT NULL REFERENCES people (id),
+    PRIMARY KEY (book_id, person_id)
 );
 
 CREATE TABLE book_translators (
-    book_id         INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
-    professional_id INTEGER NOT NULL REFERENCES professionals (id),
-    PRIMARY KEY (book_id, professional_id)
+    book_id   INTEGER NOT NULL REFERENCES books (id) ON DELETE CASCADE,
+    person_id INTEGER NOT NULL REFERENCES people (id),
+    PRIMARY KEY (book_id, person_id)
 );
 
 CREATE TABLE book_tags (
@@ -116,7 +116,7 @@ CREATE TABLE requests (
     user_id      INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     created_at   TEXT    NOT NULL,
     operation    TEXT    NOT NULL CHECK (operation IN ('add', 'edit', 'delete')),
-    entity       TEXT    NOT NULL CHECK (entity IN ('book', 'professional', 'publisher', 'donor', 'location', 'tag')),
+    entity       TEXT    NOT NULL CHECK (entity IN ('book', 'person', 'publisher', 'donor', 'location', 'tag')),
     target_id    INTEGER,
     name         TEXT    NOT NULL,
     data         TEXT    NOT NULL,

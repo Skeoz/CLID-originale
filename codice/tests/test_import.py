@@ -56,11 +56,11 @@ def test_rf36_1_importazione(browser, data):
     assert data.book("Reti: appunti di laboratorio") is None and data.book("Sicurezza delle reti") is None
     assert "Riga 4: Python Crash Course — possibile duplicato di «Python Crash Course»" in duplicates
     assert data.count("books") == 18
-    assert data.professional("Verdi", "Lucia") is not None and data.professional("Rossi", "Paolo") is None
+    assert data.person("Verdi", "Lucia") is not None and data.person("Rossi", "Paolo") is None
     assert data.publisher("Hoepli") and data.location("Sala lettura, scaffale C1")
     assert data.donor("Associazione Amici della Biblioteca")
-    assert data.professional("Fontana", "Carlo") is not None and data.professional("Galli", "Teresa") is None  # not row 3
-    assert data.count("professionals", "last_name = 'Ferri'") == 1
+    assert data.person("Fontana", "Carlo") is not None and data.person("Galli", "Teresa") is None  # not row 3
+    assert data.count("people", "last_name = 'Ferri'") == 1
     # «Traduzione di» is recognized from the code
     assert data.book_data(data.book("Il linguaggio C (ristampa)"))["original"] == data.book("The C Programming Language")
     assert data.value("SELECT kind FROM tags WHERE name = ?", "Didattica dell'informatica") == "argomento"
@@ -70,7 +70,7 @@ def test_rf36_1_importazione(browser, data):
     assert book["isbn"] == "978-88-04-12345-3" and book["periods"] == [[2022, 2024]]
     assert book["notes"] == "Importato dal foglio di esempio." and book["written_year"] == 2020
     assert book["code"] == "B001"
-    assert book["curators"] == [data.professional("Fontana", "Carlo")] and book["translators"] == [data.professional("Ferri", "Laura")]
+    assert book["curators"] == [data.person("Fontana", "Carlo")] and book["translators"] == [data.person("Ferri", "Laura")]
     assert data.book_data(data.book("Basi di dati: esercizi"))["written_year"] is None
 
 
@@ -181,15 +181,15 @@ def test_rf36_6_curatori_e_traduttori(browser, data):
     page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
     assert "Importazione conclusa: 1 libro importato, 1 riga non importata." in page
     assert "Riga 3 («Dispense di reti»): Scegli almeno un tag tra gli argomenti." in page
-    assert data.professional("Lodi", "Sara") is None  # a row that is not correct adds nothing
+    assert data.person("Lodi", "Sara") is None  # a row that is not correct adds nothing
     book = data.book_data(data.book("Manuale di laboratorio"))
-    bianchi = data.professional("Bianchi", "Anna")
-    assert book["curators"] == sorted([data.professional("Valli", "Giorgio"), data.professional("Fontana", "Carlo")])
-    assert book["authors"] == [bianchi]  # the author is also a translator: the same professional
-    assert book["translators"] == sorted([data.professional("Galli", "Teresa"), bianchi])
-    assert data.value("SELECT birth_date FROM professionals WHERE last_name = 'Galli'") == "1970-02-01"
+    bianchi = data.person("Bianchi", "Anna")
+    assert book["curators"] == sorted([data.person("Valli", "Giorgio"), data.person("Fontana", "Carlo")])
+    assert book["authors"] == [bianchi]  # the author is also a translator: the same person
+    assert book["translators"] == sorted([data.person("Galli", "Teresa"), bianchi])
+    assert data.value("SELECT birth_date FROM people WHERE last_name = 'Galli'") == "1970-02-01"
     for last_name in ("Valli", "Fontana", "Bianchi"):
-        assert data.count("professionals", "last_name = ?", last_name) == 1, last_name
+        assert data.count("people", "last_name = ?", last_name) == 1, last_name
     rows = list(load_workbook(io.BytesIO(browser.get("/libri/excel?q=manuale di laboratorio").data))
                 .active.iter_rows(values_only=True))
     exported = dict(zip(COLUMNS, rows[1]))

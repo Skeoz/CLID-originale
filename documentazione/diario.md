@@ -2,11 +2,11 @@
 
 Diario ricostruito a posteriori da queste fonti:
 
-- la storia di git dal commit `5a204ba` (29/10/2026) al commit `47fddbb`
-  (18/11/2026);
-- il registro dei prompt in `documentazione/registro-prompt/` (9 sessioni,
-  40 prompt);
-- per le chat non registrate del 13/11, 16/11, 17/11 e 18/11, le
+- la storia di git dal commit `5a204ba` (29/10/2026) al commit `2bc061f`
+  (24/11/2026), più le modifiche del 24/11 non ancora salvate in un commit;
+- il registro dei prompt in `documentazione/registro-prompt/` (10 sessioni,
+  42 prompt);
+- per le chat non registrate del 13/11, 16/11, 17/11, 18/11 e 24/11, le
   conversazioni salvate da Claude Code sul computer;
 - le differenze di `documentazione/Input/Requisiti/requisiti.md` tra il tag
   `v0-inizio-sviluppo` («Requisiti prima dello sviluppo», posto sul commit
@@ -40,7 +40,8 @@ Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
 | 13/11/2026 | `ce811573` (e `3f93f226`, `3d8aa2ab`, non registrate) | 2 (+4) | `1c2a1bf`, `4f3d704` | 243 |
 | 16/11/2026 | `ad35585d` (e `595804e1`, non registrata) | 3 (+5) | `bc5ed04`, `f710a40` | 276 |
 | 17/11/2026 | nessuna (`1e46858b`, non registrata) | — (+4) | `fbfaf8f` | 276 |
-| 18/11/2026 | `061fa572` (e `595804e1`, non registrata) | 3 (+4) | `4d25b81`, `47fddbb` | 291 |
+| 18/11/2026 | `061fa572` (e `595804e1`, non registrata) | 3 (+4) | `4d25b81`, `47fddbb`, `bcf7cb8` | 291 |
+| 24/11/2026 | `03143582` (e `595804e1`, non registrata) | 2 (+2) | `2bc061f` e modifiche successive non ancora salvate in un commit | 309 |
 
 ---
 
@@ -871,7 +872,96 @@ registrata).
   aggiungere a `CLAUDE.md` le tre regole proposte il 18/11: il riquadro
   «Professionisti» (sezione «Interfaccia»), la conversione dei dati che
   avevano solo un nome (regola 17), la riga in fondo con «Peri Andrea» e la
-  versione decisa da me (nuova regola 23).
+  versione decisa da me (nuova regola 23). Commit `bcf7cb8` (15:21).
+- Mi sono fatto dare i comandi per copiare il database del sito su
+  PythonAnywhere prima di caricare la versione 1.3, come Claude aveva
+  consigliato, e per rimetterlo com'era in caso di problemi.
+
+---
+
+## 24 novembre 2026 — Di nuovo «persone», tag nuovi e richieste concluse
+
+**Fonti:** il seguito della chat `595804e1` (11:23 → 11:28, 2 prompt, non
+registrata: letta dalla conversazione salvata da Claude Code), usata per i
+documenti; sessione `2026-11-24_1130_03143582` «Rinomina professionisti in
+persone» (11:30 → 12:12, 2 prompt), usata per lo sviluppo; commit `2bc061f`
+(11:29: requisiti, class diagram e `CLAUDE.md`). Lo sviluppo non è ancora in
+un commit.
+
+**Cosa ho chiesto: i documenti (chat non registrata)**
+1. **(11:23)** Modificare requisiti e class diagram e rigenerare immagine e
+   PDF: le richieste concluse si eliminano da sole dopo un mese, se il
+   contributore non lo fa; nella stessa pagina si possono eliminare tutte
+   insieme; i «professionisti» tornano a chiamarsi «persone»; mentre inserisce
+   un libro, il contributore può creare anche un tag nuovo. Claude ha
+   aggiornato RF-13…RF-15, RF-17…RF-19 e RF-32 («Eliminare le richieste
+   concluse») e la classe Persona del class diagram. Ha cambiato anche
+   `CLAUDE.md` (riassunto del dominio e regola dell'interfaccia), dicendo che
+   l'aveva fatto senza che glielo chiedessi perché altrimenti avrebbe detto il
+   contrario dei requisiti.
+2. **(11:28)** Preparare il prompt per la chat di sviluppo.
+
+**Cosa ho chiesto: lo sviluppo (sessione registrata)**
+1. **(11:30)** Con il prompt preparato, più la versione 1.4 nella riga in
+   fondo. Claude ha:
+   - scritto «Persone» dappertutto, con le frasi al femminile («la persona
+     «Hopper, Grace» sarà inserita», «(persona nuova)»); il database già in uso
+     si aggiorna da solo e ogni persona tiene lo stesso numero e gli stessi
+     dati, provato su una copia del mio database;
+   - aggiunto «Elimina tutte» nella scheda «Esiti», con una finestra di
+     conferma, e l'eliminazione automatica delle richieste concluse da più di
+     un mese, all'avvio e quando si apre «Esiti»;
+   - aggiunto «+ Nuovo tag» nel modulo del libro (nome, tipo e super-tag): il
+     tag compare tra quelli scelti come «… · nuovo» ed è inserito solo quando
+     l'amministratore approva.
+
+   309 test, anche in Edge, Chrome e Firefox. Scelta da confermare: per i tag
+   nuovi non c'è l'avviso «nome simile», perché i requisiti non lo chiedono.
+2. **(12:12)** Ho accettato il lavoro. Claude ha proposto tre regole per
+   `CLAUDE.md`.
+
+**Errori e correzioni**
+- *Persone, professionisti, persone:* il 18/11 «persone» era diventato
+  «professionisti» perché il nome non mi convinceva; il 24/11 si è tornati a
+  «persone». Le fonti non dicono perché. Ogni cambio ha richiesto di
+  aggiornare anche il database già in uso.
+- *Rinomina sbagliata e poi corretta:* il primo script di Claude cambiava la
+  parola anche dentro parole più lunghe («stessi professionisti» → «stessle
+  persone»); Claude ha rimesso il file com'era e ha rifatto la rinomina solo
+  sulle parole intere.
+- *Frasi spezzate:* un messaggio dell'applicazione era scritto su due righe
+  del codice e la rinomina non l'aveva cambiato; lo hanno trovato i test.
+  Claude ha poi cercato le altre frasi spezzate con «persona».
+- *Richieste concluse di esempio:* le richieste concluse dei dati di esempio
+  erano di ottobre, quindi sarebbero sparite al primo avvio, sul computer e sul
+  sito. Claude l'ha dichiarato e ha fatto in modo che le date dei dati di
+  esempio dipendano dal giorno in cui si caricano.
+- *Altri errori trovati e corretti da Claude:* una funzione di aggiornamento
+  del database scritta in modo contorto e poi semplificata; un errore in un
+  test scritto da lui (non nel codice dell'applicazione); file segnati come
+  modificati solo per i caratteri di fine riga, rimessi com'erano.
+- *`CLAUDE.md` cambiato senza richiesta:* nella chat dei documenti Claude ha
+  modificato `CLAUDE.md` senza che lo chiedessi, mentre la regola 9 dice di
+  aggiungere regole solo dopo il mio OK. L'ha però dichiarato subito, con il
+  motivo.
+- *Risposte in inglese:* come il 13/11, nella sessione di sviluppo molti
+  messaggi intermedi di Claude erano in inglese, contro la regola «Parla con
+  me in italiano»; i riepiloghi finali erano in italiano.
+- *File vecchi sul sito:* Claude ha indicato due file delle pagine dei
+  professionisti che sul sito restano dopo lo zip e si possono cancellare.
+- *Regole per CLAUDE.md:* tre proposte; aggiunte dopo la sessione (vedi
+  sotto).
+
+### Dopo la sessione
+
+**Fonti:** la sessione in cui è stato aggiornato questo diario (non
+registrata).
+
+- Ho chiesto di aggiornare il diario e di aggiungere a `CLAUDE.md` le tre
+  regole proposte il 24/11: articoli e concordanze quando un nome cambia
+  genere (regola 14), i dati che scadono da soli (nuova regola 24) e lo stesso
+  modo di aggiungere tutti i dati nuovi dal modulo del libro (sezione
+  «Interfaccia»).
 
 ---
 
@@ -1047,6 +1137,22 @@ Modifiche scritte da Claude con il mio consenso esplicito (prompt delle
     strumento con cui è stata sviluppata e la versione attuale. *Motivo:* mia
     richiesta (prompt delle 13:17); il testo della riga (Peri Andrea, Claude
     Code, versione 1.3) l'ho dato nel prompt di sviluppo, non nei requisiti.
+
+### 24 novembre 2026 (commit `2bc061f`)
+
+26. **I «professionisti» tornano «persone»:** sezioni 2.3 e 3.4, RF-15,
+    RF-17…RF-19 («Inserire / Modificare / Eliminare una persona»), RF-36 e la
+    classe Persona del class diagram. *Motivo:* le fonti non lo dicono; il
+    prompt chiede solo di tornare al nome di prima.
+27. **Tag nuovi durante l'inserimento o la modifica di un libro** (RF-13,
+    RF-14, RF-15): il tag nuovo ha nome, tipo e super-tag, come in RT-01, e fa
+    parte della stessa richiesta del libro. *Motivo:* mia richiesta (prompt
+    delle 11:23): poter creare un tag «proprio come autori e le altre entità».
+28. **RF-32 «Eliminare le richieste concluse»:** il contributore può eliminarle
+    anche tutte insieme, e una richiesta conclusa che non ha eliminato viene
+    eliminata dall'applicazione un mese dopo la sua conclusione. *Motivo:*
+    mia richiesta (prompt delle 11:23); perché proprio un mese non è scritto
+    nelle fonti.
 
 ### Proposta non diventata una correzione
 

@@ -107,16 +107,25 @@ def book_counts(db):
 
 # --- Checks ---------------------------------------------------------------------------
 
-def validate_new(db, values):
-    """A new tag (RT-01): name, kind and super-tags among the existing tags."""
-    name = clean_line(values.get("name"))
-    kind = values.get("kind")
-    parents = int_list(values.get("parents", []))
+def clean_new(values):
+    """The data of a new tag as they are saved: name, kind and super-tags (ids, in increasing order)."""
+    kind, parents = values.get("kind"), values.get("parents")
+    return {"name": clean_line(str(values.get("name") or "")), "kind": kind if kind in KINDS else "",
+            "parents": sorted(int_list(parents if isinstance(parents, list) else []))}
+
+
+def validate_new(db, values, others=()):
+    """A new tag (RT-01): name, kind and super-tags among the existing tags. `others` are the other new tags of the
+    same book (RF-15), that will be inserted with it: they cannot have the same name (one with the same data is the
+    same tag)."""
+    data = clean_new(values)
+    name, kind, parents = data["name"], data["kind"], data["parents"]
     errors = {}
     hierarchy = load(db)
     if not name:
         errors["name"] = "Scrivi il nome."
-    elif any(tag["name"] == name for tag in hierarchy.tags.values()):
+    elif (any(tag["name"] == name for tag in hierarchy.tags.values())
+          or any(other["name"] == name for other in others if other != data)):
         errors["name"] = "Esiste già un tag con questo nome."
     if kind not in KINDS:
         errors["kind"] = "Scegli il tipo."
@@ -126,7 +135,7 @@ def validate_new(db, values):
         problems = hierarchy.changed(NEW_TAG, name=name, kind=kind, parents=parents).errors()
         if problems:
             errors["parents"] = " ".join(problems)
-    return {"name": name, "kind": kind, "parents": sorted(parents)}, errors
+    return data, errors
 
 
 def validate_rename(db, tag_id, value):

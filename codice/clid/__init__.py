@@ -111,7 +111,7 @@ def _add_security(app):
 def _people_text(people, dates=False):
     """Authors, curators or translators of a book as on the cover: "Donald E. Knuth, …"; with `dates`, the birth
     date in brackets for those who have it (detail of a book)."""
-    return ", ".join(entities.professional_full_name(person)
+    return ", ".join(entities.person_full_name(person)
                      + (f" ({format_date(person['birth_date'])})" if dates and person["birth_date"] else "")
                      for person in people)
 

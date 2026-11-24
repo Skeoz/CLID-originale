@@ -6,7 +6,7 @@
 <article class="card book-detail">
   <h1 class="book-title">{{ book.title }}</h1>
   <dl class="fields-grid">
-    {# authors, curators and translators are professionals: written in the same way, with the birth date #}
+    {# authors, curators and translators are people: written in the same way, with the birth date #}
     <div class="wide"><dt>{{ 'Autore(i)'|data_label }}</dt><dd>{{ book.authors|people_text(dates=True) }}</dd></div>
     <div><dt>{{ 'Curatore(i)'|data_label }}</dt><dd>{{ book.curators|people_text(dates=True) or '—' }}</dd></div>
     <div><dt>{{ 'Traduttore(i)'|data_label }}</dt><dd>{{ book.translators|people_text(dates=True) or '—' }}</dd></div>

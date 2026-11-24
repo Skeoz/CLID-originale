@@ -91,6 +91,11 @@ Valgono anche dove i mockup mostrano altro.
 - Autori, curatori e traduttori si scelgono dall'elenco «Persone»; il
   riquadro che li raggruppa, nei moduli e nella ricerca, si chiama
   «Persone».
+- I dati nuovi aggiunti dal modulo del libro (persone, editore, donatore,
+  locazione, tag) si aggiungono tutti allo stesso modo: bottone «+ Nuovo …»
+  che apre una finestra senza testi di spiegazione, il dato nuovo nel modulo
+  scritto «… · nuovo» e nelle richieste «(… nuovo/a)». Sono controllati di
+  nuovo quando l'amministratore approva.
 
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
@@ -153,6 +158,10 @@ Regole:
     requisiti. Quando un dato cambia solo nome (per esempio da «targa» a
     «codice»), Claude lo cambia in tutto: pagine, messaggi, Excel, PDF,
     import, file di esempio, test, e anche i nomi nel codice e nel database.
+    Se il nome nuovo ha un genere diverso (per esempio da «professionista» a
+    «persona»), Claude adatta anche articoli e concordanze in tutte le frasi
+    («la persona «Rossi, Mario» sarà inserita», «(persona nuova)»), anche
+    quando la frase è spezzata su più righe del codice.
     Il database già in uso si aggiorna da solo, anche nelle richieste in
     attesa, senza cambiare i valori. Un test automatico controlla che il nome
     vecchio non compaia più. I documenti storici (diario, registro dei prompt)
@@ -210,3 +219,9 @@ Regole:
 23. Riga in fondo alle pagine: ha il nome «Peri Andrea» e la versione
     dell'applicazione. Claude non cambia la versione da solo: la decide
     l'utente.
+24. Dati che scadono: quando un requisito chiede di eliminare dati da soli
+    dopo un certo tempo (per esempio le richieste concluse dopo un mese),
+    Claude dice all'utente quali dati già salvati, anche sul sito pubblicato,
+    verranno eliminati al primo avvio. Le date dei dati di esempio dipendono
+    dal giorno in cui si caricano, così quei dati non vengono eliminati
+    subito.

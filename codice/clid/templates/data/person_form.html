@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from "macros.html" import back, data_tabs, field_error, step_banners %}
-{% block title %}{{ 'Modifica di un professionista' if person else 'Nuovo professionista' }}{% endblock %}
+{% block title %}{{ 'Modifica di una persona' if person else 'Nuova persona' }}{% endblock %}
 {% block content %}
-{{ step_banners('professional-form', alert, warning, confirm) }}
-{{ back(url_for('data.professionals'), 'Professionisti') }}
+{{ step_banners('person-form', alert, warning, confirm) }}
+{{ back(url_for('data.people'), 'Persone') }}
 <h1 class="page-title">Gestione Dati</h1>
-{{ data_tabs('professionisti') }}
-<h2 class="section-title">{{ 'Modifica di un professionista' if person else 'Nuovo professionista' }}</h2>
-<form id="professional-form" method="post" class="card form" novalidate autocomplete="off">
+{{ data_tabs('persone') }}
+<h2 class="section-title">{{ 'Modifica di una persona' if person else 'Nuova persona' }}</h2>
+<form id="person-form" method="post" class="card form" novalidate autocomplete="off">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <p class="hint"><span class="req">*</span> dato obbligatorio</p>
   <div class="grid-3">
@@ -28,7 +28,7 @@
   </div>
   <div class="form-actions">
     <button type="submit" class="btn btn-primary" name="azione" value="verifica">{{ 'Salva le modifiche' if person else 'Aggiungi' }}</button>
-    <a class="btn btn-outline" href="{{ url_for('data.professionals') }}">Annulla</a>
+    <a class="btn btn-outline" href="{{ url_for('data.people') }}">Annulla</a>
   </div>
 </form>
 {% endblock %}

@@ -32,9 +32,12 @@ def sample_database(tmp_path_factory):
     path = tmp_path_factory.mktemp("sample") / "clid.sqlite3"
     db.create_database(path, ADMIN_PASSWORD)
     connection = db.connect(path)
+    real_today = clock.today
+    clock.today = lambda: TODAY  # the dates of the sample requests are those of the mockups
     try:
         sample_data.load(connection)
     finally:
+        clock.today = real_today
         connection.close()
     return path
 

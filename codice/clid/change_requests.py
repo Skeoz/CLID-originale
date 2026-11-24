@@ -3,18 +3,20 @@
 A request keeps the data of the operation as JSON: all the data for an addition, only the
 changed data for an edit. The operation is checked again and done when it is approved."""
 import json
+from datetime import datetime
 
 from clid import books, clock, entities, tags
 from clid.text import format_date
 
 OPERATION_WORDS = {"add": "Aggiunta", "edit": "Modifica", "delete": "Eliminazione"}
-ENTITY_WORDS = {"book": "di un libro", "professional": "di un professionista", "publisher": "di un editore",
+ENTITY_WORDS = {"book": "di un libro", "person": "di una persona", "publisher": "di un editore",
                 "donor": "di un donatore", "location": "di una locazione", "tag": "di un tag"}
-_SUBJECTS = {"book": "il libro", "professional": "il professionista", "publisher": "l'editore",
+_SUBJECTS = {"book": "il libro", "person": "la persona", "publisher": "l'editore",
              "donor": "il donatore", "location": "la locazione", "tag": "il tag"}
 _VERBS = {"add": "inserire", "edit": "modificare", "delete": "eliminare"}
 _PARTICIPLES = {"add": "inserito", "edit": "modificato", "delete": "eliminato"}
 _BUTTONS = {"add": "Chiedi l'inserimento", "edit": "Chiedi la modifica", "delete": "Chiedi l'eliminazione"}
+_FEMININE = {"person", "location"}  # «la persona … sarà inserita», «la locazione … sarà inserita»
 
 
 class RequestError(Exception):
@@ -29,7 +31,7 @@ class RequestError(Exception):
 
 def _participle(operation, entity):
     word = "aggiunto" if (entity, operation) == ("tag", "add") else _PARTICIPLES[operation]
-    return word[:-1] + "a" if entity == "location" else word
+    return word[:-1] + "a" if entity in _FEMININE else word
 
 
 def _subject(entity, name):
@@ -114,6 +116,21 @@ def withdraw(db, request_id):
     db.execute("DELETE FROM requests WHERE id = ?", (request_id,))
 
 
+def delete_concluded(db, user_id):
+    """RF-32: all the concluded requests of a contributor are removed at once; returns how many."""
+    return db.execute("DELETE FROM requests WHERE status <> 'pending' AND user_id = ?", (user_id,)).rowcount
+
+
+def delete_old_concluded(db):
+    """RF-32: a concluded request is deleted one month after it was concluded (clock.one_month_after). Done when
+    the application starts and when a contributor opens the outcomes of their requests."""
+    now = clock.now()
+    old = [(row["id"],) for row in db.execute(
+        "SELECT id, concluded_at FROM requests WHERE status <> 'pending' AND concluded_at IS NOT NULL").fetchall()
+        if clock.one_month_after(datetime.fromisoformat(row["concluded_at"])) <= now]
+    db.executemany("DELETE FROM requests WHERE id = ?", old)
+
+
 def reject(db, request_id, message):
     db.execute("UPDATE requests SET status = 'rejected', concluded_at = ?, message = ? WHERE id = ?",
                (clock.now().isoformat(), message or None, request_id))
@@ -125,7 +142,7 @@ def approve(db, request):
     db.execute("UPDATE requests SET status = 'approved', concluded_at = ?, message = NULL WHERE id = ?",
                (clock.now().isoformat(), request["id"]))
     operation, entity = request["operation"], request["entity"]
-    done = f"{_subject(entity, request['name'])} è stat{'a' if entity == 'location' else 'o'} " \
+    done = f"{_subject(entity, request['name'])} è stat{'a' if entity in _FEMININE else 'o'} " \
            f"{_participle(operation, entity)}"
     if entity == "book" and operation != "edit":
         done += " nel catalogo" if operation == "add" else " dal catalogo"
@@ -142,8 +159,8 @@ def _execute(db, request):
     data = json.loads(request["data"])
     if entity == "book":
         _execute_book(db, operation, target, data)
-    elif entity == "professional":
-        _execute_professional(db, operation, target, data)
+    elif entity == "person":
+        _execute_person(db, operation, target, data)
     elif entity == "tag":
         data, errors = tags.validate_new(db, data)
         _check(errors)
@@ -174,25 +191,25 @@ def _execute_book(db, operation, book_id, data):
         books.delete(db, book_id)
 
 
-def _execute_professional(db, operation, professional_id, data):
+def _execute_person(db, operation, person_id, data):
     if operation == "add":
-        clean, errors = entities.validate_professional(db, data)
+        clean, errors = entities.validate_person(db, data)
         _check(errors)
-        entities.insert_professional(db, clean)
+        entities.insert_person(db, clean)
         return
-    person = entities.get_professional(db, professional_id)
+    person = entities.get_person(db, person_id)
     if person is None:
-        raise RequestError(["Il professionista non esiste più."])
+        raise RequestError(["La persona non esiste più."])
     if operation == "edit":
-        clean, errors = entities.validate_professional(db, {**entities.professional_data(person), **data},
-                                                       professional_id)
+        clean, errors = entities.validate_person(db, {**entities.person_data(person), **data},
+                                                       person_id)
         _check(errors)
-        entities.update_professional(db, professional_id, clean)
+        entities.update_person(db, person_id, clean)
     else:
-        problem = entities.professional_delete_error(db, person)
+        problem = entities.person_delete_error(db, person)
         if problem:
             raise RequestError([problem])
-        entities.delete_professional(db, professional_id)
+        entities.delete_person(db, person_id)
 
 
 def _execute_named(db, kind, operation, item_id, data):
@@ -220,10 +237,10 @@ def _execute_named(db, kind, operation, item_id, data):
 
 # --- Showing a request ------------------------------------------------------------------------
 
-_PROFESSIONAL_LABELS = {"last_name": "Cognome", "first_name": "Nome", "birth_date": "Data di nascita"}
+_PERSON_LABELS = {"last_name": "Cognome", "first_name": "Nome", "birth_date": "Data di nascita"}
 
 
-def _professional_value(key, value):
+def _person_value(key, value):
     if not value:
         return "—"
     return format_date(value) if key == "birth_date" else value
@@ -253,19 +270,19 @@ def view(db, request):
             shown["note"] = "Gli altri dati del libro non cambiano."
         else:
             shown["fields"] = [(label, books.describe(db, key, current[key])) for key, label in books.FIELDS[1:]]
-    elif entity == "professional":
-        current = entities.get_professional(db, target) if target else None
-        labels = _PROFESSIONAL_LABELS
+    elif entity == "person":
+        current = entities.get_person(db, target) if target else None
+        labels = _PERSON_LABELS
         if operation == "add":
-            shown["fields"] = [(label, _professional_value(key, data.get(key))) for key, label in labels.items()]
+            shown["fields"] = [(label, _person_value(key, data.get(key))) for key, label in labels.items()]
         elif current is None:
-            shown["note"] = "Il professionista non esiste più."
+            shown["note"] = "La persona non esiste più."
         elif operation == "edit":
-            shown["changes"] = [(labels[key], _professional_value(key, current[key]), _professional_value(key, value))
+            shown["changes"] = [(labels[key], _person_value(key, current[key]), _person_value(key, value))
                                 for key, value in data.items() if key in labels]
-            shown["note"] = "Gli altri dati del professionista non cambiano."
+            shown["note"] = "Gli altri dati della persona non cambiano."
         else:
-            shown["fields"] = [(label, _professional_value(key, current[key])) for key, label in labels.items()]
+            shown["fields"] = [(label, _person_value(key, current[key])) for key, label in labels.items()]
     elif entity == "tag":
         parents = [tags.get_tag(db, tag_id) for tag_id in data["parents"]]
         names = ", ".join(p["name"] if p else "(tag non più presente)" for p in parents) or "nessuno"

@@ -32,11 +32,15 @@ def mine():
 @bp.route("/esiti")
 @role_required("contributore")
 def outcomes():
-    """RF-31: the concluded requests of the contributor, most recent first; ?elimina= asks confirmation."""
+    """RF-31: the concluded requests of the contributor, most recent first (those concluded more than a month ago
+    are deleted first, RF-32); ?elimina= asks confirmation for one, ?elimina=tutte for all of them."""
     db = get_db()
+    with transaction(db):
+        change_requests.delete_old_concluded(db)
     concluded = [change_requests.view(db, r) for r in change_requests.concluded(db, g.user["id"])]
     asking = next((r for r in concluded if r["id"] == to_int(request.args.get("elimina"))), None)
-    return render_template("requests_outcomes.html", concluded=concluded, asking=asking)
+    asking_all = bool(concluded) and request.args.get("elimina") == "tutte"
+    return render_template("requests_outcomes.html", concluded=concluded, asking=asking, asking_all=asking_all)
 
 
 @bp.route("/<int:request_id>/ritira", methods=["POST"])
@@ -60,6 +64,18 @@ def delete_concluded(request_id):
     with transaction(db):
         change_requests.withdraw(db, request_id)
     flash("Richiesta eliminata.", "success")
+    return redirect(url_for("requests.outcomes"))
+
+
+@bp.route("/esiti/elimina-tutte", methods=["POST"])
+@role_required("contributore")
+def delete_all_concluded():
+    """RF-32: all the concluded requests of the contributor are removed with one operation."""
+    db = get_db()
+    with transaction(db):
+        count = change_requests.delete_concluded(db, g.user["id"])
+    if count:
+        flash(f"Richieste concluse eliminate: {count}.", "success")
     return redirect(url_for("requests.outcomes"))
 
 

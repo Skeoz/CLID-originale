@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import back, field_error, step_banners, tag_trees, picker, tag_chip, period_row, new_option, new_named_dialog, new_person_dialog %}
+{% from "macros.html" import back, field_error, step_banners, tag_trees, picker, tag_chip, period_row, new_option, new_named_dialog, new_person_dialog, new_tag_chip, new_tag_dialog %}
 {% block title %}{{ 'Modifica di un libro' if book_id else 'Inserimento di un libro' }}{% endblock %}
 {% block content %}
 {{ step_banners('book-form', alert, warning, confirm) }}
@@ -65,9 +65,9 @@
   </fieldset>
 
   {# RNF-03: the authors, curators and translators of a book are called Autore(i), Curatore(i), Traduttore(i).
-     They are all chosen among the same professionals. #}
+     They are all chosen among the same people. #}
   <fieldset>
-    <legend>Professionisti</legend>
+    <legend>Persone</legend>
     <div class="grid-3">
       <div class="field{{ ' has-error' if errors.authors }}">
         <label for="f-authors">Autore(i) <span class="req">*</span></label>
@@ -136,9 +136,13 @@
     <p class="hint">Almeno un tag tra gli argomenti.</p>
     {{ field_error(errors, 'tags') }}
     <div class="selection-line" aria-live="polite"><strong>Tag scelti:</strong>
-      <span data-chosen data-empty="nessun tag scelto">{% for id in values.tags if id in tag_info %}{{ tag_chip(tag_info[id]) }} {% else %}<span class="muted">nessun tag scelto</span>{% endfor %}</span>
+      {% set chosen_tags = tag_ids|select('in', tag_info)|list %}
+      <span data-chosen data-empty="nessun tag scelto">{% for id in chosen_tags %}{{ tag_chip(tag_info[id]) }} {% endfor %}{% if not chosen_tags and not new_tags %}<span class="muted">nessun tag scelto</span>{% endif %}</span>
+      {# RF-15: the new tags of the book, sent with the form; × takes one away #}
+      <span data-new-tags>{% for option in new_tags %}{{ new_tag_chip(option) }}{% endfor %}</span>
     </div>
-    {{ tag_trees(forest, 'check', selected=values.tags, name='tag') }}
+    {{ tag_trees(forest, 'check', selected=tag_ids, name='tag') }}
+    <button type="button" class="link-button" data-open-new aria-controls="new-tag" hidden>+ Nuovo tag</button>
   </fieldset>
 
   <fieldset class="{{ 'has-error' if errors.periods }}">
@@ -164,12 +168,13 @@
   </div>
 </form>
 
-{# RF-15: a new professional (author, curator or translator), publisher, location or donor, checked by the
+{# RF-15: a new person (author, curator or translator), publisher, location, donor or tag, checked by the
    application and chosen for the book, without leaving the form. #}
-{{ new_person_dialog('new-author', 'Nuovo autore', url_for('books.check_new_professional'), '[data-picker][data-name="author"]', "Aggiungi l'autore") }}
-{{ new_person_dialog('new-curator', 'Nuovo curatore', url_for('books.check_new_professional'), '[data-picker][data-name="curator"]', 'Aggiungi il curatore') }}
-{{ new_person_dialog('new-translator', 'Nuovo traduttore', url_for('books.check_new_professional'), '[data-picker][data-name="translator"]', 'Aggiungi il traduttore') }}
+{{ new_person_dialog('new-author', 'Nuovo autore', url_for('books.check_new_person'), '[data-picker][data-name="author"]', "Aggiungi l'autore") }}
+{{ new_person_dialog('new-curator', 'Nuovo curatore', url_for('books.check_new_person'), '[data-picker][data-name="curator"]', 'Aggiungi il curatore') }}
+{{ new_person_dialog('new-translator', 'Nuovo traduttore', url_for('books.check_new_person'), '[data-picker][data-name="translator"]', 'Aggiungi il traduttore') }}
 {{ new_named_dialog('new-publisher', 'Nuovo editore', url_for('books.check_new_named', kind='publisher'), '#f-publisher', "Aggiungi l'editore") }}
 {{ new_named_dialog('new-location', 'Nuova locazione', url_for('books.check_new_named', kind='location'), '#f-location', 'Aggiungi la locazione') }}
 {{ new_named_dialog('new-donor', 'Nuovo donatore', url_for('books.check_new_named', kind='donor'), '#f-donor', 'Aggiungi il donatore') }}
+{{ new_tag_dialog('new-tag', forest, url_for('books.check_new_tag'), '[data-new-tags]') }}
 {% endblock %}

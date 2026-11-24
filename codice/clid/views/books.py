@@ -15,11 +15,12 @@ def _render_form(values, book_id=None, errors=None, alert=None, warning=None, co
     db = get_db()
     hierarchy = tags.load(db)
     options = [option for option in book_options(db) if option["id"] != book_id]
-    # authors, curators and translators are chosen among all the professionals, and the new ones of the book
-    people = [books.person_option(person) for person in entities.list_professionals(db)]
+    # authors, curators and translators are chosen among all the people, and the new ones of the book
+    people = [books.person_option(person) for person in entities.list_people(db)]
     return render_template(
         "book_form.html", values=values, book_id=book_id, errors=errors or {}, alert=alert, warning=warning,
         confirm=confirm, forest=hierarchy.forest(), tag_info=hierarchy.tags,
+        tag_ids=[tag for tag in values["tags"] if not isinstance(tag, dict)], new_tags=books.new_tag_options(values),
         people=people + books.new_people_options(values), new_options=books.new_named_options(values),
         chosen={key: books.people_options(db, values[key]) for key in books.PEOPLE},
         original=book_option(db, values["original"]), book_options=options,
@@ -54,23 +55,23 @@ def new_book():
     return redirect(url_for("books.new_book"))  # an empty form, to insert another book
 
 
-@bp.route("/libri/professionista-nuovo", methods=["POST"])
+@bp.route("/libri/persona-nuova", methods=["POST"])
 @role_required("contributore")
-def check_new_professional():
-    """RF-15: the data of a new professional, written in the window «Nuovo autore» («Nuovo curatore», «Nuovo
-    traduttore») of the book form, checked as in RF-17; the other new professionals of the same book, in any role,
-    are sent as "altro" (the same data are the same professional). The answer (JSON) has the errors, or the
-    warning about similar professionals, or the professional to add to the book ("option")."""
+def check_new_person():
+    """RF-15: the data of a new person, written in the window «Nuovo autore» («Nuovo curatore», «Nuovo
+    traduttore») of the book form, checked as in RF-17; the other new people of the same book, in any role,
+    are sent as "altro" (the same data are the same person). The answer (JSON) has the errors, or the
+    warning about similar people, or the person to add to the book ("option")."""
     db = get_db()
     others = [person for person in books.parse_people(request.form.getlist("altro")) if isinstance(person, dict)]
-    data, errors = entities.validate_professional(db, entities.professional_values(request.form), others=others)
+    data, errors = entities.validate_person(db, entities.person_values(request.form), others=others)
     if errors:
         return jsonify(errors=errors)
-    similar = [entities.professional_label(person)
-               for person in entities.similar_professionals(db, data, others=others)]
+    similar = [entities.person_label(person)
+               for person in entities.similar_people(db, data, others=others)]
     if similar and data not in others and form_step() != "prosegui":
-        return jsonify(warning=similar_warning("Esiste già un professionista simile",
-                                               "Esistono già professionisti simili", similar))
+        return jsonify(warning=similar_warning("Esiste già una persona simile",
+                                               "Esistono già persone simili", similar))
     return jsonify(option=books.new_person_option(data))
 
 
@@ -90,6 +91,22 @@ def check_new_named(kind):
     if similar and form_step() != "prosegui":
         return jsonify(warning=similar_warning(*entities.SIMILAR[kind], similar))
     return jsonify(option=books.new_named_option(kind, data))
+
+
+@bp.route("/libri/tag-nuovo", methods=["POST"])
+@role_required("contributore")
+def check_new_tag():
+    """RF-15: a new tag (name, kind and super-tags), written in the window «Nuovo tag» of the book form, checked as
+    in RT-01; the other new tags of the same book are sent as "altro" (the same data are the same tag). The answer
+    (JSON) has the errors, or the tag to add to the book ("option")."""
+    db = get_db()
+    others = [tag for tag in books.parse_tags(request.form.getlist("altro")) if isinstance(tag, dict)]
+    values = {"name": request.form.get("name", ""), "kind": request.form.get("kind", ""),
+              "parents": request.form.getlist("parent")}
+    data, errors = tags.validate_new(db, values, others=others)
+    if errors:
+        return jsonify(errors=errors)
+    return jsonify(option=books.new_tag_option(data))
 
 
 @bp.route("/libri/<int:book_id>/modifica", methods=["GET", "POST"])

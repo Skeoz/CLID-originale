@@ -1,0 +1,240 @@
+# Sessione 24/11/2026 11:30 — Rinomina professionisti in persone
+
+- **ID sessione:** `03143582-5878-4296-80a4-7f5011a2432e`
+- **Durata:** 11:30 → 12:12 (42 min)
+- **Prompt:** 2
+- **Modello:** claude-opus-5-5
+- **Token totali:** 41.342.741 (input 276, cache write 409.143, cache read 40.802.318, output 131.004)
+
+| # | Ora | Durata | Modello | Input | Cache write | Cache read | Output | Totale |
+|---|-----|--------|---------|------:|------------:|-----------:|-------:|-------:|
+| 1 | 11:30:31 | 2017s | claude-opus-5-5 | 266 | 407.096 | 39.063.960 | 128.069 | 39.599.391 |
+| 2 | 12:12:08 | 30s | claude-opus-5-5 | 10 | 2.047 | 1.738.358 | 2.935 | 1.743.350 |
+
+## Prompt 1 — 11:30:31 · claude-opus-5-5
+
+```text
+<pasted_content id="cc27">
+o cambiato di nuovo i requisiti e il class diagram. Rileggili e confrontali con
+la versione salvata prima, poi porta nell'applicazione tutto ciò che è cambiato:
+
+1. I «professionisti» tornano a chiamarsi «persone». Cambia il nome dappertutto:
+   pagine, messaggi, «Gestione Dati», esportazioni, import e anche i dati già
+   salvati sul sito, senza perdere niente.
+
+2. Nella pagina con gli esiti delle richieste, il contributore deve poter
+   eliminare tutte le sue richieste concluse in un colpo solo. Inoltre una
+   richiesta conclusa che il contributore non ha eliminato deve sparire da sola
+   dopo un mese.
+
+3. Mentre inserisce o modifica un libro, il contributore deve poter creare anche
+   un tag nuovo, nello stesso modo in cui oggi crea una persona, un editore, un
+   donatore o una locazione nuovi. Il tag nuovo fa parte della stessa richiesta
+   del libro.
+</pasted_content id="cc27">
+
+finito ciò aggiorna il footer e scrivi versione 1.4.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\03143582-5878-4296-80a4-7f5011a2432e\scratchpad\add_tests.py` (+86 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\03143582-5878-4296-80a4-7f5011a2432e\scratchpad\rename_code.py` (+32 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\03143582-5878-4296-80a4-7f5011a2432e\scratchpad\shots.py` (+70 / -0 righe)
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\03143582-5878-4296-80a4-7f5011a2432e\scratchpad\stato.py` (+114 / -0 righe)
+- `codice\clid\change_requests.py` (+24 / -7 righe)
+- `codice\clid\clock.py` (+19 / -12 righe)
+- `codice\clid\tags.py` (+26 / -17 righe)
+- `codice\clid\templates\requests_outcomes.html` (+23 / -9 righe)
+- `codice\clid\views\requests.py` (+23 / -7 righe)
+- `codice\tests\test_books.py` (+123 / -2 righe)
+- `codice\tests\test_browser.py` (+91 / -4 righe)
+- `codice\tests\test_requests.py` (+94 / -8 righe)
+- `codice\tests\test_server.py` (+171 / -20 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Inizio rileggendo i requisiti e il class diagram e confrontandoli con la versione salvata in git.
+
+The user has already committed. I'll compare with the previous commit.
+
+Ho trovato le differenze (commit 2bc061f). Ora rileggo per intero requisiti, class diagram e lo stato dello sviluppo, e guardo il codice.
+
+The codebase is mid-sized. Next I'll see how widespread «professionist» is in the code and read the central parts.
+
+Now the other places where «professionista» appears (search, import, info, sample data).
+
+Applico la rinomina nel documento dei test con uno script, poi controllo a mano le frasi rimaste.
+
+The script matched inside longer words («stessi professionisti» → «stessle persone»). I'm restoring the file and redoing it with word boundaries.
+
+Il documento dei test ora parla di «persone». Rinomino anche i nomi dei test automatici citati e poi aggiungo i test nuovi.
+
+Bash had trouble with the long text; I'll put the script in a file and run it.
+
+Several files appear as modified that shouldn't be: let me check whether only the line endings changed.
+
+Only the line endings changed in the untouched files (git ignores this; I'll restore them at the end). Now I review the important points of the rename by hand, starting with the database.
+
+Il database: per i database della versione 1.3 aggiungo la conversione da `professionals` a `people` (stessi numeri e dati), e le richieste sui «professionisti» diventano richieste sulle persone.
+
+Now the upgrade code in `db.py`.
+
+That conversion function came out convoluted; I'll rewrite it more simply.
+
+Now the requests: feminine agreement for «la persona», deleting all concluded requests, and automatic deletion after one month.
+
+The bash heredoc mangled a backslash; I'll make these edits with the Edit tool instead.
+
+Now the «Esiti» page: the «Elimina tutte» button with its confirmation, and automatic deletion when the page opens.
+
+Now the sample data: request dates move with the day the data are loaded, so concluded requests are not deleted right away.
+
+Ora il tag nuovo nel modulo del libro. Controllo prima dove vengono usati i tag del libro e come sono fatte le finestre.
+
+Now `tags.py`: a new tag is also checked against the other new tags of the same book.
+
+Ora `books.py`: i tag del libro possono contenere anche tag nuovi.
+
+Now the view of the book form and the endpoint that checks the new tag.
+
+Now the book form template: the «+ Nuovo tag» button, the new tags among the chosen tags, and the window.
+
+Ora il JavaScript della finestra: aggiunta del tag nuovo ai tag scelti, × per toglierlo, e riallineamento della finestra quando si riapre.
+
+Now the JS changes in `app.js`.
+
+Ora ricontrollo tutte le frasi con «persona» nel codice dell'applicazione, per le concordanze.
+
+Prima esecuzione dei test (senza quelli nel browser) per vedere cosa si è rotto con la rinomina.
+
+Few failures, all expected (phrase gender, version, the new button). I'm looking at them one by one.
+
+Sto correggendo i test esistenti per le nuove scritte e aggiungendo i test automatici nuovi. Uso l'editor per i file con caratteri speciali.
+
+Now the automatic tests for the new tag in the book form. I'll look at an existing similar test as a model.
+
+Now I'm adding the tests for the new tag at the end of `test_books.py`.
+
+Bash fails with long text again; I'm adding the tests with the editor.
+
+The app message itself was split across two lines and the script didn't catch it. Fixing it.
+
+I check whether other split sentences with «persona» remain in the app code.
+
+Ora tutti i test senza browser.
+
+All passing. Now the automatic test of the update from a version 1.3 database (SRV-9). First I check where else the old name remains (README, example files).
+
+Now I write the SRV-9 tests in `test_server.py`.
+
+I left two meaningless lines in the test, and Excel and PDF are compressed files: they must be read properly. Let me see how the export tests read them.
+
+The requests table was recreated with a rename (the name is written in quotes): it's the existing behaviour and it's correct. I adapt the check.
+
+Il test aveva un errore suo (due righe per lo stesso contatore nel database di prova); lo correggo nel test, il codice dell'applicazione è giusto.
+
+Ora i test nel browser (Edge, Chrome, Firefox). Guardo come è fatto quello della finestra «Nuovo editore».
+
+Everything works in the three browsers; only the last check fails because there the label is shown in capitals («TAG»). I fix the test.
+
+The heredoc failed again; I use the editor. Also fixing the existing test that now finds two «chosen tags» lines (the one in the form and the one in the new-tag window).
+
+All browser tests pass in Edge, Chrome and Firefox. Now the visual check (rule 19): I take images of the changed pages and look at them.
+
+The «Nuovo tag» window and the chosen tags look right. Now «Esiti» with «Elimina tutte».
+
+The pages look right, also on a narrow screen. Now the final checks: line endings of the files, the real database untouched, and a code reread.
+
+Restoring the files where only the line endings changed (identical content) and bringing the others back to the computer's usual line endings.
+
+Now I reread all my changes to the application code, looking for errors and security problems.
+
+Nothing new to fix (those warnings predate this change). Now I update the documents: test results and `stato-sviluppo.md`.
+
+Now I edit `stato-sviluppo.md` with a small script stored in a file (to avoid the heredoc problem).
+
+The only difference concerns the concluded requests: let me check whether they really are more than a month old.
+
+Ho portato nell'applicazione tutte le modifiche dei nuovi requisiti e ho scritto Versione 1.4 nella riga in fondo. Tutti i 309 test automatici passano, anche quelli nel browser in Edge, Chrome e Firefox.
+
+## Cosa è cambiato nei requisiti
+Ho confrontato requisiti e class diagram con la versione precedente salvata in git:
+- autori, curatori e traduttori si chiamano di nuovo **persone** (sezione 2.3, RF-15, RF-17…RF-19, RF-36 e la classe «Persona»);
+- RF-13, RF-14, RF-15: anche i **tag** del libro possono essere nuovi;
+- RF-32: si possono **eliminare tutte** le richieste concluse insieme, e una richiesta conclusa **sparisce da sola dopo un mese**.
+
+Nessun requisito è stato tolto o rinumerato. Tra requisiti e class diagram non ci sono differenze da segnalare.
+
+## Cosa ho fatto
+1. **«Persone» dappertutto**: menu «Gestione Dati» (scheda «Persone», «+ Aggiungi una persona»), riquadro «Persone» nel modulo del libro e nella ricerca per condizioni, messaggi, finestra «Informazioni», import, test e nomi nel database. Le frasi sono al femminile, per esempio «la persona «Hopper, Grace» sarà inserita» e «(persona nuova)». Il foglio Excel e il PDF non usavano questa parola, quindi non cambiano.
+2. **Dati già salvati**: il database si aggiorna da solo all'avvio, anche quello del sito. Ogni persona tiene lo stesso numero e gli stessi dati, ogni libro gli stessi autori, curatori e traduttori. Le richieste sui professionisti diventano richieste sulle persone, con gli stessi dati. L'ho provato su una **copia** del database del tuo computer: niente è andato perso.
+3. **«Elimina tutte»** nella scheda «Esiti», con una finestra di conferma.
+4. **Dopo un mese** una richiesta conclusa viene eliminata: per esempio, una conclusa il 16/10 alle 10:00 sparisce dal 16/11 alle 10:00. L'eliminazione avviene all'avvio e ogni volta che si apre «Esiti». Le richieste in attesa non spariscono mai.
+5. **«+ Nuovo tag»** nel modulo del libro: si apre una finestra con nome, tipo e super-tag. Il tag compare tra i tag scelti come «Robotica · nuovo», con × per toglierlo, e viene inserito solo quando l'amministratore approva la richiesta.
+
+Il codice è nella cartella `codice/`. Ho aggiornato `documentazione/test-accettazione.md` (test nuovi RF-15.15–15.18, RF-32.2, RF-32.3, SRV-9 e «persone» in tutti i testi) e `documentazione/stato-sviluppo.md` (requisiti «in corso», in attesa della tua prova, con le scelte prese e le differenze dai mockup).
+
+## Cose da sapere
+- **Le 3 richieste concluse di esempio spariranno**: sul tuo computer e sul sito risalgono a ottobre, quindi a più di un mese fa, e al primo avvio vengono eliminate, come chiede RF-32.
+- Se ricarichi i dati di esempio con `python initialize.py`, le date delle richieste si spostano a ridosso del giorno in cui li carichi, così le richieste concluse non spariscono subito.
+- **RF-32.3** (l'eliminazione dopo un mese) si può provare a mano solo aspettando un mese; il test automatico simula il passare del tempo.
+- Ho preso una scelta da confermare: per i tag nuovi non c'è l'avviso «nome simile», perché RF-15 e RT-01 non lo chiedono.
+
+## Comandi (PowerShell, dalla cartella del progetto)
+```powershell
+cd codice
+python start.py          # avvia l'applicazione: poi apri http://127.0.0.1:5000
+python initialize.py     # solo se vuoi ripartire dai dati di esempio (cancella i dati attuali)
+python -m pytest         # esegue tutti i test: deve finire con «passed» e nessun «failed»
+```
+
+## Aggiornare il sito su PythonAnywhere (non si aggiorna da solo)
+1. In `codice` esegui `python make_zip.py`: crea `CLID-codice.zip` accanto alla cartella `codice`. Lo zip non contiene il database.
+2. Su PythonAnywhere, nella pagina «Files», carica lo zip e scompattalo come le altre volte.
+3. Facoltativo: elimina i due file vecchi, che non servono più: `codice/clid/templates/data/professionals.html` e `professional_form.html`.
+4. Nella pagina «Web» premi «Reload»: il database del sito si aggiorna da solo.
+
+Come sempre, commit e push li fai tu. Quando avrai provato e accettato le modifiche, aggiorno lo stato dello sviluppo e ti propongo le regole da aggiungere a `CLAUDE.md`.
+
+</details>
+
+---
+
+## Prompt 2 — 12:12:08 · claude-opus-5-5
+
+```text
+accetto le modifiche.
+```
+
+**File modificati da Claude:**
+- `C:\Users\andre\AppData\Local\Temp\claude\3b18bb6c2bffee8d\03143582-5878-4296-80a4-7f5011a2432e\scratchpad\accept.py` (+20 / -0 righe)
+
+<details><summary><b>Risposta di Claude</b></summary>
+
+Ho aggiornato `documentazione/stato-sviluppo.md`: i requisiti del 24/11/2026 ora sono tra quelli «sviluppati e accettati», le scelte risultano accettate con la prova di oggi e in «In corso» e «Da sviluppare» non c'è più niente.
+
+## Regole che propongo per CLAUDE.md
+Le aggiungo solo se mi dai l'OK. Puoi anche sceglierne solo alcune o chiedermi di cambiarle.
+
+**1. Da aggiungere alla regola 14 (Requisiti cambiati)**, dopo «…anche i nomi nel codice e nel database.»:
+> Se il nome nuovo ha un genere diverso (per esempio da «professionista» a «persona»), Claude adatta anche articoli e concordanze in tutte le frasi («la persona «Rossi, Mario» sarà inserita», «(persona nuova)»), anche quando la frase è spezzata su più righe del codice.
+
+*Perché:* con il cambio da «professionista» a «persona» molti messaggi avevano bisogno del femminile, e alcuni erano spezzati su due righe: i test li hanno trovati, ma è meglio pensarci fin dall'inizio.
+
+**2. Nuova regola 24 (Dati che scadono)**:
+> Quando un requisito chiede di eliminare dati da soli dopo un certo tempo (per esempio le richieste concluse dopo un mese), Claude dice all'utente quali dati già salvati, anche sul sito pubblicato, verranno eliminati al primo avvio. Le date dei dati di esempio dipendono dal giorno in cui si caricano, così quei dati non vengono eliminati subito.
+
+*Perché:* le richieste concluse di esempio erano di ottobre e sarebbero sparite appena caricate.
+
+**3. Da aggiungere alla sezione «Interfaccia»**:
+> - I dati nuovi aggiunti dal modulo del libro (persone, editore, donatore, locazione, tag) si aggiungono tutti allo stesso modo: bottone «+ Nuovo …» che apre una finestra senza testi di spiegazione, il dato nuovo nel modulo scritto «… · nuovo» e nelle richieste «(… nuovo/a)». Sono controllati di nuovo quando l'amministratore approva.
+
+*Perché:* il tag nuovo è stato fatto come gli altri dati nuovi e ha funzionato; scriverlo evita differenze in futuro.
+
+Mi dai l'OK per aggiungerle tutte e tre?
+
+Ricorda che il commit e il push li fai tu, e che il sito su PythonAnywhere va aggiornato a mano: `python make_zip.py` dalla cartella `codice`, poi carichi lo zip, lo scompatti e premi «Reload» nella pagina «Web».
+
+</details>
+
+---

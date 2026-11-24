@@ -107,9 +107,9 @@
 {% endif %}
 {% endmacro %}
 
-{# Field where the user writes and chooses among the options (professionals, books).
+{# Field where the user writes and chooses among the options (people, books).
    options and chosen are lists of {"id", "label"}; the chosen ids are sent as hidden fields named `name`.
-   `people`: a field of the authors, curators or translators of the book form, where also the new professionals
+   `people`: a field of the authors, curators or translators of the book form, where also the new people
    of the book can be chosen. #}
 {% macro picker(name, input_id, options, chosen, multiple=True, ordered=False, placeholder='', people=False) %}
 <div class="picker" data-picker data-name="{{ name }}" data-multiple="{{ 'true' if multiple else 'false' }}" data-ordered="{{ 'true' if ordered else 'false' }}"{{ ' data-people' if people }}>
@@ -136,17 +136,17 @@
 {% endmacro %}
 
 {# RF-15: the new publisher, location or donor chosen for a book (an option {"id", "label"}, or nothing). #}
-{# (the new professionals are chosen in the fields of the authors, curators and translators) #}
+{# (the new people are chosen in the fields of the authors, curators and translators) #}
 {% macro new_option(option) -%}
 {% if option %}<option value="{{ option.id }}" data-new selected>{{ option.label }}</option>{% endif %}
 {%- endmacro %}
 
-{# RF-15: window of the book form where a new professional is written (the same for authors, curators and
+{# RF-15: window of the book form where a new person is written (the same for authors, curators and
    translators); the application checks it and it is chosen in the field `target` (a selector). #}
 {% macro new_person_dialog(id, title, url, target, button) %}
 <dialog class="modal" id="{{ id }}" data-new-data data-url="{{ url }}" data-target="{{ target }}" aria-labelledby="{{ id }}-title">
   <h2 class="modal-title" id="{{ id }}-title">{{ title }}</h2>
-  <p class="modal-text">Un professionista che non è ancora presente. Sarà inserito insieme al libro, quando l'amministratore approverà la richiesta.</p>
+  <p class="modal-text">Una persona che non è ancora presente. Sarà inserita insieme al libro, quando l'amministratore approverà la richiesta.</p>
   <form class="modal-form" novalidate autocomplete="off">
     <p class="modal-warning" data-warning role="alert" hidden></p>
     <p class="field-error" data-error="general" hidden></p>
@@ -193,6 +193,49 @@
 </dialog>
 {% endmacro %}
 
+{# RF-15: a new tag chosen for the book (an option {"id", "label", "kind"}): its data are sent with the form. #}
+{% macro new_tag_chip(option) -%}
+<span class="new-tag-chip" data-id="{{ option.id }}"><span class="tag {{ 'tag-topic' if option.kind == 'argomento' else 'tag-level' }}">{{ option.label }}</span><input type="hidden" name="tag" value="{{ option.id }}"><button type="button" class="chip-btn" data-remove-tag aria-label="Togli {{ option.label }}">×</button></span>
+{%- endmacro %}
+
+{# RF-15: window of the book form where a new tag is written, with name, kind and super-tags as in RT-01; the
+   application checks it and it is added to the chosen tags (`target`, a selector), without leaving the form. #}
+{% macro new_tag_dialog(id, forest, url, target) %}
+<dialog class="modal modal-wide" id="{{ id }}" data-new-data data-url="{{ url }}" data-target="{{ target }}" aria-labelledby="{{ id }}-title">
+  <h2 class="modal-title" id="{{ id }}-title">Nuovo tag</h2>
+  <form class="modal-form" novalidate autocomplete="off" data-kind-switch>
+    <p class="modal-warning" data-warning role="alert" hidden></p>
+    <p class="field-error" data-error="general" hidden></p>
+    <div class="field">
+      <label for="{{ id }}-name">Nome <span class="req">*</span></label>
+      <input id="{{ id }}-name" name="name" autocomplete="off">
+      <p class="field-error" data-error="name" hidden></p>
+    </div>
+    <div class="field">
+      <span class="label">Tipo <span class="req">*</span></span>
+      <div class="radio-row">
+        {% for kind in ('argomento', 'tipo di istruzione') %}
+        <label class="radio"><input type="radio" name="kind" value="{{ kind }}"> {{ kind }}</label>
+        {% endfor %}
+      </div>
+      <p class="field-error" data-error="kind" hidden></p>
+    </div>
+    <fieldset class="tags-fieldset" data-tag-checks>
+      <legend>Super-tag</legend>
+      <p class="field-error" data-error="parents" hidden></p>
+      <div class="selection-line" aria-live="polite"><strong>Super-tag scelti:</strong>
+        <span data-chosen data-empty="nessuno"><span class="muted">nessuno</span></span>
+      </div>
+      {{ tag_trees(forest, 'check', name='parent') }}
+    </fieldset>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" data-cancel>Annulla</button>
+      <button type="submit" class="btn btn-primary">Aggiungi il tag</button>
+    </div>
+  </form>
+</dialog>
+{% endmacro %}
+
 {% macro period_row(years, first, last) %}
 <div class="period-row">
   <label>dal <select name="period_first">{% for value, label in years|reverse %}<option value="{{ value }}"{{ ' selected' if value == first }}>{{ label }}</option>{% endfor %}</select></label>
@@ -203,7 +246,7 @@
 
 {% macro data_tabs(active) %}
 <nav class="tabs" aria-label="Gestione Dati">
-  <a href="{{ url_for('data.professionals') }}" class="{{ 'active' if active == 'professionisti' }}">Professionisti</a>
+  <a href="{{ url_for('data.people') }}" class="{{ 'active' if active == 'persone' }}">Persone</a>
   <a href="{{ url_for('data.named_list', page='editori') }}" class="{{ 'active' if active == 'editori' }}">Editori</a>
   <a href="{{ url_for('data.named_list', page='donatori') }}" class="{{ 'active' if active == 'donatori' }}">Donatori</a>
   <a href="{{ url_for('data.named_list', page='locazioni') }}" class="{{ 'active' if active == 'locazioni' }}">Locazioni</a>

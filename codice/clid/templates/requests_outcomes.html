@@ -11,12 +11,26 @@
 </form>
 {% endcall %}
 {% endif %}
+{% if asking_all %}
+{% set what = 'la tua richiesta conclusa' if concluded|length == 1 else 'tutte le tue ' ~ concluded|length ~ ' richieste concluse' %}
+{% call modal('Eliminazione delle richieste concluse', 'Vuoi eliminare ' ~ what ~ "? Non compariranno più nell'elenco.", danger=True) %}
+<form method="post" action="{{ url_for('requests.delete_all_concluded') }}" class="modal-actions" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <a class="btn btn-outline" href="{{ url_for('requests.outcomes') }}" data-modal-cancel>Annulla</a>
+  <button type="submit" class="btn btn-danger">Elimina tutte</button>
+</form>
+{% endcall %}
+{% endif %}
 
 {{ back(url_for('public.home'), 'Pagina iniziale') }}
 <h1 class="page-title">Le mie richieste</h1>
 {{ request_tabs('esiti') }}
-<h2 class="section-title">Esiti delle richieste
-  <span class="badge">{{ concluded|length }} {{ 'conclusa' if concluded|length == 1 else 'concluse' }}</span></h2>
+<div class="list-head">
+  <h2 class="section-title">Esiti delle richieste
+    <span class="badge">{{ concluded|length }} {{ 'conclusa' if concluded|length == 1 else 'concluse' }}</span></h2>
+  {# RF-32: all the concluded requests at once #}
+  {% if concluded %}<a class="btn btn-danger" href="{{ url_for('requests.outcomes', elimina='tutte') }}">Elimina tutte</a>{% endif %}
+</div>
 <p class="lead">Le tue richieste approvate o rifiutate dall'amministratore, dalla più recente, con l'esito e
   l'eventuale messaggio.</p>
 <div class="legends">

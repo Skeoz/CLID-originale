@@ -82,9 +82,9 @@ class Data:
     def book(self, title):
         return self.value("SELECT id FROM books WHERE title = ?", title)
 
-    def professional(self, last_name, first_name=None):
-        """Id of the professional (author, curator or translator) with this surname and name."""
-        return self.value("SELECT id FROM professionals WHERE last_name = ? AND COALESCE(first_name, '') = ?",
+    def person(self, last_name, first_name=None):
+        """Id of the person (author, curator or translator) with this surname and name."""
+        return self.value("SELECT id FROM people WHERE last_name = ? AND COALESCE(first_name, '') = ?",
                           last_name, first_name or "")
 
     def tag(self, name):
@@ -134,7 +134,7 @@ class Data:
     def new_book_form(self, **changes):
         """The example of the mockups: «Python Crash Course», already in the catalogue without ISBN, with the code
         suggested for the sample data."""
-        form = {"code": "A015", "title": "Python Crash Course", "author": [self.professional("Matthes", "Eric")], "edition": "3",
+        form = {"code": "A015", "title": "Python Crash Course", "author": [self.person("Matthes", "Eric")], "edition": "3",
                 "year": "2023", "written_year": "", "isbn": "978-1-7185-0270-3", "language": "inglese", "format": "stampa",
                 "publisher": self.publisher("No Starch Press"), "location": self.location("Sala lettura, scaffale A2"),
                 "donor": "", "original": "",

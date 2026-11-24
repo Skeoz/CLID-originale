@@ -22,7 +22,7 @@ WIDTHS = [8, 40, 35, 25, 25, 10, 12, 12, 10, 10, 20, 20, 25, 25, 25, 20, 25, 20,
 def people_cell(people):
     """Authors, curators or translators: "Cognome, Nome" or "Cognome", then the birth date in brackets,
     separated by semicolons (the same form for the three columns)."""
-    return "; ".join(entities.professional_label(person) for person in people)
+    return "; ".join(entities.person_label(person) for person in people)
 
 
 def tags_cell(book, kind):

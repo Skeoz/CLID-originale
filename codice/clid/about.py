@@ -7,11 +7,11 @@ TITLE = "Informazioni su CLID"
 # every page (base.html).
 CREATOR = "Peri Andrea"
 TOOL = "Claude Code"
-VERSION = "1.3"
+VERSION = "1.4"
 CREDITS = f"Applicazione creata da {CREATOR} · Sviluppata con {TOOL} · Versione {VERSION}"  # as asked (UI-18)
 
-# UI-17 (asked by the user): the authors, curators and translators are chosen from the list «Professionisti».
-_FROM_PROFESSIONALS = " Si scelgono dall'elenco «Professionisti»."
+# UI-17 (asked by the user): the authors, curators and translators are chosen from the list «Persone».
+_FROM_PEOPLE = " Si scelgono dall'elenco «Persone»."
 
 DESCRIPTION = [
     # the first sentence as written by the user (16/11/2026)
@@ -29,10 +29,10 @@ BOOK_DATA = [
                "A001. Due libri non hanno mai lo stesso codice."),
     ("Titolo", "il titolo del libro."),
     ("Autore(i)", "chi ha scritto il libro; se sono più di uno, nell'ordine in cui compaiono sul libro."
-                  + _FROM_PROFESSIONALS),
+                  + _FROM_PEOPLE),
     ("Curatore(i)", "chi ha curato il libro, cioè ne ha preparato e rivisto i testi, per esempio raccogliendo scritti "
-                    "di autori diversi o preparando l'edizione italiana." + _FROM_PROFESSIONALS),
-    ("Traduttore(i)", "chi ha tradotto il libro da un'altra lingua." + _FROM_PROFESSIONALS),
+                    "di autori diversi o preparando l'edizione italiana." + _FROM_PEOPLE),
+    ("Traduttore(i)", "chi ha tradotto il libro da un'altra lingua." + _FROM_PEOPLE),
     ("Edizione", "il numero dell'edizione: 1 per la prima, 2 per la seconda e così via."),
     ("Anno di pubblicazione", "l'anno in cui questa edizione del libro è stata pubblicata."),
     ("Anno di scrittura", "l'anno in cui il testo è stato scritto, se è noto; può essere precedente all'anno di "

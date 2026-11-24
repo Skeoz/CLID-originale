@@ -11,7 +11,7 @@ from clid.text import clean_line, clean_text, parse_date, to_int
 _PERSON = re.compile(r"(?P<name>.*?)\s*(?:\((?P<date>\d{1,2}/\d{1,2}/\d{4})\))?")
 # «Traduzione di»: the code of the original book, then (only for who reads the sheet) a dash and its title.
 _ORIGINAL = re.compile(r"(?P<code>[A-Za-z][0-9]{3})(?:\s*[-–—]\s*.*)?", re.S)
-# The columns of the professionals of a book, with the words of their messages.
+# The columns of the people of a book, with the words of their messages.
 _PEOPLE_COLUMNS = {"authors": ("Autore(i)", "dell'autore", "L'autore"),
                    "curators": ("Curatore(i)", "del curatore", "Il curatore"),
                    "translators": ("Traduttore(i)", "del traduttore", "Il traduttore")}
@@ -63,7 +63,7 @@ def _split(value):
 
 
 def _parse_people(row, key, reasons):
-    """The professionals of a column (authors, curators or translators): "Cognome, Nome" or "Cognome", then the
+    """The people of a column (authors, curators or translators): "Cognome, Nome" or "Cognome", then the
     birth date in brackets if there is one, separated by semicolons."""
     column, of_the, the = _PEOPLE_COLUMNS[key]
     people = []
@@ -101,21 +101,21 @@ def _parse_periods(value, reasons):
     return periods
 
 
-def _professional_ids(db, people, reasons):
-    """Ids of the professionals of a column, adding those that do not exist (RF-36: a professional exists if there
+def _person_ids(db, people, reasons):
+    """Ids of the people of a column, adding those that do not exist (RF-36: a person exists if there
     is one with the same name, surname and birth date, in any role); one written twice counts once."""
     ids = []
     for person in people:
-        row = db.execute("SELECT id FROM professionals WHERE last_name = ? AND COALESCE(first_name, '') = ? "
+        row = db.execute("SELECT id FROM people WHERE last_name = ? AND COALESCE(first_name, '') = ? "
                          "AND COALESCE(birth_date, '') = ?",
                          (person["last_name"], person["first_name"] or "", person["birth_date"] or "")).fetchone()
         if row is None:
-            data, errors = entities.validate_professional(db, person)
+            data, errors = entities.validate_person(db, person)
             if errors:
-                reasons.append(f"Non si può aggiungere il professionista «{entities.professional_label(person)}»: "
+                reasons.append(f"Non si può aggiungere la persona «{entities.person_label(person)}»: "
                                + " ".join(errors.values()))
                 continue
-            row = {"id": entities.insert_professional(db, data)}
+            row = {"id": entities.insert_person(db, data)}
         if row["id"] not in ids:
             ids.append(row["id"])
     return ids
@@ -165,7 +165,7 @@ def _tag_ids(db, names, kind, column, reasons):
 
 
 def import_row(db, row):
-    """Add the book of a row and the professionals, publishers, donors, locations and tags it needs.
+    """Add the book of a row and the people, publishers, donors, locations and tags it needs.
     Must run inside a transaction: on RowError nothing must be kept."""
     reasons = []
     people = {key: _parse_people(row, key, reasons) for key in _PEOPLE_COLUMNS}
@@ -187,7 +187,7 @@ def import_row(db, row):
     donor_name = _text(row["Donatore"])
     values = {
         "code": _text(row["Codice"]), "title": _text(row["Titolo"]),
-        **{key: _professional_ids(db, people[key], reasons) for key in _PEOPLE_COLUMNS},
+        **{key: _person_ids(db, people[key], reasons) for key in _PEOPLE_COLUMNS},
         "edition": to_int(_text(row["Edizione"])),
         "year": to_int(_text(row["Anno di pubblicazione"])), "written_year": _text(row["Anno di scrittura"]),
         "isbn": _text(row["ISBN"]), "language": language, "format": book_format,

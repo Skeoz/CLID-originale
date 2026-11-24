@@ -1,5 +1,5 @@
-/* CLID - helps for choosing in the pages: trees of tags, + and − buttons, tag checkboxes,
-   fields where professionals (authors, curators, translators) and books are chosen, periods of use, questions in
+/* CLID - helps for choosing in the pages: trees of tags, + and − buttons, tag checkboxes, new tags of a book,
+   fields where people (authors, curators, translators) and books are chosen, periods of use, questions in
    a window, information about the application, passwords that can be shown. Every check is done again by the
    server. */
 "use strict";
@@ -107,6 +107,7 @@ function initTagSearch(form) {
 function initTagChecks(box) {
   const line = box.querySelector("[data-chosen]");
   const emptyText = line ? line.dataset.empty : "";
+  const newTags = box.querySelector("[data-new-tags]"); // the new tags of a book (RF-15), if there can be some
 
   function render() {
     const chosen = [];
@@ -125,9 +126,18 @@ function initTagChecks(box) {
       const kind = row.dataset.tagKind === "argomento" ? "tag tag-topic" : "tag tag-level";
       line.append(element("span", kind, row.dataset.tagName), " ");
     });
-    if (!chosen.length) line.append(element("span", "muted", emptyText));
+    if (!chosen.length && !(newTags && newTags.children.length)) line.append(element("span", "muted", emptyText));
   }
 
+  box.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove-tag]");
+    if (!button) return;
+    button.closest(".new-tag-chip").remove();
+    render();
+  });
+  box.addEventListener("tags-changed", render); // a new tag was added (initNewData)
+  const form = box.closest("form");
+  if (form) form.addEventListener("reset", () => setTimeout(render)); // the window «Nuovo tag» opened again
   box.addEventListener("change", (event) => {
     const check = event.target.closest("input.tag-check");
     if (!check) return;
@@ -156,10 +166,11 @@ function initKindSwitch(form) {
     });
   }
   form.querySelectorAll('input[name="kind"]').forEach((radio) => radio.addEventListener("change", apply));
+  form.addEventListener("reset", () => setTimeout(apply)); // the window «Nuovo tag» opened again
   apply();
 }
 
-/* --- Fields where the user writes and chooses a professional (author, curator, translator) or a book ----- */
+/* --- Fields where the user writes and chooses a person (author, curator, translator) or a book ----- */
 
 function initPicker(picker) {
   const options = JSON.parse(picker.querySelector(".picker-options").textContent);
@@ -234,8 +245,8 @@ function initPicker(picker) {
     updateInput();
     if (!input.hidden) input.focus();
   }
-  picker.choose = choose; // also for the new professionals (initNewData)
-  // A new professional of the book can be chosen also in the other roles (initNewData).
+  picker.choose = choose; // also for the new people (initNewData)
+  // A new person of the book can be chosen also in the other roles (initNewData).
   picker.addOption = (option) => {
     if (!options.some((other) => String(other.id) === String(option.id))) options.push(option);
   };
@@ -272,15 +283,35 @@ function initPicker(picker) {
   updateInput();
 }
 
-/* --- New data of a book (RF-15): a professional (author, curator or translator), a publisher, a location or
-   a donor, written in a window, checked by the server and chosen in the form ------------------------------ */
+/* --- New data of a book (RF-15): a person (author, curator or translator), a publisher, a location, a donor or
+   a tag, written in a window, checked by the server and chosen in the form ------------------------------ */
+
+function newTagChip(option) {
+  const chip = element("span", "new-tag-chip");
+  chip.dataset.id = option.id;
+  const hidden = element("input");
+  hidden.type = "hidden";
+  hidden.name = "tag";
+  hidden.value = option.id;
+  const button = element("button", "chip-btn", "×");
+  button.type = "button";
+  button.dataset.removeTag = "";
+  button.setAttribute("aria-label", `Togli ${option.label}`);
+  chip.append(element("span", option.kind === "argomento" ? "tag tag-topic" : "tag tag-level", option.label), hidden,
+    button);
+  return chip;
+}
 
 function initNewData(dialog) {
   const form = dialog.querySelector("form");
-  const target = document.querySelector(dialog.dataset.target); // the field of the authors (curators...) or a select
+  // the field of the authors (curators...), a select, or the new tags among the chosen tags
+  const target = document.querySelector(dialog.dataset.target);
   const isPicker = target.matches("[data-picker]");
-  // the fields of the authors, curators and translators: their new professionals are checked together
+  const isTags = target.matches("[data-new-tags]");
+  // the fields of the authors, curators and translators: their new people are checked together
   const people = target.matches("[data-people]") ? Array.from(document.querySelectorAll("[data-picker][data-people]")) : [];
+  // where the other new data of the same kind are: they are sent as "altro" and checked together
+  const others = isTags ? [target] : people;
   const openButton = document.querySelector(`[data-open-new][aria-controls="${dialog.id}"]`);
   const warning = dialog.querySelector("[data-warning]");
   const submit = form.querySelector('button[type="submit"]');
@@ -306,6 +337,13 @@ function initNewData(dialog) {
   }
 
   function choose(option) {
+    if (isTags) {
+      if (!Array.from(target.children).some((chip) => chip.dataset.id === String(option.id))) {
+        target.append(newTagChip(option)); // the same new tag counts once
+      }
+      target.closest("[data-tag-checks]").dispatchEvent(new Event("tags-changed"));
+      return;
+    }
     if (isPicker) {
       people.forEach((picker) => picker.addOption(option)); // to choose it also in the other roles of the book
       target.choose(option);
@@ -332,9 +370,9 @@ function initNewData(dialog) {
     event.preventDefault();
     const body = new FormData(form);
     body.append("csrf_token", csrf);
-    // the other new professionals of the book, in any role: they are checked together
-    people.forEach((picker) => {
-      picker.querySelectorAll('.picker-chosen input[type="hidden"]').forEach((hidden) => {
+    // the other new people of the book, in any role (or the other new tags): they are checked together
+    others.forEach((box) => {
+      box.querySelectorAll('input[type="hidden"]').forEach((hidden) => {
         if (hidden.value.startsWith("nuovo:")) body.append("altro", hidden.value);
       });
     });

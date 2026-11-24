@@ -1,4 +1,4 @@
-"""«Gestione Dati» of the contributor: requests about professionals (authors, curators and translators of the
+"""«Gestione Dati» of the contributor: requests about people (authors, curators and translators of the
 books), publishers, donors, locations and new tags (RF-17..RF-28, RT-01)."""
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
@@ -45,81 +45,81 @@ def _register(operation, entity, target_id, name, data, list_url):
 @bp.route("/")
 @role_required("contributore")
 def index():
-    return redirect(url_for("data.professionals"))
+    return redirect(url_for("data.people"))
 
 
-# --- Professionals -----------------------------------------------------------------------------
+# --- People -----------------------------------------------------------------------------
 
-@bp.route("/professionisti")
+@bp.route("/persone")
 @role_required("contributore")
-def professionals():
-    return render_template("data/professionals.html", tab="professionisti",
-                           professionals=entities.list_professionals(get_db()))
+def people():
+    return render_template("data/people.html", tab="persone",
+                           people=entities.list_people(get_db()))
 
 
-@bp.route("/professionisti/nuovo", methods=["GET", "POST"])
+@bp.route("/persone/nuovo", methods=["GET", "POST"])
 @role_required("contributore")
-def new_professional():
-    return _professional_form(None)
+def new_person():
+    return _person_form(None)
 
 
-@bp.route("/professionisti/<int:professional_id>/modifica", methods=["GET", "POST"])
+@bp.route("/persone/<int:person_id>/modifica", methods=["GET", "POST"])
 @role_required("contributore")
-def edit_professional(professional_id):
-    return _professional_form(professional_id)
+def edit_person(person_id):
+    return _person_form(person_id)
 
 
-def _professional_form(professional_id):
+def _person_form(person_id):
     """RF-17 and RF-18."""
     db = get_db()
-    person = entities.get_professional(db, professional_id) if professional_id is not None else None
-    if professional_id is not None and person is None:
+    person = entities.get_person(db, person_id) if person_id is not None else None
+    if person_id is not None and person is None:
         abort(404)
     if request.method == "GET":
         values = {key: (person[key] or "") if person else "" for key in ("last_name", "first_name", "birth_date")}
     else:
-        values = entities.professional_values(request.form)
+        values = entities.person_values(request.form)
 
     def render(**extra):
-        return render_template("data/professional_form.html", tab="professionisti", values=values, person=person,
+        return render_template("data/person_form.html", tab="persone", values=values, person=person,
                                errors=extra.pop("errors", {}), **extra)
 
     if request.method == "GET":
         return render()
-    data, errors = entities.validate_professional(db, values, professional_id)
+    data, errors = entities.validate_person(db, values, person_id)
     changes = {key: value for key, value in data.items() if person[key] != value} if person else data
     if person and not errors and not changes:
-        return render(alert="Non hai cambiato nessun dato del professionista.")
-    similar = ([entities.professional_label(other) for other in entities.similar_professionals(db, data, professional_id)]
+        return render(alert="Non hai cambiato nessun dato della persona.")
+    similar = ([entities.person_label(other) for other in entities.similar_people(db, data, person_id)]
                if not errors else [])
-    warning = (similar_warning("Esiste già un professionista simile", "Esistono già professionisti simili", similar)
+    warning = (similar_warning("Esiste già una persona simile", "Esistono già persone simili", similar)
                if similar else None)
     operation = "edit" if person else "add"
-    name = entities.professional_name(person if person else data)
-    return _steps(render, errors, warning, change_requests.confirm_question(operation, "professional", name),
-                  change_requests.confirm_button(operation, "professional"),
-                  lambda: _register(operation, "professional", professional_id, name, changes,
-                                    url_for("data.professionals")))
+    name = entities.person_name(person if person else data)
+    return _steps(render, errors, warning, change_requests.confirm_question(operation, "person", name),
+                  change_requests.confirm_button(operation, "person"),
+                  lambda: _register(operation, "person", person_id, name, changes,
+                                    url_for("data.people")))
 
 
-@bp.route("/professionisti/<int:professional_id>/elimina", methods=["GET", "POST"])
+@bp.route("/persone/<int:person_id>/elimina", methods=["GET", "POST"])
 @role_required("contributore")
-def delete_professional(professional_id):
-    """RF-19: refused if the professional is author, curator or translator of a book."""
+def delete_person(person_id):
+    """RF-19: refused if the person is author, curator or translator of a book."""
     db = get_db()
-    person = entities.get_professional(db, professional_id)
+    person = entities.get_person(db, person_id)
     if person is None:
         abort(404)
-    problem = entities.professional_delete_error(db, person)
+    problem = entities.person_delete_error(db, person)
     if problem:
         flash(problem, "error")
-        return redirect(url_for("data.professionals"))
-    name = entities.professional_name(person)
+        return redirect(url_for("data.people"))
+    name = entities.person_name(person)
     if request.method == "POST":
-        return _register("delete", "professional", professional_id, name, {}, url_for("data.professionals"))
-    ask("Eliminazione di un professionista", change_requests.confirm_question("delete", "professional", name),
-        change_requests.confirm_button("delete", "professional"), url_for("data.professionals"))
-    return professionals()
+        return _register("delete", "person", person_id, name, {}, url_for("data.people"))
+    ask("Eliminazione di una persona", change_requests.confirm_question("delete", "person", name),
+        change_requests.confirm_button("delete", "person"), url_for("data.people"))
+    return people()
 
 
 # --- Publishers, donors, locations -------------------------------------------------------------
