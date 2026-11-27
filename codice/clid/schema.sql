@@ -69,9 +69,6 @@ CREATE TABLE books (
     notes        TEXT
 );
 
--- Two books never have the same ISBN (compared without hyphens).
-CREATE UNIQUE INDEX books_isbn ON books (replace(isbn, '-', '')) WHERE isbn IS NOT NULL;
-
 -- Two books never have the same code.
 CREATE UNIQUE INDEX books_code ON books (code);
 

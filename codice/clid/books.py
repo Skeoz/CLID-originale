@@ -374,6 +374,7 @@ def validate(db, values, book_id=None):
             errors["written_year"] = ("L'anno di scrittura non può essere successivo all'anno di pubblicazione "
                                       f"({year}).")
 
+    # Two books may have the same ISBN (requirements of 27/11/2026): it only makes them possible duplicates.
     isbn = clean_line(values.get("isbn")) or None
     if isbn:
         problem = rules.isbn_error(isbn)
@@ -381,10 +382,6 @@ def validate(db, values, book_id=None):
             errors["isbn"] = problem
         else:
             isbn = rules.normalize_isbn(isbn)
-            other = db.execute("SELECT title FROM books WHERE replace(isbn, '-', '') = ? AND id IS NOT ?",
-                               (rules.isbn_digits(isbn), book_id)).fetchone()
-            if other:
-                errors["isbn"] = f"Un altro libro ha già questo ISBN: «{other['title']}»."
 
     language = values.get("language")
     if language not in rules.LANGUAGES:
@@ -459,20 +456,25 @@ def possible_duplicates(db, data, book_id=None):
     - same title (ignoring case, accents and punctuation), authors, curators, translators, edition and year, and
       one of the two has no ISBN;
     - or same title (ignoring only case) and at most two different data among authors, curators, translators,
-      publisher, edition, year, language and format."""
+      publisher, edition, year, language and format;
+    - or same ISBN (compared without hyphens; since 27/11/2026 two books may have the same ISBN).
+    A book with the same ISBN but a different title has "il titolo" among the different data, and "same_isbn"."""
     key, folded, mine = title_key(data["title"]), data["title"].casefold(), _compared(data)
+    isbn = rules.isbn_digits(data["isbn"]) if data.get("isbn") else None
     duplicates = []
     for row in db.execute("SELECT * FROM books WHERE id IS NOT ? ORDER BY title, id", (book_id,)):
         same_title_key, same_title = title_key(row["title"]) == key, row["title"].casefold() == folded
-        if not same_title_key and not same_title:
+        same_isbn = isbn is not None and row["isbn"] is not None and rules.isbn_digits(row["isbn"]) == isbn
+        if not same_title_key and not same_title and not same_isbn:
             continue
         theirs = _compared(load_data(db, row["id"]))
         changed = [field for field, _ in DUPLICATE_FIELDS if mine[field] != theirs[field]]
         first_case = (same_title_key and not {*PEOPLE, "edition", "year"} & set(changed)
                       and not (row["isbn"] and data["isbn"]))
         second_case = same_title and len(changed) <= 2
-        if first_case or second_case:
-            duplicates.append({**dict(row), "different": [_DUPLICATE_NAMES[field] for field in changed]})
+        if first_case or second_case or same_isbn:
+            different = ([] if same_title_key else ["il titolo"]) + [_DUPLICATE_NAMES[field] for field in changed]
+            duplicates.append({**dict(row), "different": different, "same_isbn": same_isbn})
     return duplicates
 
 
@@ -482,13 +484,16 @@ def _join(words):
 
 
 def duplicate_message(db, duplicates, action):
-    """Warning shown before the confirmation; `action` is "l'inserimento" or "la modifica"."""
+    """Warning shown before the confirmation; `action` is "l'inserimento", "la modifica" or "l'approvazione"."""
     described = []
     for book in duplicates:
         authors = ", ".join(entities.person_full_name(a) for a in book_authors(db, book["id"]))
         publisher = entities.get_named(db, "publisher", book["publisher_id"])["name"]
         book_format = "a stampa" if book["format"] == "stampa" else book["format"]
-        isbn = f"con ISBN {book['isbn']}" if book["isbn"] else "senza ISBN"
+        if book.get("same_isbn"):
+            isbn = f"con lo stesso ISBN {book['isbn']}"
+        else:
+            isbn = f"con ISBN {book['isbn']}" if book["isbn"] else "senza ISBN"
         text = (f"«{book['title']}» di {authors} ({publisher}, edizione {book['edition']}, {book['year']}, "
                 f"{book['language']}, {book_format}, {isbn})")
         if book["different"]:

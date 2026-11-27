@@ -113,7 +113,7 @@ def test_rf36_3_reimportazione(browser, data):
     page = page_text(confirm(browser, upload(browser, exported, "esportati.xlsx")))
     assert "Importazione conclusa: 0 libri importati, 3 righe non importate." in page
     assert page.count("Un altro libro ha già questo codice") == 3
-    assert page.count("Un altro libro ha già questo ISBN") == 3
+    assert "ISBN" not in page  # since 27/11/2026 the same ISBN is not a reason to refuse a row
     assert data.count("books") == 14
 
 
@@ -148,6 +148,30 @@ def test_rf36_4_archivio_digitale_e_duplicato(browser, data):
     assert ("Riga 3: the c programming language — possibile duplicato di «The C Programming Language»"
             in page.split("Libri importati che sono un possibile duplicato")[1])
     assert data.book("Manuale di laboratorio") is None and data.book("the c programming language") is not None
+
+
+def test_rf36_8_stesso_isbn(browser, data):
+    """Requirements of 27/11/2026: a row with the ISBN of a book of the catalogue (or of a row imported before) is
+    imported, and listed among the possible duplicates."""
+    browser.login("admin")
+    copy = ["Cormen, Thomas H.; Leiserson, Charles E.; Rivest, Ronald L.; Stein, Clifford", None, None, 3, 2009,
+            None, "stampa", "inglese"]
+    content = sheet(
+        ["C001", "Introduction to Algorithms (seconda copia)", *copy, "0-262-03384-4", "MIT Press",
+         "Sala lettura, scaffale A3", "Algoritmi e strutture dati", None, None, None, None, None],
+        ["C002", "Manuale di laboratorio", "Bianchi, Anna", None, None, 1, 2020, None, "stampa", "italiano",
+         "978-88-04-12345-3", "Apogeo", "Sala lettura, scaffale A2", "Programmazione", None, None, None, None, None],
+        ["C003", "Manuale di laboratorio (copia)", "Bianchi, Anna", None, None, 1, 2020, None, "stampa", "italiano",
+         "978-88-04-12345-3", "Apogeo", "Sala lettura, scaffale A2", "Programmazione", None, None, None, None, None])
+    page = page_text(confirm(browser, upload(browser, content, "libri.xlsx")))
+    assert "Importazione conclusa: 3 libri importati, 0 righe non importate." in page
+    duplicates = page.split("Libri importati che sono un possibile duplicato")[1]
+    assert ("Riga 2: Introduction to Algorithms (seconda copia) — possibile duplicato di «Introduction to "
+            "Algorithms» (stesso ISBN)") in duplicates
+    assert ("Riga 4: Manuale di laboratorio (copia) — possibile duplicato di «Manuale di laboratorio» (stesso ISBN)"
+            in duplicates)
+    assert "Riga 3:" not in duplicates
+    assert data.count("books", "isbn = '978-0-262-03384-8'") == 2
 
 
 def test_rf36_5_codice(browser, data):

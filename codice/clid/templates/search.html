@@ -7,9 +7,10 @@
 <p class="lead">Trova i libri che soddisfano tutte le condizioni indicate. Le condizioni lasciate vuote non contano.</p>
 {% if errors %}<div class="alert alert-error" role="alert">Alcune condizioni non sono complete: correggi i dati segnalati.</div>{% endif %}
 
-<form class="card form" action="{{ url_for('public.selected_books') }}" method="get" autocomplete="off">
-  <fieldset>
-    <legend>Testo</legend>
+{# UI-19 (asked by the user on 27/11/2026): three sections without boxes, the button always visible. #}
+<form class="card form form-flow" action="{{ url_for('public.selected_books') }}" method="get" autocomplete="off">
+  <fieldset class="form-section">
+    <legend>Testo <span class="legend-hint">maiuscole e minuscole non contano</span></legend>
     <div class="grid-4">
       <div class="field"><label for="c-codice">Il codice contiene</label>
         <input id="c-codice" name="codice" value="{{ args.get('codice', '') }}" autocomplete="off"></div>
@@ -20,10 +21,9 @@
       <div class="field"><label for="c-note">Le note contengono</label>
         <input id="c-note" name="note" value="{{ args.get('note', '') }}" autocomplete="off"></div>
     </div>
-    <p class="hint">Maiuscole e minuscole non contano.</p>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="form-section">
     <legend>Persone</legend>
     <div class="grid-3">
       <div class="field"><label for="c-autori">Autore(i) comprende</label>
@@ -35,8 +35,8 @@
     </div>
   </fieldset>
 
-  <fieldset>
-    <legend>Editore, donatore, locazione, traduzione</legend>
+  <fieldset class="form-section">
+    <legend>Altri dati</legend>
     <div class="grid-4">
       {% for name, label, items in [('editore', "L'editore è", publishers), ('donatore', 'Il donatore è', donors), ('locazione', 'La locazione è', locations)] %}
       <div class="field"><label for="c-{{ name }}">{{ label }}</label>
@@ -47,49 +47,42 @@
       {% endfor %}
       <div class="field"><label for="c-traduzione">È la traduzione di</label>
         {{ picker('traduzione', 'c-traduzione', book_options, [original] if original else [], multiple=False, placeholder='Scrivi il titolo e scegli un libro') }}</div>
-    </div>
-  </fieldset>
 
-  <fieldset>
-    <legend>Edizione, anno di pubblicazione e anno di scrittura</legend>
-    <div class="grid-3">
+      {# edition, year, year of writing: the condition, then only the values it needs (the second one for «tra»,
+         the extremes are included) #}
       {% for name, label, between in [('edizione', "L'edizione è", 'compresa tra'), ('anno', "L'anno di pubblicazione è", 'compreso tra'), ('anno_scrittura', "L'anno di scrittura è", 'compreso tra')] %}
       <div class="field{{ ' has-error' if errors.get(name) }}">
         <label for="c-{{ name }}-op">{{ label }}</label>
-        <div class="range-row">
+        <div class="range-row" data-range>
           <select id="c-{{ name }}-op" name="{{ name }}_op">
             {% for value, text in [('', 'qualsiasi'), ('uguale', 'uguale a'), ('maggiore', 'maggiore di'), ('minore', 'minore di'), ('tra', between)] %}
             <option value="{{ value }}"{{ ' selected' if args.get(name ~ '_op', '') == value }}>{{ text }}</option>
             {% endfor %}
           </select>
-          <input type="number" min="0" name="{{ name }}" value="{{ args.get(name, '') }}" aria-label="{{ label }}: valore" autocomplete="off">
-          <span>e</span>
-          <input type="number" min="0" name="{{ name }}_a" value="{{ args.get(name ~ '_a', '') }}" aria-label="{{ label }}: secondo valore" autocomplete="off">
+          <input type="number" min="0" name="{{ name }}" value="{{ args.get(name, '') }}" aria-label="{{ label }}: valore" autocomplete="off" data-range-first>
+          <span data-range-second>e</span>
+          <input type="number" min="0" name="{{ name }}_a" value="{{ args.get(name ~ '_a', '') }}" aria-label="{{ label }}: secondo valore" autocomplete="off" data-range-second>
         </div>
         {{ field_error(errors, name) }}
       </div>
       {% endfor %}
-    </div>
-    <p class="hint">Il secondo valore serve solo per «compresa tra» e «compreso tra»; gli estremi sono compresi.</p>
-  </fieldset>
-
-  <fieldset>
-    <legend>Formato, lingua e anni accademici</legend>
-    <div class="grid-3">
       <div class="field"><label for="c-formato">Il formato è</label>
         <select id="c-formato" name="formato"><option value="">qualsiasi</option>
           {% for value in formats %}<option{{ ' selected' if args.get('formato') == value }}>{{ value }}</option>{% endfor %}
         </select></div>
+
       <div class="field"><label for="c-lingua">La lingua è</label>
         <select id="c-lingua" name="lingua"><option value="">qualsiasi</option>
           {% for value in languages %}<option{{ ' selected' if args.get('lingua') == value }}>{{ value }}</option>{% endfor %}
         </select></div>
-      <div class="field"><label for="c-aa">Gli anni accademici di utilizzo comprendono</label>
+      <div class="field span-2"><label for="c-aa">Gli anni accademici di utilizzo comprendono</label>
         <select id="c-aa" name="anno_accademico"><option value="">qualsiasi</option>
           {% for value, label in years|reverse %}<option value="{{ value }}"{{ ' selected' if args.get('anno_accademico') == value|string }}>{{ label }}</option>{% endfor %}
         </select></div>
     </div>
   </fieldset>
-  <button type="submit" class="btn btn-primary">Cerca</button>
+  <div class="form-actions sticky-actions">
+    <button type="submit" class="btn btn-primary">Cerca</button>
+  </div>
 </form>
 {% endblock %}

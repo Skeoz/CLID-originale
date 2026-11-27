@@ -703,6 +703,35 @@ def test_srv_7_non_presente_al_momento_nel_database_esistente(sample_database, t
     assert "Locazione Non presente al momento" in Browser(app).text(f"/libri/{book}")
 
 
+def test_srv_10_stesso_isbn_nel_database_esistente(sample_database, tmp_path):
+    """A database of version 1.4, where two books could not have the same ISBN, with a pending request for a book
+    with the ISBN of a book of the catalogue (it could not be approved then): at the start the rule goes away and
+    no value changes; the request can now be approved, after the warning of the possible duplicate."""
+    path = old_database(sample_database, tmp_path / "versione-1-4",
+                        "CREATE UNIQUE INDEX books_isbn ON books (replace(isbn, '-', '')) WHERE isbn IS NOT NULL")
+    old = db.connect(path)
+    try:
+        book = old.execute("SELECT id FROM books WHERE title = 'Introduction to Algorithms'").fetchone()[0]
+        request = dict(books.load_data(old, book), title="Introduction to Algorithms (seconda copia)", code="B001")
+        add_request(old, "luca.neri", "add", "book", None, request["title"], request)
+        with pytest.raises(sqlite3.IntegrityError):  # the old rule
+            old.execute("UPDATE books SET isbn = '978-0-262-03384-8' WHERE title = 'Think Python'")
+    finally:
+        old.close()
+    before = dump(path)
+    app = create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})
+    create_app({"DATABASE": str(path), "SECRET_KEY": "x", "TESTING": True})  # a second start changes nothing
+    assert dump(path) == before  # all the rows of all the tables, also the pending request
+    data, browser = Data(app), Browser(app)
+    assert data.value("SELECT COUNT(*) FROM sqlite_master WHERE name = 'books_isbn'") == 0
+    browser.login("admin")
+    request_id = data.request_id("Introduction to Algorithms (seconda copia)")
+    page = browser.text(f"/richieste?approva={request_id}")
+    assert "con lo stesso ISBN 978-0-262-03384-8), diverso solo per il titolo." in page
+    assert "Richiesta approvata" in page_text(browser.post(f"/richieste/{request_id}/approva"))
+    assert data.count("books", "isbn = '978-0-262-03384-8'") == 2
+
+
 def test_srv_1_orario_italiano(monkeypatch):
     monkeypatch.undo()  # the real clock, not the one fixed for the tests
     from zoneinfo import ZoneInfo

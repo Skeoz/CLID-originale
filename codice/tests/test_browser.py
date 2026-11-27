@@ -1,5 +1,5 @@
 """Acceptance tests that need a real browser (the JavaScript of the pages): RF-07.3, RF-11.4, RF-13.7, RF-15, RF-44,
-RNF-04, UI-1, UI-4, UI-5.
+RNF-04, UI-1, UI-4, UI-5, UI-19.
 Each test runs in Microsoft Edge and Google Chrome (those installed on the computer) and in Firefox
 (installed for the tests with: python -m playwright install firefox). A missing browser is skipped."""
 import io
@@ -582,7 +582,7 @@ def test_rnf03_etichette_maiuscole(page, data):
 def test_rnf04_riga_in_fondo_alla_pagina(page, data):
     """RNF-04: the line with who created the application, the tool and the version is at the bottom of every page,
     also of a short page (at the bottom of the window), and on a phone."""
-    line = "Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.4"
+    line = "Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.5"
     footer = page.locator("footer.site-footer")
     for width, height in ((1280, 900), (390, 800)):
         page.set_viewport_size({"width": width, "height": height})
@@ -704,3 +704,38 @@ def test_rf32_2_finestra_elimina_tutte(page):
     page.wait_for_selector(".alert-success")
     main = page.locator("main").inner_text()
     assert "Richieste concluse eliminate: 3." in main and "Non hai richieste concluse." in main
+
+
+def test_ui_19_moduli_scorrevoli(page):
+    """UI-19 (asked by the user on 27/11/2026). Search by conditions: for edition and years only the values that the
+    chosen condition needs (none for «qualsiasi», one for «uguale a», two for «compreso tra»); a hidden value is not
+    sent. Book form: «Inserisci» and «Annulla» stay visible at the bottom of the window while scrolling."""
+    page.goto(page.site + "/ricerca")
+    first, second = page.locator('input[name="anno"]'), page.locator('input[name="anno_a"]')
+    assert first.is_hidden() and second.is_hidden()
+    page.select_option("#c-anno-op", "uguale")
+    assert first.is_visible() and second.is_hidden()
+    page.select_option("#c-anno-op", "tra")
+    assert first.is_visible() and second.is_visible()
+    first.fill("1980")
+    second.fill("1990")
+    page.select_option("#c-anno-op", "maggiore")  # the second value is not needed any more
+    assert second.is_hidden()
+    page.click("button:has-text('Cerca')")
+    page.wait_for_url("**/libri?**")
+    assert "anno_a=" not in page.url and "anno=1980" in page.url
+    assert "L'anno di pubblicazione è maggiore di 1980" in page.inner_text("main")
+    page.goto(page.site + "/ricerca?anno_op=tra&anno=1980&anno_a=2000")  # a search to change: values visible
+    assert first.is_visible() and second.is_visible() and second.input_value() == "2000"
+
+    login(page, "giulia.bianchi")
+    page.goto(page.site + "/libri/nuovo")
+    button = page.locator("button[value=verifica]")
+    box = button.bounding_box()
+    assert box["y"] + box["height"] <= 900  # visible at the top of the long form
+    page.locator("#f-title").focus()
+    assert page.locator("#f-notes").bounding_box()["y"] > 900  # the form is longer than the window
+    page.mouse.wheel(0, 700)
+    page.wait_for_timeout(200)
+    box = button.bounding_box()
+    assert 0 <= box["y"] and box["y"] + box["height"] <= 900

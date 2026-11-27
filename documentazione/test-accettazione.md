@@ -390,10 +390,11 @@ messaggio).
 - **Risultato atteso:** ogni volta si torna al modulo con tutti i dati scritti; nessuna richiesta registrata.
 - **Automatico:** `test_books.py::test_rf13_3_annulla` · **Esito:** superato
 
-#### RF-13.4 · ISBN già presente, anno troppo vecchio, edizione zero
+#### RF-13.4 · Anno troppo vecchio, edizione zero (ISBN già presente)
+- **Riferimento:** dal 27/11/2026 due libri possono avere lo stesso ISBN (requisiti e class diagram): l'ISBN già presente non è più un errore, ma solo un possibile duplicato (RF-13.18).
 - **Situazione di partenza:** accesso come giulia.bianchi.
-- **Azioni:** un libro con ISBN `978-0-262-03384-8`, edizione 0, anno 1941; «Inserisci».
-- **Risultato atteso:** errori: un altro libro («Introduction to Algorithms») ha già questo ISBN; l'edizione deve essere almeno 1; l'anno non può essere precedente al 1942.
+- **Azioni:** un libro con ISBN `978-0-262-03384-8` (quello di «Introduction to Algorithms»), edizione 0, anno 1941; «Inserisci».
+- **Risultato atteso:** errori: l'edizione deve essere almeno 1; l'anno non può essere precedente al 1942. Nessun errore sull'ISBN.
 - **Automatico:** `test_books.py::test_rf13_4_isbn_anno_edizione` · **Esito:** superato
 
 #### RF-13.5 · Periodi di utilizzo non corretti
@@ -475,6 +476,13 @@ messaggio).
 - **Azioni:** «Inserisci libro»: titolo `Il linguaggio C`, autori «Kernighan, Brian W.» e «Ritchie, Dennis M.», edizione 2, anno 2004, senza ISBN, italiano, stampa, Pearson, Sala lettura, scaffale B2, tag «C», traduttore «Laura Ferri»; «Inserisci». Poi, ogni volta con «Torna al modulo» e «Inserisci»: traduttore «Marco Gallo» al posto di «Laura Ferri»; in più il curatore «Giorgio Valli»; in più edizione 1 e anno 1989. Infine di nuovo il traduttore «Laura Ferri» senza curatore, con edizione 1 e anno 1989.
 - **Risultato atteso:** la prima volta (stesso titolo, stessi autori, curatori, traduttori, edizione e anno, e il libro nuovo non ha l'ISBN) «Possibile duplicato: nel catalogo c'è già «Il linguaggio C» di Brian W. Kernighan, Dennis M. Ritchie (Pearson, edizione 2, 2004, italiano, a stampa, con ISBN 978-88-7192-200-3). Vuoi proseguire con l'inserimento?». Con Marco Gallo «…, diverso solo per i traduttori.»; con anche Giorgio Valli «…, diverso solo per i curatori e i traduttori.»; con anche edizione e anno diversi i dati diversi sono quattro: nessuna segnalazione, subito la richiesta di conferma. L'ultima volta «…, diverso solo per l'edizione e l'anno di pubblicazione.». L'ordine dei curatori e dei traduttori non conta; un curatore o un traduttore nuovo (aggiunto nel modulo) conta come dato diverso. Lo stesso vale nella modifica di un libro e nell'import da Excel.
 - **Automatico:** `test_books.py::test_rf13_16_curatori_e_traduttori_nei_duplicati` · **Esito:** superato
+
+#### RF-13.18 · Stesso ISBN di un altro libro: possibile duplicato
+- **Riferimento:** requisiti e class diagram del 27/11/2026: due libri possono avere lo stesso ISBN (per esempio due copie dello stesso libro); avere lo stesso ISBN è il terzo caso di possibile duplicato (sezione 2.2).
+- **Situazione di partenza:** accesso come giulia.bianchi; nel catalogo «Introduction to Algorithms» con ISBN 978-0-262-03384-8.
+- **Azioni:** «Inserisci libro»: titolo `Algoritmi: seconda copia`, autore «Matthes, Eric», edizione 3, anno 2023, ISBN `0-262-03384-4` (lo stesso ISBN scritto nella forma a 10 cifre), inglese, stampa, No Starch Press, Sala lettura, scaffale A2, tag Python; «Inserisci»; «Prosegui»; «Chiedi l'inserimento». Poi modificare «Think Python» scrivendo l'ISBN `978-0-262-03384-8`; «Salva le modifiche».
+- **Risultato atteso:** nessun errore; in una finestra in primo piano «Possibile duplicato: nel catalogo c'è già «Introduction to Algorithms» di Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein (MIT Press, edizione 3, 2009, inglese, a stampa, con lo stesso ISBN 978-0-262-03384-8), diverso per il titolo, gli autori, l'editore e l'anno di pubblicazione. Vuoi proseguire con l'inserimento?» con «Torna al modulo» e «Prosegui»; con «Prosegui» la richiesta di conferma e poi «Richiesta registrata: …»; la richiesta ha l'ISBN 978-0-262-03384-8. Nella modifica di «Think Python» la stessa segnalazione («… con lo stesso ISBN 978-0-262-03384-8 … Vuoi proseguire con la modifica?»).
+- **Automatico:** `test_books.py::test_rf13_18_stesso_isbn_possibile_duplicato` · **Esito:** superato
 
 ### RF-14 Modificare un libro
 
@@ -961,8 +969,8 @@ vede in «Le mie richieste» (UI-11).
 
 #### RF-34.2 · Approvazione di un inserimento di libro
 - **Situazione di partenza:** giulia.bianchi ha registrato la richiesta di RF-13.2; accesso come admin.
-- **Azioni:** «Approva» su «Aggiunta di un libro: Python Crash Course»; conferma.
-- **Risultato atteso:** «Richiesta approvata: il libro «Python Crash Course» è stato inserito nel catalogo. giulia.bianchi vedrà l'esito in «Le mie richieste».»; nel catalogo ci sono 15 libri.
+- **Azioni:** «Approva» su «Aggiunta di un libro: Python Crash Course»; «Prosegui»; conferma.
+- **Risultato atteso:** prima, in una finestra in primo piano, «Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes (No Starch Press, edizione 3, 2023, inglese, a stampa, senza ISBN). Vuoi proseguire con l'approvazione?» con «Annulla» e «Prosegui» (richiesta dell'utente del 27/11/2026, vedi RF-34.4); poi la richiesta di conferma; infine «Richiesta approvata: il libro «Python Crash Course» è stato inserito nel catalogo. giulia.bianchi vedrà l'esito in «Le mie richieste».»; nel catalogo ci sono 15 libri.
 - **Automatico:** `test_requests.py::test_rf34_2_approva_libro` · **Esito:** superato
 
 #### RF-34.3 · Dati non più corretti
@@ -970,6 +978,13 @@ vede in «Le mie richieste» (UI-11).
 - **Azioni:** approvare la prima richiesta; poi approvare la seconda.
 - **Risultato atteso:** la prima è approvata; la seconda no: «La richiesta non può essere approvata perché i dati non sono più corretti: Esiste già un editore con questo nome. Puoi rifiutarla con un messaggio per il contributore.» e resta in attesa.
 - **Automatico:** `test_requests.py::test_rf34_3_dati_non_piu_corretti` · **Esito:** superato
+
+#### RF-34.4 · Possibile duplicato all'approvazione (stesso ISBN)
+- **Riferimento:** requisiti del 27/11/2026 e richiesta dell'utente: quando l'amministratore approva l'inserimento o la modifica di un libro che è un possibile duplicato di un libro del catalogo (per esempio con lo stesso ISBN), l'applicazione lo segnala e chiede se proseguire, come nel modulo del libro. Prima una richiesta con un ISBN già presente non si poteva approvare.
+- **Situazione di partenza:** giulia.bianchi ha chiesto di inserire «Manuale di laboratorio» (C001) e «Manuale di laboratorio (seconda copia)» (C002), uguali tranne il titolo, tutti e due con ISBN 978-88-04-12345-3, e di modificare «Think Python» scrivendo lo stesso ISBN; accesso come admin.
+- **Azioni:** «Approva» sulla prima richiesta; poi «Approva» sulla seconda, «Prosegui» e conferma; poi lo stesso sulla modifica di «Think Python». Provare anche «Annulla» e il tasto Esc nella finestra della segnalazione, e la segnalazione dalla pagina delle richieste di un solo contributore.
+- **Risultato atteso:** la prima richiesta non è un possibile duplicato: subito la richiesta di conferma, poi «Richiesta approvata: …». Per la seconda, prima della conferma, una finestra in primo piano «Possibile duplicato: nel catalogo c'è già «Manuale di laboratorio» di Anna Bianchi (No Starch Press, edizione 1, 2020, italiano, a stampa, con lo stesso ISBN 978-88-04-12345-3), diverso solo per il titolo. Vuoi proseguire con l'approvazione?» con «Annulla» e «Prosegui»; «Annulla» (o Esc) chiude la finestra e la richiesta resta in attesa; «Prosegui» porta alla richiesta di conferma, poi la richiesta è approvata e nel catalogo ci sono due libri con lo stesso ISBN. Per la modifica di «Think Python» la stessa segnalazione, poi l'approvazione. Dalla pagina delle richieste di un solo contributore, dopo «Prosegui» si resta in quella pagina.
+- **Automatico:** `test_requests.py::test_rf34_4_stesso_isbn_all_approvazione` · **Esito:** superato
 
 ### RF-35 Rifiutare una richiesta
 
@@ -998,7 +1013,7 @@ vede in «Le mie richieste» (UI-11).
 #### RF-36.3 · Esportare e reimportare
 - **Situazione di partenza:** accesso come admin.
 - **Azioni:** esportare in Excel la ricerca `kernighan`; importare il file ottenuto.
-- **Risultato atteso:** nessuna riga importata: ognuna è rifiutata perché un altro libro ha già lo stesso codice e lo stesso ISBN.
+- **Risultato atteso:** nessuna riga importata: ognuna è rifiutata perché un altro libro ha già lo stesso codice (dal 27/11/2026 lo stesso ISBN non è più un motivo per rifiutare una riga, RF-36.8).
 - **Automatico:** `test_import.py::test_rf36_3_reimportazione` · **Esito:** superato
 
 #### RF-36.4 · Formato e locazione, possibile duplicato con due dati diversi
@@ -1024,6 +1039,13 @@ vede in «Le mie richieste» (UI-11).
 - **Azioni:** «Importa da Excel»; caricare il foglio; «Importa».
 - **Risultato atteso:** «Importazione conclusa: 2 libri importati, 2 righe non importate.». Le prime due righe sono importate come traduzioni di «The C Programming Language»: il libro originale è riconosciuto dal codice (il titolo scritto dopo il codice serve solo a chi legge il foglio). La riga di «Dispense di reti» non è importata con il motivo «Il libro indicato in «Traduzione di» (Z999 - Libro che non c'è) non è nel catalogo.»; quella di «Esercizi di C» con il motivo «In «Traduzione di» scrivi il codice e il titolo del libro originale, nella forma «A001 - Titolo» (trovato «978-0-13-110362-7»).».
 - **Automatico:** `test_import.py::test_rf36_7_traduzione_di_con_il_codice` · **Esito:** superato
+
+#### RF-36.8 · Stesso ISBN nell'import
+- **Riferimento:** requisiti del 27/11/2026: due libri possono avere lo stesso ISBN; avere lo stesso ISBN è un caso di possibile duplicato, che l'import elenca nel resoconto.
+- **Situazione di partenza:** accesso come admin; un foglio Excel dei libri con tre righe corrette: «Introduction to Algorithms (seconda copia)» (C001) con ISBN `0-262-03384-4`, lo stesso di «Introduction to Algorithms» del catalogo; «Manuale di laboratorio» (C002) e «Manuale di laboratorio (copia)» (C003), tutti e due con ISBN `978-88-04-12345-3`, che nel catalogo non c'è.
+- **Azioni:** «Importa da Excel»; caricare il foglio; «Importa».
+- **Risultato atteso:** «Importazione conclusa: 3 libri importati, 0 righe non importate.»; tra i libri importati che sono un possibile duplicato: «Riga 2: Introduction to Algorithms (seconda copia) — possibile duplicato di «Introduction to Algorithms» (stesso ISBN)» e «Riga 4: Manuale di laboratorio (copia) — possibile duplicato di «Manuale di laboratorio» (stesso ISBN)» (la riga importata prima nello stesso foglio); la riga 3 non è un possibile duplicato.
+- **Automatico:** `test_import.py::test_rf36_8_stesso_isbn` · **Esito:** superato
 
 ## Utenti e password
 
@@ -1143,10 +1165,10 @@ menu dell'account.
 ### RNF-04 Chi ha creato l'applicazione, con che cosa e quale versione
 
 #### RNF-04.1 · La riga in fondo a ogni pagina
-- **Riferimento:** requisiti del 18/11/2026 (RNF-04) e richiesta dell'utente: la riga ha il nome Andrea, lo strumento Claude Code e la versione attuale (1.4 dal 24/11/2026, decisa dall'utente), in fondo alla pagina.
+- **Riferimento:** requisiti del 18/11/2026 (RNF-04) e richiesta dell'utente: la riga ha il nome Andrea, lo strumento Claude Code e la versione attuale (1.5 dal 27/11/2026, decisa dall'utente; prima 1.4), in fondo alla pagina.
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** aprire la pagina iniziale, «Tutti i libri», il dettaglio di un libro, «Accedi» e una pagina che non esiste; poi, come giulia.bianchi, «Inserisci libro» e «Gestione Dati»; come admin «Richieste in attesa». Guardare il fondo di ogni pagina, anche quando la pagina è corta (per esempio «Accedi») e con la finestra stretta come quella di un telefono.
-- **Risultato atteso:** in fondo a ogni pagina, sotto tutto il resto, c'è una sola riga: «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.4» (UI-18). Nelle pagine corte la riga sta in fondo alla finestra, non a metà pagina. La riga non compare nel foglio Excel e nel PDF.
+- **Risultato atteso:** in fondo a ogni pagina, sotto tutto il resto, c'è una sola riga: «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.5» (UI-18). Nelle pagine corte la riga sta in fondo alla finestra, non a metà pagina. La riga non compare nel foglio Excel e nel PDF.
 - **Automatico:** `test_interface.py::test_rnf04_1_riga_in_fondo` e, nel browser, `test_browser.py::test_rnf04_riga_in_fondo_alla_pagina` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 ## Interfaccia (correzioni chieste dopo la prima prova)
@@ -1284,8 +1306,17 @@ menu dell'account.
 - **Riferimento:** richiesta dell'utente dopo la prova del 18/11/2026; il resto della riga di RNF-04 resta com'è.
 - **Situazione di partenza:** dati di esempio.
 - **Azioni:** guardare il fondo di una pagina qualsiasi.
-- **Risultato atteso:** la riga è «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.4»; la scritta di prima «Creata da Andrea» non c'è più.
+- **Risultato atteso:** la riga è «Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.5»; la scritta di prima «Creata da Andrea» non c'è più.
 - **Automatico:** `test_interface.py::test_rnf04_1_riga_in_fondo` e, nel browser, `test_browser.py::test_rnf04_riga_in_fondo_alla_pagina` (in Edge, Chrome e Firefox) · **Esito:** superato
+
+## Interfaccia (modifiche chieste il 27/11/2026)
+
+#### UI-19 · Modulo del libro e ricerca per condizioni più scorrevoli
+- **Riferimento:** richiesta dell'utente del 27/11/2026: le due pagine erano divise in troppe sezioni e titoletti, a scapito dell'usabilità; vanno rese più scorrevoli e belle da vedere. È diverso dai mockup 02 e 07, dove ogni gruppo di dati è in un riquadro con il suo titolo.
+- **Situazione di partenza:** dati di esempio.
+- **Azioni:** aprire «Ricerca per condizioni»; scegliere «uguale a» e poi «compreso tra» per l'anno di pubblicazione; scrivere 1980 e 1990, poi scegliere «maggiore di» e «Cerca». Come giulia.bianchi aprire «Inserisci libro» e scorrere fino in fondo; premere «Inserisci» con il modulo vuoto. Aprire anche «Modifica» di un libro.
+- **Risultato atteso:** la ricerca ha tre sezioni, senza riquadri: «Testo» (con accanto «maiuscole e minuscole non contano»), «Persone» e «Altri dati» (prima erano cinque riquadri). Per edizione, anno di pubblicazione e anno di scrittura sotto la scelta compaiono solo le caselle che servono: nessuna con «qualsiasi», una con «uguale a», «maggiore di» e «minore di», due con «compreso tra»; per questo non c'è più la frase sul secondo valore; il valore nascosto non conta (la ricerca è «L'anno di pubblicazione è maggiore di 1980»). Il modulo del libro ha tre sezioni, senza riquadri: «Il libro» (codice, titolo, edizione, anni, ISBN, lingua, formato, traduzione di, editore, locazione, donatore), «Persone» e «Tag» (con accanto «almeno uno tra gli argomenti»), e in fondo, affiancati, «Anni accademici di utilizzo» e «Note» (prima erano sei riquadri). Il formato si sceglie con due bottoni alti come le altre caselle. Ogni dato compare una sola volta. Nelle due pagine i bottoni («Cerca»; «Inserisci» o «Salva le modifiche» e «Annulla») restano sempre visibili in fondo alla finestra mentre si scorre. Gli errori compaiono sotto i dati da correggere, come prima.
+- **Automatico:** `test_interface.py::test_ui_19_meno_sezioni` e, nel browser, `test_browser.py::test_ui_19_moduli_scorrevoli` (in Edge, Chrome e Firefox) · **Esito:** superato
 
 ## Pubblicazione su un server
 
@@ -1351,6 +1382,13 @@ menu dell'account.
 - **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; aprire il dettaglio di un libro che si trova in quella locazione e «Gestione Dati» → «Locazioni».
 - **Risultato atteso:** la locazione si chiama «Non presente al momento», è ancora speciale e i libri che vi si trovavano sono ancora lì; nessun altro dato cambia e non c'è una seconda locazione speciale. Riavviando di nuovo non cambia niente.
 - **Automatico:** `test_server.py::test_srv_7_non_presente_al_momento_nel_database_esistente` · **Esito:** superato (il test automatico, e una prova su una copia del database del computer; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
+
+#### SRV-10 · Lo stesso ISBN nel database esistente
+- **Riferimento:** requisiti del 27/11/2026 (due libri possono avere lo stesso ISBN); il sito pubblicato ha già un database della versione 1.4, che non lo permetteva.
+- **Situazione di partenza:** un database della versione 1.4 (per esempio quello del sito pubblicato), con una richiesta in attesa per un libro con l'ISBN di un libro del catalogo (prima non si poteva approvare).
+- **Azioni:** caricare il nuovo codice (istruzioni nel README) e riavviare l'applicazione, senza eseguire `initialize.py`; come admin approvare la richiesta («Prosegui» e conferma); riavviare di nuovo.
+- **Risultato atteso:** nessun dato cambia all'avvio (libri, persone, richieste in attesa e concluse restano uguali); la regola che vietava due libri con lo stesso ISBN non c'è più. Approvando la richiesta compare la segnalazione «… con lo stesso ISBN 978-0-262-03384-8), diverso solo per il titolo. Vuoi proseguire con l'approvazione?»; poi la richiesta è approvata e nel catalogo ci sono due libri con quell'ISBN. Riavviando di nuovo non cambia niente.
+- **Automatico:** `test_server.py::test_srv_10_stesso_isbn_nel_database_esistente` · **Esito:** superato (il test automatico; sul sito pubblicato va verificato a mano dopo averlo aggiornato)
 
 ## Controlli di sicurezza (automatici)
 

@@ -274,12 +274,46 @@ textarea { resize: vertical; }
 .periods .period-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
 .period-row label { display: inline-flex; align-items: center; gap: 6px; }
 .period-row select { width: auto; }
+/* Long forms that flow (book form, search by conditions; asked by the user on 27/11/2026, UI-19): one card,
+   sections without boxes divided by a thin line, the buttons always visible at the bottom while scrolling. */
+.form-flow { padding-bottom: 0; }
+.form-flow > .hint:first-of-type { margin: 0 0 4px; text-align: right; }
+.form-flow .form-section { border: 0; border-radius: 0; margin: 0; padding: 22px 0 6px; border-top: 1px solid var(--border-light); }
+.form-flow > .form-section:first-child, .form-flow > .hint + .form-section { border-top: 0; padding-top: 4px; }
+.form-flow .form-section.has-error { border-color: var(--border-light); }
+.form-flow .form-section.has-error > legend { color: var(--brick); }
+/* the heading of a section: floated, so that it stays below the line and does not cut it */
+.form-flow .form-section > legend { float: left; width: 100%; padding: 0; margin: 0 0 14px; font-size: 1.12rem; display: flex; align-items: baseline; gap: 10px; }
+.form-flow .form-section > legend + * { clear: both; }
+.legend-hint { font-family: var(--sans); font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+.form-flow .grid-4, .form-flow .grid-3, .form-flow .grid-2 { gap: 4px 22px; }
+.span-2 { grid-column: span 2; }
+.span-3 { grid-column: span 3; }
+.form-flow .link-button { font-size: 0.9rem; padding-top: 6px; }
+.form-flow textarea { min-height: 96px; }
+.form-flow .tag-blocks { margin-bottom: 8px; }
+.form-flow .tag-block { border: 0; padding: 0; background: none; }  /* no box inside the box */
+.form-flow .selection-line { background: var(--paper); }
+.form-actions.sticky-actions {
+  position: sticky; bottom: 0; z-index: 5; margin: 10px -28px 0; padding: 14px 28px;
+  background: rgba(255, 255, 255, 0.97); border-top: 1px solid var(--border); border-radius: 0 0 4px 4px;
+}
+/* Format of the book: the two choices as buttons of the same height as the other fields */
+.choice-row { display: flex; gap: 8px; }
+.choice-row .radio { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 400; margin: 0;
+  border: 1px solid #c9c1b5; border-radius: 3px; padding: 9px 12px; background: var(--white); cursor: pointer; }
+.choice-row .radio:has(input:checked) { border-color: var(--blue); background: var(--blue-light); font-weight: 600; }
+.choice-row input { accent-color: var(--blue); margin: 0; }
+.has-error .choice-row .radio { border-color: var(--brick); background: var(--brick-bg); }
+/* Condition on a number: the choice, then the values that it needs (the second one only for «tra») */
+.range-row.only-first [data-range-first] { grid-column: 1 / -1; }
+
 .chip-btn { border: 1px solid #c9c1b5; background: var(--white); border-radius: 3px; width: 26px; height: 26px; cursor: pointer; padding: 0; font: inherit; line-height: 1; }
 .chip-btn:hover { background: var(--blue-light); }
 
 /* Picker of authors and books */
 .picker-chosen { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.picker-chosen:empty { display: none; }
+.picker-chosen:empty, .picker-chosen:not(:has(li)) { display: none; }  /* no space above an empty picker */
 .picker-chosen.numbered { counter-reset: chosen; }
 .picker-chosen .chip { display: flex; align-items: center; gap: 6px; }
 .picker-chosen.numbered .chip::before { counter-increment: chosen; content: counter(chosen) "."; font-weight: 600; }
@@ -346,11 +380,13 @@ textarea { resize: vertical; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat-main { grid-column: 1 / -1; }
   .tag-blocks, .summary-row, .grid-4, .grid-3, .grid-2, .book-detail .tag-groups { grid-template-columns: 1fr; }
+  .span-2, .span-3 { grid-column: auto; }
   .request-head { flex-direction: column; }
 }
 @media (max-width: 560px) {
   .container { padding-left: 16px; padding-right: 16px; }
   .card, .featured, .request { padding: 18px 16px; }
+  .form-actions.sticky-actions { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
   .search-bar, .inline-form { flex-direction: column; }
   .page-title { font-size: 1.6rem; }
   .info-list > div { grid-template-columns: 1fr; gap: 2px; }

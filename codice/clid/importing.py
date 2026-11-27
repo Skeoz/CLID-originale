@@ -221,5 +221,6 @@ def import_rows(db, rows):
         duplicates = books.possible_duplicates(db, data, book_id)
         if duplicates:
             report["duplicates"].append({"row": number, "id": book_id, "title": data["title"],
-                                         "of": [book["title"] for book in duplicates]})
+                                         "of": [{"title": book["title"], "same_isbn": book["same_isbn"]}
+                                                for book in duplicates]})
     return report

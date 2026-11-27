@@ -7,7 +7,7 @@ TITLE = "Informazioni su CLID"
 # every page (base.html).
 CREATOR = "Peri Andrea"
 TOOL = "Claude Code"
-VERSION = "1.4"
+VERSION = "1.5"
 CREDITS = f"Applicazione creata da {CREATOR} · Sviluppata con {TOOL} · Versione {VERSION}"  # as asked (UI-18)
 
 # UI-17 (asked by the user): the authors, curators and translators are chosen from the list «Persone».

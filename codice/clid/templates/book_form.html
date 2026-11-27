@@ -7,19 +7,20 @@
 <h1 class="page-title">{{ 'Modifica di un libro' if book_id else 'Inserimento di un libro' }}</h1>
 <p class="lead">{{ 'Il libro sarà modificato' if book_id else 'Il libro sarà inserito' }} quando l'amministratore approverà la richiesta.</p>
 
-<form id="book-form" class="card form" method="post" novalidate autocomplete="off">
+{# UI-19 (asked by the user on 27/11/2026): few sections without boxes, the buttons always visible. #}
+<form id="book-form" class="card form form-flow" method="post" novalidate autocomplete="off">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <p class="hint"><span class="req">*</span> dato obbligatorio</p>
 
-  <fieldset>
+  <fieldset class="form-section">
     <legend>Il libro</legend>
-    <div class="grid-3">
+    <div class="grid-4">
       <div class="field{{ ' has-error' if errors.code }}">
         <label for="f-code">Codice <span class="req">*</span></label>
         <input id="f-code" name="code" value="{{ values.code }}" autocomplete="off">
         {{ field_error(errors, 'code') }}
       </div>
-      <div class="field{{ ' has-error' if errors.title }}">
+      <div class="field span-3{{ ' has-error' if errors.title }}">
         <label for="f-title">Titolo <span class="req">*</span></label>
         <input id="f-title" name="title" value="{{ values.title }}" autocomplete="off">
         {{ field_error(errors, 'title') }}
@@ -54,45 +55,18 @@
       </div>
       <div class="field{{ ' has-error' if errors.format }}">
         <span class="label">Formato <span class="req">*</span></span>
-        <div class="radio-row">
+        <div class="choice-row">
           {% for book_format in formats %}
           <label class="radio"><input type="radio" name="format" value="{{ book_format }}"{{ ' checked' if values.format == book_format }}> {{ book_format }}</label>
           {% endfor %}
         </div>
         {{ field_error(errors, 'format') }}
       </div>
-    </div>
-  </fieldset>
-
-  {# RNF-03: the authors, curators and translators of a book are called Autore(i), Curatore(i), Traduttore(i).
-     They are all chosen among the same people. #}
-  <fieldset>
-    <legend>Persone</legend>
-    <div class="grid-3">
-      <div class="field{{ ' has-error' if errors.authors }}">
-        <label for="f-authors">Autore(i) <span class="req">*</span></label>
-        {{ picker('author', 'f-authors', people, chosen.authors, multiple=True, ordered=True, placeholder='Scrivi il cognome e scegli un autore', people=True) }}
-        <button type="button" class="link-button" data-open-new aria-controls="new-author" hidden>+ Nuovo autore</button>
-        {{ field_error(errors, 'authors') }}
+      <div class="field span-2{{ ' has-error' if errors.original }}">
+        <label for="f-original">Traduzione di</label>
+        {{ picker('original', 'f-original', book_options, [original] if original else [], multiple=False, placeholder='Scrivi il titolo e scegli un libro') }}
+        {{ field_error(errors, 'original') }}
       </div>
-      <div class="field{{ ' has-error' if errors.curators }}">
-        <label for="f-curators">Curatore(i)</label>
-        {{ picker('curator', 'f-curators', people, chosen.curators, multiple=True, placeholder='Scrivi il cognome e scegli un curatore', people=True) }}
-        <button type="button" class="link-button" data-open-new aria-controls="new-curator" hidden>+ Nuovo curatore</button>
-        {{ field_error(errors, 'curators') }}
-      </div>
-      <div class="field{{ ' has-error' if errors.translators }}">
-        <label for="f-translators">Traduttore(i)</label>
-        {{ picker('translator', 'f-translators', people, chosen.translators, multiple=True, placeholder='Scrivi il cognome e scegli un traduttore', people=True) }}
-        <button type="button" class="link-button" data-open-new aria-controls="new-translator" hidden>+ Nuovo traduttore</button>
-        {{ field_error(errors, 'translators') }}
-      </div>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Editore, locazione, donatore, traduzione</legend>
-    <div class="grid-3">
       <div class="field{{ ' has-error' if errors.publisher }}">
         <label for="f-publisher">Editore <span class="req">*</span></label>
         <select id="f-publisher" name="publisher">
@@ -123,17 +97,37 @@
         <button type="button" class="link-button" data-open-new aria-controls="new-donor" hidden>+ Nuovo donatore</button>
         {{ field_error(errors, 'donor') }}
       </div>
-      <div class="field{{ ' has-error' if errors.original }}">
-        <label for="f-original">Traduzione di</label>
-        {{ picker('original', 'f-original', book_options, [original] if original else [], multiple=False, placeholder='Scrivi il titolo e scegli un libro') }}
-        {{ field_error(errors, 'original') }}
+    </div>
+  </fieldset>
+
+  {# RNF-03: the authors, curators and translators of a book are called Autore(i), Curatore(i), Traduttore(i).
+     They are all chosen among the same people. #}
+  <fieldset class="form-section">
+    <legend>Persone</legend>
+    <div class="grid-3">
+      <div class="field{{ ' has-error' if errors.authors }}">
+        <label for="f-authors">Autore(i) <span class="req">*</span></label>
+        {{ picker('author', 'f-authors', people, chosen.authors, multiple=True, ordered=True, placeholder='Scrivi il cognome e scegli un autore', people=True) }}
+        <button type="button" class="link-button" data-open-new aria-controls="new-author" hidden>+ Nuovo autore</button>
+        {{ field_error(errors, 'authors') }}
+      </div>
+      <div class="field{{ ' has-error' if errors.curators }}">
+        <label for="f-curators">Curatore(i)</label>
+        {{ picker('curator', 'f-curators', people, chosen.curators, multiple=True, placeholder='Scrivi il cognome e scegli un curatore', people=True) }}
+        <button type="button" class="link-button" data-open-new aria-controls="new-curator" hidden>+ Nuovo curatore</button>
+        {{ field_error(errors, 'curators') }}
+      </div>
+      <div class="field{{ ' has-error' if errors.translators }}">
+        <label for="f-translators">Traduttore(i)</label>
+        {{ picker('translator', 'f-translators', people, chosen.translators, multiple=True, placeholder='Scrivi il cognome e scegli un traduttore', people=True) }}
+        <button type="button" class="link-button" data-open-new aria-controls="new-translator" hidden>+ Nuovo traduttore</button>
+        {{ field_error(errors, 'translators') }}
       </div>
     </div>
   </fieldset>
 
-  <fieldset class="tags-fieldset{{ ' has-error' if errors.tags }}" data-tag-checks>
-    <legend>Tag <span class="req">*</span></legend>
-    <p class="hint">Almeno un tag tra gli argomenti.</p>
+  <fieldset class="form-section tags-fieldset{{ ' has-error' if errors.tags }}" data-tag-checks>
+    <legend><span>Tag <span class="req">*</span></span> <span class="legend-hint">almeno uno tra gli argomenti</span></legend>
     {{ field_error(errors, 'tags') }}
     <div class="selection-line" aria-live="polite"><strong>Tag scelti:</strong>
       {% set chosen_tags = tag_ids|select('in', tag_info)|list %}
@@ -145,24 +139,25 @@
     <button type="button" class="link-button" data-open-new aria-controls="new-tag" hidden>+ Nuovo tag</button>
   </fieldset>
 
-  <fieldset class="{{ 'has-error' if errors.periods }}">
-    <legend>Anni accademici di utilizzo</legend>
-    <div class="periods" data-periods>
-      <div class="period-rows">
-        {% for first, last in values.periods %}{{ period_row(years, first, last) }}{% endfor %}
+  <div class="form-section grid-2">
+    <div class="field{{ ' has-error' if errors.periods }}">
+      <span class="label">Anni accademici di utilizzo</span>
+      <div class="periods" data-periods>
+        <div class="period-rows">
+          {% for first, last in values.periods %}{{ period_row(years, first, last) }}{% endfor %}
+        </div>
+        <template>{{ period_row(years, current_academic_year, current_academic_year) }}</template>
+        {{ field_error(errors, 'periods') }}
+        <button type="button" class="link-button" data-add-period>+ Aggiungi un periodo</button>
       </div>
-      <template>{{ period_row(years, current_academic_year, current_academic_year) }}</template>
-      {{ field_error(errors, 'periods') }}
-      <button type="button" class="link-button" data-add-period>+ Aggiungi un periodo</button>
     </div>
-  </fieldset>
+    <div class="field">
+      <label for="f-notes">Note</label>
+      <textarea id="f-notes" name="notes" rows="3" autocomplete="off">{{ values.notes }}</textarea>
+    </div>
+  </div>
 
-  <fieldset>
-    <legend>Note</legend>
-    <textarea name="notes" rows="3" aria-label="Note" autocomplete="off">{{ values.notes }}</textarea>
-  </fieldset>
-
-  <div class="form-actions">
+  <div class="form-actions sticky-actions">
     <button type="submit" class="btn btn-primary" name="azione" value="verifica">{{ 'Salva le modifiche' if book_id else 'Inserisci' }}</button>
     <a class="btn btn-outline" href="{{ url_for('public.book_detail', book_id=book_id) if book_id else url_for('public.home') }}">Annulla</a>
   </div>

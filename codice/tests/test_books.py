@@ -61,15 +61,35 @@ def test_rf13_3_annulla(browser, data):
 
 
 def test_rf13_4_isbn_anno_edizione(browser, data):
+    """Since 27/11/2026 the same ISBN of another book is not an error (only a possible duplicate, RF-13.17)."""
     browser.login("giulia.bianchi")
     form = data.new_book_form(isbn="978-0-262-03384-8", edition="0", year="1941", period_first=[], period_last=[])
     page = page_text(browser.post("/libri/nuovo", form))
-    assert "Un altro libro ha già questo ISBN: «Introduction to Algorithms»." in page
     assert "L'edizione deve essere un numero intero maggiore o uguale a 1." in page
     assert "L'anno di pubblicazione non può essere precedente al 1942." in page
-    # the same ISBN written as ISBN-10 is the same book
-    page = page_text(browser.post("/libri/nuovo", data.new_book_form(isbn="0-262-03384-4")))
-    assert "Un altro libro ha già questo ISBN: «Introduction to Algorithms»." in page
+    assert "Un altro libro ha già questo ISBN" not in page and "Il libro non è corretto" in page
+
+
+def test_rf13_18_stesso_isbn_possibile_duplicato(browser, data):
+    """Requirements of 27/11/2026: two books may have the same ISBN (for example two copies); the application
+    only says that it is a possible duplicate and asks whether to go on, also if the ISBN is written as ISBN-10."""
+    browser.login("giulia.bianchi")
+    form = data.new_book_form(title="Algoritmi: seconda copia", isbn="0-262-03384-4", period_first=[],
+                              period_last=[])
+    page = page_text(browser.post("/libri/nuovo", form))
+    assert "Il libro non è corretto" not in page
+    assert ("Possibile duplicato: nel catalogo c'è già «Introduction to Algorithms» di Thomas H. Cormen, "
+            "Charles E. Leiserson, Ronald L. Rivest, Clifford Stein (MIT Press, edizione 3, 2009, inglese, a stampa, "
+            "con lo stesso ISBN 978-0-262-03384-8), diverso per il titolo, gli autori, l'editore e l'anno di "
+            "pubblicazione. Vuoi proseguire con l'inserimento?") in page
+    page = page_text(browser.post("/libri/nuovo", {**form, "azione": "prosegui"}))
+    assert "Vuoi chiedere di inserire il libro «Algoritmi: seconda copia» (2023)?" in page
+    browser.post("/libri/nuovo", {**form, "azione": "conferma"})
+    assert data.request_data(data.request_id("Algoritmi: seconda copia"))["isbn"] == "978-0-262-03384-8"
+    # the same in the change of a book: «Think Python» gets the ISBN of «Introduction to Algorithms»
+    think = data.book("Think Python")
+    page = page_text(browser.post(f"/libri/{think}/modifica", data.book_form(think, isbn="978-0-262-03384-8")))
+    assert "con lo stesso ISBN 978-0-262-03384-8" in page and "Vuoi proseguire con la modifica?" in page
 
 
 def test_rf13_5_periodi(browser, data):
@@ -663,7 +683,7 @@ def new_person(client, **fields):
 def test_rf15_1_autore_nuovo(browser, other_browser, data):
     browser.login("giulia.bianchi")
     page = browser.text("/libri/nuovo")
-    assert ("Autore(i) * + Nuovo autore Curatore(i) + Nuovo curatore Traduttore(i) + Nuovo traduttore Editore"
+    assert ("Autore(i) * + Nuovo autore Curatore(i) + Nuovo curatore Traduttore(i) + Nuovo traduttore Tag"
             in page)  # no explanation under the buttons, as asked by the user
     answer = new_person(browser, last_name="Martin", first_name="Robert C.", birth_date="1952-12-05")
     assert answer["option"]["label"] == "Martin, Robert C. (05/12/1952) · nuovo"
@@ -784,7 +804,7 @@ def test_rf15_6_editore_locazione_donatore_nuovi(browser, other_browser, data):
     browser.login("giulia.bianchi")
     page = browser.text("/libri/nuovo")
     # only the buttons, without explanations, as for the authors
-    for text in ("+ Nuovo editore Locazione *", "+ Nuova locazione Donatore", "+ Nuovo donatore Traduzione di"):
+    for text in ("+ Nuovo editore Locazione *", "+ Nuova locazione Donatore", "+ Nuovo donatore Persone"):
         assert text in page, text
     publisher = new_named(browser, "/libri/editore-nuovo", "Hoepli")["option"]
     location = new_named(browser, "/libri/locazione-nuova", "Sala lettura, scaffale C1")["option"]
@@ -899,7 +919,7 @@ def test_rf15_11_curatore_e_traduttore_nuovi(browser, other_browser, data):
     browser.login("giulia.bianchi")
     response = browser.get("/libri/nuovo")
     # only the buttons, without explanations, as for the authors
-    assert "Curatore(i) + Nuovo curatore Traduttore(i) + Nuovo traduttore Editore, locazione" in page_text(response)
+    assert "Curatore(i) + Nuovo curatore Traduttore(i) + Nuovo traduttore Tag" in page_text(response)
     html = response.get_data(as_text=True)
     for role, title, button in (("author", "Nuovo autore", "Aggiungi l&#39;autore"),
                                 ("curator", "Nuovo curatore", "Aggiungi il curatore"),

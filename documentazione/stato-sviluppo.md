@@ -7,7 +7,7 @@ o da sviluppare. I test che li controllano sono in `test-accettazione.md`.
 
 | Stato | Requisiti |
 |-------|-----------|
-| Sviluppati e accettati | tutti: RF-01…RF-44, RT-01…RT-04, RNF-01…RNF-04, compresi i requisiti del 24/11/2026 (accettati dall'utente il 24/11/2026): autori, curatori e traduttori scelti tra le persone (sezione 2.3, RF-15, RF-17…RF-19, RF-36; prima si chiamavano «professionisti»), tag nuovo nel modulo del libro (RF-13, RF-14, RF-15), eliminazione di tutte le richieste concluse ed eliminazione automatica dopo un mese (RF-32), versione 1.4 nella riga in fondo (RNF-04); i requisiti del 18/11/2026 (accettati dall'utente il 18/11/2026): professionisti (autori, curatori e traduttori scelti tra gli stessi professionisti: sezione 2.3, RF-15, RF-17…RF-19, RF-36), esportazioni nell'ordine della lista o in ordine di codice (RF-11, RF-12), «Traduzione di» con il codice e il titolo nel foglio Excel, nel PDF e nell'import (sezione 2.2, RF-12, RF-36), riga con chi ha creato l'applicazione, lo strumento e la versione (RNF-04), RF-23…RF-25 solo per i donatori, e le modifiche all'interfaccia chieste dopo la prova dei professionisti (riquadro «Professionisti», UI-15; riga di spiegazione nella scheda «Professionisti», UI-16; professionisti nella finestra delle informazioni, UI-17; «Applicazione creata da Peri Andrea» nella riga in fondo, UI-18), accettate il 18/11/2026; inoltre i curatori e i traduttori del libro e i nomi «Autore(i)», «Curatore(i)», «Traduttore(i)» (requisiti del 16/11/2026), le informazioni sull'applicazione nella finestra del bottone «i» nella riga del menu (RF-44, UI-13), l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi; curatori e traduttori contano come gli autori), la locazione speciale «Non presente al momento» scritta con la maiuscola (UI-14), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «Non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
+| Sviluppati e accettati | tutti: RF-01…RF-44, RT-01…RT-04, RNF-01…RNF-04, compresi i requisiti e il class diagram del 27/11/2026 (accettati dall'utente il 27/11/2026): due libri possono avere lo stesso ISBN, che li rende solo possibili duplicati (sezione 2.2 «Libro corretto» e «Possibile duplicato»), con l'avviso nel modulo del libro (RF-13, RF-14), quando l'amministratore approva (RF-34) e nel resoconto dell'import (RF-36), la modifica dell'interfaccia UI-19 (modulo del libro e ricerca per condizioni più scorrevoli) e la versione 1.5 nella riga in fondo (RNF-04); i requisiti del 24/11/2026 (accettati dall'utente il 24/11/2026): autori, curatori e traduttori scelti tra le persone (sezione 2.3, RF-15, RF-17…RF-19, RF-36; prima si chiamavano «professionisti»), tag nuovo nel modulo del libro (RF-13, RF-14, RF-15), eliminazione di tutte le richieste concluse ed eliminazione automatica dopo un mese (RF-32), versione 1.4 nella riga in fondo (RNF-04); i requisiti del 18/11/2026 (accettati dall'utente il 18/11/2026): professionisti (autori, curatori e traduttori scelti tra gli stessi professionisti: sezione 2.3, RF-15, RF-17…RF-19, RF-36), esportazioni nell'ordine della lista o in ordine di codice (RF-11, RF-12), «Traduzione di» con il codice e il titolo nel foglio Excel, nel PDF e nell'import (sezione 2.2, RF-12, RF-36), riga con chi ha creato l'applicazione, lo strumento e la versione (RNF-04), RF-23…RF-25 solo per i donatori, e le modifiche all'interfaccia chieste dopo la prova dei professionisti (riquadro «Professionisti», UI-15; riga di spiegazione nella scheda «Professionisti», UI-16; professionisti nella finestra delle informazioni, UI-17; «Applicazione creata da Peri Andrea» nella riga in fondo, UI-18), accettate il 18/11/2026; inoltre i curatori e i traduttori del libro e i nomi «Autore(i)», «Curatore(i)», «Traduttore(i)» (requisiti del 16/11/2026), le informazioni sull'applicazione nella finestra del bottone «i» nella riga del menu (RF-44, UI-13), l'anno di scrittura facoltativo del libro, i due casi di possibile duplicato (anche lo stesso titolo con al massimo due dati diversi; curatori e traduttori contano come gli autori), la locazione speciale «Non presente al momento» scritta con la maiuscola (UI-14), la locazione speciale «Archivio digitale» e i controlli su formato e locazione (un libro a stampa non è nell'«Archivio digitale»; un libro digitale è solo nell'«Archivio digitale» o «Non presente al momento»), il codice del libro (unico, proposto all'inserimento, nel foglio Excel dei libri, nel PDF e nel dettaglio) e il codice e l'anno di scrittura nella ricerca per testo e nella ricerca per condizioni |
 | In corso | nessuno |
 | Da sviluppare | nessuno |
 
@@ -305,7 +305,8 @@ Scelte prese, accettate dall'utente con la prova del 24/11/2026:
   spostano degli stessi giorni, altrimenti le richieste concluse (di ottobre)
   sarebbero eliminate subito. I test automatici usano sempre il 27/10/2026.
 - **Versione**: la riga in fondo è «Applicazione creata da Peri Andrea ·
-  Sviluppata con Claude Code · Versione 1.4», come chiesto dall'utente.
+  Sviluppata con Claude Code · Versione 1.4», come chiesto dall'utente (dal
+  27/11/2026 «Versione 1.5»).
 
 Differenze dai mockup:
 
@@ -314,6 +315,92 @@ Differenze dai mockup:
 - nella scheda «Esiti» delle richieste (mockup 10) c'è il bottone «Elimina
   tutte» accanto al titolo;
 - in «Gestione Dati» la scheda si chiama «Persone» (nel mockup «Autori»).
+
+## ISBN non più unico e moduli più scorrevoli (27/11/2026)
+
+Sviluppati e accettati dall'utente il 27/11/2026, insieme alla versione 1.5 nella riga in fondo a ogni pagina
+(«Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.5», decisa dall'utente).
+
+Requisiti e class diagram del 27/11/2026, confrontati con la versione
+precedente (git) e riletti per intero:
+
+- sezione 2.2, «Libro corretto»: tolto «nessun altro libro ha lo stesso
+  ISBN»; tolto anche dal class diagram («Due libri non hanno lo stesso
+  ISBN»);
+- sezione 2.2, «Possibile duplicato»: nuovo terzo caso, «hanno lo stesso
+  ISBN»; «In entrambi i casi» diventa «In tutti i casi».
+
+Nessun requisito è stato tolto o rinumerato. Sul vincolo cambiato requisiti e
+class diagram dicono la stessa cosa. Da segnalare, già presente prima di
+questa modifica: i requisiti dicono che un editore è corretto se nessun altro
+editore ha lo stesso nome («Editore corretto», sezione 2.3), ma tra i vincoli
+del class diagram («Altri dati») ci sono solo i donatori e le locazioni con
+nomi diversi, non gli editori. L'applicazione segue i requisiti (due editori
+non hanno lo stesso nome); i documenti di Input non sono stati modificati.
+
+Scelte prese, accettate dall'utente il 27/11/2026:
+
+- **Stesso ISBN**: non è più un errore, né nel modulo del libro (inserimento e
+  modifica), né quando l'amministratore approva, né nell'import. L'ISBN si
+  confronta senza trattini, anche se scritto nella forma a 10 cifre (è salvato
+  sempre come ISBN-13). L'avviso dice «con lo stesso ISBN 978-…» al posto di
+  «con ISBN 978-…», e se i titoli sono diversi elenca anche «il titolo» tra i
+  dati diversi (per esempio «diverso solo per il titolo»);
+- **All'approvazione** (chiesto dall'utente, RF-34.4): prima della richiesta
+  di conferma, se il libro da inserire o il libro modificato è ora un
+  possibile duplicato di un libro del catalogo (in uno qualunque dei tre
+  casi, non solo per l'ISBN), una finestra in primo piano «Attenzione» mostra
+  lo stesso avviso del modulo del libro, che finisce con «Vuoi proseguire con
+  l'approvazione?», con «Annulla» (o Esc) e «Prosegui»; «Prosegui» porta alla
+  solita richiesta di conferma. Per coerenza l'avviso compare anche quando il
+  possibile duplicato era già noto al contributore (per esempio «Python Crash
+  Course» dei dati di esempio, RF-34.2);
+- **Import**: una riga con l'ISBN di un libro del catalogo, o di una riga
+  importata prima nello stesso foglio, è importata ed elencata tra i
+  «possibili duplicati» del resoconto, con «(stesso ISBN)» accanto al titolo
+  del libro simile;
+- **Database già in uso** (anche quello del sito pubblicato, versione 1.4): si
+  aggiorna da solo all'avvio togliendo la regola che vietava due libri con lo
+  stesso ISBN; nessun dato cambia, anche nelle richieste in attesa (SRV-10).
+  Una richiesta che prima non si poteva approvare per l'ISBN ora si può
+  approvare, dopo l'avviso.
+
+Modifica dell'interfaccia chiesta dall'utente il 27/11/2026 (UI-19): le
+pagine «Inserisci libro» (e «Modifica» di un libro) e «Ricerca per
+condizioni» erano divise in troppi riquadri con un titolo, a scapito
+dell'usabilità.
+
+- Le sezioni non hanno più il riquadro intorno: sono separate da una riga
+  sottile, con un titolo piccolo. Nella ricerca: «Testo» (con accanto
+  «maiuscole e minuscole non contano»), «Persone», «Altri dati» (prima cinque
+  riquadri). Nel modulo del libro: «Il libro» (codice, titolo, edizione, anno
+  di pubblicazione, anno di scrittura, ISBN, lingua, formato, traduzione di,
+  editore, locazione, donatore), «Persone», «Tag» (con accanto «almeno uno tra
+  gli argomenti»), e in fondo, senza titolo, «Anni accademici di utilizzo» e
+  «Note» affiancati (prima sei riquadri). Il riquadro «Persone» richiesto da
+  UI-15 resta, come sezione con quel titolo.
+- Nella ricerca, per edizione, anno di pubblicazione e anno di scrittura,
+  sotto la scelta compaiono solo le caselle che servono (nessuna con
+  «qualsiasi», una con «uguale a», «maggiore di», «minore di», due con
+  «compreso tra»); per questo è stata tolta la frase «Il secondo valore serve
+  solo per…». Un valore nascosto non conta nella ricerca.
+- I bottoni («Cerca»; «Inserisci» o «Salva le modifiche» e «Annulla») restano
+  sempre visibili in fondo alla finestra mentre si scorre il modulo.
+- Il formato del libro si sceglie con due bottoni («stampa», «digitale») alti
+  come le altre caselle; il titolo occupa tutta la riga accanto al codice;
+  negli alberi dei tag del modulo non c'è più il riquadro intorno ad
+  «Argomenti» e «Tipi di istruzione».
+- I nomi dei campi, i messaggi e i controlli non cambiano.
+
+Differenze dai mockup:
+
+- nei mockup 02 e 07 ogni gruppo di dati è in un riquadro con il suo titolo
+  (nel 02 anche la frase sul secondo valore); nell'applicazione le sezioni
+  sono meno e senza riquadro, le caselle dei valori compaiono solo quando
+  servono e i bottoni restano visibili in fondo alla finestra;
+- nel mockup 11 l'approvazione di una richiesta ha solo la richiesta di
+  conferma; nell'applicazione, per un libro che è un possibile duplicato,
+  prima c'è l'avviso.
 
 ## Pubblicazione
 
@@ -366,7 +453,8 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
   pubblicato) riceve il nuovo dato da solo all'avvio, senza perdere niente;
 - l'avviso di possibile duplicato mostra, per ogni libro simile, editore,
   edizione, anno, lingua, formato e ISBN e dice per cosa è diverso (per
-  esempio «diverso solo per l'edizione e l'anno di pubblicazione»);
+  esempio «diverso solo per l'edizione e l'anno di pubblicazione»; dal
+  27/11/2026 anche «il titolo», per un libro con lo stesso ISBN);
 - nel secondo caso di possibile duplicato («stesso titolo, senza distinguere
   maiuscole e minuscole») accenti e punteggiatura contano; un autore o un
   editore nuovo (aggiunto nel modulo del libro) conta come dato diverso;
@@ -381,7 +469,8 @@ Punti che `requisiti.md` non stabilisce e che sono stati decisi così:
   dopo una richiesta con A015 diventa A016); un codice liberato (libro
   eliminato o codice cambiato) viene proposto di nuovo se è il primo;
 - se due richieste in attesa hanno lo stesso codice (scritto a mano), la
-  seconda non si può approvare, come per l'ISBN;
+  seconda non si può approvare (dal 27/11/2026 lo stesso ISBN invece è
+  ammesso: la seconda si approva dopo l'avviso di possibile duplicato);
 - un codice scritto con la lettera minuscola (`b001`) è salvato con la
   maiuscola (B001), nel modulo e nell'import;
 - i libri salvati prima del codice (anche quelli del sito pubblicato) lo

@@ -230,8 +230,8 @@ def rename_plate_to_code(db):
 def upgrade_database(path):
     """A database created by an older version gets the tables, the columns and the special locations added since
     then, its authors, curators and translators (or its professionals) become people, and its books get a code (in
-    the order they were inserted); the other data do not change. The concluded requests older than a month are
-    deleted (RF-32)."""
+    the order they were inserted) and may have the same ISBN; the other data do not change. The concluded requests
+    older than a month are deleted (RF-32)."""
     if not Path(path).exists():
         return
     db = connect(path)
@@ -253,6 +253,8 @@ def upgrade_database(path):
             if "books" in tables:
                 books.add_missing_codes(db)
                 db.execute("CREATE UNIQUE INDEX IF NOT EXISTS books_code ON books (code)")
+                # since 27/11/2026 two books may have the same ISBN: the index that forbade it goes away
+                db.execute("DROP INDEX IF EXISTS books_isbn")
             if "requests" in tables:
                 change_requests.delete_old_concluded(db)
     finally:

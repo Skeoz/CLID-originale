@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-picker]").forEach(initPicker);
   document.querySelectorAll("dialog[data-new-data]").forEach(initNewData);
   document.querySelectorAll("[data-periods]").forEach(initPeriods);
+  document.querySelectorAll("[data-range]").forEach(initRange);
   document.querySelectorAll("[data-password-toggle]").forEach(initPasswordToggle);
   document.querySelectorAll("dialog[data-modal]").forEach(initModal);
   document.querySelectorAll("[data-open-info]").forEach(initInfo);
@@ -437,6 +438,34 @@ function initInfo(button) {
 }
 
 /* --- Password fields: «Mostra» shows what is written, «Nascondi» hides it again ---------------------- */
+
+/* --- Condition on a number (search by conditions): only the values that the chosen condition needs ------- */
+
+function initRange(row) {
+  const select = row.querySelector("select");
+  const first = row.querySelectorAll("[data-range-first]");
+  const second = row.querySelectorAll("[data-range-second]");
+
+  function show(elements, visible) {
+    elements.forEach((item) => {
+      item.hidden = !visible;
+      if (item.matches("input")) item.disabled = !visible;  // a hidden value is not sent
+    });
+  }
+
+  function apply(atStart) {
+    const operator = select.value;
+    // at the start a value already written stays visible, so that its error message can be understood
+    const written = (items) => atStart && Array.from(items).some((item) => item.matches("input") && item.value !== "");
+    const showSecond = operator === "tra" || written(second);
+    show(first, operator !== "" || written(first) || showSecond);
+    show(second, showSecond);
+    row.classList.toggle("only-first", !showSecond);
+  }
+
+  select.addEventListener("change", () => apply(false));
+  apply(true);
+}
 
 function initPasswordToggle(button) {
   const input = document.getElementById(button.getAttribute("aria-controls"));

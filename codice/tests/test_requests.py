@@ -217,14 +217,63 @@ def test_rf34_2_approva_libro(browser, other_browser, data):
     other_browser.post("/libri/nuovo", {**data.new_book_form(), "azione": "conferma"})
     browser.login("admin")
     request_id = data.request_id("Python Crash Course")
+    # «Python Crash Course» (without ISBN) is already in the catalogue: first the warning (asked by the user on
+    # 27/11/2026), then, with «Prosegui», the confirmation
+    page = browser.text(f"/richieste?approva={request_id}")
+    assert ("Possibile duplicato: nel catalogo c'è già «Python Crash Course» di Eric Matthes (No Starch Press, "
+            "edizione 3, 2023, inglese, a stampa, senza ISBN). Vuoi proseguire con l'approvazione?") in page
+    assert "Annulla Prosegui" in page and "Vuoi approvare" not in page
     assert ("Vuoi approvare la richiesta di giulia.bianchi «Aggiunta di un libro: Python Crash Course»? Il libro sarà "
             "inserito nel catalogo e giulia.bianchi vedrà l'esito in «Le mie richieste».") in browser.text(
-        f"/richieste?approva={request_id}")
+        f"/richieste?approva={request_id}&prosegui=1")
     page = page_text(browser.post(f"/richieste/{request_id}/approva"))
     assert ("Richiesta approvata: il libro «Python Crash Course» è stato inserito nel catalogo. giulia.bianchi vedrà "
             "l'esito in «Le mie richieste».") in page
     assert data.count("books") == 15
     assert "15 libri in totale" in browser.text("/")
+
+
+def test_rf34_4_stesso_isbn_all_approvazione(browser, other_browser, data):
+    """Requirements of 27/11/2026: two pending requests with the same ISBN can both be approved; before approving
+    the second one, the application says that it is a possible duplicate of the first and asks whether to go on.
+    The same for a change of a book and for a request without duplicates (no warning)."""
+    other_browser.login("giulia.bianchi")
+    first = data.new_book_form(code="C001", title="Manuale di laboratorio", isbn="978-88-04-12345-3",
+                               author=[data.person("Bianchi", "Anna")], edition="1", year="2020", language="italiano")
+    second = {**first, "code": "C002", "title": "Manuale di laboratorio (seconda copia)"}
+    for form in (first, second):
+        other_browser.post("/libri/nuovo", {**form, "azione": "conferma"})
+    think = data.book("Think Python")
+    other_browser.post(f"/libri/{think}/modifica", {**data.book_form(think, isbn="978-88-04-12345-3"),
+                                                    "azione": "conferma"})
+    browser.login("admin")
+    first_id, second_id = data.request_id("Manuale di laboratorio"), data.request_id(
+        "Manuale di laboratorio (seconda copia)")
+    change_id = data.request_id("Think Python")
+    # no possible duplicate yet: directly the confirmation
+    assert "Vuoi approvare la richiesta" in browser.text(f"/richieste?approva={first_id}")
+    assert "Richiesta approvata" in page_text(browser.post(f"/richieste/{first_id}/approva"))
+    page = browser.text(f"/richieste?approva={second_id}")
+    assert ("Possibile duplicato: nel catalogo c'è già «Manuale di laboratorio» di Anna Bianchi (No Starch Press, "
+            "edizione 1, 2020, italiano, a stampa, con lo stesso ISBN 978-88-04-12345-3), diverso solo per il titolo. "
+            "Vuoi proseguire con l'approvazione?") in page
+    assert "Vuoi approvare" not in page
+    html = browser.get(f"/richieste?approva={second_id}").get_data(as_text=True)
+    assert f'href="/richieste?approva={second_id}&amp;prosegui=1#richiesta-{second_id}">Prosegui</a>' in html
+    assert "Vuoi approvare la richiesta" in browser.text(f"/richieste?approva={second_id}&prosegui=1")
+    assert "Richiesta approvata" in page_text(browser.post(f"/richieste/{second_id}/approva"))
+    assert data.count("books", "isbn = '978-88-04-12345-3'") == 2
+    # a change: «Think Python» would get the same ISBN of the two books
+    page = browser.text(f"/richieste?approva={change_id}")
+    assert "con lo stesso ISBN 978-88-04-12345-3" in page and "Vuoi proseguire con l'approvazione?" in page
+    assert "Richiesta approvata" in page_text(browser.post(f"/richieste/{change_id}/approva"))
+    assert data.count("books", "isbn = '978-88-04-12345-3'") == 3
+    # the warning keeps the contributor chosen in the list
+    other_browser.post("/libri/nuovo", {**second, "code": "C003", "azione": "conferma"})
+    third_id = data.request_id("Manuale di laboratorio (seconda copia)")
+    html = browser.get(f"/richieste?contributore=giulia.bianchi&approva={third_id}").get_data(as_text=True)
+    assert "Possibile duplicato" in html
+    assert f"contributore=giulia.bianchi&amp;approva={third_id}&amp;prosegui=1" in html
 
 
 def test_rf34_3_dati_non_piu_corretti(browser, other_browser, data):

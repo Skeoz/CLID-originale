@@ -169,11 +169,32 @@ def _execute(db, request):
         _execute_named(db, entity, operation, target, data)
 
 
-def _execute_book(db, operation, book_id, data):
+def _book_to_save(db, operation, book_id, data):
+    """The data of the book that approving an insertion or a change would save, with their errors."""
     if operation == "add":
         if "code" not in data:  # asked before codes existed: the first free code
             data = {**data, "code": books.suggested_code(db)}
-        clean, errors = books.validate(db, data)
+        return books.validate(db, data)
+    return books.validate(db, {**books.load_data(db, book_id), **data}, book_id)
+
+
+def duplicate_warning(db, request):
+    """RF-34 with section 2.2: before approving the insertion or the change of a book that is now a possible
+    duplicate of another book (for example with the same ISBN), the warning that asks whether to go on; None if
+    there is nothing to say (also if the data are not correct: the approval then explains why)."""
+    if request["entity"] != "book" or request["operation"] not in ("add", "edit"):
+        return None
+    book_id = request["target_id"] if request["operation"] == "edit" else None
+    if book_id is not None and books.load_data(db, book_id) is None:
+        return None
+    data, errors = _book_to_save(db, request["operation"], book_id, json.loads(request["data"]))
+    duplicates = [] if errors else books.possible_duplicates(db, data, book_id)
+    return books.duplicate_message(db, duplicates, "l'approvazione") if duplicates else None
+
+
+def _execute_book(db, operation, book_id, data):
+    if operation == "add":
+        clean, errors = _book_to_save(db, operation, None, data)
         _check(errors)
         books.insert(db, clean)
         return
@@ -181,7 +202,7 @@ def _execute_book(db, operation, book_id, data):
     if current is None:
         raise RequestError(["Il libro non esiste più."])
     if operation == "edit":
-        clean, errors = books.validate(db, {**current, **data}, book_id)
+        clean, errors = _book_to_save(db, operation, book_id, data)
         _check(errors)
         books.update(db, book_id, clean)
     else:

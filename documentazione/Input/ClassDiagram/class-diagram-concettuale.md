@@ -17,8 +17,7 @@
 - L'anno di pubblicazione va dal 1942 all'anno in corso.
 - L'anno di scrittura, se presente, non è successivo all'anno di pubblicazione.
 - L'ISBN, se presente, è valido (10 o 13 caratteri, cifra di controllo
-  corretta) ed è salvato nella forma ISBN-13. Due libri non hanno lo stesso
-  ISBN.
+  corretta) ed è salvato nella forma ISBN-13.
 - Ogni libro ha almeno un tag di tipo argomento.
 - Un libro a stampa non ha come locazione "Archivio digitale".
 - Un libro digitale ha come locazione "Archivio digitale" oppure "non

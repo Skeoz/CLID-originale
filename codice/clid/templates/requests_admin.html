@@ -2,7 +2,14 @@
 {% from "macros.html" import back, modal, request_card, request_legend %}
 {% block title %}{{ 'Richieste di ' ~ contributor if contributor else 'Richieste in attesa' }}{% endblock %}
 {% block content %}
-{% if approving %}
+{% if approving and duplicate_warning %}
+{% call modal('Attenzione', duplicate_warning) %}
+<div class="modal-actions">
+  <a class="btn btn-outline" href="{{ url_for('requests.pending', contributore=contributor) }}#richiesta-{{ approving.id }}" data-modal-cancel>Annulla</a>
+  <a class="btn btn-primary" href="{{ url_for('requests.pending', contributore=contributor, approva=approving.id, prosegui=1) }}#richiesta-{{ approving.id }}">Prosegui</a>
+</div>
+{% endcall %}
+{% elif approving %}
 {% call modal('Approvazione di una richiesta', approve_question) %}
 <form method="post" action="{{ url_for('requests.approve', request_id=approving.id) }}" class="modal-actions" autocomplete="off">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

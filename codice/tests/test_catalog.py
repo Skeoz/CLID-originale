@@ -356,7 +356,7 @@ def test_rf08_6_curatori_e_traduttori(browser, data):
     valli, ferri, gallo = data.person("Valli", "Giorgio"), data.person("Ferri", "Laura"), data.person("Gallo", "Marco")
     form = browser.text("/ricerca")
     assert ("Persone Autore(i) comprende Curatore(i) comprende Traduttore(i) comprende "
-            "Editore, donatore, locazione, traduzione") in form
+            "Altri dati") in form
     assert titles(browser.get(f"/libri?curatore={valli}")) == ["Java. Fondamenti di programmazione",
                                                                "Reti di calcolatori"]
     assert titles(browser.get(f"/libri?traduttore={ferri}")) == ["Il linguaggio C",

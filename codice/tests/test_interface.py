@@ -429,9 +429,9 @@ def test_rnf03_1_nomi_dei_dati(browser, other_browser, data):
 
 def test_rnf04_1_riga_in_fondo(browser, other_browser, data):
     """At the bottom of every page there is one line with the name of who created the application (Peri Andrea), the
-    tool it was developed with (Claude Code) and the version (1.4, decided by the user), as asked by the user (UI-18: «Applicazione creata
+    tool it was developed with (Claude Code) and the version (1.5, decided by the user), as asked by the user (UI-18: «Applicazione creata
     da Peri Andrea»)."""
-    line = "Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.4"
+    line = "Applicazione creata da Peri Andrea · Sviluppata con Claude Code · Versione 1.5"
     assert about.CREDITS == line
     browser_pages = ["/", "/libri", "/libri?q=python", f"/libri/{data.book('Think Python')}", "/ricerca", "/accedi",
                      "/pagina-che-non-esiste"]
@@ -524,3 +524,37 @@ def test_ui_14_nessun_vecchio_nome_nei_testi():
              for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
              if "non presente al momento" in line]
     assert found == []
+
+
+# --- UI-19: the book form and the search by conditions flow better (asked by the user on 27/11/2026) -------
+
+def legends(html):
+    return [" ".join(re.sub(r"<[^>]+>", " ", unescape(text)).split()) for text in re.findall(r"<legend>(.*?)</legend>", html)]
+
+
+def test_ui_19_meno_sezioni(browser, data):
+    """Fewer sections and headings: the search by conditions has «Testo», «Persone» and «Altri dati» (before five
+    boxes); the book form «Il libro», «Persone» and «Tag», then the academic years and the notes side by side
+    (before six boxes). The sections have no box around them; the buttons stay visible at the bottom."""
+    html = browser.get("/ricerca").get_data(as_text=True)
+    assert legends(html) == ["Testo maiuscole e minuscole non contano", "Persone", "Altri dati"]
+    assert 'class="card form form-flow"' in html and 'class="form-actions sticky-actions"' in html
+    assert html.count("data-range>") == 3  # edition, year, year of writing
+    assert "Il secondo valore serve solo" not in html  # the second value appears only when it is needed
+    browser.login("giulia.bianchi")
+    for url in ("/libri/nuovo", f"/libri/{data.book('Think Python')}/modifica"):
+        html = browser.get(url).get_data(as_text=True)
+        form = html[html.index('<form id="book-form"'):]
+        assert legends(form[:form.index("</form>")]) == ["Il libro", "Persone", "Tag * almeno uno tra gli argomenti"], url
+        assert 'class="card form form-flow"' in html and 'class="form-actions sticky-actions"' in html, url
+        assert '<label for="f-notes">Note</label>' in html and "Anni accademici di utilizzo</span>" in html, url
+    # every datum of the book once, in the order of the sections
+    page = page_text(browser.get("/libri/nuovo"))
+    order = ["Codice", "Titolo", "Edizione", "Anno di pubblicazione", "Anno di scrittura", "ISBN", "Lingua",
+             "Formato", "Traduzione di", "Editore", "Locazione", "Donatore", "Autore(i)", "Curatore(i)",
+             "Traduttore(i)", "Tag scelti", "Anni accademici di utilizzo", "Note"]
+    form = page[page.index("dato obbligatorio"):page.index("Inserisci Annulla")]
+    positions = [form.index(label) for label in order]
+    assert positions == sorted(positions)
+    twice = [label for label in order if len(re.findall(rf"(?<!\w){re.escape(label)}(?!\w)", form)) != 1]
+    assert twice == []  # no datum twice

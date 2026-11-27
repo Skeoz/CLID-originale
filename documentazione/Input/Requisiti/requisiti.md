@@ -44,7 +44,6 @@ Un libro è **corretto** se:
 - se è a stampa, la sua locazione non è "Archivio digitale";
 - se è digitale, la sua locazione è "Archivio digitale" oppure "Non presente al momento";
 - l'ISBN, se presente, ha 10 o 13 caratteri, esclusi trattini e spazi (nell'ISBN-10 l'ultimo carattere può essere una X), e la cifra di controllo corretta;
-- nessun altro libro ha lo stesso ISBN;
 - non è la traduzione di sé stesso, né di un libro che è, direttamente o attraverso altre traduzioni, una sua traduzione;
 - in ogni periodo di utilizzo il primo anno accademico non è successivo all'ultimo;
 - il primo anno accademico di ogni periodo di utilizzo finisce nell'anno di pubblicazione o dopo;
@@ -55,9 +54,10 @@ Un libro è **corretto** se:
 Un libro è un **possibile duplicato** di un altro libro se:
 
 - hanno lo stesso titolo, gli stessi autori, gli stessi curatori, gli stessi traduttori, la stessa edizione e lo stesso anno di pubblicazione, e almeno uno dei due non ha l'ISBN; i titoli si confrontano ignorando maiuscole e minuscole, accenti e punteggiatura;
-- oppure hanno lo stesso titolo, senza distinguere maiuscole e minuscole, e al massimo due dati diversi tra autori, curatori, traduttori, editore, edizione, anno di pubblicazione, lingua e formato.
+- oppure hanno lo stesso titolo, senza distinguere maiuscole e minuscole, e al massimo due dati diversi tra autori, curatori, traduttori, editore, edizione, anno di pubblicazione, lingua e formato;
+- oppure hanno lo stesso ISBN.
 
-In entrambi i casi l'ordine degli autori, dei curatori e dei traduttori non conta.
+In tutti i casi l'ordine degli autori, dei curatori e dei traduttori non conta.
 
 **Libri selezionati**  
 I **libri selezionati** sono i libri trovati dall'ultima ricerca, ordinati per titolo in ordine alfabetico o secondo l'ordinamento scelto.

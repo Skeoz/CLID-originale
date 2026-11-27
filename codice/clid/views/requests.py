@@ -91,11 +91,15 @@ def pending():
     shown = [change_requests.view(db, r) for r in rows]
     approving = next((r for r in rows if r["id"] == to_int(request.args.get("approva"))), None)
     rejecting = next((r for r in rows if r["id"] == to_int(request.args.get("rifiuta"))), None)
+    # a possible duplicate is shown first; «Prosegui» (?prosegui=1) leads to the confirmation
+    warning = None
+    if approving and request.args.get("prosegui") != "1":
+        warning = change_requests.duplicate_warning(db, approving)
     return render_template("requests_admin.html", requests=shown, contributor=contributor,
                            contributors=change_requests.pending_by_contributor(db),
                            approve_question=change_requests.approve_question(approving) if approving else None,
                            reject_question=change_requests.reject_question(rejecting) if rejecting else None,
-                           approving=approving, rejecting=rejecting)
+                           approving=approving, rejecting=rejecting, duplicate_warning=warning)
 
 
 def _pending_request(request_id):
