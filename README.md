@@ -13,7 +13,7 @@ Questa è la versione originale, sviluppata durante il tirocinio. Per la relazio
 ## Struttura delle cartelle
 
 ```
-ProgettoTesi-CollezioneLibri/
+CLID-originale/
 ├── CLAUDE.md               regole che Claude Code legge a ogni sessione
 ├── README.md               questo file
 ├── .gitignore              file che git deve ignorare
