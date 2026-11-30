@@ -2,12 +2,12 @@
 
 Diario ricostruito a posteriori da queste fonti:
 
-- la storia di git dal commit `5a204ba` (29/10/2026) al commit `2bc061f`
-  (24/11/2026), più le modifiche del 24/11 non ancora salvate in un commit;
-- il registro dei prompt in `documentazione/registro-prompt/` (10 sessioni,
-  42 prompt);
-- per le chat non registrate del 13/11, 16/11, 17/11, 18/11 e 24/11, le
-  conversazioni salvate da Claude Code sul computer;
+- la storia di git dal commit `5a204ba` (29/10/2026) al commit `3d3204d`
+  (27/11/2026);
+- il registro dei prompt in `documentazione/registro-prompt/` (11 sessioni,
+  45 prompt);
+- per le chat non registrate del 13/11, 16/11, 17/11, 18/11, 24/11, 26/11 e
+  27/11, le conversazioni salvate da Claude Code sul computer;
 - le differenze di `documentazione/Input/Requisiti/requisiti.md` tra il tag
   `v0-inizio-sviluppo` («Requisiti prima dello sviluppo», posto sul commit
   `5a204ba`) e la versione attuale.
@@ -41,7 +41,8 @@ Dove le fonti non dicono qualcosa, il diario lo segnala. In particolare:
 | 16/11/2026 | `ad35585d` (e `595804e1`, non registrata) | 3 (+5) | `bc5ed04`, `f710a40` | 276 |
 | 17/11/2026 | nessuna (`1e46858b`, non registrata) | — (+4) | `fbfaf8f` | 276 |
 | 18/11/2026 | `061fa572` (e `595804e1`, non registrata) | 3 (+4) | `4d25b81`, `47fddbb`, `bcf7cb8` | 291 |
-| 24/11/2026 | `03143582` (e `595804e1`, non registrata) | 2 (+2) | `2bc061f` e modifiche successive non ancora salvate in un commit | 309 |
+| 24/11/2026 | `03143582` (e `595804e1`, non registrata) | 2 (+2) | `2bc061f`, `e2c2033` | 309 |
+| 26–27/11/2026 | `8bf2ff02` (e `3c3c1396`, `595804e1`, non registrate) | 3 (+5) | `3d3204d` | 317 |
 
 ---
 
@@ -885,8 +886,8 @@ registrata).
 registrata: letta dalla conversazione salvata da Claude Code), usata per i
 documenti; sessione `2026-11-24_1130_03143582` «Rinomina professionisti in
 persone» (11:30 → 12:12, 2 prompt), usata per lo sviluppo; commit `2bc061f`
-(11:29: requisiti, class diagram e `CLAUDE.md`). Lo sviluppo non è ancora in
-un commit.
+(11:29: requisiti, class diagram e `CLAUDE.md`) e `e2c2033` (12:18: codice e
+documenti).
 
 **Cosa ho chiesto: i documenti (chat non registrata)**
 1. **(11:23)** Modificare requisiti e class diagram e rigenerare immagine e
@@ -962,6 +963,95 @@ registrata).
   genere (regola 14), i dati che scadono da soli (nuova regola 24) e lo stesso
   modo di aggiungere tutti i dati nuovi dal modulo del libro (sezione
   «Interfaccia»).
+- Nel commit `e2c2033` ho tolto `documentazione/CLAUDE-prove.md`, la versione
+  di `CLAUDE.md` preparata il 09/11 per le prove di rigenerazione da zero. Le
+  fonti non dicono perché.
+
+---
+
+## 26–27 novembre 2026 — L'ISBN non è più unico e due pagine rifatte
+
+**Fonti:** chat `3c3c1396` (26/11 13:43 e 27/11 12:20 → 12:29, 3 prompt, non
+registrata) e il seguito della chat `595804e1` (27/11 12:31 → 12:37, 2 prompt,
+non registrata), lette dalle conversazioni salvate da Claude Code; sessione
+`2026-11-27_1245_8bf2ff02` «ISBN non univoco» (12:45 → 13:14, 3 prompt);
+commit `3d3204d` (13:16: requisiti, class diagram, codice e documenti).
+
+**Cosa ho chiesto**
+1. **(26/11, 13:43, chat non registrata)** Quale stack usa l'applicazione.
+   Claude ha elencato linguaggio, framework, database, librerie per le
+   esportazioni, sicurezza e strumenti di test.
+2. **(27/11, 12:20, stessa chat)** Capire, senza modificare niente, a quale
+   problema si riferiva la professoressa. Claude l'ha ricostruito: la
+   professoressa ha due edizioni dello stesso libro con lo stesso ISBN stampato,
+   e l'applicazione rifiutava la seconda con «Un altro libro ha già questo
+   ISBN». L'applicazione faceva quello che dicevano requisiti e class diagram
+   («nessun altro libro ha lo stesso ISBN»); era la regola a essere troppo
+   rigida per i libri veri. Claude ha segnalato anche il caso di due copie
+   identiche dello stesso libro e ha proposto due soluzioni: togliere l'obbligo
+   che l'ISBN sia unico e trattare lo stesso ISBN come possibile duplicato,
+   oppure ammettere lo stesso ISBN solo per edizioni diverse.
+3. **(12:29)** Preparare il prompt per la chat dei requisiti, con la prima
+   soluzione, quella consigliata da Claude perché risolve anche le copie
+   identiche.
+4. **(12:31, chat `595804e1`)** Applicare quel prompt a requisiti e class
+   diagram e rigenerare PDF e immagine. **(12:37)** Preparare il prompt breve
+   per la chat di sviluppo.
+5. **(12:45, sessione registrata)** Con il prompt preparato: l'ISBN non è più
+   unico. In più, con due screenshot, rifare le pagine «Ricerca per
+   condizioni» e «Inserisci libro», divise in troppe sezioni e titoletti, per
+   renderle più scorrevoli e belle. Claude ha:
+   - tolto il controllo di unicità, anche dal database già in uso, e aggiunto
+     lo stesso ISBN come terzo caso di possibile duplicato;
+   - aggiunto l'avviso di possibile duplicato anche quando l'amministratore
+     approva una richiesta, per tutti i casi e non solo per l'ISBN;
+   - nell'import da Excel, importato le righe con un ISBN già presente,
+     segnalandole tra i possibili duplicati;
+   - rifatto le due pagine: «Ricerca per condizioni» con 3 sezioni invece di 5
+     riquadri, «Inserisci libro» con 3 sezioni invece di 6; i bottoni restano
+     sempre visibili in fondo; per edizione e anni compaiono solo le caselle
+     che servono.
+
+   317 test, anche in Edge, Chrome e Firefox.
+6. **(13:08)** Ho ricordato a Claude di parlarmi in italiano, ho accettato il
+   lavoro, ho chiesto conferma che si possano inserire due libri con lo stesso
+   ISBN e la versione 1.5 nella riga in fondo. Claude l'ha provato su una copia
+   dei dati di esempio: alla fine c'erano tre libri con lo stesso ISBN. Ha
+   proposto tre regole per `CLAUDE.md`.
+
+**Errori e correzioni**
+- *Una regola dei requisiti troppo rigida:* «nessun altro libro ha lo stesso
+  ISBN» c'era fin dal primo giorno, nei requisiti e nel class diagram, e
+  l'applicazione la rispettava. È emersa solo quando la professoressa ha
+  provato a inserire libri veri. Come per l'ISBN nel foglio Excel del 18/11,
+  era un difetto dei requisiti, non del codice, che i test ricavati dai
+  requisiti non potevano trovare.
+- *Il riepilogo in inglese, anche dopo la promessa:* il riepilogo finale del
+  primo prompt era tutto in inglese, contro la regola «Parla con me in
+  italiano». Gliel'ho fatto notare; Claude si è scusato e ha scritto «Da qui in
+  poi scrivo solo in italiano», ma il resto dello stesso messaggio è di nuovo
+  quasi tutto in inglese. È la terza volta che la regola sulla lingua non viene
+  rispettata (dopo il 13/11 e il 24/11), e questa volta nemmeno dopo una
+  correzione esplicita. Claude ha proposto di scrivere nella regola che anche
+  il riepilogo finale e i messaggi lunghi sono in italiano.
+- *Vincolo mancante nel class diagram:* Claude ha segnalato che i requisiti
+  vietano due editori con lo stesso nome, mentre tra i vincoli del class
+  diagram la regola non c'è (ci sono solo donatori e locazioni). Era già così
+  prima; non ha toccato i documenti.
+- *Database del computer:* il controllo della regola 22 ha visto che il
+  database vero era cambiato alle 13:04. Claude ha verificato che era successo
+  tra un messaggio e l'altro, quando nessun suo test girava, quindi quasi
+  certamente quando ho avviato l'applicazione, e che c'era solo l'aggiornamento
+  automatico all'avvio.
+- *Piccoli errori corretti da Claude:* un'espressione lasciata per sbaglio nel
+  modulo, una regola di stile che avrebbe colpito la sezione sbagliata, uno
+  script per le immagini scritto male e un controllo nei test che trovava
+  «Lingua» anche dentro il nome di un tag.
+- *Regole per CLAUDE.md:* tre proposte (lingua anche nei riepiloghi, aspetto
+  dei moduli lunghi, avviso di duplicato quando l'amministratore approva).
+  Le ho fatte aggiungere il 30/11, nella sessione in cui è stato aggiornato
+  questo diario, insieme alla correzione del README, che elencava ancora il
+  vecchio nome della cartella e non tutti i file del progetto.
 
 ---
 
@@ -1153,6 +1243,16 @@ Modifiche scritte da Claude con il mio consenso esplicito (prompt delle
     eliminata dall'applicazione un mese dopo la sua conclusione. *Motivo:*
     mia richiesta (prompt delle 11:23); perché proprio un mese non è scritto
     nelle fonti.
+
+### 27 novembre 2026 (commit `3d3204d`)
+
+29. **L'ISBN non è più unico:** tolta da «libro corretto» la condizione
+    «nessun altro libro ha lo stesso ISBN» (e dal class diagram «Due libri non
+    hanno lo stesso ISBN»); lo stesso ISBN diventa il terzo caso di «possibile
+    duplicato». *Motivo:* segnalazione della professoressa: con i libri veri
+    edizioni diverse, o copie identiche dello stesso libro, possono avere lo
+    stesso ISBN, e l'applicazione non permetteva di inserirle. La regola c'era
+    fin dal primo giorno.
 
 ### Proposta non diventata una correzione
 

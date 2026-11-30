@@ -6,16 +6,19 @@ Progetto di tirocinio — Università di Genova — sviluppato con Claude Code.
 ## Struttura delle cartelle
 
 ```
-CollezioneLibri-Tirocinio/
+CLID-originale/
 ├── CLAUDE.md               regole che Claude Code legge a ogni sessione
 ├── README.md               questo file
 ├── .gitignore              file che git deve ignorare
+├── CLID-codice.zip         zip del codice per PythonAnywhere (creato da make_zip.py, non va in git)
 ├── .claude/                impostazioni di Claude Code
+│   ├── settings.sospeso.json  impostazioni del registratore: rinominato in settings.json lo attiva
 │   └── registratore/
 │       └── registratore.py registratore dei prompt (sospeso)
 ├── documentazione/
-│   ├── archivio/
-│   │   └── mockup-html/    vecchio codice HTML dei mockup e immagine del suo indice (archiviati, non usati)
+│   ├── archivio/           materiale archiviato, non usato
+│   │   ├── index.png       immagine dell'indice dei vecchi mockup HTML
+│   │   └── mockup-html/    vecchio codice HTML dei mockup
 │   ├── Input/
 │   │   ├── Requisiti/
 │   │   │   ├── requisiti.md    requisiti
@@ -26,20 +29,35 @@ CollezioneLibri-Tirocinio/
 │   │   │   ├── class-diagram-concettuale.png  immagine del class diagram
 │   │   │   └── class-diagram-concettuale.pdf  class diagram in PDF (A4 orizzontale)
 │   │   └── mockup/         mockup dell'interfaccia
-│   │       ├── LEGGIMI.md  elenco delle schermate, delle immagini e dei requisiti coperti
+│   │       ├── LEGGIMI.md  schermate, immagini, requisiti coperti e dove l'applicazione è diversa dalle immagini
 │   │       └── screenshot/ i mockup: immagini PNG delle schermate
+│   ├── registro-prompt/    prompt delle sessioni registrate dal registratore
+│   │   ├── prompt.csv      un prompt per riga, con durata e token
+│   │   ├── sessioni.csv    una sessione per riga
+│   │   └── sessioni/       ogni sessione: prompt, file modificati e risposte di Claude
+│   ├── diario.md           diario dello sviluppo, giorno per giorno
+│   ├── stato-sviluppo.md   requisiti sviluppati, in corso e da sviluppare; scelte confermate
 │   └── test-accettazione.md  test di accettazione: azioni, risultati attesi, esiti
 └── codice/                 codice dell'applicazione
     ├── requirements.txt    librerie Python da installare
+    ├── requirements-test.txt  librerie in più per i test automatici
     ├── initialize.py       crea il database (una volta, all'installazione)
-    ├── start.py            avvia l'applicazione
-    ├── make_zip.py         crea lo zip del codice da caricare su PythonAnywhere
+    ├── start.py            avvia l'applicazione sul computer
+    ├── wsgi.py             punto di avvio usato da PythonAnywhere
+    ├── server.py           avvio su un server senza domande (non usato da PythonAnywhere)
+    ├── make_zip.py         crea CLID-codice.zip, accanto alla cartella codice, da caricare su PythonAnywhere
+    ├── pytest.ini          impostazioni dei test automatici
+    ├── .python-version     versione di Python per il server
     ├── clid/               l'applicazione (Python, Flask, SQLite)
     ├── tests/              test automatici
     ├── esempi/             file Excel di esempio per l'importazione
     └── instance/           database e chiave segreta (creati da initialize.py, non vanno in git)
 ```
+
 ## Comandi utili
+
+I comandi vanno scritti nel terminale di VS Code (menu **Terminale** →
+**Nuovo terminale**), uno alla volta, premendo Invio dopo ciascuno.
 
 ### Installare l'applicazione (una volta)
 
@@ -88,7 +106,14 @@ pagine nel browser girano in Edge, Chrome e Firefox, senza aprire finestre.
 I test di accettazione, con le azioni da fare a mano, sono in
 `documentazione/test-accettazione.md`.
 
-Da eseguire nel terminale di VS Code (menu **Terminale** → **Nuovo terminale**),
-uno alla volta, premendo Invio dopo ciascuno.
+### Creare lo zip per PythonAnywhere
+
+```powershell
+cd codice
+python make_zip.py
+```
+
+Crea `CLID-codice.zip` nella cartella principale del progetto, accanto a
+`codice`. Lo zip non contiene il database e la chiave segreta.
 
 

@@ -6,7 +6,8 @@ Web application per catalogare i libri di informatica della biblioteca universit
 sviluppo viene fatto con Claude Code e documentato per la tesi.
 
 ## Lingua
-- Parla con me (Andrea) in **italiano**.
+- Parla con me (Andrea) in **italiano**. Anche il riepilogo finale e i
+  messaggi lunghi sono in italiano.
 - I documenti nella cartella `documentazione/` sono in **italiano**.
 - Tutti i testi che l'utente vede nell'interfaccia sono in **italiano**.
 - Codice e commenti nel codice: in **inglese**.
@@ -96,6 +97,14 @@ Valgono anche dove i mockup mostrano altro.
   che apre una finestra senza testi di spiegazione, il dato nuovo nel modulo
   scritto «… · nuovo» e nelle richieste «(… nuovo/a)». Sono controllati di
   nuovo quando l'amministratore approva.
+- I moduli lunghi (modulo del libro, ricerca per condizioni) hanno poche
+  sezioni, senza riquadri intorno, separate da una riga sottile; i bottoni
+  restano sempre visibili in fondo alla finestra; le caselle compaiono solo
+  quando servono (per esempio il secondo valore solo con «compreso tra»).
+- Quando l'amministratore approva l'inserimento o la modifica di un libro che
+  è un possibile duplicato, prima della conferma compare l'avviso in una
+  finestra in primo piano, con «Annulla» e «Prosegui», come nel modulo del
+  libro.
 
 ## Regole per lo sviluppo
 Nello sviluppo l'utente si comporta come una persona senza conoscenze
