@@ -3,6 +3,13 @@
 Web application per catalogare i libri di informatica della biblioteca universitaria.
 Progetto di tirocinio — Università di Genova — sviluppato con Claude Code.
 
+Questa è la versione originale, sviluppata durante il tirocinio. Per la relazione l'applicazione è stata poi rigenerata da zero con input diversi:
+
+- [CLID-prova1-requisiti-corretti](https://github.com/Skeoz/CLID-prova1-requisiti-corretti): requisiti e class diagram corretti e completi
+- [CLID-prova1bis-requisiti-corretti](https://github.com/Skeoz/CLID-prova1bis-requisiti-corretti): stessi input della prova 1, generazione ripetuta
+- [CLID-prova2-descrizione](https://github.com/Skeoz/CLID-prova2-descrizione): requisiti e descrizione dei dati in linguaggio naturale al posto del class diagram
+- [CLID-prova3-user-story](https://github.com/Skeoz/CLID-prova3-user-story): user stories al posto dei requisiti, con il class diagram
+
 ## Struttura delle cartelle
 
 ```
@@ -18,6 +25,7 @@ CLID-originale/
 ├── documentazione/
 │   ├── archivio/           materiale archiviato, non usato
 │   │   ├── index.png       immagine dell'indice dei vecchi mockup HTML
+│   │   ├── requisiti-vecchio.pdf  versione precedente dei requisiti
 │   │   └── mockup-html/    vecchio codice HTML dei mockup
 │   ├── Input/
 │   │   ├── Requisiti/
